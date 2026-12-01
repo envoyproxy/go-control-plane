@@ -782,6 +782,42 @@ func TestLinearDeltaResourceDelete(t *testing.T) {
 	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, []string{"b"})
 }
 
+func TestLinearDeltaResubscribe(t *testing.T) {
+	c := NewLinearCache(testType)
+	a := &endpoint.ClusterLoadAssignment{ClusterName: "a"}
+	hashA := hashResource(t, a)
+	require.NoError(t, c.UpdateResource("a", a))
+	b := &endpoint.ClusterLoadAssignment{ClusterName: "b"}
+	hashB := hashResource(t, b)
+	require.NoError(t, c.UpdateResource("b", b))
+
+	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
+	sub := subFromDeltaRequest(req)
+	w := make(chan DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	resp := verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}, {"b", hashB}}, nil)
+	sub.SetReturnedResources(resp.GetNextVersionMap())
+
+	// ACK without subscription changes: nothing to return
+	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
+	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+	w = make(chan DeltaResponse, 1)
+	cancel, err := c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	mustBlockDelta(t, w)
+	cancel()
+
+	// The client dropped "a" and subscribes to it again before sending an unsubscription.
+	// "a" must be returned even though its version did not change.
+	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"a"}}
+	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+	w = make(chan DeltaResponse, 1)
+	_, err = c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, nil)
+}
+
 func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 	c := NewLinearCache(testType)
 

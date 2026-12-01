@@ -90,7 +90,9 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{"resource"}, nil)
 		assert.True(t, sub.IsWildcard()) // Wildcard not unsubscribed
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
-		assert.Equal(t, map[string]string{"resource": "version"}, sub.ReturnedResources())
+		// The resource was already returned, version is reset so it gets returned again
+		assert.Equal(t, map[string]string{"resource": ""}, sub.ReturnedResources())
+		sub.SetReturnedResources(map[string]string{"resource": "version"})
 
 		// Unsubscribe from "resource", still wildcard
 		sub.UpdateResourceSubscriptions(nil, []string{"resource"})
@@ -118,7 +120,9 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{"resource"}, []string{})
 		assert.True(t, sub.IsWildcard())
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
-		assert.Equal(t, map[string]string{"resource": "version"}, sub.ReturnedResources())
+		// The resource was already returned, version is reset so it gets returned again
+		assert.Equal(t, map[string]string{"resource": ""}, sub.ReturnedResources())
+		sub.SetReturnedResources(map[string]string{"resource": "version"})
 
 		// Unsubscribe from resource while wildcard
 		sub.UpdateResourceSubscriptions([]string{"otherresource"}, []string{"resource"})
@@ -157,6 +161,50 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{}, []string{"otherresource"})
 		assert.True(t, sub.IsWildcard())
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
+	})
+}
+
+func TestDeltaSubscriptionsResubscribe(t *testing.T) {
+	t.Run("initial request keeps initial resource versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A", "B"}, nil, map[string]string{"A": "v1", "B": "v1"}, true)
+		assert.False(t, sub.IsWildcard())
+		assert.Equal(t, map[string]string{"A": "v1", "B": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to a returned resource resets its version", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A", "B"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1", "B": "v1"})
+
+		// Client dropped A and subscribes again without unsubscribing first
+		sub.UpdateResourceSubscriptions([]string{"A"}, nil)
+		assert.Equal(t, map[string]struct{}{"A": {}, "B": {}}, sub.SubscribedResources())
+		assert.Equal(t, map[string]string{"A": "", "B": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to a new resource does not add it to returned resources", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1"})
+
+		sub.UpdateResourceSubscriptions([]string{"B"}, nil)
+		assert.Equal(t, map[string]struct{}{"A": {}, "B": {}}, sub.SubscribedResources())
+		assert.Equal(t, map[string]string{"A": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to wildcard again resets all returned versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"*"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1", "B": "v2"})
+
+		sub.UpdateResourceSubscriptions([]string{"*"}, nil)
+		assert.True(t, sub.IsWildcard())
+		assert.Equal(t, map[string]string{"A": "", "B": ""}, sub.ReturnedResources())
+	})
+
+	t.Run("acks without subscription changes keep versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1"})
+
+		sub.UpdateResourceSubscriptions(nil, nil)
+		assert.Equal(t, map[string]string{"A": "v1"}, sub.ReturnedResources())
 	})
 }
 
