@@ -129,6 +129,35 @@ func (m *Metadata) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetFilterState()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, MetadataValidationError{
+					field:  "FilterState",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, MetadataValidationError{
+					field:  "FilterState",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetFilterState()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return MetadataValidationError{
+				field:  "FilterState",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
 		return MetadataMultiError(errors)
 	}
@@ -205,6 +234,119 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = MetadataValidationError{}
+
+// Validate checks the field values on FilterStateSource with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *FilterStateSource) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on FilterStateSource with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// FilterStateSourceMultiError, or nil if none found.
+func (m *FilterStateSource) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *FilterStateSource) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if utf8.RuneCountInString(m.GetKey()) < 1 {
+		err := FilterStateSourceValidationError{
+			field:  "Key",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if len(errors) > 0 {
+		return FilterStateSourceMultiError(errors)
+	}
+
+	return nil
+}
+
+// FilterStateSourceMultiError is an error wrapping multiple validation errors
+// returned by FilterStateSource.ValidateAll() if the designated constraints
+// aren't met.
+type FilterStateSourceMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m FilterStateSourceMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m FilterStateSourceMultiError) AllErrors() []error { return m }
+
+// FilterStateSourceValidationError is the validation error returned by
+// FilterStateSource.Validate if the designated constraints aren't met.
+type FilterStateSourceValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e FilterStateSourceValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e FilterStateSourceValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e FilterStateSourceValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e FilterStateSourceValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e FilterStateSourceValidationError) ErrorName() string {
+	return "FilterStateSourceValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e FilterStateSourceValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sFilterStateSource.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = FilterStateSourceValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = FilterStateSourceValidationError{}
 
 // Validate checks the field values on Config with the rules defined in the
 // proto definition for this message. If any rules are violated, the first
