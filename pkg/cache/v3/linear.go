@@ -322,6 +322,22 @@ func uniqueNames(names []string) []string {
 	return out
 }
 
+// computeSyncedWildcardResponse is computeResponse for a synced wildcard watch, given the unique names
+// modified by an update.
+func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modified []string) (WatchResponse, error) {
+	changed, removed, err := cache.computeWildcardChangeFromModified(ww.watch.getSubscription(), ww.watch.useResourceVersion(), modified)
+	if err != nil {
+		return nil, err
+	}
+	response, err := cache.computeResponseFromChanges(ww.watch, false, changed, removed)
+	if err == nil && response == nil && len(removed) > 0 {
+		// sotw cannot notify a deletion for types which are not full-state, so the subscription
+		// keeps the removed names and no longer mirrors the cache: stop using the shortcut.
+		ww.synced = false
+	}
+	return response, err
+}
+
 func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmpty bool, changedResources, removedResources []string) (WatchResponse, error) {
 	sub := watch.getSubscription()
 
@@ -435,26 +451,17 @@ func (cache *LinearCache) notifyAll(modified []string) error {
 		}
 	}
 
+	// A name can be listed twice by UpdateResources when it is both updated and deleted.
 	var uniqueModified []string
-	uniqueComputed := false
+	if len(cache.wildcardWatches) > 0 {
+		uniqueModified = uniqueNames(modified)
+	}
 	for watchID, ww := range cache.wildcardWatches {
 		watch := ww.watch
 		var response WatchResponse
 		var err error
 		if ww.synced {
-			if !uniqueComputed {
-				uniqueModified, uniqueComputed = uniqueNames(modified), true
-			}
-			var changed, removed []string
-			changed, removed, err = cache.computeWildcardChangeFromModified(watch.getSubscription(), watch.useResourceVersion(), uniqueModified)
-			if err == nil {
-				response, err = cache.computeResponseFromChanges(watch, false, changed, removed)
-			}
-			if err == nil && response == nil && len(removed) > 0 {
-				// sotw cannot notify a deletion for types which are not full-state, so the subscription
-				// keeps the removed names and no longer mirrors the cache: stop using the shortcut.
-				ww.synced = false
-			}
+			response, err = cache.computeSyncedWildcardResponse(ww, uniqueModified)
 		} else {
 			response, err = cache.computeResponse(watch, false)
 		}
