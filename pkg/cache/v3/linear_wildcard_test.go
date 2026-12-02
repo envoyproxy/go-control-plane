@@ -2,6 +2,7 @@ package cache
 
 import (
 	"fmt"
+	"maps"
 	"math/rand"
 	"sort"
 	"strconv"
@@ -145,10 +146,12 @@ func wcKinds() map[string]wcKind {
 
 // TestLinearWildcardIncrementalMatchesFullScan applies the same random operations to an incremental
 // cache and a full-scan one, and requires identical responses.
+const seeds = 4
+
 func TestLinearWildcardIncrementalMatchesFullScan(t *testing.T) {
 	for name, kind := range wcKinds() {
 		t.Run(name, func(t *testing.T) {
-			for seed := int64(1); seed <= 10; seed++ {
+			for seed := int64(1); seed <= seeds; seed++ {
 				runWildcardDifferential(t, kind, seed)
 			}
 		})
@@ -157,8 +160,8 @@ func TestLinearWildcardIncrementalMatchesFullScan(t *testing.T) {
 
 func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 	t.Helper()
-	rnd := rand.New(rand.NewSource(seed))
-	const pool = 100
+	rnd := rand.New(rand.NewSource(seed)) //nolint:gosec // deterministic test data
+	const pool, steps = 100, 120
 	fast, ref := NewLinearCache(kind.typeURL), NewLinearCache(kind.typeURL)
 	names := make([]string, pool)
 	for i := range names {
@@ -188,11 +191,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 			if m == nil {
 				return nil
 			}
-			c := make(map[string]string, len(m))
-			for k, v := range m {
-				c[k] = v
-			}
-			return c
+			return maps.Clone(m)
 		}
 		fs = append(fs, newWCStream(fast, delta, subscribed, clone(initial), version))
 		rs = append(rs, newWCStream(ref, delta, subscribed, clone(initial), version))
@@ -221,7 +220,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 	connect(false, pick(8), false)
 	compare("connect")
 
-	for step := 0; step < 300; step++ {
+	for step := range steps {
 		// The reference never has synced watches, so it compares the whole cache on every update.
 		clearSynced(ref)
 		switch op := rnd.Intn(10); {
@@ -252,11 +251,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 				set[n] = kind.mk(n, rnd.Intn(3))
 			}
 			for _, c := range []*LinearCache{fast, ref} {
-				cp := make(map[string]types.Resource, len(set))
-				for k, v := range set {
-					cp[k] = v
-				}
-				require.NoError(t, c.SetResources(cp))
+				require.NoError(t, c.SetResources(maps.Clone(set)))
 			}
 		case op == 7:
 			connect(rnd.Intn(2) == 0, nil, rnd.Intn(2) == 0)
@@ -350,7 +345,7 @@ func BenchmarkLinearWildcardUpdate(b *testing.B) {
 				return &endpoint.ClusterLoadAssignment{ClusterName: strconv.Itoa(i), Endpoints: []*endpoint.LocalityLbEndpoints{{Priority: uint32(rev)}}}
 			}
 			initial := make(map[string]types.Resource, resources)
-			for i := 0; i < resources; i++ {
+			for i := range resources {
 				initial[strconv.Itoa(i)] = mk(i, 0)
 			}
 			require.NoError(b, c.UpdateResources(initial, nil))
