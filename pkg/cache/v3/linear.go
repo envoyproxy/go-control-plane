@@ -48,10 +48,8 @@ type watch interface {
 
 type watches map[uint64]watch
 
-// wildcardWatch is a wildcard watch along with whether its subscription is known to hold exactly the
-// cache's current versions: when it was registered no resource had changed or been removed for it,
-// and a watch is only changed by a response, which unregisters it. For synced watches an update can
-// only affect the modified resources, so they are the only ones to check.
+// wildcardWatch is a wildcard watch. synced means its subscription holds exactly the cache's
+// versions, so an update can only affect the modified resources.
 type wildcardWatch struct {
 	watch  watch
 	synced bool
@@ -276,10 +274,8 @@ func (cache *LinearCache) computeResponse(watch watch, replyEvenIfEmpty bool) (W
 	return cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changedResources, removedResources)
 }
 
-// computeWildcardChangeFromModified is computeResourceChange for a wildcard subscription that is
-// known to hold exactly the cache's versions as of before an update which modified the given
-// (unique) resources. Only those can differ, so only those are compared, which makes the cost
-// depend on the size of the update rather than on the size of the cache.
+// computeWildcardChangeFromModified is computeResourceChange for a synced wildcard subscription:
+// only the given (unique) modified resources can differ, so only those are compared.
 func (cache *LinearCache) computeWildcardChangeFromModified(sub Subscription, useResourceVersion bool, modified []string) (updated, removed []string, err error) {
 	knownVersions := sub.ReturnedResources()
 	for _, name := range modified {
@@ -305,8 +301,7 @@ func (cache *LinearCache) computeWildcardChangeFromModified(sub Subscription, us
 	return updated, removed, nil
 }
 
-// uniqueNames returns names without duplicates. A name can be listed twice by UpdateResources when
-// it is both updated and deleted.
+// uniqueNames returns names without duplicates.
 func uniqueNames(names []string) []string {
 	if len(names) < 2 {
 		return names
@@ -322,8 +317,7 @@ func uniqueNames(names []string) []string {
 	return out
 }
 
-// computeSyncedWildcardResponse is computeResponse for a synced wildcard watch, given the unique names
-// modified by an update.
+// computeSyncedWildcardResponse is computeResponse for a synced wildcard watch.
 func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modified []string) (WatchResponse, error) {
 	changed, removed, err := cache.computeWildcardChangeFromModified(ww.watch.getSubscription(), ww.watch.useResourceVersion(), modified)
 	if err != nil {
@@ -331,8 +325,8 @@ func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modif
 	}
 	response, err := cache.computeResponseFromChanges(ww.watch, false, changed, removed)
 	if err == nil && response == nil && len(removed) > 0 {
-		// sotw cannot notify a deletion for types which are not full-state, so the subscription
-		// keeps the removed names and no longer mirrors the cache: stop using the shortcut.
+		// sotw cannot notify deletions for non full-state types, so the subscription keeps the
+		// removed names and no longer mirrors the cache.
 		ww.synced = false
 	}
 	return response, err
@@ -671,8 +665,8 @@ func (cache *LinearCache) nextWatchID() uint64 {
 	return cache.currentWatchID
 }
 
-// trackWatch registers a watch that has nothing to be sent. synced tells that its subscription holds
-// exactly the cache's versions, which is what allows later updates to be evaluated incrementally.
+// trackWatch registers a watch with nothing to send. synced tells whether a wildcard watch holds
+// exactly the cache's versions.
 //
 // Must be called under lock.
 func (cache *LinearCache) trackWatch(watch watch, synced bool) func() {

@@ -18,8 +18,8 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
 )
 
-// wcStream drives one stream against a cache the way the servers do: on every response it hands the
-// returned versions back to the subscription and re-arms a watch with a non-initial request.
+// wcStream drives one stream like the servers do: on each response it applies the returned
+// versions to the subscription and re-arms the watch.
 type wcStream struct {
 	delta bool
 	sub   stream.Subscription
@@ -54,7 +54,7 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 	return s
 }
 
-// pump delivers all the responses currently available and returns a comparable description of each.
+// pump delivers the available responses and returns a comparable description of each.
 func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 	var out []string
 	for {
@@ -108,8 +108,7 @@ func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 	}
 }
 
-// clearSynced makes the cache treat every wildcard watch as not in sync, so the next update compares
-// the whole cache for it. This is the behavior the incremental path has to match.
+// clearSynced makes the next update compare the whole cache for every wildcard watch.
 func clearSynced(c *LinearCache) {
 	for _, ww := range c.wildcardWatches {
 		ww.synced = false
@@ -144,9 +143,8 @@ func wcKinds() map[string]wcKind {
 	}
 }
 
-// TestLinearWildcardIncrementalMatchesFullScan applies the same random operations to a cache using the
-// incremental wildcard path and to one comparing the whole cache for every watch, with the same
-// streams on both, and requires identical responses.
+// TestLinearWildcardIncrementalMatchesFullScan applies the same random operations to an incremental
+// cache and a full-scan one, and requires identical responses.
 func TestLinearWildcardIncrementalMatchesFullScan(t *testing.T) {
 	for name, kind := range wcKinds() {
 		t.Run(name, func(t *testing.T) {
@@ -179,7 +177,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 		var initial map[string]string
 		var version string
 		if stale {
-			// a reconnecting client with partly outdated state, unknown resources, and an old version
+			// a reconnecting client with outdated state
 			initial = map[string]string{"ghost": "x"}
 			for _, n := range pick(30) {
 				initial[n] = "old"
@@ -232,7 +230,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 			for _, n := range pick(1 + rnd.Intn(5)) {
 				upd[n] = kind.mk(n, rnd.Intn(3))
 			}
-			// deleting a name that is also updated lists it twice in the modified names
+			// a name both updated and deleted is listed twice
 			del := append(pick(rnd.Intn(3)), pick(1)[0])
 			for _, c := range []*LinearCache{fast, ref} {
 				require.NoError(t, c.UpdateResources(upd, del))
@@ -270,7 +268,7 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 		compare(fmt.Sprintf("step %d", step))
 	}
 
-	// the shortcut is only valid while a synced watch really holds the cache's versions
+	// synced watches must hold the cache's versions
 	for id, ww := range fast.wildcardWatches {
 		if !ww.synced {
 			continue
@@ -295,21 +293,21 @@ func TestLinearWildcardIncrementalUnchangedAndStale(t *testing.T) {
 	}
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0), "b": mk("b", 0)}, nil))
 
-	// a delta wildcard stream is answered first, then registered as synced
+	// answered first, then synced
 	s := newWCStream(c, true, nil, nil, "")
 	got, err := s.pump(c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 	assert.Equal(t, 1, countSynced(c))
 
-	// rewriting identical content does not answer a delta stream, and it stays synced
+	// identical content is not sent and the watch stays synced
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0)}, nil))
 	got, err = s.pump(c)
 	require.NoError(t, err)
 	assert.Empty(t, got)
 	assert.Equal(t, 1, countSynced(c))
 
-	// only the changed resource is returned, and removal is reported
+	// only the change and the removal are sent
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"b": mk("b", 1)}, []string{"a"}))
 	got, err = s.pump(c)
 	require.NoError(t, err)
@@ -317,7 +315,7 @@ func TestLinearWildcardIncrementalUnchangedAndStale(t *testing.T) {
 	assert.Contains(t, got[0], "b@")
 	assert.Contains(t, got[0], "[a]")
 
-	// a stream reconnecting with stale versions is not synced until it has been answered
+	// a stale reconnect is not synced until answered
 	stale := newWCStream(c, true, nil, map[string]string{"b": "old", "gone": "x"}, "")
 	assert.Equal(t, 1, countSynced(c), "a stale stream must not be tracked as synced")
 	got, err = stale.pump(c)
@@ -338,8 +336,8 @@ func TestLinearWildcardIncrementalCancelUntracks(t *testing.T) {
 	assert.Zero(t, c.NumWildcardWatches())
 }
 
-// BenchmarkLinearWildcardUpdate changes one resource in a large cache that has several wildcard delta
-// watches open. write-ns/op is the UpdateResources call alone, ns/op includes the watches being re-armed.
+// BenchmarkLinearWildcardUpdate changes one resource in a large cache with several wildcard delta
+// watches. write-ns/op is the UpdateResources call alone.
 func BenchmarkLinearWildcardUpdate(b *testing.B) {
 	const resources, watches = 100000, 8
 	for _, tc := range []struct {
