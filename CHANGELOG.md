@@ -5,6 +5,7 @@
 ### Changed
 
 - OnStreamClosed, OnStreamRequest, OnDeltaStreamClosed, OnStreamDeltaRequest, and OnStreamDeltaResponse now take a `context` (#1587)
+- sotw streams that watch a single type URL no longer use `reflect.Select`, reducing per-response allocations
 
 ## Release v0.11.0
 
