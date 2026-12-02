@@ -1661,6 +1661,50 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.1", a1Updated))
 		verifyDeltaResponse(t, w, []resourceInfo{{"col/zone1/10.0.0.1", hashA1Updated}}, nil)
 	})
+	t.Run("resubscribing to a prefix resends matching resources", func(t *testing.T) {
+		c := NewLinearCache(testType, WithLogger(log.NewTestLogger(t)))
+		a1 := &endpoint.ClusterLoadAssignment{ClusterName: "col/zone1/10.0.0.1"}
+		hashA1 := hashResource(t, a1)
+		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.1", a1))
+		a2 := &endpoint.ClusterLoadAssignment{ClusterName: "col/zone1/10.0.0.2"}
+		hashA2 := hashResource(t, a2)
+		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.2", a2))
+		b := &endpoint.ClusterLoadAssignment{ClusterName: "other"}
+		hashB := hashResource(t, b)
+		require.NoError(t, c.UpdateResource("other", b))
+
+		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*", "other"}}
+		sub := subFromDeltaRequest(req)
+		w := make(chan DeltaResponse, 1)
+		_, err := c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		resp := verifyDeltaResponse(t, w, []resourceInfo{
+			{"col/zone1/10.0.0.1", hashA1},
+			{"col/zone1/10.0.0.2", hashA2},
+			{"other", hashB},
+		}, nil)
+		sub.SetReturnedResources(resp.GetNextVersionMap())
+
+		// ACK without subscription changes: nothing to return
+		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
+		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+		w = make(chan DeltaResponse, 1)
+		cancel, err := c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		mustBlockDelta(t, w)
+		cancel()
+
+		// Subscribing to the prefix again resends the matching resources, not "other"
+		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"col/zone1/*"}}
+		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+		w = make(chan DeltaResponse, 1)
+		_, err = c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		verifyDeltaResponse(t, w, []resourceInfo{
+			{"col/zone1/10.0.0.1", hashA1},
+			{"col/zone1/10.0.0.2", hashA2},
+		}, nil)
+	})
 }
 
 func TestIsSubscribedTo(t *testing.T) {

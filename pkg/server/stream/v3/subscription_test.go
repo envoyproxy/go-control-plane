@@ -199,6 +199,15 @@ func TestDeltaSubscriptionsResubscribe(t *testing.T) {
 		assert.Equal(t, map[string]string{"A": "", "B": ""}, sub.ReturnedResources())
 	})
 
+	t.Run("subscribing to a prefix again resets versions of matching resources", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"col/*", "other"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"col/a": "v1", "col/b": "v1", "other": "v1"})
+
+		sub.UpdateResourceSubscriptions([]string{"col/*"}, nil)
+		assert.Equal(t, map[string]struct{}{"col/": {}}, sub.SubscribedPrefixes())
+		assert.Equal(t, map[string]string{"col/a": "", "col/b": "", "other": "v1"}, sub.ReturnedResources())
+	})
+
 	t.Run("acks without subscription changes keep versions", func(t *testing.T) {
 		sub := NewDeltaSubscription([]string{"A"}, nil, nil, true)
 		sub.SetReturnedResources(map[string]string{"A": "v1"})

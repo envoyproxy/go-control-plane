@@ -119,7 +119,7 @@ func NewDeltaSubscription(subscribed, unsubscribed []string, initialResourceVers
 	sub := newSubscription(len(subscribed) == 0, allowLegacyWildcard, initialResourceVersions)
 	// Subscriptions in the first request of a stream do not force a resend. returnedResources is
 	// seeded from the initial_resource_versions, so it reflects what the client holds right now.
-	// Subscribed resources missing from initial_resource_versions or with an outdated version will
+	// Subscribed resources missing from initial_resource_versions or with an outdated version are
 	// still sent to the client in the response.
 	sub.updateResourceSubscriptions(subscribed, unsubscribed, false)
 	return sub
@@ -156,6 +156,8 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 		if resource == explicitWildcard {
 			s.wildcard = true
 			if resendSubscribed {
+				// Wildcard "*" in resource_names_subscribe covers every resource, so all returned resources
+				// must be returned again.
 				for name := range s.returnedResources {
 					s.returnedResources[name] = ""
 				}
@@ -163,7 +165,17 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			continue
 		}
 		if strings.HasSuffix(resource, globSuffix) {
-			s.subscribedPrefixes[strings.TrimSuffix(resource, "*")] = struct{}{}
+			prefix := strings.TrimSuffix(resource, "*")
+			s.subscribedPrefixes[prefix] = struct{}{}
+			if resendSubscribed {
+				// A prefix in resource_names_subscribe covers every resource matching it, so those
+				// returned resources must be returned again.
+				for name := range s.returnedResources {
+					if strings.HasPrefix(name, prefix) {
+						s.returnedResources[name] = ""
+					}
+				}
+			}
 			continue
 		}
 		s.subscribedResourceNames[resource] = struct{}{}
