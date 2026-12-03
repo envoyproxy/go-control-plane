@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
+
 ### Changed
 
 - OnStreamClosed, OnStreamRequest, OnDeltaStreamClosed, OnStreamDeltaRequest, and OnStreamDeltaResponse now take a `context` (#1587)
