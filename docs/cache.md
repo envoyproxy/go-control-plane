@@ -93,3 +93,14 @@ Do not change a resource after you add it to a snapshot. Do not write to the `It
 To change more than one type, call `WithChanges` one time for each type, on the result of the previous call. Set each snapshot of this chain on the node. If you set only the last snapshot, the cache hashes all resources.
 
 For resources with a TTL, use `WithChangesWithTTLs`.
+
+## Delta xDS with many clients
+
+For each delta client that is up to date, the cost of an update depends on the number of changed resources, not on the total number of resources. To keep the cost low:
+
+- Make each new snapshot with `WithChanges`.
+- Set the same `*Snapshot` on all nodes that have the same configuration. The cache then finds the changed resources one time for all of these nodes. Do not set a copy of the snapshot, such as `*snap`.
+
+Do not change a `Snapshot` after you pass it to `SetSnapshot`. To change the configuration, make a new snapshot.
+
+The delta server of this module keeps clients up to date. If you write your own delta server, see [Custom delta servers](server.md#custom-delta-servers).

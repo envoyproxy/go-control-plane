@@ -563,7 +563,8 @@ func TestSetSnapshotDerivedDeltaResponses(t *testing.T) {
 			client := newDeltaTestClient(fixtureNode, resource.ClusterType, nil, nil)
 			client.watch(t, f.cache)
 			require.NotNil(t, client.drain(t))
-			known := client.sub.ReturnedResources()
+			// The server changes the map of the subscription in place, so keep a copy.
+			known := maps.Clone(client.sub.ReturnedResources())
 			client.watch(t, f.cache)
 
 			child := f.derive(t)

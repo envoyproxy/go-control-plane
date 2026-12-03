@@ -1,6 +1,7 @@
 package stream
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -267,4 +268,145 @@ func TestDeltaSubscriptionsWithDeactivatedLegacyWildcardForTypes(t *testing.T) {
 		subRoute.UpdateResourceSubscriptions(nil, nil)
 		assert.True(t, subRoute.IsWildcard())
 	})
+}
+
+func TestApplyReturnedResourcesCopiesMapItDoesNotOwn(t *testing.T) {
+	m := map[string]string{"a": "1"}
+	sub := NewDeltaSubscription([]string{"a"}, nil, m, false)
+
+	sub.ApplyReturnedResources(map[string]string{"b": "2"}, []string{"a"}, "s1")
+	assert.Equal(t, map[string]string{"a": "1"}, m)
+	assert.Equal(t, map[string]string{"b": "2"}, sub.ReturnedResources())
+	assert.Equal(t, "s1", sub.ReturnedSnapshot())
+	first := reflect.ValueOf(sub.ReturnedResources()).Pointer()
+	assert.NotEqual(t, reflect.ValueOf(m).Pointer(), first)
+
+	sub.ApplyReturnedResources(map[string]string{"c": "3"}, nil, "s2")
+	assert.Equal(t, map[string]string{"b": "2", "c": "3"}, sub.ReturnedResources())
+	assert.Equal(t, "s2", sub.ReturnedSnapshot())
+	assert.Equal(t, first, reflect.ValueOf(sub.ReturnedResources()).Pointer())
+}
+
+func TestApplyReturnedResourcesOwnsMapItAllocates(t *testing.T) {
+	t.Run("delta", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"a"}, nil, nil, false)
+		before := reflect.ValueOf(sub.ReturnedResources()).Pointer()
+		sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+		assert.Equal(t, before, reflect.ValueOf(sub.ReturnedResources()).Pointer())
+	})
+	t.Run("sotw", func(t *testing.T) {
+		sub := NewSotwSubscription([]string{"a"}, false)
+		before := reflect.ValueOf(sub.ReturnedResources()).Pointer()
+		sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+		assert.Equal(t, before, reflect.ValueOf(sub.ReturnedResources()).Pointer())
+	})
+}
+
+func TestApplyReturnedResourcesNilArgs(t *testing.T) {
+	sub := NewDeltaSubscription([]string{"a"}, nil, nil, false)
+	sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+
+	sub.ApplyReturnedResources(nil, nil, "s1")
+	assert.Equal(t, map[string]string{"a": "1"}, sub.ReturnedResources())
+	assert.Equal(t, "s1", sub.ReturnedSnapshot())
+
+	sub.ApplyReturnedResources(nil, nil, nil)
+	assert.Equal(t, map[string]string{"a": "1"}, sub.ReturnedResources())
+	assert.Nil(t, sub.ReturnedSnapshot())
+}
+
+func TestSetReturnedResourcesClearsReturnedSnapshot(t *testing.T) {
+	sub := NewDeltaSubscription([]string{"a"}, nil, nil, false)
+	sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+
+	m := map[string]string{"a": "1", "b": "2"}
+	sub.SetReturnedResources(m)
+	assert.Nil(t, sub.ReturnedSnapshot())
+
+	sub.ApplyReturnedResources(map[string]string{"c": "3"}, []string{"a"}, "s2")
+	assert.Equal(t, map[string]string{"a": "1", "b": "2"}, m)
+	assert.Equal(t, map[string]string{"b": "2", "c": "3"}, sub.ReturnedResources())
+	assert.Equal(t, "s2", sub.ReturnedSnapshot())
+}
+
+func TestUpdateResourceSubscriptionsClearsReturnedSnapshot(t *testing.T) {
+	tests := []struct {
+		name         string
+		legacy       bool
+		subscribed   []string
+		unsubscribed []string
+		wantCleared  bool
+	}{
+		{name: "subscribe one name", subscribed: []string{"b"}, wantCleared: true},
+		{name: "unsubscribe one name", unsubscribed: []string{"a"}, wantCleared: true},
+		{name: "unsubscribe a name not subscribed", unsubscribed: []string{"z"}, wantCleared: true},
+		{name: "legacy wildcard with unsubscribe only", legacy: true, unsubscribed: []string{"a"}, wantCleared: true},
+		{name: "no names", wantCleared: false},
+		{name: "legacy wildcard with no names", legacy: true, wantCleared: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var sub Subscription
+			if tc.legacy {
+				sub = NewDeltaSubscription(nil, nil, nil, true)
+			} else {
+				sub = NewDeltaSubscription([]string{"a"}, nil, nil, false)
+			}
+			sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+
+			sub.UpdateResourceSubscriptions(tc.subscribed, tc.unsubscribed)
+			if tc.wantCleared {
+				assert.Nil(t, sub.ReturnedSnapshot())
+			} else {
+				assert.Equal(t, "s1", sub.ReturnedSnapshot())
+			}
+		})
+	}
+}
+
+func TestUpdateResourceSubscriptionsDoesNotChangeMapItDoesNotOwn(t *testing.T) {
+	t.Run("delete", func(t *testing.T) {
+		m := map[string]string{"a": "1", "b": "2"}
+		sub := NewDeltaSubscription([]string{"a", "b"}, nil, m, false)
+		sub.UpdateResourceSubscriptions(nil, []string{"a"})
+		assert.Equal(t, map[string]string{"a": "1", "b": "2"}, m)
+		assert.Equal(t, map[string]string{"b": "2"}, sub.ReturnedResources())
+	})
+	t.Run("unsubscribe of an unknown name does not copy", func(t *testing.T) {
+		m := map[string]string{"a": "1"}
+		sub := NewDeltaSubscription([]string{"a"}, nil, m, false)
+		sub.UpdateResourceSubscriptions(nil, []string{"unknown"})
+		assert.False(t, sub.ownsReturnedResources)
+		assert.Equal(t, map[string]string{"a": "1"}, sub.ReturnedResources())
+	})
+	t.Run("wildcard unsubscribe writes empty version", func(t *testing.T) {
+		m := map[string]string{"a": "1"}
+		sub := NewDeltaSubscription([]string{"*", "a"}, nil, m, false)
+		sub.UpdateResourceSubscriptions(nil, []string{"a"})
+		assert.Equal(t, map[string]string{"a": "1"}, m)
+		assert.Equal(t, map[string]string{"a": ""}, sub.ReturnedResources())
+	})
+}
+
+func TestSetResourceSubscriptionClearsReturnedSnapshot(t *testing.T) {
+	sub := NewSotwSubscription([]string{"a"}, false)
+	sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+	sub.SetResourceSubscription([]string{"a", "b"})
+	assert.Nil(t, sub.ReturnedSnapshot())
+}
+
+func TestSetResourceSubscriptionDoesNotChangeMapItDoesNotOwn(t *testing.T) {
+	m := map[string]string{"a": "1", "b": "2"}
+	sub := NewSotwSubscription([]string{"a", "b"}, false)
+	sub.SetReturnedResources(m)
+	sub.SetResourceSubscription([]string{"a"})
+	assert.Equal(t, map[string]string{"a": "1", "b": "2"}, m)
+	assert.Equal(t, map[string]string{"a": "1"}, sub.ReturnedResources())
+}
+
+func TestSetResourceSubscriptionLegacyWildcardClearsReturnedSnapshot(t *testing.T) {
+	sub := NewSotwSubscription(nil, true)
+	sub.ApplyReturnedResources(map[string]string{"a": "1"}, nil, "s1")
+	sub.SetResourceSubscription(nil)
+	assert.Nil(t, sub.ReturnedSnapshot())
 }

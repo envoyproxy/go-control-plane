@@ -33,6 +33,10 @@ import (
 // A Snapshot builds its VersionMap lazily. Only the lock of the cache that holds the
 // snapshot protects this work. Thus, do not set a Snapshot on more than one cache
 // instance. You can set it on many nodes of the same cache.
+//
+// Do not change a Snapshot after you pass it to SetSnapshot, or after its VersionMap
+// is built. This includes the Resources, the Items maps and the VersionMap. The cache
+// keeps state for a set snapshot, and a change makes that state wrong.
 type Snapshot struct {
 	Resources [types.UnknownType]Resources
 
@@ -55,6 +59,207 @@ type Snapshot struct {
 	// changes is set on a snapshot that WithChanges returns. It describes how the
 	// snapshot differs from its parent.
 	changes *snapshotChanges
+
+	// origin records how the cache built VersionMap. Every write of VersionMap in this
+	// package also writes origin, next to it. A struct copy holds the origin of
+	// the original, so the copy does not own the VersionMap.
+	origin versionMapOrigin
+
+	// delta holds the delta state of this snapshot. Only the snapshot that owns the state
+	// changes it. When the cache finds a struct copy, deltaRef gives the copy new state
+	// first.
+	delta *snapshotDeltaState
+}
+
+// snapshotRef is the returned snapshot value of a snapshot. It is comparable. It is the
+// only type that the cache accepts from DeltaSubscription.ReturnedSnapshot. The weak
+// pointer does not keep the snapshot in memory.
+type snapshotRef struct{ p weak.Pointer[Snapshot] }
+
+// versionMapOrigin records the snapshots that a VersionMap was built for and from.
+type versionMapOrigin struct {
+	// builtFor is the snapshot that the VersionMap was built for.
+	builtFor weak.Pointer[Snapshot]
+	// builtFrom is the parent that the VersionMap was built from. It is zero if the
+	// cache built the VersionMap from all resources.
+	builtFrom weak.Pointer[Snapshot]
+}
+
+// snapshotDeltaState is the delta watch state of one snapshot.
+type snapshotDeltaState struct {
+	// owner is the snapshot that this state belongs to.
+	owner weak.Pointer[Snapshot]
+	// ref is a snapshotRef for owner, boxed one time so responses do not allocate.
+	ref any
+	// diffs holds one entry for each earlier snapshot that a node moved from to owner.
+	// It has at most maxSnapshotDiffs entries, the newest last.
+	diffs []snapshotDiff
+}
+
+// maxSnapshotDiffs is the number of earlier snapshots that a snapshot keeps diffs for.
+// The bound keeps the memory of a snapshot small when many nodes move to it from
+// different snapshots.
+const maxSnapshotDiffs = 16
+
+// snapshotDiff holds the diffs from one earlier snapshot to the snapshot that holds it.
+type snapshotDiff struct {
+	// prev is the deltaRef value of the earlier snapshot.
+	prev any
+	// names maps a type URL to the names of that type that were updated, added or removed,
+	// each name one time. The slice is never nil if the cache proved the diff. A nil slice
+	// means that the cache could not prove the diff.
+	names map[string][]string
+}
+
+// deltaRef returns the returned snapshot value of s. If s has no state, or the state
+// belongs to another snapshot because s is a struct copy, deltaRef assigns a new state
+// to s. It does not change a state that another snapshot can share.
+//
+// Call deltaRef only while the cache holds its lock exclusively, as SetSnapshot and
+// CreateDeltaWatch do.
+func (s *Snapshot) deltaRef() any {
+	if r := s.existingRef(); r != nil {
+		return r
+	}
+	self := weak.Make(s)
+	s.delta = &snapshotDeltaState{owner: self, ref: any(snapshotRef{p: self})}
+	return s.delta.ref
+}
+
+// existingRef returns the deltaRef value that s owns, or nil if s has none. Unlike
+// deltaRef, it does not write to s.
+func (s *Snapshot) existingRef() any {
+	if s.delta == nil || s.delta.owner != weak.Make(s) {
+		return nil
+	}
+	return s.delta.ref
+}
+
+// ownsVersionMap reports whether the cache built the VersionMap of s for s. A struct
+// copy of a snapshot does not own the VersionMap that it shares with the original.
+func (s *Snapshot) ownsVersionMap() bool {
+	return s.VersionMap != nil && s.origin.builtFor == weak.Make(s)
+}
+
+// storedDiff returns the diffs from the snapshot that prevRef identifies, or nil.
+func (st *snapshotDeltaState) storedDiff(prevRef any) *snapshotDiff {
+	for i := range st.diffs {
+		if st.diffs[i].prev == prevRef {
+			return &st.diffs[i]
+		}
+	}
+	return nil
+}
+
+// storeDiff records the names of typeURL for the move from the snapshot that prevRef
+// identifies. If names is nil, the entry records that the cache cannot prove the diff.
+// When the state has maxSnapshotDiffs earlier snapshots, it removes the oldest one first.
+func (st *snapshotDeltaState) storeDiff(prevRef any, typeURL string, names []string) {
+	d := st.storedDiff(prevRef)
+	if d == nil {
+		if len(st.diffs) >= maxSnapshotDiffs {
+			st.diffs = slices.Delete(st.diffs, 0, 1)
+		}
+		st.diffs = append(st.diffs, snapshotDiff{prev: prevRef, names: make(map[string][]string, 1)})
+		d = &st.diffs[len(st.diffs)-1]
+	}
+	d.names[typeURL] = names
+}
+
+// namesOf returns the names of typeURL that the changes update or delete. It returns an
+// empty slice that is not nil for a type that the changes do not touch.
+func (c *snapshotChanges) namesOf(typeURL string) []string {
+	if typeURL != c.typeURL {
+		return []string{}
+	}
+	names := make([]string, 0, len(c.versions)+len(c.deleted))
+	for name := range c.versions {
+		names = append(names, name)
+	}
+	// The same name can be in deleted more than one time.
+	seen := make(map[string]struct{}, len(c.deleted))
+	for _, name := range c.deleted {
+		if _, dup := seen[name]; dup {
+			continue
+		}
+		seen[name] = struct{}{}
+		if _, updated := c.versions[name]; !updated {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// changedNames returns the names of typeURL that differ between prev and s, and true. It
+// returns false if the cache cannot prove a diff:
+//   - prev is nil or is s.
+//   - prev or s does not own its VersionMap.
+//   - s is a struct copy that still shares the delta state of the original.
+//
+// ref must be the value that s.deltaRef returned, and prevRef must be the value that
+// prev.deltaRef returned. The caller must hold the lock of the cache exclusively.
+//
+// The function stores its result in s, so all nodes that move from prev to s share one
+// diff, and a result of false is not computed again. If WithChanges made s from prev and
+// the VersionMap of s was built from prev, the diff comes from the changes and costs O(m).
+// Otherwise the function compares the two VersionMaps, which costs O(n).
+//
+// A struct copy of a snapshot shares the VersionMap and the changes of the original. The
+// copy does not own that VersionMap, so a move to or from the copy has no diff. If the
+// caller sets the VersionMap of the copy to nil, the cache builds a new VersionMap for the
+// copy, and the copy can have a diff.
+func (s *Snapshot) changedNames(ref any, prev *Snapshot, prevRef any, typeURL string) ([]string, bool) {
+	if prev == nil || prevRef == nil || prev == s {
+		return nil, false
+	}
+	// The state of a struct copy belongs to the original. ref is the value that
+	// s.deltaRef returned, so s.delta.ref equals ref only when s owns the state.
+	if ref == nil || s.delta == nil || s.delta.ref != ref {
+		return nil, false
+	}
+	if d := s.delta.storedDiff(prevRef); d != nil {
+		if names, ok := d.names[typeURL]; ok {
+			return names, names != nil
+		}
+	}
+
+	var names []string
+	switch {
+	case !prev.ownsVersionMap() || !s.ownsVersionMap():
+		// No diff. The nil names record this.
+	case s.changes != nil && s.origin.builtFrom == weak.Make(prev):
+		// The build of the VersionMap from prev checked that prev is the parent in the
+		// changes, and that the resources of s did not change after WithChanges.
+		names = s.changes.namesOf(typeURL)
+	default:
+		names = diffVersions(prev.VersionMap[typeURL], s.VersionMap[typeURL])
+	}
+	s.delta.storeDiff(prevRef, typeURL, names)
+	return names, names != nil
+}
+
+// diffVersions returns the names that have different versions in a and b, or that are in
+// only one of them. The result is not nil.
+func diffVersions(a, b map[string]string) []string {
+	names := []string{}
+	for name, v := range a {
+		if bv, ok := b[name]; !ok || bv != v {
+			names = append(names, name)
+		}
+	}
+	for name := range b {
+		if _, ok := a[name]; !ok {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// asSnapshotRef returns v as a snapshotRef. It returns false if v is nil or has another
+// type.
+func asSnapshotRef(v any) (snapshotRef, bool) {
+	ref, ok := v.(snapshotRef)
+	return ref, ok
 }
 
 // snapshotChanges describes how a snapshot that WithChanges returns differs from its
@@ -370,6 +575,7 @@ func (s *Snapshot) ConstructVersionMap() error {
 	}
 
 	s.VersionMap = versionMap
+	s.origin = versionMapOrigin{builtFor: weak.Make(s)}
 	s.marshaled = marshaled
 	s.inheritedVersions = nil
 
@@ -460,6 +666,7 @@ func (s *Snapshot) buildVersionMapFromParent(prev *Snapshot) {
 	versionMap := maps.Clone(prev.VersionMap)
 	versionMap[typeURL] = versions
 	s.VersionMap = versionMap
+	s.origin = versionMapOrigin{builtFor: weak.Make(s), builtFrom: weak.Make(prev)}
 
 	if !s.keepMarshaled {
 		return
