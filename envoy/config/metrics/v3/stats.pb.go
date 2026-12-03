@@ -354,9 +354,9 @@ func (*StatsMatcher_ExclusionList) isStatsMatcher_StatsMatcher() {}
 func (*StatsMatcher_InclusionList) isStatsMatcher_StatsMatcher() {}
 
 // Designates a tag name and value pair. The value may be either a fixed value
-// or a regex providing the value via capture groups. The specified tag will be
-// unconditionally set if a fixed value, otherwise it will only be set if one
-// or more capture groups in the regex match.
+// or a regex providing the value via capture groups. A fixed value is added to
+// every exported metric, unless the metric has its own tag with the same name.
+// A regex tag will only be set if one or more capture groups in the regex match.
 type TagSpecifier struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Attaches an identifier to the tag values to identify the tag being in the
@@ -510,7 +510,9 @@ type TagSpecifier_Regex struct {
 }
 
 type TagSpecifier_FixedValue struct {
-	// Specifies a fixed tag value for the ``tag_name``.
+	// Specifies a fixed tag value for the ``tag_name``. Fixed tags are not stored in the individual
+	// stats; the stats sinks and the admin ``/stats/prometheus`` endpoint add them to every metric
+	// they export, unless the metric has its own tag with the same name.
 	FixedValue string `protobuf:"bytes,3,opt,name=fixed_value,json=fixedValue,proto3,oneof"`
 }
 
