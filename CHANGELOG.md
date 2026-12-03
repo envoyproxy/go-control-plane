@@ -1,59 +1,178 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
-### Changed
+### Fixed
 
-- OnStreamClosed, OnStreamRequest, OnDeltaStreamClosed, OnStreamDeltaRequest, and OnStreamDeltaResponse now take a `context` (#1587)
+- Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
+- The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 
-## Release v0.11.0
+## [0.15.0] - 2026-12-02
 
 ### Added
 
-- Added Node object to stream closed callbacks (#572)
-- Added support for the RateLimit xDS Service (#598)
-- Added support for thrift route config type on server resources (#600)
-- Programmatic ADS client that supports communication with an xDS management server (#604)
-- Added cache support for custom resource names with delta xDS (#609)
-- Added support for the FilterChain resource type for Filter Chain Discovery Service (FCDS)
-- Added the `WithReuseUnchangedResources` snapshot cache option: a resource that is the same object under the same name as in the node's previous snapshot keeps its delta version without being encoded and hashed again, and delta responses reuse the bytes encoded for hashing
+- `WithReuseUnchangedResources` snapshot cache option. A resource that is the same object, under the same name, as in the node's previous snapshot keeps its delta version. The cache does not marshal and hash it again, and delta responses use the bytes marshaled for hashing
+- FilterChain resource type for the Filter Chain Discovery Service (FCDS)
+- Locality Endpoint Discovery Service (LEDS) resource type
+- Prefix and glob watches in `LinearCache`, for LEDS
+
+### Changed
+
+- `OnStreamClosed`, `OnStreamRequest`, `OnDeltaStreamClosed`, `OnStreamDeltaRequest` and `OnStreamDeltaResponse` take a `context`
+- For types other than `Listener` and `Cluster`, state-of-the-world (sotw) responses from the snapshot cache contain only the changed resources, as the xDS protocol specifies
+- `LinearCache.SetResources` returns an `error`
+- The module requires Go 1.26
+
+### Fixed
+
+- The sotw ADS server drops responses for a type after the client unsubscribes from it
+
+## [0.14.0] - 2025-11-04
+
+### Added
+
+- Server options to turn off legacy wildcard subscriptions
+- `MuxCache.Fetch`
+
+### Changed
+
+- Caches receive a `Subscription` for each type, instead of the stream state
+- `LinearCache` marshals and hashes each resource at most one time
+- `LinearCache` shares more logic between delta and sotw watches
+- The module requires Go 1.23
+
+### Fixed
+
+- The snapshot cache no longer loops on a request for a resource that is not in the cache, when the request is not wildcard
+- `LinearCache` sotw watches include new resources after subscription changes
+- `LinearCache` sotw watches return the full state when the type requires it
+- `LinearCache` removes sotw watches that subscribe to several resources
+
+## [0.13.4] - 2025-01-06
+
+### Fixed
+
+- The `envoy` module imports the previous root package, to prevent dependency upgrade issues
+
+## [0.13.3] - 2025-01-02
+
+### Changed
+
+- The `go.mod` files do not specify a Go minor version
+
+## [0.13.2] - 2024-12-23
+
+### Changed
+
+- The repository releases several Go modules. This module versions the core components, such as the cache and the server. The Envoy APIs move to the `envoy` and `contrib` modules
+- The module requires Go 1.22.8
+
+### Fixed
+
+- The sotw server no longer panics when a cache does not know the resource type
+
+## [0.13.1] - 2024-10-15
+
+### Changed
+
+- Updated the Envoy APIs
+
+## [0.13.0] - 2024-08-09
+
+### Added
+
+- `detailed_metric` field in the rate limit descriptor
+
+### Changed
+
+- The module requires Go 1.21
+
+### Fixed
+
+- The consistency check includes the `DefaultFilterChain` of a listener
+- `LinearCache` responds immediately to the first wildcard delta request
+- Goroutine leak in `DeltaStreamHandler`
+
+## [0.12.0] - 2024-01-02
+
+### Added
+
+- Ordered ADS mode for sotw
+- Ordered responses for ADS delta watches
+
+### Changed
+
+- The module uses the v2 protobuf module internally
+- Renamed `OnStreamDelatResponse` to `OnStreamDeltaResponse`
+- `GetResourceName` has no special cases
+- The cache warning log includes the request `TypeUrl` and `ResourceNames`
+
+### Fixed
+
+- Order of resources in ordered ADS responses
+
+## [0.11.1] - 2023-05-28
+
+### Changed
+
+- Snapshots preallocate maps and slices for their resources
+- Reverted the SDS update fix from 0.11.0, because an earlier change makes it unnecessary
+- Updated `golang.org/x/net` to 0.7.0
+
+### Fixed
+
+- Loop variable scope issue
+
+## [0.11.0] - 2023-01-30
+
+### Added
+
+- Added Node object to stream closed callbacks
+- Added support for the RateLimit xDS Service
+- Added support for thrift route config type on server resources
+- Programmatic ADS client that supports communication with an xDS management server
+- Added cache support for custom resource names with delta xDS
 
 ### Changed
 
 - Envoy Protos Commit SHA: `a8a39af371cceaca4c08ce8637d5980fe14de151`
-- Updated prometheus/client_model library to v0.3.0 (#602)
-- Bump sigs.k8s.io/aws-iam-authenticator from 0.5.9 to 0.6.1 in /examples/dyplomat (#617)
-- Bump google.golang.org/grpc from 1.51.0 to 1.52.0 (#622)
+- Updated prometheus/client_model library to v0.3.0
+- Bump sigs.k8s.io/aws-iam-authenticator from 0.5.9 to 0.6.1 in /examples/dyplomat
+- Bump google.golang.org/grpc from 1.51.0 to 1.52.0
 
 ### Fixed
 
-- Delta xDS properly closes watches when a stream is closed to release memory (#570)
-- Fixed panic when sending certain resource heartbeats (#579)
-- Fixed debug logs printing sensitive resource information (#601)
-- Fixed watch state incorrectly tracking state updates over SDS (#615)
+- Delta xDS properly closes watches when a stream is closed to release memory
+- Fixed panic when sending certain resource heartbeats
+- Fixed debug logs printing sensitive resource information
+- Fixed watch state incorrectly tracking state updates over SDS
 
-## Release v0.10.3
-
-### Changed
-
-- Documentation rewrite in the `/docs` folder (#520)
-- Updated go module version to 1.16 (#536)
-- Exposed `ApiTypePrefix` (#553)
-- Envoy Protos Commit SHA: `97dfffde06115e58261dbab3707ad70d5c86ba1f`
+## [0.10.3] - 2022-06-28
 
 ### Added
 
-- Initial support of the Virtual Host Discovery Service VHDS (#529)
-- Added linear cache method `UpdateResources` (#546)
+- Initial support of the Virtual Host Discovery Service VHDS
+- Added linear cache method `UpdateResources`
+
+### Changed
+
+- Documentation rewrite in the `/docs` folder
+- Updated go module version to 1.16
+- Exposed `ApiTypePrefix`
+- Envoy Protos Commit SHA: `97dfffde06115e58261dbab3707ad70d5c86ba1f`
 
 ### Fixed
 
-- Scoped routes consistency check (#515)
-- Scoped routes references (#518)
-- Fixed go routine leaks in server unit tests (#519)
-- Linear cache no longer requires linear time for applying delta updates (#547)
+- Scoped routes consistency check
+- Scoped routes references
+- Fixed go routine leaks in server unit tests
+- Linear cache no longer requires linear time for applying delta updates
 
-## Release v0.10.1
+## [0.10.2] - 2022-06-28
+
+This release has the same code as 0.10.3.
+
+## [0.10.1] - 2021-11-15
 
 ### Changed
 
@@ -63,55 +182,55 @@
 - Release to fix broken `GOSUMDB` checksum when using `v0.10.0`. Please pin to this release and ignore `v0.10.0`.
 
 
-## Release v0.10.0
+## [0.10.0] - 2021-11-01
 
 ### Added
 
-- Added snapshot support in the Linear cache (#437) 
-- Added CI linting support (#455)
-- Incremental xDS support for Linear and Mux caches (#459)
-- Added Extension Configs support (#417)
-- Added a default cache logger (#483)
-- Added Scoped Routes Discovery Service - SRDS (#495)
+- Added snapshot support in the Linear cache
+- Added CI linting support
+- Incremental xDS support for Linear and Mux caches
+- Added Extension Configs support
+- Added a default cache logger
+- Added Scoped Routes Discovery Service - SRDS
 
 ### Changed
 
-- Removed linearization in server API to preserve cache ordering (#443)
-- SetSnapshot now takes a `context` (#474)
-- Delta xDS now responds immediately for the first wildcard request in a delta stream if the corresponding snapshot exists and the response is empty (#473)
-- Reworked snapshot API to faciliate additional xDS resources without changes (#484)
-- Delta xDS won't delete non-existent resources in wildcard mode (#488)
-- Simple cache now holds a read lock when cancelling a snapshot watch (#507)
+- Removed linearization in server API to preserve cache ordering
+- SetSnapshot now takes a `context`
+- Delta xDS now responds immediately for the first wildcard request in a delta stream if the corresponding snapshot exists and the response is empty
+- Reworked snapshot API to faciliate additional xDS resources without changes
+- Delta xDS won't delete non-existent resources in wildcard mode
+- Simple cache now holds a read lock when cancelling a snapshot watch
 
 ### Fixed
 
-- Delta xDS not registering another watch after resource sent (#458)
-- Fixed data race in Linear cache (#502)
-- State of the World now tracks known resource names per caller stream (#508)
+- Delta xDS not registering another watch after resource sent
+- Fixed data race in Linear cache
+- State of the World now tracks known resource names per caller stream
 
 
-## Release v0.9.9
+## [0.9.9] - 2021-05-21
 
 ### Added
 
-- Add snapshot support for ECDS (#379)
-- Add cache support for xDS TTLs (#359)
-- Add cache interfaces for incremental xDS (#408)
-- Incremental simple cache implementation (#411)
+- Add snapshot support for ECDS
+- Add cache support for xDS TTLs
+- Add cache interfaces for incremental xDS
+- Incremental simple cache implementation
 
 ### Changed
 
 - Envoy APIs are at b6039234e526eeccdf332a7eb041729aaa1bc286
-- Update dependencies to use `cncf/xds` instead of `cncf/udpa` (#404)
-- Log ignoring a watch at warn level (#352)
-- Removed support for V2 Envoy APIs in the server (#415)
+- Update dependencies to use `cncf/xds` instead of `cncf/udpa`
+- Log ignoring a watch at warn level
+- Removed support for V2 Envoy APIs in the server
 
 ### Fixed
 
-- Go 1.16 compatibility fixes (#409)
-- Fix a potential goroutine leak in stream handler (#430)
+- Go 1.16 compatibility fixes
+- Fix a potential goroutine leak in stream handler
 
-## Release v0.9.8
+## [0.9.8] - 2020-12-07
 
 ### Changed
 
@@ -119,7 +238,7 @@
 - server: exit receiver go routine when context is done
 - cache: align struct fields
 
-## Release v0.9.7
+## [0.9.7] - 2020-10-01
 
 ### Added
 
@@ -133,7 +252,7 @@
 - Envoy APIs are at 241358e0ac7716fac24ae6c19c7dcea67357e70e
 - split `server` package into `sotw` and `rest`
 
-## Release v0.9.6
+## [0.9.6] - 2020-07-04
 
 ### Added
 
@@ -148,14 +267,14 @@
 - use LoggersFuncs struct to reduce boilerplate in debug logging
 - use CallbackFuncs struct to reduce boilerplate in server callbacks
 
-## Release v0.9.5
+## [0.9.5] - 2020-04-01
 
 ### Added
 
 - Added integration tests for v2 and v3 versions
 - Cache implementation is replicated into xDS v2 and xDS v3 versions. You need to add to "v2" or "v3" suffix to imports to indicate which version to use (thanks @jyotimahapatra)
 
-### Changed 
+### Changed
 
 - Updated Envoy SHA to 34fcdef99633947543070d5eadf32867e940694e
 - Module requirement downgraded to go1.11
@@ -165,6 +284,27 @@
 
 - v3 cache implementation removed GetStatusInfo and GetStatusKeys functions from the interface
 
-### Issues
+### Known issues
 
 - `set_node_on_first_message_only` may not work as expected due to an Envoy issue
+
+[Unreleased]: https://github.com/envoyproxy/go-control-plane/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.13.4...v0.14.0
+[0.13.4]: https://github.com/envoyproxy/go-control-plane/compare/v0.13.3...v0.13.4
+[0.13.3]: https://github.com/envoyproxy/go-control-plane/compare/v0.13.2...v0.13.3
+[0.13.2]: https://github.com/envoyproxy/go-control-plane/compare/v0.13.1...v0.13.2
+[0.13.1]: https://github.com/envoyproxy/go-control-plane/compare/v0.13.0...v0.13.1
+[0.13.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.11.1...v0.12.0
+[0.11.1]: https://github.com/envoyproxy/go-control-plane/compare/v0.11.0...v0.11.1
+[0.11.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.10.3...v0.11.0
+[0.10.3]: https://github.com/envoyproxy/go-control-plane/compare/v0.10.2...v0.10.3
+[0.10.2]: https://github.com/envoyproxy/go-control-plane/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/envoyproxy/go-control-plane/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.9...v0.10.0
+[0.9.9]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.8...v0.9.9
+[0.9.8]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.7...v0.9.8
+[0.9.7]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.6...v0.9.7
+[0.9.6]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.5...v0.9.6
+[0.9.5]: https://github.com/envoyproxy/go-control-plane/compare/v0.9.4...v0.9.5
