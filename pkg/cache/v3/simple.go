@@ -290,9 +290,16 @@ func (cache *snapshotCache) SetSnapshot(ctx context.Context, node string, snapsh
 	defer cache.mu.Unlock()
 
 	cache.log.Debugf("setting snapshot for node %s", node)
-	if next, ok := snapshot.(*Snapshot); ok && cache.reuseUnchangedResources {
-		next.keepMarshaled = true
-		if prev, ok := cache.snapshots[node].(*Snapshot); ok {
+	if next, ok := snapshot.(*Snapshot); ok {
+		prev, _ := cache.snapshots[node].(*Snapshot)
+		if cache.reuseUnchangedResources {
+			next.keepMarshaled = true
+		}
+		// If WithChanges derived next from prev, build the VersionMap of next from the
+		// VersionMap of prev. With the reuse option, any other snapshot can inherit the
+		// versions of unchanged objects from prev.
+		next.buildVersionMapFromParent(prev)
+		if cache.reuseUnchangedResources {
 			next.inheritVersions(prev)
 		}
 	}
