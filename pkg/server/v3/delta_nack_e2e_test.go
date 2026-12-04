@@ -268,6 +268,50 @@ func (c *envoyLikeClient) drop(names ...string) {
 	}
 }
 
+// subscribe makes the client request the names, with a request that has no nonce. The
+// client forgets the rejected bodies of the names, because the server sends them again.
+func (c *envoyLikeClient) subscribe(names ...string) {
+	c.mu.Lock()
+	for _, name := range names {
+		c.subscribed[name] = true
+		delete(c.rejectedBodies, name)
+	}
+	c.mu.Unlock()
+	c.st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType, ResourceNamesSubscribe: names}
+}
+
+// unsubscribe makes the client stop the request for the names, with a request that has
+// no nonce. The client removes the resources.
+func (c *envoyLikeClient) unsubscribe(names ...string) {
+	c.mu.Lock()
+	for _, name := range names {
+		delete(c.subscribed, name)
+		delete(c.versions, name)
+	}
+	c.mu.Unlock()
+	c.st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType, ResourceNamesUnsubscribe: names}
+}
+
+// settle waits until the client has received at least minQuiet events that are accepted
+// heartbeats, after the last event that is not one. If the client holds nothing, no
+// heartbeats come. Then it waits until no response comes for 30 intervals. The server
+// then has no pending recovery.
+func (c *envoyLikeClient) settle(t *testing.T, minQuiet int) {
+	t.Helper()
+	lastLen, lastChange := -1, time.Now()
+	require.Eventually(t, func() bool {
+		events := c.snapshotEvents()
+		if len(events) != lastLen {
+			lastLen, lastChange = len(events), time.Now()
+		}
+		quiet := 0
+		for i := len(events) - 1; i >= 0 && events[i].heartbeat && !events[i].nacked; i-- {
+			quiet++
+		}
+		return quiet >= minQuiet || time.Since(lastChange) >= 30*e2eInterval
+	}, 15*time.Second, e2eInterval, "the client does not settle")
+}
+
 func (c *envoyLikeClient) snapshotEvents() []e2eEvent {
 	c.mu.Lock()
 	defer c.mu.Unlock()
