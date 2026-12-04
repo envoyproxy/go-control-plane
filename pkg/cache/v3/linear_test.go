@@ -782,6 +782,42 @@ func TestLinearDeltaResourceDelete(t *testing.T) {
 	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, []string{"b"})
 }
 
+func TestLinearDeltaResubscribe(t *testing.T) {
+	c := NewLinearCache(testType)
+	a := &endpoint.ClusterLoadAssignment{ClusterName: "a"}
+	hashA := hashResource(t, a)
+	require.NoError(t, c.UpdateResource("a", a))
+	b := &endpoint.ClusterLoadAssignment{ClusterName: "b"}
+	hashB := hashResource(t, b)
+	require.NoError(t, c.UpdateResource("b", b))
+
+	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
+	sub := subFromDeltaRequest(req)
+	w := make(chan DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	resp := verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}, {"b", hashB}}, nil)
+	sub.SetReturnedResources(resp.GetNextVersionMap())
+
+	// ACK without subscription changes: nothing to return
+	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
+	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+	w = make(chan DeltaResponse, 1)
+	cancel, err := c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	mustBlockDelta(t, w)
+	cancel()
+
+	// The client dropped "a" and subscribes to it again before sending an unsubscription.
+	// "a" must be returned even though its version did not change.
+	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"a"}}
+	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+	w = make(chan DeltaResponse, 1)
+	_, err = c.CreateDeltaWatch(req, sub, w)
+	require.NoError(t, err)
+	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, nil)
+}
+
 func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 	c := NewLinearCache(testType)
 
@@ -1624,6 +1660,50 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		hashA1Updated := hashResource(t, a1Updated)
 		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.1", a1Updated))
 		verifyDeltaResponse(t, w, []resourceInfo{{"col/zone1/10.0.0.1", hashA1Updated}}, nil)
+	})
+	t.Run("resubscribing to a prefix resends matching resources", func(t *testing.T) {
+		c := NewLinearCache(testType, WithLogger(log.NewTestLogger(t)))
+		a1 := &endpoint.ClusterLoadAssignment{ClusterName: "col/zone1/10.0.0.1"}
+		hashA1 := hashResource(t, a1)
+		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.1", a1))
+		a2 := &endpoint.ClusterLoadAssignment{ClusterName: "col/zone1/10.0.0.2"}
+		hashA2 := hashResource(t, a2)
+		require.NoError(t, c.UpdateResource("col/zone1/10.0.0.2", a2))
+		b := &endpoint.ClusterLoadAssignment{ClusterName: "other"}
+		hashB := hashResource(t, b)
+		require.NoError(t, c.UpdateResource("other", b))
+
+		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*", "other"}}
+		sub := subFromDeltaRequest(req)
+		w := make(chan DeltaResponse, 1)
+		_, err := c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		resp := verifyDeltaResponse(t, w, []resourceInfo{
+			{"col/zone1/10.0.0.1", hashA1},
+			{"col/zone1/10.0.0.2", hashA2},
+			{"other", hashB},
+		}, nil)
+		sub.SetReturnedResources(resp.GetNextVersionMap())
+
+		// ACK without subscription changes: nothing to return
+		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
+		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+		w = make(chan DeltaResponse, 1)
+		cancel, err := c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		mustBlockDelta(t, w)
+		cancel()
+
+		// Subscribing to the prefix again resends the matching resources, not "other"
+		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"col/zone1/*"}}
+		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
+		w = make(chan DeltaResponse, 1)
+		_, err = c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		verifyDeltaResponse(t, w, []resourceInfo{
+			{"col/zone1/10.0.0.1", hashA1},
+			{"col/zone1/10.0.0.2", hashA2},
+		}, nil)
 	})
 }
 
