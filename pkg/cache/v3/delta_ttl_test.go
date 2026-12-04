@@ -2,6 +2,7 @@ package cache
 
 import (
 	"context"
+	"errors"
 	"maps"
 	"testing"
 	"time"
@@ -489,4 +490,198 @@ func TestHeartbeatIndexedSubscriptionSotw(t *testing.T) {
 	default:
 		t.Fatal("no heartbeat")
 	}
+}
+
+// heldHeartbeatCache is like heartbeatCache, but the subscription holds the versions in
+// held when the cache stores the watch.
+func heldHeartbeatCache(t *testing.T, held map[string]string) (*snapshotCache, *Snapshot, chan DeltaResponse) {
+	t.Helper()
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, new(time.Second)),
+		endpointWithTTL("b", 2, new(2*time.Second)),
+		endpointWithTTL("c", 3, nil),
+	)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+	_, sub := openDeltaWatch(t, c)
+	sub.RecordHeldVersions(held)
+
+	out := make(chan DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(deltaRequest("nonce"), sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+	return c, snap, out
+}
+
+func heartbeatOnce(t *testing.T, c *snapshotCache, out chan DeltaResponse) DeltaResponse {
+	t.Helper()
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+	select {
+	case r := <-out:
+		return r
+	default:
+		return nil
+	}
+}
+
+func TestDeltaHeartbeatSendsHeldVersion(t *testing.T) {
+	c, snap, out := heldHeartbeatCache(t, map[string]string{"a": "held-a"})
+
+	r := heartbeatOnce(t, c, out)
+	require.NotNil(t, r, "no heartbeat")
+	got := resourcesByName(t, r)
+	require.Len(t, got, 2)
+	currentVersions := snap.GetVersionMap(resource.EndpointType)
+	assert.Equal(t, "held-a", got["a"].GetVersion(), "a has the held version")
+	assert.Nil(t, got["a"].GetResource())
+	assert.Equal(t, time.Second, got["a"].GetTtl().AsDuration(), "a has its current TTL")
+	assert.Equal(t, currentVersions["b"], got["b"].GetVersion(), "b has the current version")
+	assert.Nil(t, got["b"].GetResource())
+	assert.True(t, r.(*RawDeltaResponse).Heartbeat)
+}
+
+func TestDeltaHeartbeatSkipsNameHeldAsEmpty(t *testing.T) {
+	c, snap, out := heldHeartbeatCache(t, map[string]string{"a": ""})
+
+	r := heartbeatOnce(t, c, out)
+	require.NotNil(t, r, "no heartbeat")
+	got := resourcesByName(t, r)
+	require.Len(t, got, 1)
+	assert.Equal(t, snap.GetVersionMap(resource.EndpointType)["b"], got["b"].GetVersion())
+}
+
+func TestDeltaHeartbeatHeldVersionWithoutReturnedVersion(t *testing.T) {
+	// The client holds a at a version that the cache does not return as the current
+	// one, and the returned map has no entry for a. The held entry still decides.
+	c, _, out := heldHeartbeatCache(t, map[string]string{"a": "held-a"})
+	c.mu.Lock()
+	for _, w := range c.status[ttlTestNode].deltaWatches {
+		delete(w.subscription.ReturnedResources(), "a")
+	}
+	c.mu.Unlock()
+
+	r := heartbeatOnce(t, c, out)
+	require.NotNil(t, r, "no heartbeat")
+	assert.Equal(t, "held-a", resourcesByName(t, r)["a"].GetVersion())
+}
+
+// plainSubscription hides every method of the subscription except those of the
+// Subscription interface.
+type plainSubscription struct {
+	Subscription
+}
+
+func TestDeltaHeartbeatWithoutHeldVersionsInterface(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, new(time.Second)),
+		endpointWithTTL("b", 2, new(2*time.Second)),
+	)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+	_, sub := openDeltaWatch(t, c)
+	sub.RecordHeldVersions(map[string]string{"a": "held-a"})
+	plain := plainSubscription{sub}
+	_, isHeld := Subscription(plain).(HeldVersionsSubscription)
+	require.False(t, isHeld)
+
+	out := make(chan DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(deltaRequest("nonce"), plain, out)
+	require.NoError(t, err)
+
+	r := heartbeatOnce(t, c, out)
+	require.NotNil(t, r, "no heartbeat")
+	got := resourcesByName(t, r)
+	require.Len(t, got, 2)
+	versions := snap.GetVersionMap(resource.EndpointType)
+	assert.Equal(t, versions["a"], got["a"].GetVersion())
+	assert.Equal(t, versions["b"], got["b"].GetVersion())
+}
+
+func TestHeartbeatIndexNeedsVersionMap(t *testing.T) {
+	snap := endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, nil),
+		endpointWithTTL("b", 2, nil),
+	)
+	require.NoError(t, snap.ConstructVersionMap())
+	require.Empty(t, snap.ttlNames[resource.EndpointType])
+
+	// The copy keeps the stale index but has no version map. Then give a a TTL.
+	stale := *snap
+	stale.VersionMap = nil
+	stale.Resources[types.Endpoint].Items["a"] = endpointWithTTL("a", 1, new(time.Second))
+	_, indexed := ttlNames(&stale, resource.EndpointType)
+	assert.False(t, indexed)
+
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, &stale))
+	names := []string{"a", "b"}
+	req := &Request{
+		Node:          &core.Node{Id: ttlTestNode},
+		TypeUrl:       resource.EndpointType,
+		ResourceNames: names,
+		VersionInfo:   "1",
+	}
+	out := make(chan Response, 1)
+	sub := stream.NewSotwSubscription(names, true)
+	sub.SetReturnedResources(map[string]string{"a": "1", "b": "1"})
+	_, err := c.CreateWatch(req, sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	select {
+	case r := <-out:
+		got := r.(*RawResponse).GetRawResources()
+		require.Len(t, got, 1)
+		assert.Equal(t, "a", GetResourceName(got[0].Resource))
+	default:
+		t.Fatal("no heartbeat")
+	}
+}
+
+// failingSnapshot fails to construct its version map.
+type failingSnapshot struct {
+	*Snapshot
+}
+
+func (failingSnapshot) ConstructVersionMap() error { return errors.New("no version map") }
+
+func TestDeltaHeartbeatVersionMapError(t *testing.T) {
+	c, snap, _, out := heartbeatCache(t)
+	c.mu.Lock()
+	c.snapshots[ttlTestNode] = failingSnapshot{snap}
+	c.mu.Unlock()
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	assert.Empty(t, out)
+	assert.Equal(t, 1, c.GetStatusInfo(ttlTestNode).GetNumDeltaWatches(), "the watch stays")
+}
+
+func TestDeltaHeartbeatRespondError(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := endpointSnapshot(t, "1", endpointWithTTL("a", 1, new(time.Second)))
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+	_, sub := openDeltaWatch(t, c)
+
+	// Nobody reads from the unbuffered channel, so only the canceled context can end
+	// the send.
+	out := make(chan DeltaResponse)
+	_, err := c.CreateDeltaWatch(deltaRequest("nonce"), sub, out)
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	c.mu.Lock()
+	c.sendHeartbeats(ctx, ttlTestNode)
+	c.mu.Unlock()
+
+	assert.Equal(t, 1, c.GetStatusInfo(ttlTestNode).GetNumDeltaWatches(), "the watch stays")
 }

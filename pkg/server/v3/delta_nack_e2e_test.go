@@ -1,0 +1,328 @@
+package server_test
+
+import (
+	"context"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/genproto/googleapis/rpc/status"
+
+	core "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
+	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/log"
+	rsrc "github.com/envoyproxy/go-control-plane/pkg/resource/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/server/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/test/resource/v3"
+)
+
+const (
+	e2eNode     = "node"
+	e2eInterval = 10 * time.Millisecond
+)
+
+// e2eEvent is one response that the test client received.
+type e2eEvent struct {
+	// versions maps the name of each resource in the response to its version.
+	versions map[string]string
+	// bodies is the set of names of the resources that have a body.
+	bodies map[string]bool
+	// ttls maps the name of each resource to its TTL. A resource without a TTL has no
+	// entry.
+	ttls map[string]time.Duration
+	// heartbeat is true if no resource has a body.
+	heartbeat bool
+	// nacked is true if the client rejected the response.
+	nacked bool
+}
+
+// envoyLikeClient behaves like Envoy for delta xDS:
+//   - It rejects a response as a whole, and then it changes nothing.
+//   - It accepts a resource without a body only if the version of the resource is the
+//     version that it holds. Otherwise, it rejects the response.
+//   - It can reject any response that has a body for a given name.
+type envoyLikeClient struct {
+	st *channelDeltaStream
+
+	mu       sync.Mutex
+	versions map[string]string
+	reject   map[string]bool
+	events   []e2eEvent
+}
+
+func (c *envoyLikeClient) run(ctx context.Context) {
+	for {
+		var resp *discovery.DeltaDiscoveryResponse
+		select {
+		case resp = <-c.st.sent:
+		case <-ctx.Done():
+			return
+		}
+		nacked := c.handle(resp)
+		req := &discovery.DeltaDiscoveryRequest{
+			Node:          &core.Node{Id: e2eNode},
+			TypeUrl:       rsrc.EndpointType,
+			ResponseNonce: resp.GetNonce(),
+		}
+		if nacked {
+			req.ErrorDetail = &status.Status{Message: "rejected"}
+		}
+		select {
+		case c.st.recv <- req:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+// handle applies the response if the client accepts it, records it, and reports whether
+// the client rejected it.
+func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	event := e2eEvent{
+		versions:  map[string]string{},
+		bodies:    map[string]bool{},
+		ttls:      map[string]time.Duration{},
+		heartbeat: len(resp.GetResources()) > 0,
+	}
+	for _, r := range resp.GetResources() {
+		event.versions[r.GetName()] = r.GetVersion()
+		if r.GetTtl() != nil {
+			event.ttls[r.GetName()] = r.GetTtl().AsDuration()
+		}
+		if r.GetResource() != nil {
+			event.bodies[r.GetName()] = true
+			event.heartbeat = false
+			if c.reject[r.GetName()] {
+				event.nacked = true
+			}
+		} else if c.versions[r.GetName()] != r.GetVersion() {
+			event.nacked = true
+		}
+	}
+	if !event.nacked {
+		for _, r := range resp.GetResources() {
+			c.versions[r.GetName()] = r.GetVersion()
+		}
+		for _, name := range resp.GetRemovedResources() {
+			delete(c.versions, name)
+		}
+	}
+	c.events = append(c.events, event)
+	return event.nacked
+}
+
+func (c *envoyLikeClient) setReject(name string, reject bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.reject[name] = reject
+}
+
+// drop makes the client forget a resource, as a TTL expiry does.
+func (c *envoyLikeClient) drop(name string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.versions, name)
+}
+
+func (c *envoyLikeClient) snapshotEvents() []e2eEvent {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]e2eEvent(nil), c.events...)
+}
+
+// waitEvent waits for the first event at index from or later that satisfies match. It
+// returns the index of that event.
+func (c *envoyLikeClient) waitEvent(t *testing.T, from int, match func(e2eEvent) bool) int {
+	t.Helper()
+	found := -1
+	require.Eventually(t, func() bool {
+		events := c.snapshotEvents()
+		for i := from; i < len(events); i++ {
+			if match(events[i]) {
+				found = i
+				return true
+			}
+		}
+		return false
+	}, 5*time.Second, time.Millisecond, "no matching response")
+	return found
+}
+
+// e2eSnapshot makes a snapshot of endpoints. A name maps to its port. The names in ttl
+// have a TTL of the given duration.
+func e2eSnapshot(t *testing.T, version string, ports map[string]uint32, ttl map[string]time.Duration) *cache.Snapshot {
+	t.Helper()
+	var resources []types.ResourceWithTTL
+	for name, port := range ports {
+		res := types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, port)}
+		if d, ok := ttl[name]; ok {
+			res.TTL = &d
+		}
+		resources = append(resources, res)
+	}
+	snapshot, err := cache.NewSnapshotWithTTLs(version, map[rsrc.Type][]types.ResourceWithTTL{rsrc.EndpointType: resources})
+	require.NoError(t, err)
+	return snapshot
+}
+
+// startE2E starts a delta server on a heartbeating cache, and a client that has
+// subscribed to all endpoints. It waits until the client has accepted the first response.
+func startE2E(t *testing.T, first *cache.Snapshot) (cache.SnapshotCache, *envoyLikeClient) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
+	c := cache.NewSnapshotCacheWithHeartbeating(ctx, false, cache.IDHash{}, log.NewTestLogger(t), e2eInterval)
+	require.NoError(t, c.SetSnapshot(ctx, e2eNode, first))
+
+	s := server.NewServer(ctx, c, server.CallbackFuncs{})
+	st := &channelDeltaStream{
+		ctx:  ctx,
+		recv: make(chan *discovery.DeltaDiscoveryRequest, 4),
+		sent: make(chan *discovery.DeltaDiscoveryResponse, 4),
+	}
+	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}}
+
+	var wg sync.WaitGroup
+	done := make(chan error, 1)
+	wg.Go(func() { done <- s.DeltaEndpoints(st) })
+	wg.Go(func() { client.run(ctx) })
+	t.Cleanup(func() {
+		cancel()
+		wg.Wait()
+		assert.NoError(t, <-done)
+	})
+
+	st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType}
+	client.waitEvent(t, 0, func(e e2eEvent) bool { return !e.nacked && len(e.bodies) > 0 })
+	return c, client
+}
+
+func isHeartbeatOf(names ...string) func(e2eEvent) bool {
+	return func(e e2eEvent) bool {
+		if !e.heartbeat || len(e.versions) != len(names) {
+			return false
+		}
+		for _, name := range names {
+			if _, ok := e.versions[name]; !ok {
+				return false
+			}
+		}
+		return true
+	}
+}
+
+func TestDeltaNACKedUpdateKeepsHeartbeatsAtHeldVersion(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	c, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl))
+	first := client.snapshotEvents()[0]
+
+	client.setReject("a", true)
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", map[string]uint32{"a": 2, "b": 1}, ttl)))
+
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	update := client.snapshotEvents()[nack]
+	assert.True(t, update.bodies["a"])
+	assert.NotEqual(t, first.versions["a"], update.versions["a"])
+	assert.NotContains(t, update.versions, "b", "b did not change")
+
+	// Heartbeats carry a at the held version and b at the current version. The client
+	// rejects none of them.
+	beat := client.waitEvent(t, nack+1, isHeartbeatOf("a", "b"))
+	client.waitEvent(t, beat+1, isHeartbeatOf("a", "b"))
+	for _, e := range client.snapshotEvents()[nack+1:] {
+		assert.False(t, e.nacked)
+		assert.True(t, e.heartbeat, "the server does not send the rejected update again")
+		assert.Equal(t, first.versions["a"], e.versions["a"])
+		assert.Equal(t, first.versions["b"], e.versions["b"])
+		assert.Equal(t, time.Minute, e.ttls["a"])
+	}
+}
+
+func TestDeltaNACKedHeartbeatResendsOnce(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	_, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl))
+	beat := client.waitEvent(t, 1, isHeartbeatOf("a", "b"))
+
+	client.drop("b")
+	nack := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked })
+	assert.True(t, client.snapshotEvents()[nack].heartbeat)
+
+	// The server sends b with a body one time. Later, heartbeats contain b again.
+	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
+	assert.False(t, client.snapshotEvents()[resend].nacked)
+	later := client.waitEvent(t, resend+1, isHeartbeatOf("a", "b"))
+	client.waitEvent(t, later+1, isHeartbeatOf("a", "b"))
+
+	bodies := 0
+	for _, e := range client.snapshotEvents()[nack+1:] {
+		assert.False(t, e.nacked)
+		if e.bodies["b"] {
+			bodies++
+		}
+	}
+	assert.Equal(t, 1, bodies)
+}
+
+func TestDeltaNACKedResendDoesNotLoop(t *testing.T) {
+	// Only b has a TTL, so the heartbeat has only b.
+	ttl := map[string]time.Duration{"b": time.Minute}
+	_, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl))
+	beat := client.waitEvent(t, 1, isHeartbeatOf("b"))
+
+	client.setReject("b", true)
+	client.drop("b")
+	nack := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked })
+	assert.True(t, client.snapshotEvents()[nack].heartbeat)
+	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
+	require.True(t, client.snapshotEvents()[resend].nacked)
+
+	// The client rejected the resend. The server sends nothing more for b.
+	time.Sleep(3 * e2eInterval)
+	assert.Len(t, client.snapshotEvents(), resend+1)
+}
+
+func TestDeltaHeldResourceGetsCurrentVersionAfterChange(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	c, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl))
+	first := client.snapshotEvents()[0]
+
+	client.setReject("a", true)
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", map[string]uint32{"a": 2, "b": 1}, ttl)))
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	client.waitEvent(t, nack+1, isHeartbeatOf("a", "b"))
+
+	// The client accepts the next change of a.
+	client.setReject("a", false)
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "3", map[string]uint32{"a": 3, "b": 1}, ttl)))
+	accepted := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["a"] && !e.nacked })
+	current := client.snapshotEvents()[accepted].versions["a"]
+	assert.NotEqual(t, first.versions["a"], current)
+
+	// After that, the heartbeats carry the current version.
+	client.waitEvent(t, accepted+1, func(e e2eEvent) bool {
+		return isHeartbeatOf("a", "b")(e) && e.versions["a"] == current
+	})
+	for _, e := range client.snapshotEvents()[accepted+1:] {
+		assert.False(t, e.nacked)
+		assert.Equal(t, current, e.versions["a"])
+	}
+}
+
+func TestDeltaTTLChangeArrivesAfterHeartbeats(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute}
+	c, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1}, ttl))
+	beat := client.waitEvent(t, 1, isHeartbeatOf("a"))
+	beat = client.waitEvent(t, beat+1, isHeartbeatOf("a"))
+
+	changed := map[string]time.Duration{"a": 2 * time.Minute}
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", map[string]uint32{"a": 1}, changed)))
+	update := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.bodies["a"] })
+	assert.Equal(t, 2*time.Minute, client.snapshotEvents()[update].ttls["a"])
+	assert.False(t, client.snapshotEvents()[update].nacked)
+}

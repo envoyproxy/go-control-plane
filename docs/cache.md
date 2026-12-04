@@ -63,3 +63,13 @@ if err := cache.SetSnapshot("envoy-node-id", snapshot); err != nil {
 This will trigger all open watches internal to the caching [config watchers](https://github.com/envoyproxy/go-control-plane/blob/main/pkg/cache/v3/cache.go#L45) and anything listening for changes will received updates and responses from the new snapshot.
 
 *Note*: that a node ID must be provided along with the snapshot object. Internally a mapping of the two is kept so each node can receive the latest version of its configuration.
+
+## Resource TTLs for delta xDS
+
+Set a TTL on a resource to make a delta client remove it if the control plane stops sending it. Create the cache with `NewSnapshotCacheWithHeartbeating`. The cache then sends a heartbeat for each resource that has a TTL. A heartbeat has the version and the TTL of the resource, and no body.
+
+Use a heartbeat interval that is less than half of the shortest TTL.
+
+A delta client rejects a heartbeat for a resource that it no longer holds, for example after a TTL expired. The cache then sends the resources of that heartbeat again, with their bodies.
+
+If a delta client rejects an update, it keeps the version that it had. The cache sends heartbeats for that version. It sends no heartbeat for a resource that the client never held.
