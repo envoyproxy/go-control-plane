@@ -2,7 +2,9 @@ package server_test
 
 import (
 	"context"
+	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -44,7 +46,8 @@ type e2eEvent struct {
 //   - It rejects a response as a whole, and then it changes nothing.
 //   - It accepts a resource without a body only if the version of the resource is the
 //     version that it holds. Otherwise, it rejects the response.
-//   - It can reject any response that has a body for a given name.
+//   - It can reject any update of a given name. It accepts a body at the version that it
+//     holds.
 type envoyLikeClient struct {
 	st *channelDeltaStream
 
@@ -54,6 +57,15 @@ type envoyLikeClient struct {
 	events   []e2eEvent
 	// early is sent once, before the client rejects a response.
 	early *earlyRequest
+	// subscribed is the set of names that the client requests. If it is nil, the client
+	// has a wildcard subscription.
+	subscribed map[string]bool
+	// rejectedBodies maps a name to the versions of its body that the client rejected.
+	rejectedBodies map[string]map[string]bool
+	// violations lists the bodies that the server sent again at a rejected version.
+	violations []string
+	// delay is the time in nanoseconds that the client waits before it answers.
+	delay atomic.Int64
 }
 
 // earlyRequest is a request that the client sends before it rejects a response, and
@@ -64,6 +76,9 @@ type earlyRequest struct {
 	// wait is the number of further responses that the client reads before it answers
 	// any response.
 	wait int
+	// until, if it is not nil, makes the client read further responses until it returns
+	// true for one of them, before the client answers any response.
+	until func(*discovery.DeltaDiscoveryResponse) bool
 }
 
 func (c *envoyLikeClient) run(ctx context.Context) {
@@ -99,13 +114,23 @@ func (c *envoyLikeClient) run(ctx context.Context) {
 			}) {
 				return
 			}
-			for range early.wait {
+			for i := 0; i < early.wait || early.until != nil; i++ {
 				more, ok := recv()
 				if !ok {
 					return
 				}
 				responses = append(responses, more)
 				nacks = append(nacks, c.handle(more))
+				if early.until != nil && early.until(more) {
+					break
+				}
+			}
+		}
+		if d := time.Duration(c.delay.Load()); d > 0 {
+			select {
+			case <-time.After(d):
+			case <-ctx.Done():
+				return
 			}
 		}
 		for i, r := range responses {
@@ -120,14 +145,39 @@ func (c *envoyLikeClient) run(ctx context.Context) {
 	}
 }
 
+// rejectsBody reports whether the client rejects the body of the name at the version. The
+// client rejects an update of a name that it is told to reject. It accepts the version
+// that it holds. The caller must hold c.mu.
+func (c *envoyLikeClient) rejectsBody(name, version string) bool {
+	return c.reject[name] && c.versions[name] != version
+}
+
+// recordBody checks a body that the client received, and remembers the version if the
+// client rejects it. The caller must hold c.mu.
+func (c *envoyLikeClient) recordBody(name, version string) {
+	if c.rejectedBodies[name][version] {
+		c.violations = append(c.violations, fmt.Sprintf("body of %s sent again at rejected version %.8s", name, version))
+	}
+	if c.rejectsBody(name, version) {
+		if c.rejectedBodies[name] == nil {
+			c.rejectedBodies[name] = map[string]bool{}
+		}
+		c.rejectedBodies[name][version] = true
+	}
+}
+
 // rejects reports whether the client rejects the response. The caller must hold c.mu.
 func (c *envoyLikeClient) rejects(resp *discovery.DeltaDiscoveryResponse) bool {
 	for _, r := range resp.GetResources() {
-		if r.GetResource() != nil {
-			if c.reject[r.GetName()] {
+		switch {
+		case r.GetResource() != nil:
+			if c.rejectsBody(r.GetName(), r.GetVersion()) {
 				return true
 			}
-		} else if c.versions[r.GetName()] != r.GetVersion() {
+		case c.versions[r.GetName()] != r.GetVersion():
+			return true
+		case c.subscribed != nil && !c.subscribed[r.GetName()]:
+			// A resource without a body is a heartbeat only for a requested name.
 			return true
 		}
 	}
@@ -155,11 +205,15 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 		if r.GetResource() != nil {
 			event.bodies[r.GetName()] = true
 			event.heartbeat = false
+			c.recordBody(r.GetName(), r.GetVersion())
 		}
 	}
 	if !event.nacked {
 		for _, r := range resp.GetResources() {
-			c.versions[r.GetName()] = r.GetVersion()
+			// The client ignores a resource that it no longer requests.
+			if c.subscribed == nil || c.subscribed[r.GetName()] {
+				c.versions[r.GetName()] = r.GetVersion()
+			}
 		}
 		for _, name := range resp.GetRemovedResources() {
 			delete(c.versions, name)
@@ -179,6 +233,15 @@ func (c *envoyLikeClient) takeEarlyRequest(nacked bool) *earlyRequest {
 	}
 	early := c.early
 	c.early = nil
+	if early != nil && c.subscribed != nil {
+		for _, name := range early.subscribe {
+			c.subscribed[name] = true
+		}
+		for _, name := range early.unsubscribe {
+			delete(c.subscribed, name)
+			delete(c.versions, name)
+		}
+	}
 	return early
 }
 
@@ -188,11 +251,13 @@ func (c *envoyLikeClient) setReject(name string, reject bool) {
 	c.reject[name] = reject
 }
 
-// drop makes the client forget a resource, as a TTL expiry does.
-func (c *envoyLikeClient) drop(name string) {
+// drop makes the client forget the resources, as a TTL expiry does.
+func (c *envoyLikeClient) drop(names ...string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	delete(c.versions, name)
+	for _, name := range names {
+		delete(c.versions, name)
+	}
 }
 
 func (c *envoyLikeClient) snapshotEvents() []e2eEvent {
@@ -245,7 +310,13 @@ func startE2E(t *testing.T, first *cache.Snapshot, subscribe ...string) (cache.S
 	require.NoError(t, c.SetSnapshot(ctx, e2eNode, first))
 
 	st := startDeltaServer(ctx, t, c)
-	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}}
+	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]bool{}}
+	if len(subscribe) > 0 {
+		client.subscribed = map[string]bool{}
+		for _, name := range subscribe {
+			client.subscribed[name] = true
+		}
+	}
 
 	var wg sync.WaitGroup
 	wg.Go(func() { client.run(st.ctx) })
@@ -477,4 +548,50 @@ func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKKeepsHeartbeats(t *testing
 		assert.Equal(t, first.versions["a"], e.versions["a"])
 		assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
 	}
+}
+
+func hasBody(resp *discovery.DeltaDiscoveryResponse) bool {
+	for _, r := range resp.GetResources() {
+		if r.GetResource() != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func TestDeltaRejectedHeartbeatThenUnansweredRejectedUpdateSendsUpdateOnce(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute, "c": time.Minute}
+	ports := map[string]uint32{"a": 1, "b": 1, "c": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b", "c")
+	first := client.snapshotEvents()[0]
+
+	// b expires, so the client rejects the next heartbeat. Before it answers, it sends a
+	// request that gets no response. Then a changes, and the client rejects that update
+	// too. The client answers both responses together.
+	client.setReject("a", true)
+	client.mu.Lock()
+	client.early = &earlyRequest{unsubscribe: []string{"x"}, until: hasBody}
+	client.mu.Unlock()
+	client.drop("b")
+	heartbeat := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
+	ports["a"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+	update := client.waitEvent(t, heartbeat+1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
+	rejectedVersion := client.snapshotEvents()[update].versions["a"]
+
+	// b comes back with a body, and the heartbeats of a, b and c go on.
+	client.waitEvent(t, update+1, func(e e2eEvent) bool { return e.bodies["b"] && !e.nacked })
+	beat := client.waitEvent(t, update+1, isHeartbeatOf("a", "b", "c"))
+	client.waitEvent(t, beat+1, isHeartbeatOf("a", "b", "c"))
+
+	sent := 0
+	for _, e := range client.snapshotEvents() {
+		if e.bodies["a"] && e.versions["a"] == rejectedVersion {
+			sent++
+		}
+	}
+	assert.Equal(t, 1, sent, "the server sends a@v2 one time")
+	last := client.snapshotEvents()[beat+1]
+	assert.Equal(t, first.versions["a"], last.versions["a"])
+	assert.False(t, last.nacked)
 }

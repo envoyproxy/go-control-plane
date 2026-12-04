@@ -282,6 +282,19 @@ func TestDeltaLateNACKsPatchOneUpdateAtATime(t *testing.T) {
 	assert.Equal(t, map[string]string{"a": "v3"}, heldOf(t, h.nextCall().sub))
 }
 
+func TestDeltaNACKOfUpdateAfterUnsubscribeRecordsNothing(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1", "b": "v1"})
+
+	resp := h.update(c, map[string]string{"a": "v2", "b": "v1"})
+	h.request(&discovery.DeltaDiscoveryRequest{ResourceNamesUnsubscribe: []string{"a"}})
+	h.nextCall()
+	h.nack(resp)
+
+	// The client no longer tracks a, so the server records no held version for it.
+	assert.Equal(t, map[string]string{"b": "v1"}, heldOf(t, h.nextCall().sub))
+}
+
 func TestDeltaLateNACKRecordsNamesNotSentAgain(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})

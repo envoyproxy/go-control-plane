@@ -326,7 +326,7 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 		// update, the client held the version that it held before the rejected one, so
 		// the server patches the held version of that update.
 		w.dropHeartbeatsOf(rejected.held)
-		w.subscription.RecordHeldVersions(withoutSentAgain(rejected.held, w.pending))
+		w.subscription.RecordHeldVersions(withoutSentAgain(w.onlyTracked(rejected.held), w.pending))
 		patchLater(rejected.held, w.pending)
 		return
 	}
@@ -338,12 +338,15 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 	if hasUntracked(w.subscription, rejected.held) {
 		return
 	}
+	// The later updates decide their own names, so the server leaves them out. The
+	// answer to such an update records or resets the name.
+	held := withoutSentAgain(rejected.held, w.pending)
 	// A name with a held entry has a rejected update. The server does not send that
 	// update again. It sets the held entry to "", so the cache sends no heartbeat for
 	// the name until the name changes. For the other names, the server sets the returned
 	// version to "". The cache then sends the resources again with bodies, or reports
 	// them as removed.
-	stop, reset := splitHeartbeatNames(rejected.held, w.subscription.HeldVersions())
+	stop, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
 	w.subscription.RecordHeldVersions(stop)
 	w.subscription.ResetReturnedVersions(slices.Values(reset))
 }
@@ -412,25 +415,42 @@ func matchesAnyPrefix(prefixes map[string]struct{}, name string) bool {
 	return false
 }
 
-// hasUntracked reports whether a name in names is not tracked by the subscription. A
-// wildcard subscription tracks all names. Other subscriptions track the subscribed
-// names and the names that match a prefix glob subscription.
-func hasUntracked(sub stream.Subscription, names map[string]string) bool {
+// isTracked reports whether the subscription tracks the name. A wildcard subscription
+// tracks all names. Other subscriptions track the subscribed names and the names that
+// match a prefix glob subscription.
+func isTracked(sub stream.Subscription, name string) bool {
 	if sub.IsWildcard() {
-		return false
+		return true
 	}
-	subscribed, prefixes := sub.SubscribedResources(), sub.SubscribedPrefixes()
+	if _, ok := sub.SubscribedResources()[name]; ok {
+		return true
+	}
+	return matchesAnyPrefix(sub.SubscribedPrefixes(), name)
+}
+
+// hasUntracked reports whether the subscription does not track a name in names.
+func hasUntracked(sub stream.Subscription, names map[string]string) bool {
 	for name := range names {
-		if _, ok := subscribed[name]; ok {
-			continue
-		}
-		// A name is tracked if it matches a prefix glob subscription, as the
-		// subscription does for its own checks.
-		if !matchesAnyPrefix(prefixes, name) {
+		if !isTracked(sub, name) {
 			return true
 		}
 	}
 	return false
+}
+
+// onlyTracked returns held without the names that the subscription no longer tracks. It
+// returns held if the subscription tracks all of them.
+func (w *watch) onlyTracked(held map[string]string) map[string]string {
+	if !hasUntracked(w.subscription, held) {
+		return held
+	}
+	kept := make(map[string]string, len(held))
+	for name, version := range held {
+		if isTracked(w.subscription, name) {
+			kept[name] = version
+		}
+	}
+	return kept
 }
 
 // splitHeartbeatNames splits the names of a rejected heartbeat. A name with an entry
