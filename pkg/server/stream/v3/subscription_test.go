@@ -2,6 +2,7 @@ package stream
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -335,7 +336,7 @@ func TestClearRejectedVersions(t *testing.T) {
 	sub.RejectVersions(map[string]string{"a": "v1", "b": "v1"})
 	cp := sub
 
-	sub.ClearRejectedVersions([]string{"a", "missing"})
+	sub.ClearRejectedVersions(slices.Values([]string{"a", "missing"}))
 	assert.Equal(t, map[string]string{"b": "v1"}, sub.RejectedVersions())
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.RejectedVersions())
 }
@@ -345,7 +346,18 @@ func TestClearRejectedVersionsWithoutEntriesKeepsMap(t *testing.T) {
 	sub.RejectVersions(map[string]string{"a": "v1"})
 	before := reflect.ValueOf(sub.RejectedVersions()).Pointer()
 
-	sub.ClearRejectedVersions([]string{"b", "c"})
-	sub.ClearRejectedVersions(nil)
+	sub.ClearRejectedVersions(slices.Values([]string{"b", "c"}))
+	sub.ClearRejectedVersions(slices.Values([]string(nil)))
 	assert.Equal(t, before, reflect.ValueOf(sub.RejectedVersions()).Pointer())
+}
+
+func TestClearRejectedVersionsWithoutRejectionsDoesNotReadNames(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
+	names := func(yield func(string) bool) {
+		t.Error("ClearRejectedVersions read the names")
+		yield("a")
+	}
+
+	sub.ClearRejectedVersions(names)
+	assert.Empty(t, sub.RejectedVersions())
 }

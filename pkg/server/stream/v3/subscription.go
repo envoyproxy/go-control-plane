@@ -1,6 +1,7 @@
 package stream
 
 import (
+	"iter"
 	"maps"
 	"strings"
 )
@@ -34,7 +35,7 @@ type Subscription struct {
 	returnedResources map[string]string
 
 	// rejectedVersions contains, for each name, the version that the client rejected
-	// with a NACK. The map is nil until the first rejection.
+	// with a NACK. The map is nil when there are no rejections.
 	rejectedVersions map[string]string
 }
 
@@ -240,7 +241,8 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 // also deletes these entries when the argument is nil or empty.
 //
 // The method never changes a map that an earlier copy of the subscription holds. If
-// nothing changes, the method keeps the current map.
+// the call adds, replaces, or deletes no entry, the method keeps the current map. The
+// method does not keep the argument map.
 func (s *Subscription) RejectVersions(versions map[string]string) {
 	changed := false
 	for name, version := range s.rejectedVersions {
@@ -268,10 +270,7 @@ func (s *Subscription) RejectVersions(versions map[string]string) {
 		}
 	}
 	maps.Copy(updated, versions)
-	if len(updated) == 0 {
-		updated = nil
-	}
-	s.rejectedVersions = updated
+	s.rejectedVersions = nilIfEmpty(updated)
 }
 
 // isStaleRejection returns whether the version is not the returned version of the name.
@@ -281,31 +280,38 @@ func (s *Subscription) isStaleRejection(name, version string) bool {
 }
 
 // ClearRejectedVersions deletes the rejected versions of the given names. A name without
-// an entry has no effect.
+// an entry has no effect. If there are no rejected versions, the method does not read
+// the names.
 //
-// The method never changes a map that an earlier copy of the subscription holds. If no
-// name has an entry, the method keeps the current map.
-func (s *Subscription) ClearRejectedVersions(names []string) {
-	found := false
-	for _, name := range names {
-		if _, ok := s.rejectedVersions[name]; ok {
-			found = true
-			break
-		}
-	}
-	if !found {
+// The method never changes a map that an earlier copy of the subscription holds. If
+// the call deletes no entry, the method keeps the current map.
+func (s *Subscription) ClearRejectedVersions(names iter.Seq[string]) {
+	if len(s.rejectedVersions) == 0 {
 		return
 	}
 
-	updated := make(map[string]string, len(s.rejectedVersions))
-	maps.Copy(updated, s.rejectedVersions)
-	for _, name := range names {
+	var updated map[string]string
+	for name := range names {
+		if _, ok := s.rejectedVersions[name]; !ok {
+			continue
+		}
+		if updated == nil {
+			updated = maps.Clone(s.rejectedVersions)
+		}
 		delete(updated, name)
 	}
-	if len(updated) == 0 {
-		updated = nil
+	if updated == nil {
+		return
 	}
-	s.rejectedVersions = updated
+	s.rejectedVersions = nilIfEmpty(updated)
+}
+
+// nilIfEmpty returns nil if the map is empty. Otherwise, it returns the map.
+func nilIfEmpty(m map[string]string) map[string]string {
+	if len(m) == 0 {
+		return nil
+	}
+	return m
 }
 
 // RejectedVersions returns, for each name, the version that the client rejected. The
