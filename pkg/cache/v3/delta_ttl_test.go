@@ -20,7 +20,8 @@ import (
 
 const ttlTestNode = "node"
 
-// contentHash returns the plain content hash that a resource without a TTL has as version.
+// contentHash returns the content hash of res. A resource without a TTL has this
+// hash as its version.
 func contentHash(t *testing.T, res types.Resource) string {
 	t.Helper()
 	marshaled, err := MarshalResource(res)
@@ -53,9 +54,18 @@ func deltaRequest(nonce string) *discovery.DeltaDiscoveryRequest {
 // openDeltaWatch opens a wildcard delta watch and returns the first response.
 func openDeltaWatch(t *testing.T, c SnapshotCache) (*RawDeltaResponse, stream.Subscription) {
 	t.Helper()
-	sub := stream.NewDeltaSubscription(nil, nil, nil, true)
+	return openDeltaWatchFor(t, c, nil)
+}
+
+// openDeltaWatchFor opens a delta watch for the names, or a wildcard watch if there are
+// no names. It returns the first response.
+func openDeltaWatchFor(t *testing.T, c SnapshotCache, names []string) (*RawDeltaResponse, stream.Subscription) {
+	t.Helper()
+	sub := stream.NewDeltaSubscription(names, nil, nil, true)
+	req := deltaRequest("")
+	req.ResourceNamesSubscribe = names
 	out := make(chan DeltaResponse, 1)
-	_, err := c.CreateDeltaWatch(deltaRequest(""), sub, out)
+	_, err := c.CreateDeltaWatch(req, sub, out)
 	require.NoError(t, err)
 	select {
 	case resp := <-out:
@@ -117,7 +127,7 @@ func TestDeltaVersionsWithReuse(t *testing.T) {
 	require.NoError(t, second.ConstructVersionMap())
 	assert.Equal(t, first.GetVersionMap(resource.EndpointType)["a"], second.GetVersionMap(resource.EndpointType)["a"])
 
-	// Same object and other TTL: the version must change, so it is not inherited.
+	// Same object and another TTL: the version changes, so the snapshot does not inherit it.
 	changed := types.ResourceWithTTL{Resource: res.Resource, TTL: new(2 * time.Second)}
 	third := endpointSnapshot(t, "3", changed)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, third))
@@ -193,8 +203,8 @@ func TestRawDeltaResponseHeartbeatHasNoBody(t *testing.T) {
 	assert.Equal(t, time.Second, got.GetTtl().AsDuration())
 }
 
-// heartbeatCache returns a cache with a snapshot with three endpoints, and a delta watch
-// that has no response to send. The endpoints a and b have a TTL. The endpoint c has none.
+// heartbeatCache returns a cache, a snapshot with three endpoints, and a delta watch
+// that has no response to send. Endpoints a and b have a TTL. Endpoint c has no TTL.
 func heartbeatCache(t *testing.T) (*snapshotCache, *Snapshot, stream.Subscription, chan DeltaResponse) {
 	t.Helper()
 	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
@@ -254,7 +264,7 @@ func TestDeltaHeartbeat(t *testing.T) {
 func TestDeltaHeartbeatOnlyForKnownVersions(t *testing.T) {
 	c, _, sub, out := heartbeatCache(t)
 
-	// The client has a version of b that is not the current one. A heartbeat can not
+	// The client has a version of b that is not the current one. A heartbeat cannot
 	// refresh it. The subscription shares the map with the watch.
 	sub.ReturnedResources()["b"] = "stale"
 
@@ -284,4 +294,118 @@ func TestDeltaHeartbeatSkipsWatchWithoutResources(t *testing.T) {
 
 	assert.Empty(t, out)
 	assert.Equal(t, 1, c.GetStatusInfo(ttlTestNode).GetNumDeltaWatches())
+}
+
+func TestDeltaHeartbeatNonWildcardWatch(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, new(time.Second)),
+		endpointWithTTL("b", 2, new(2*time.Second)),
+		endpointWithTTL("c", 3, nil),
+	)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+	resp, sub := openDeltaWatchFor(t, c, []string{"a", "c"})
+	require.Len(t, resp.GetReturnedResources(), 2)
+
+	out := make(chan DeltaResponse, 1)
+	req := deltaRequest("nonce")
+	req.ResourceNamesSubscribe = []string{"a", "c"}
+	_, err := c.CreateDeltaWatch(req, sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	select {
+	case r := <-out:
+		got := resourcesByName(t, r)
+		require.Len(t, got, 1)
+		assert.Contains(t, got, "a")
+	default:
+		t.Fatal("no heartbeat")
+	}
+}
+
+// customSnapshot hides the *Snapshot type and gives its own versions, like a user
+// implementation of ResourceSnapshot.
+type customSnapshot struct {
+	*Snapshot
+}
+
+func (s customSnapshot) GetVersionMap(typeURL string) map[string]string {
+	out := map[string]string{}
+	for name := range s.Snapshot.GetVersionMap(typeURL) {
+		out[name] = "custom-" + name
+	}
+	return out
+}
+
+func TestDeltaVersionsOfCustomSnapshot(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := customSnapshot{endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, new(time.Second)),
+		endpointWithTTL("c", 3, nil),
+	)}
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+
+	// The response sends the versions of GetVersionMap.
+	resp, sub := openDeltaWatch(t, c)
+	got := resourcesByName(t, resp)
+	require.Len(t, got, 2)
+	assert.Equal(t, "custom-a", got["a"].GetVersion())
+	assert.Equal(t, "custom-c", got["c"].GetVersion())
+	assert.NotNil(t, got["a"].GetResource())
+	assert.Equal(t, time.Second, got["a"].GetTtl().AsDuration())
+
+	// So does the heartbeat.
+	out := make(chan DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(deltaRequest("nonce"), sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+	select {
+	case r := <-out:
+		beat := resourcesByName(t, r)
+		require.Len(t, beat, 1)
+		assert.Equal(t, "custom-a", beat["a"].GetVersion())
+		assert.Nil(t, beat["a"].GetResource())
+	default:
+		t.Fatal("no heartbeat")
+	}
+}
+
+func TestSnapshotTTLNames(t *testing.T) {
+	c := NewSnapshotCache(false, IDHash{}, log.NewTestLogger(t), WithReuseUnchangedResources())
+	a := endpointWithTTL("a", 1, new(time.Second))
+	b := endpointWithTTL("b", 2, nil)
+
+	first := endpointSnapshot(t, "1", a, b)
+	assert.Nil(t, first.ttlNames, "no index before ConstructVersionMap")
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, first))
+	require.NoError(t, first.ConstructVersionMap())
+	assert.Equal(t, []string{"a"}, first.ttlNames[resource.EndpointType])
+
+	// The name of an inherited resource is in the index too.
+	second := endpointSnapshot(t, "2", a, b)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, second))
+	require.NoError(t, second.ConstructVersionMap())
+	assert.Equal(t, []string{"a"}, second.ttlNames[resource.EndpointType])
+
+	third := endpointSnapshot(t, "3", b)
+	require.NoError(t, third.ConstructVersionMap())
+	assert.Empty(t, third.ttlNames[resource.EndpointType])
+}
+
+func TestHeartbeatResourceHasNoBytes(t *testing.T) {
+	res := endpointWithTTL("a", 1, new(time.Second))
+	r := newHeartbeatCachedResource("a", res, "1", "v")
+	_, err := r.getMarshaledResource()
+	require.ErrorIs(t, err, errHeartbeatResource)
+	version, err := r.getResourceVersion()
+	require.NoError(t, err)
+	assert.Equal(t, "v", version)
 }

@@ -4,12 +4,14 @@
 
 ### Added
 
-- Delta xDS sends resource TTLs, and `NewSnapshotCacheWithHeartbeating` sends heartbeats to delta watches
-- `RawDeltaResponse.Heartbeat`
+- `NewSnapshotCacheWithHeartbeating` sends heartbeats to delta watches
+- `RawDeltaResponse.Heartbeat` makes a delta response omit the resource bodies
 
 ### Changed
 
-- The delta version of a snapshot resource with a TTL includes the TTL, so a change of the TTL sends an update
+- Delta responses include the TTL of each resource. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is shorter than the shortest TTL
+- The delta version of a resource with a TTL includes the TTL, so a change of the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time
+- `OnStreamDeltaResponse` can receive heartbeat responses, in which the resources have no body
 
 ### Fixed
 

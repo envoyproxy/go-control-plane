@@ -52,8 +52,9 @@ type ResourceSnapshot interface {
 	// opaque version string for each collection of resource types.
 	ConstructVersionMap() error
 
-	// GetVersionMap returns a map of resource name to resource version for
-	// all the resources of type indicated by typeURL.
+	// GetVersionMap returns a map of resource name to resource version for all the
+	// resources of the type typeURL. Delta responses and delta heartbeats send these
+	// versions.
 	GetVersionMap(typeURL string) map[string]string
 }
 
@@ -183,8 +184,11 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 	return cache
 }
 
-// NewSnapshotCacheWithHeartbeating initializes a simple cache that sends periodic heartbeat
-// responses for resources with a TTL.
+// NewSnapshotCacheWithHeartbeating makes a snapshot cache that sends heartbeats for
+// resources with a TTL to open sotw and delta watches. A watch gets a heartbeat only
+// after the client acknowledges the previous response. Use a heartbeat interval that
+// is shorter than the shortest TTL. Otherwise, clients remove the resources between
+// heartbeats.
 //
 // ADS flag forces a delay in responding to streaming requests until all
 // resources are explicitly named in the request. This avoids the problem of a
@@ -229,33 +233,17 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 	if info, ok := cache.status[node]; ok {
 		info.mu.Lock()
 		for id, watch := range info.watches {
+			if !hasHeartbeatResources(snapshot, watch.Request.GetTypeUrl()) {
+				continue
+			}
 			// Respond with the current version regardless of whether the version has changed.
 			version := snapshot.GetVersion(watch.Request.GetTypeUrl())
 			resources := snapshot.GetResourcesAndTTL(watch.Request.GetTypeUrl())
 
-			resourcesToReturn := map[string]*cachedResource{}
-			addResource := func(name string, res types.ResourceWithTTL) {
-				if res.TTL == nil {
-					return
-				}
-				if _, ok = resourcesToReturn[name]; ok {
-					// Already added
-					return
-				}
-				resourcesToReturn[name] = newCachedResourceWithTTL(name, res, version)
-			}
-
-			if watch.subscription.IsWildcard() {
-				resourcesToReturn = make(map[string]*cachedResource, len(resources))
-				for name, res := range resources {
-					addResource(name, res)
-				}
-			}
-			for name := range watch.subscription.SubscribedResources() {
-				if res, ok := resources[name]; ok {
-					addResource(name, res)
-				}
-			}
+			var resourcesToReturn []*cachedResource
+			forEachHeartbeatResource(snapshot, watch.Request.GetTypeUrl(), resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
+				resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, res, version))
+			})
 
 			if len(resourcesToReturn) == 0 {
 				continue
@@ -264,7 +252,7 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 			resp := &RawResponse{
 				Request:   watch.Request,
 				Version:   version,
-				resources: slices.Collect(maps.Values(resourcesToReturn)),
+				resources: resourcesToReturn,
 				// Do not alter it. Those TTLs do not touch what's actually in watches.
 				returnedResources: watch.subscription.ReturnedResources(),
 				Heartbeat:         true,
@@ -286,12 +274,16 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 }
 
 // sendDeltaHeartbeats sends a heartbeat to each open delta watch of the node. The caller
-// holds the cache lock and info.mu.
+// must hold cache.mu and info.mu.
 //
-// A heartbeat has the resources that have a TTL, that the subscription tracks, and that
-// the client has at the current version. A watch without such a resource gets no
-// heartbeat. After a heartbeat, the watch is deleted. The client must ack the response
-// to create a new watch.
+// A heartbeat contains each resource that has all of these properties:
+//   - it has a TTL;
+//   - the subscription tracks it;
+//   - the client has its current version.
+//
+// If a watch has no such resource, it gets no heartbeat. After this function sends a
+// heartbeat, it deletes the watch. The client acks the heartbeat, and the server then
+// creates a new watch.
 func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statusInfo, snapshot ResourceSnapshot) {
 	if len(info.deltaWatches) == 0 {
 		return
@@ -303,39 +295,26 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 
 	for id, watch := range info.deltaWatches {
 		typeURL := watch.Request.GetTypeUrl()
+		if !hasHeartbeatResources(snapshot, typeURL) {
+			continue
+		}
 		version := snapshot.GetVersion(typeURL)
 		resources := snapshot.GetResourcesAndTTL(typeURL)
 		versionMap := snapshot.GetVersionMap(typeURL)
 		returned := watch.subscription.ReturnedResources()
 
 		var resourcesToReturn []*cachedResource
-		seen := map[string]struct{}{}
-		addResource := func(name string, res types.ResourceWithTTL) {
-			if res.TTL == nil {
-				return
-			}
-			if _, ok := seen[name]; ok {
-				return
-			}
+		forEachHeartbeatResource(snapshot, typeURL, resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
 			resVersion := versionMap[name]
 			if known, ok := returned[name]; !ok || known != resVersion {
-				// The client does not have this version. A heartbeat can not refresh it.
+				// The client does not have the current version. A heartbeat cannot refresh it.
 				return
 			}
-			seen[name] = struct{}{}
-			resourcesToReturn = append(resourcesToReturn, newMarshaledCachedResourceWithTTL(name, res, version, nil, resVersion))
-		}
-
-		if watch.subscription.IsWildcard() {
-			for name, res := range resources {
-				addResource(name, res)
+			if resourcesToReturn == nil {
+				resourcesToReturn = make([]*cachedResource, 0, 1)
 			}
-		}
-		for name := range watch.subscription.SubscribedResources() {
-			if res, ok := resources[name]; ok {
-				addResource(name, res)
-			}
-		}
+			resourcesToReturn = append(resourcesToReturn, newHeartbeatCachedResource(name, res, version, resVersion))
+		})
 
 		if len(resourcesToReturn) == 0 {
 			continue
@@ -345,7 +324,7 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 			DeltaRequest:      watch.Request,
 			SystemVersionInfo: version,
 			resources:         resourcesToReturn,
-			// Do not alter it. Those TTLs do not change what the client knows.
+			// Keep the returned resources. A heartbeat does not change what the client has.
 			returnedResources: returned,
 			Heartbeat:         true,
 		}
@@ -356,6 +335,64 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 			continue
 		}
 		delete(info.deltaWatches, id)
+	}
+}
+
+// ttlNames returns the names of the resources of the type typeURL that have a TTL. The
+// second result is false if the snapshot has no such index. Only a *Snapshot with a
+// version map has it.
+func ttlNames(snapshot ResourceSnapshot, typeURL string) ([]string, bool) {
+	s, ok := snapshot.(*Snapshot)
+	if !ok || s.ttlNames == nil {
+		return nil, false
+	}
+	return s.ttlNames[typeURL], true
+}
+
+// hasHeartbeatResources reports false if the snapshot has no resource of the type
+// typeURL that has a TTL. It does not scan the resources if the snapshot has the index.
+func hasHeartbeatResources(snapshot ResourceSnapshot, typeURL string) bool {
+	if names, ok := ttlNames(snapshot, typeURL); ok {
+		return len(names) > 0
+	}
+	return true
+}
+
+// forEachHeartbeatResource calls fn for each resource that a heartbeat for sub can
+// contain. These are the resources that have a TTL, and that sub tracks: all resources
+// for a wildcard subscription, and the subscribed names otherwise. It calls fn at most
+// one time for a name. It uses the TTL index of the snapshot if there is one.
+func forEachHeartbeatResource(snapshot ResourceSnapshot, typeURL string, resources map[string]types.ResourceWithTTL, sub Subscription, fn func(name string, res types.ResourceWithTTL)) {
+	names, indexed := ttlNames(snapshot, typeURL)
+
+	if sub.IsWildcard() {
+		if indexed {
+			for _, name := range names {
+				fn(name, resources[name])
+			}
+			return
+		}
+		for name, res := range resources {
+			if res.TTL != nil {
+				fn(name, res)
+			}
+		}
+		return
+	}
+
+	subscribed := sub.SubscribedResources()
+	if indexed && len(names) < len(subscribed) {
+		for _, name := range names {
+			if _, ok := subscribed[name]; ok {
+				fn(name, resources[name])
+			}
+		}
+		return
+	}
+	for name := range subscribed {
+		if res, ok := resources[name]; ok && res.TTL != nil {
+			fn(name, res)
+		}
 	}
 }
 
@@ -830,13 +867,12 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 		if known && knownVersion == resVersion {
 			return
 		}
-		cached := newCachedResourceWithTTL(name, res, version)
+		// The version on the wire is always the version in the version map.
+		var marshaled []byte
 		if s != nil {
-			if marshaled := s.getMarshaledResource(typeURL, name); marshaled != nil {
-				cached = newMarshaledCachedResourceWithTTL(name, res, version, marshaled, resVersion)
-			}
+			marshaled = s.getMarshaledResource(typeURL, name)
 		}
-		resourcesToReturn = append(resourcesToReturn, cached)
+		resourcesToReturn = append(resourcesToReturn, newMarshaledCachedResourceWithTTL(name, res, version, marshaled, resVersion))
 		returnedResources[name] = resVersion
 	}
 

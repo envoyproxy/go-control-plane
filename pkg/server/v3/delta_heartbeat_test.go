@@ -116,7 +116,8 @@ func TestDeltaHeartbeatThroughServer(t *testing.T) {
 	assert.Equal(t, ttl, got.GetTtl().AsDuration())
 	assert.Empty(t, heartbeat.GetRemovedResources())
 
-	// The client acks the heartbeat. It still has the same versions, so it gets another one.
+	// The client acks the heartbeat. It still has the same versions, so it gets another
+	// heartbeat.
 	ack(heartbeat)
 	again := receive()
 	require.Len(t, again.GetResources(), 1)

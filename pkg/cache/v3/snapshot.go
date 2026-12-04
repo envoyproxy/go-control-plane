@@ -40,6 +40,11 @@ type Snapshot struct {
 	// them instead of re-hashing and then drops them.
 	inheritedVersions map[string]map[string]string
 
+	// ttlNames holds, for each type, the names of the resources that have a TTL. It is
+	// nil until ConstructVersionMap runs. Heartbeats use it to skip the resources
+	// without a TTL.
+	ttlNames map[string][]string
+
 	// marshaled holds the bytes encoded while hashing in ConstructVersionMap when
 	// keepMarshaled is set, so a delta response doesn't encode the same resource again.
 	marshaled     map[string]map[string][]byte
@@ -189,6 +194,7 @@ func (s *Snapshot) ConstructVersionMap() error {
 
 	versionMap := make(map[string]map[string]string)
 	marshaled := make(map[string]map[string][]byte)
+	ttlNames := make(map[string][]string)
 
 	for i, resources := range s.Resources {
 		typeURL, err := GetResponseTypeURL(types.ResponseType(i))
@@ -200,6 +206,10 @@ func (s *Snapshot) ConstructVersionMap() error {
 		inherited := s.inheritedVersions[typeURL]
 
 		for name, r := range resources.Items {
+			// Record the name before the inherited versions skip the rest of the loop.
+			if r.TTL != nil {
+				ttlNames[typeURL] = append(ttlNames[typeURL], name)
+			}
 			if v, ok := inherited[name]; ok {
 				versions[name] = v
 				continue
@@ -227,6 +237,7 @@ func (s *Snapshot) ConstructVersionMap() error {
 
 	s.VersionMap = versionMap
 	s.marshaled = marshaled
+	s.ttlNames = ttlNames
 	s.inheritedVersions = nil
 
 	return nil

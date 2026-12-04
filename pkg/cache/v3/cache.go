@@ -231,10 +231,10 @@ type RawDeltaResponse struct {
 	// across requests, and the cache is responsible for its interpretation.
 	returnedResources map[string]string
 
-	// Whether this is a heartbeat response. For xDS versions that support TTL, this
-	// will be converted into a response that doesn't contain the actual resource protobuf.
-	// Each resource then has only a name, a version and a TTL.
-	// This allows for more lightweight updates that serve only to update the TTL timer.
+	// Heartbeat is true for a heartbeat response. A heartbeat response has no resource
+	// bodies. Each resource has only its name, its version and its TTL. The client uses
+	// a heartbeat to reset the TTL timer of each resource. The client accepts a heartbeat
+	// resource only if its version equals the version that the client has.
 	Heartbeat bool
 
 	// Context provided at the time of response creation. This allows associating additional
