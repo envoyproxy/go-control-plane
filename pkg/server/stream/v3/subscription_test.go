@@ -1,6 +1,7 @@
 package stream
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -295,10 +296,56 @@ func TestRejectVersionsDropsEntriesThatNoLongerMatch(t *testing.T) {
 	assert.Empty(t, sub.RejectedVersions())
 }
 
-func TestRejectVersionsSharedBetweenCopies(t *testing.T) {
+func TestRejectVersionsDoesNotChangeEarlierCopies(t *testing.T) {
+	t.Run("new entry", func(t *testing.T) {
+		sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1", "b": "v1"}, false)
+		sub.RejectVersions(map[string]string{"a": "v1"})
+		cp := sub
+
+		sub.RejectVersions(map[string]string{"b": "v1"})
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, sub.RejectedVersions())
+		assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
+	})
+
+	t.Run("stale entry", func(t *testing.T) {
+		sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
+		sub.RejectVersions(map[string]string{"a": "v1"})
+		cp := sub
+
+		sub.SetReturnedResources(map[string]string{"a": "v2"})
+		sub.RejectVersions(nil)
+		assert.Empty(t, sub.RejectedVersions())
+		assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
+	})
+}
+
+func TestRejectVersionsWithoutChangeKeepsMap(t *testing.T) {
 	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
 	sub.RejectVersions(map[string]string{"a": "v1"})
-	cp := sub
+	before := reflect.ValueOf(sub.RejectedVersions()).Pointer()
+
 	sub.RejectVersions(map[string]string{"a": "v1"})
-	assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
+	sub.RejectVersions(nil)
+	assert.Equal(t, before, reflect.ValueOf(sub.RejectedVersions()).Pointer())
+	assert.Equal(t, map[string]string{"a": "v1"}, sub.RejectedVersions())
+}
+
+func TestClearRejectedVersions(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1", "b": "v1"}, false)
+	sub.RejectVersions(map[string]string{"a": "v1", "b": "v1"})
+	cp := sub
+
+	sub.ClearRejectedVersions([]string{"a", "missing"})
+	assert.Equal(t, map[string]string{"b": "v1"}, sub.RejectedVersions())
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.RejectedVersions())
+}
+
+func TestClearRejectedVersionsWithoutEntriesKeepsMap(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
+	sub.RejectVersions(map[string]string{"a": "v1"})
+	before := reflect.ValueOf(sub.RejectedVersions()).Pointer()
+
+	sub.ClearRejectedVersions([]string{"b", "c"})
+	sub.ClearRejectedVersions(nil)
+	assert.Equal(t, before, reflect.ValueOf(sub.RejectedVersions()).Pointer())
 }

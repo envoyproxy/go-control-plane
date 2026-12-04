@@ -236,21 +236,76 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 // the same name.
 //
 // Before it records the entries, the method deletes each stored entry whose version is
-// not the returned version of its name. This limits the size of the map. A nil or empty
-// argument still does this cleanup.
+// not the returned version of its name. This limits the size of the map. The method
+// also deletes these entries when the argument is nil or empty.
 //
-// The method allocates the map on the first rejection. Copies of the subscription made
-// after that share the map.
+// The method never changes a map that an earlier copy of the subscription holds. If
+// nothing changes, the method keeps the current map.
 func (s *Subscription) RejectVersions(versions map[string]string) {
+	changed := false
 	for name, version := range s.rejectedVersions {
-		if returned, ok := s.returnedResources[name]; !ok || returned != version {
-			delete(s.rejectedVersions, name)
+		if s.isStaleRejection(name, version) {
+			changed = true
+			break
 		}
 	}
-	if s.rejectedVersions == nil && len(versions) > 0 {
-		s.rejectedVersions = make(map[string]string, len(versions))
+	if !changed {
+		for name, version := range versions {
+			if current, ok := s.rejectedVersions[name]; !ok || current != version {
+				changed = true
+				break
+			}
+		}
 	}
-	maps.Copy(s.rejectedVersions, versions)
+	if !changed {
+		return
+	}
+
+	updated := make(map[string]string, len(s.rejectedVersions)+len(versions))
+	for name, version := range s.rejectedVersions {
+		if !s.isStaleRejection(name, version) {
+			updated[name] = version
+		}
+	}
+	maps.Copy(updated, versions)
+	if len(updated) == 0 {
+		updated = nil
+	}
+	s.rejectedVersions = updated
+}
+
+// isStaleRejection returns whether the version is not the returned version of the name.
+func (s *Subscription) isStaleRejection(name, version string) bool {
+	returned, ok := s.returnedResources[name]
+	return !ok || returned != version
+}
+
+// ClearRejectedVersions deletes the rejected versions of the given names. A name without
+// an entry has no effect.
+//
+// The method never changes a map that an earlier copy of the subscription holds. If no
+// name has an entry, the method keeps the current map.
+func (s *Subscription) ClearRejectedVersions(names []string) {
+	found := false
+	for _, name := range names {
+		if _, ok := s.rejectedVersions[name]; ok {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return
+	}
+
+	updated := make(map[string]string, len(s.rejectedVersions))
+	maps.Copy(updated, s.rejectedVersions)
+	for _, name := range names {
+		delete(updated, name)
+	}
+	if len(updated) == 0 {
+		updated = nil
+	}
+	s.rejectedVersions = updated
 }
 
 // RejectedVersions returns, for each name, the version that the client rejected. The

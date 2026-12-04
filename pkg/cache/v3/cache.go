@@ -68,6 +68,10 @@ type Subscription interface {
 
 // RejectedVersionsSubscription is a Subscription that knows which resource versions the
 // client rejected.
+//
+// The map can be nil. An entry can be for a version that is no longer current, so
+// compare the entry with the current version. A type that wraps a subscription must
+// also implement RejectedVersions. Otherwise, the cache does not see the rejections.
 type RejectedVersionsSubscription interface {
 	Subscription
 	// RejectedVersions returns, for each name, the version that the client rejected. The
