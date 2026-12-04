@@ -213,14 +213,15 @@ func TestDeltaNACKOfHeartbeatStopsHeldNames(t *testing.T) {
 	// The client rejects a@v2 and holds a@v1. Then it rejects a heartbeat of a and b.
 	h.nack(h.update(c, map[string]string{"a": "v2", "b": "v1"}, "b"))
 	c = h.nextCall()
-	h.nack(h.heartbeat(c, map[string]string{"a": "v1", "b": "v1"}))
+	// The real cache keeps the returned versions in a heartbeat, so a stays at v2.
+	h.nack(h.heartbeat(c, map[string]string{"a": "v2", "b": "v1"}))
 
 	// The update tracks only a, because b has no TTL there. The held entry of a
 	// becomes "", and the returned version of a stays. The server does not send a@v2
 	// again. The returned version of b becomes "".
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
-	assert.Equal(t, map[string]string{"a": "v1", "b": ""}, next.sub.ReturnedResources())
+	assert.Equal(t, map[string]string{"a": "v2", "b": ""}, next.sub.ReturnedResources())
 }
 
 func TestDeltaACKChangesNothing(t *testing.T) {
