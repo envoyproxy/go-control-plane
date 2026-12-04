@@ -251,6 +251,20 @@ func TestDeltaLateNACKSkipsNamesSentAgain(t *testing.T) {
 	assert.Equal(t, latest, next.sub.ReturnedResources())
 }
 
+func TestDeltaLateNACKsKeepTheHeldVersionBeforeBoth(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a"), map[string]string{"a": "v1"})
+
+	// The client rejects R2 {a@v2} and R3 {a@v3}. It holds a@v1 all the time.
+	second := h.update(c, map[string]string{"a": "v2"})
+	third := h.update(c, map[string]string{"a": "v3"})
+	h.nack(second)
+	h.nextCall()
+	h.nack(third)
+
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, h.nextCall().sub))
+}
+
 func TestDeltaLateNACKRecordsNamesNotSentAgain(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})

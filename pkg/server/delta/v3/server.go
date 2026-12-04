@@ -318,8 +318,11 @@ func (w *watch) applyNACK(rejected pendingResponse, later []pendingResponse) {
 		// The client rejected the response. The cache does not send an update again
 		// unless its content changes (see #962). The client still holds the versions it
 		// had before. The server records them, so heartbeats refresh those versions. A
-		// later response that has the name already holds the right version for it.
+		// later response that has the name is not recorded here. Before that response,
+		// the client held the version that it held before the rejected one, so the
+		// server patches the held version of the later response.
 		w.subscription.RecordHeldVersions(withoutSentAgain(rejected.held, later))
+		patchLater(rejected.held, later)
 		return
 	}
 
@@ -357,6 +360,19 @@ func withoutSentAgain(held map[string]string, later []pendingResponse) map[strin
 		}
 	}
 	return kept
+}
+
+// patchLater sets the held version of each name in held to the given version in every
+// response of later that has the name. The maps of later belong to the watch, so the
+// function changes them in place.
+func patchLater(held map[string]string, later []pendingResponse) {
+	for _, p := range later {
+		for name := range p.held {
+			if version, ok := held[name]; ok {
+				p.held[name] = version
+			}
+		}
+	}
 }
 
 // hasUntracked reports whether a name in names is not tracked by the subscription. A
