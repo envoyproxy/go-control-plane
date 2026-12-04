@@ -10,6 +10,7 @@
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
+- `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
 
 ## [0.15.0] - 2026-12-02
 
