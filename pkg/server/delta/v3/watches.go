@@ -41,9 +41,10 @@ type watch struct {
 	cancel func()
 	nonce  string
 
-	// sent maps the name of each resource in the last response of the type to its version.
-	// The server clears it when it handles a NACK of that response.
-	sent map[string]string
+	// held maps the name of each resource with a TTL in the last response of the type to
+	// the version that the client holds before that response. The value "" means that the
+	// client holds no version. The server clears it when it handles a NACK of that response.
+	held map[string]string
 	// sentHeartbeat is true if the last response of the type was a heartbeat.
 	sentHeartbeat bool
 

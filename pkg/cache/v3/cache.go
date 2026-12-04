@@ -66,17 +66,18 @@ type Subscription interface {
 	IsWildcard() bool
 }
 
-// RejectedVersionsSubscription is a Subscription that knows which resource versions the
-// client rejected.
+// HeldVersionsSubscription is a Subscription that knows which resource versions the
+// client holds after it rejected a newer version.
 //
-// The map can be nil. An entry can be for a version that is no longer current.
-// Compare the entry with the current version. A type that wraps a subscription must
-// also implement RejectedVersions. Otherwise, the cache does not see the rejections.
-type RejectedVersionsSubscription interface {
+// The map can be nil. An entry is the version that the client holds after it rejected a
+// newer one. The value "" means that the client holds no version. The cache uses the map
+// only for heartbeats. A type that wraps a subscription must also implement
+// HeldVersions. Otherwise, the cache does not see the held versions.
+type HeldVersionsSubscription interface {
 	Subscription
-	// RejectedVersions returns, for each name, the version that the client rejected. The
-	// cache must not change the map.
-	RejectedVersions() map[string]string
+	// HeldVersions returns, for each name, the version that the client holds. The cache
+	// must not change the map.
+	HeldVersions() map[string]string
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last

@@ -3,6 +3,7 @@ package stream
 import (
 	"iter"
 	"maps"
+	"slices"
 	"strings"
 )
 
@@ -34,9 +35,10 @@ type Subscription struct {
 	// returnedResources contains the resources acknowledged by the client and the acknowledged versions.
 	returnedResources map[string]string
 
-	// rejectedVersions contains, for each name, the version that the client rejected
-	// with a NACK. The map is nil when there are no rejections.
-	rejectedVersions map[string]string
+	// heldVersions contains, for each name, the version that the client holds after it
+	// rejected a newer one with a NACK. The value "" means that the client holds no
+	// version. The map is nil when there are no entries.
+	heldVersions map[string]string
 }
 
 // newSubscription initializes a subscription state.
@@ -114,6 +116,8 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 				continue
 			}
 			delete(s.returnedResources, resource)
+			// A held version of an unsubscribed name must not survive a new subscription.
+			s.ClearHeldVersions(slices.Values([]string{resource}))
 		}
 	}
 
@@ -189,6 +193,8 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 			// Cleanup unsubscribed resources. This avoids returning a response
 			// if the versions have not changed
 			delete(s.returnedResources, resource)
+			// A held version of an unsubscribed name must not survive a new subscription.
+			s.ClearHeldVersions(slices.Values([]string{resource}))
 		}
 		delete(s.subscribedResourceNames, resource)
 	}
@@ -232,78 +238,64 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 	s.returnedResources = resourceVersions
 }
 
-// RejectVersions records that the client rejected the given versions. The argument maps
-// each resource name to the rejected version. An entry replaces any earlier entry for
-// the same name.
+// RecordHeldVersions records the versions that the client holds. The argument maps each
+// resource name to the version that the client holds, which is not the returned version.
+// The value "" means that the client holds no version. An entry replaces any earlier
+// entry for the same name.
 //
-// Before it records the entries, the method deletes each stored entry whose version is
-// not the returned version of its name. This limits the size of the map. The method
-// also deletes these entries when the argument is nil or empty.
-//
-// The method never changes a map that an earlier copy of the subscription holds. If
-// the call adds, replaces, or deletes no entry, the method keeps the current map. The
-// method does not keep the argument map.
-func (s *Subscription) RejectVersions(versions map[string]string) {
+// The method never changes a map that an earlier copy of the subscription holds. If the
+// call adds or replaces no entry, the method keeps the current map. The method does not
+// keep the argument map.
+func (s *Subscription) RecordHeldVersions(held map[string]string) {
 	changed := false
-	for name, version := range s.rejectedVersions {
-		if s.isStaleRejection(name, version) {
+	for name, version := range held {
+		if current, ok := s.heldVersions[name]; !ok || current != version {
 			changed = true
 			break
 		}
 	}
 	if !changed {
-		for name, version := range versions {
-			if current, ok := s.rejectedVersions[name]; !ok || current != version {
-				changed = true
-				break
-			}
-		}
-	}
-	if !changed {
 		return
 	}
 
-	updated := make(map[string]string, len(s.rejectedVersions)+len(versions))
-	for name, version := range s.rejectedVersions {
-		if !s.isStaleRejection(name, version) {
-			updated[name] = version
-		}
-	}
-	maps.Copy(updated, versions)
-	s.rejectedVersions = nilIfEmpty(updated)
+	updated := make(map[string]string, len(s.heldVersions)+len(held))
+	maps.Copy(updated, s.heldVersions)
+	maps.Copy(updated, held)
+	s.heldVersions = updated
 }
 
-// isStaleRejection returns whether the version is not the returned version of the name.
-func (s *Subscription) isStaleRejection(name, version string) bool {
-	returned, ok := s.returnedResources[name]
-	return !ok || returned != version
-}
-
-// ClearRejectedVersions deletes the rejected versions of the given names. A name without
-// an entry has no effect. If there are no rejected versions, the method does not read
-// the names.
+// ClearHeldVersions deletes the held versions of the given names. A name without an
+// entry has no effect. If there are no entries, or if names is nil, the method does not
+// read the names.
 //
-// The method never changes a map that an earlier copy of the subscription holds. If
-// the call deletes no entry, the method keeps the current map.
-func (s *Subscription) ClearRejectedVersions(names iter.Seq[string]) {
-	if len(s.rejectedVersions) == 0 {
+// The method never changes a map that an earlier copy of the subscription holds. If the
+// call deletes no entry, the method keeps the current map.
+func (s *Subscription) ClearHeldVersions(names iter.Seq[string]) {
+	if len(s.heldVersions) == 0 || names == nil {
 		return
 	}
+	if updated, changed := clearNames(s.heldVersions, names); changed {
+		s.heldVersions = nilIfEmpty(updated)
+	}
+}
 
-	var updated map[string]string
+// clearNames returns a copy of m without the given names. It returns m and false if none
+// of the names is in m. The function does not capture the subscription, so callers keep
+// their subscription on the stack.
+func clearNames(m map[string]string, names iter.Seq[string]) (map[string]string, bool) {
+	updated := m
+	changed := false
 	for name := range names {
-		if _, ok := s.rejectedVersions[name]; !ok {
+		if _, ok := updated[name]; !ok {
 			continue
 		}
-		if updated == nil {
-			updated = maps.Clone(s.rejectedVersions)
+		if !changed {
+			updated = maps.Clone(m)
+			changed = true
 		}
 		delete(updated, name)
 	}
-	if updated == nil {
-		return
-	}
-	s.rejectedVersions = nilIfEmpty(updated)
+	return updated, changed
 }
 
 // nilIfEmpty returns nil if the map is empty. Otherwise, it returns the map.
@@ -314,8 +306,9 @@ func nilIfEmpty(m map[string]string) map[string]string {
 	return m
 }
 
-// RejectedVersions returns, for each name, the version that the client rejected. The
-// map can be nil. The caller must not change the map.
-func (s Subscription) RejectedVersions() map[string]string {
-	return s.rejectedVersions
+// HeldVersions returns, for each name, the version that the client holds after it
+// rejected a newer one. The value "" means that the client holds no version. The map can
+// be nil. The caller must not change the map.
+func (s Subscription) HeldVersions() map[string]string {
+	return s.heldVersions
 }

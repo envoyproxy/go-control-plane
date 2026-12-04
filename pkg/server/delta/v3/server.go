@@ -3,6 +3,7 @@ package delta
 import (
 	"context"
 	"errors"
+	"iter"
 	"maps"
 	"strconv"
 	"sync/atomic"
@@ -110,7 +111,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		}
 	}()
 
-	// sends a response, returns the sent response, which holds the new stream nonce
+	// send sends the response. It returns the sent response, which has the new stream nonce.
 	send := func(resp cache.DeltaResponse) (*discovery.DeltaDiscoveryResponse, error) {
 		if resp == nil {
 			return nil, errors.New("missing response")
@@ -144,12 +145,17 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 
 		watch := watches.deltaWatches[typ]
 		watch.nonce = response.GetNonce()
-		watch.sent, watch.sentHeartbeat = sentVersions(response)
+		// Read the held versions before the next line replaces the returned resources.
+		watch.held, watch.sentHeartbeat = heldVersions(response, watch.subscription)
 
 		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
-		// The client may have rejected an earlier version of these resources. This response
-		// replaces it. If the client rejects this response too, the NACK records it again.
-		watch.subscription.ClearRejectedVersions(maps.Keys(watch.sent))
+		if !watch.sentHeartbeat {
+			// The client may have held versions of these resources. This response sends
+			// them again, so the server deletes the held versions. If the client rejects
+			// this response, the NACK records them again. A heartbeat does not change
+			// the version that the client holds, so it keeps the held versions.
+			watch.subscription.ClearHeldVersions(resourceNames(response))
+		}
 		watches.deltaWatches[typ] = watch
 		return nil
 	}
@@ -243,36 +249,13 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				// It can still be done by explicitly unsubscribing from "*"
 				watch.subscription = stream.NewDeltaSubscription(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe(), req.GetInitialResourceVersions(), s.opts.IsLegacyWildcardActive(typeURL))
 			} else {
-				// A request is a NACK of the last response if it has the nonce of that
-				// response and an error. The server reads the nonce and the sent versions
-				// before it cancels the watch.
-				nack := len(watch.sent) > 0 &&
-					req.GetResponseNonce() == watch.nonce &&
-					req.GetErrorDetail() != nil
-				sent, heartbeat := watch.sent, watch.sentHeartbeat
-				if nack {
-					// Clear the versions. A repeated NACK with the same nonce does nothing.
-					watch.sent = nil
-				}
+				nack := isNACK(watch, req)
 
 				watch.Cancel()
 
+				// The changes to the subscription happen after Cancel.
 				if nack {
-					// The client rejected this response. The cache does not send an
-					// update again unless its content changes (see #962). Without a
-					// record of the rejection, the cache would send a heartbeat for the
-					// rejected version, and the client would reject it again.
-					if heartbeat {
-						// The client has no body for these versions. Forget them, so
-						// the cache sends the resources with bodies.
-						returned := maps.Clone(watch.subscription.ReturnedResources())
-						for name := range sent {
-							delete(returned, name)
-						}
-						watch.subscription.SetReturnedResources(returned)
-					} else {
-						watch.subscription.RejectVersions(sent)
-					}
+					watch.applyNACK()
 				}
 
 				// Update subscription with the new requests
@@ -316,21 +299,89 @@ func (s *server) DeltaStreamHandler(str stream.DeltaStream, typeURL string) erro
 	return s.processDelta(str, reqCh, typeURL)
 }
 
-// sentVersions returns the version of each resource in the response, by name. It also
-// returns true if the response is a heartbeat: it has resources, and no resource has a body
-// or aliases.
-func sentVersions(response *discovery.DeltaDiscoveryResponse) (map[string]string, bool) {
-	resources := response.GetResources()
-	if len(resources) == 0 {
-		return nil, false
+// isNACK returns whether the request is a NACK of the last response. A request is a NACK
+// of the last response if it has the nonce of that response and an error detail. Only
+// resources with a TTL are tracked, so a response without them has nothing to record.
+func isNACK(w watch, req *discovery.DeltaDiscoveryRequest) bool {
+	return len(w.held) > 0 &&
+		req.GetResponseNonce() == w.nonce &&
+		req.GetErrorDetail() != nil
+}
+
+// applyNACK changes the subscription after the client rejected the last response. It
+// clears the held versions of the watch, so a repeated NACK with the same nonce does
+// nothing.
+func (w *watch) applyNACK() {
+	held := w.held
+	w.held = nil
+
+	if !w.sentHeartbeat {
+		// The client rejected the last response. The cache does not send an update again
+		// unless its content changes (see #962). The client still holds the versions it
+		// had before. The server records them, so heartbeats refresh those versions.
+		w.subscription.RecordHeldVersions(held)
+		return
 	}
-	sent := make(map[string]string, len(resources))
-	heartbeat := true
+
+	// The client does not hold these versions. The server resets them in the returned
+	// resources, so the cache sends the resources again with bodies.
+	returned := maps.Clone(w.subscription.ReturnedResources())
+	if returned == nil {
+		returned = make(map[string]string, len(held))
+	}
+	for name := range held {
+		returned[name] = ""
+	}
+	w.subscription.SetReturnedResources(returned)
+	w.subscription.ClearHeldVersions(maps.Keys(held))
+}
+
+// heldVersions returns, for each resource with a TTL in the response, the version that the
+// client holds before the response. That is the held version if there is one, else the
+// returned version, else "". The map is nil if no resource has a TTL. The function also
+// returns whether the response is a heartbeat.
+func heldVersions(response *discovery.DeltaDiscoveryResponse, sub stream.Subscription) (map[string]string, bool) {
+	resources := response.GetResources()
+	var held map[string]string
 	for _, r := range resources {
-		sent[r.GetName()] = r.GetVersion()
-		if r.GetResource() != nil || len(r.GetAliases()) > 0 {
-			heartbeat = false
+		if r.GetTtl() == nil {
+			continue
+		}
+		if held == nil {
+			held = make(map[string]string, len(resources))
+		}
+		name := r.GetName()
+		if version, ok := sub.HeldVersions()[name]; ok {
+			held[name] = version
+		} else {
+			held[name] = sub.ReturnedResources()[name]
 		}
 	}
-	return sent, heartbeat
+	return held, isHeartbeat(response)
+}
+
+// isHeartbeat returns whether the response has at least one resource, and no resource has a
+// body or aliases.
+func isHeartbeat(response *discovery.DeltaDiscoveryResponse) bool {
+	resources := response.GetResources()
+	if len(resources) == 0 {
+		return false
+	}
+	for _, r := range resources {
+		if r.GetResource() != nil || len(r.GetAliases()) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// resourceNames returns the names of the resources in the response.
+func resourceNames(response *discovery.DeltaDiscoveryResponse) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, r := range response.GetResources() {
+			if !yield(r.GetName()) {
+				return
+			}
+		}
+	}
 }

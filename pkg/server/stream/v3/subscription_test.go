@@ -271,93 +271,101 @@ func TestDeltaSubscriptionsWithDeactivatedLegacyWildcardForTypes(t *testing.T) {
 	})
 }
 
-func TestRejectVersionsRecordsAndReplaces(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v1"}, false)
-	assert.Empty(t, sub.RejectedVersions())
+func TestRecordHeldVersionsRecordsAndReplaces(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v3", "b": "v2"}, false)
+	assert.Empty(t, sub.HeldVersions())
 
-	sub.RejectVersions(map[string]string{"a": "v2"})
-	assert.Equal(t, map[string]string{"a": "v2"}, sub.RejectedVersions())
+	sub.RecordHeldVersions(map[string]string{"a": "v2"})
+	assert.Equal(t, map[string]string{"a": "v2"}, sub.HeldVersions())
 
-	sub.RejectVersions(map[string]string{"b": "v1"})
-	assert.Equal(t, map[string]string{"a": "v2", "b": "v1"}, sub.RejectedVersions())
+	sub.RecordHeldVersions(map[string]string{"b": ""})
+	assert.Equal(t, map[string]string{"a": "v2", "b": ""}, sub.HeldVersions())
 
-	// The rejected version replaces the earlier entry. This test does not need the
-	// rejected version to match the returned version.
-	sub.RejectVersions(map[string]string{"a": "v3"})
-	assert.Equal(t, map[string]string{"a": "v3", "b": "v1"}, sub.RejectedVersions())
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
+	assert.Equal(t, map[string]string{"a": "v1", "b": ""}, sub.HeldVersions())
 }
 
-func TestRejectVersionsDropsEntriesThatNoLongerMatch(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2"}, false)
-	sub.RejectVersions(map[string]string{"a": "v2"})
-	assert.Equal(t, map[string]string{"a": "v2"}, sub.RejectedVersions())
-
-	sub.SetReturnedResources(map[string]string{"a": "v3"})
-	sub.RejectVersions(nil)
-	assert.Empty(t, sub.RejectedVersions())
+func TestRecordHeldVersionsDoesNotKeepArgument(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	held := map[string]string{"a": "v1"}
+	sub.RecordHeldVersions(held)
+	held["a"] = "v9"
+	assert.Equal(t, map[string]string{"a": "v1"}, sub.HeldVersions())
 }
 
-func TestRejectVersionsDoesNotChangeEarlierCopies(t *testing.T) {
-	t.Run("new entry", func(t *testing.T) {
-		sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1", "b": "v1"}, false)
-		sub.RejectVersions(map[string]string{"a": "v1"})
-		cp := sub
-
-		sub.RejectVersions(map[string]string{"b": "v1"})
-		assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, sub.RejectedVersions())
-		assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
-	})
-
-	t.Run("stale entry", func(t *testing.T) {
-		sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
-		sub.RejectVersions(map[string]string{"a": "v1"})
-		cp := sub
-
-		sub.SetReturnedResources(map[string]string{"a": "v2"})
-		sub.RejectVersions(nil)
-		assert.Empty(t, sub.RejectedVersions())
-		assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
-	})
-}
-
-func TestRejectVersionsWithoutChangeKeepsMap(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
-	sub.RejectVersions(map[string]string{"a": "v1"})
-	before := reflect.ValueOf(sub.RejectedVersions()).Pointer()
-
-	sub.RejectVersions(map[string]string{"a": "v1"})
-	sub.RejectVersions(nil)
-	assert.Equal(t, before, reflect.ValueOf(sub.RejectedVersions()).Pointer())
-	assert.Equal(t, map[string]string{"a": "v1"}, sub.RejectedVersions())
-}
-
-func TestClearRejectedVersions(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1", "b": "v1"}, false)
-	sub.RejectVersions(map[string]string{"a": "v1", "b": "v1"})
+func TestRecordHeldVersionsDoesNotChangeEarlierCopies(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
 	cp := sub
 
-	sub.ClearRejectedVersions(slices.Values([]string{"a", "missing"}))
-	assert.Equal(t, map[string]string{"b": "v1"}, sub.RejectedVersions())
-	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.RejectedVersions())
+	sub.RecordHeldVersions(map[string]string{"a": "v0", "b": ""})
+	assert.Equal(t, map[string]string{"a": "v0", "b": ""}, sub.HeldVersions())
+	assert.Equal(t, map[string]string{"a": "v1"}, cp.HeldVersions())
 }
 
-func TestClearRejectedVersionsWithoutEntriesKeepsMap(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
-	sub.RejectVersions(map[string]string{"a": "v1"})
-	before := reflect.ValueOf(sub.RejectedVersions()).Pointer()
+func TestRecordHeldVersionsWithoutChangeKeepsMap(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
+	before := reflect.ValueOf(sub.HeldVersions()).Pointer()
 
-	sub.ClearRejectedVersions(slices.Values([]string{"b", "c"}))
-	sub.ClearRejectedVersions(slices.Values([]string(nil)))
-	assert.Equal(t, before, reflect.ValueOf(sub.RejectedVersions()).Pointer())
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
+	sub.RecordHeldVersions(nil)
+	assert.Equal(t, before, reflect.ValueOf(sub.HeldVersions()).Pointer())
+	assert.Equal(t, map[string]string{"a": "v1"}, sub.HeldVersions())
 }
 
-func TestClearRejectedVersionsWithoutRejectionsDoesNotReadNames(t *testing.T) {
-	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
+func TestClearHeldVersions(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1", "b": ""})
+	cp := sub
+
+	sub.ClearHeldVersions(slices.Values([]string{"a", "missing"}))
+	assert.Equal(t, map[string]string{"b": ""}, sub.HeldVersions())
+	assert.Equal(t, map[string]string{"a": "v1", "b": ""}, cp.HeldVersions())
+
+	sub.ClearHeldVersions(slices.Values([]string{"b"}))
+	assert.Nil(t, sub.HeldVersions())
+}
+
+func TestClearHeldVersionsWithoutMatchKeepsMap(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
+	before := reflect.ValueOf(sub.HeldVersions()).Pointer()
+
+	sub.ClearHeldVersions(slices.Values([]string{"b", "c"}))
+	sub.ClearHeldVersions(slices.Values([]string(nil)))
+	assert.Equal(t, before, reflect.ValueOf(sub.HeldVersions()).Pointer())
+}
+
+func TestClearHeldVersionsWithoutEntriesDoesNotReadNames(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
 	names := func(yield func(string) bool) {
-		t.Error("ClearRejectedVersions read the names")
+		t.Error("ClearHeldVersions read the names")
 		yield("a")
 	}
 
-	sub.ClearRejectedVersions(names)
-	assert.Empty(t, sub.RejectedVersions())
+	sub.ClearHeldVersions(names)
+	assert.Empty(t, sub.HeldVersions())
+}
+
+func TestClearHeldVersionsIgnoresNilNames(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, nil, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1"})
+
+	assert.NotPanics(t, func() { sub.ClearHeldVersions(nil) })
+	assert.Equal(t, map[string]string{"a": "v1"}, sub.HeldVersions())
+}
+
+func TestUnsubscribeClearsHeldVersion(t *testing.T) {
+	sub := NewDeltaSubscription([]string{"a", "b"}, nil, map[string]string{"a": "v2", "b": "v2"}, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1", "b": "v1"})
+	cp := sub
+
+	sub.UpdateResourceSubscriptions(nil, []string{"a"})
+	assert.Equal(t, map[string]string{"b": "v1"}, sub.HeldVersions())
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.HeldVersions())
+
+	// A new subscription does not bring the old held version back.
+	sub.UpdateResourceSubscriptions([]string{"a"}, nil)
+	assert.NotContains(t, sub.HeldVersions(), "a")
 }
