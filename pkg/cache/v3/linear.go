@@ -325,9 +325,8 @@ func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modif
 	}
 	response, err := cache.computeResponseFromChanges(ww.watch, false, changed, removed)
 	if err == nil && response == nil && len(removed) > 0 {
-		// sotw cannot notify deletions for non full-state types, so the subscription keeps the
-		// removed names and no longer mirrors the cache. It compares the whole cache until it
-		// next gets a response.
+		// No response is sent for a deletion in sotw (non full-state), so the subscription keeps
+		// the deleted names: compare the whole cache until the next response.
 		ww.synced = false
 	}
 	return response, err
@@ -422,8 +421,7 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 func (cache *LinearCache) notifyAll(modified []string) (err error) {
 	defer func() {
 		if err != nil {
-			// Some watches may not have seen the update, so none can be assumed to only differ
-			// on the resources of the next one.
+			// Watches may have missed this update: compare the whole cache on the next one.
 			for _, ww := range cache.wildcardWatches {
 				ww.synced = false
 			}
