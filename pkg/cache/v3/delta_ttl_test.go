@@ -12,6 +12,7 @@ import (
 
 	core "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	endpoint "github.com/envoyproxy/go-control-plane/envoy/config/endpoint/v3"
+	route "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/log"
@@ -653,11 +654,9 @@ func (failingSnapshot) ConstructVersionMap() error { return errors.New("no versi
 
 func TestDeltaHeartbeatVersionMapError(t *testing.T) {
 	c, snap, _, out := heartbeatCache(t)
-	c.mu.Lock()
-	c.snapshots[ttlTestNode] = failingSnapshot{snap}
-	c.mu.Unlock()
 
 	c.mu.Lock()
+	c.snapshots[ttlTestNode] = failingSnapshot{snap}
 	c.sendHeartbeats(context.Background(), ttlTestNode)
 	c.mu.Unlock()
 
@@ -683,5 +682,37 @@ func TestDeltaHeartbeatRespondError(t *testing.T) {
 	c.sendHeartbeats(ctx, ttlTestNode)
 	c.mu.Unlock()
 
+	assert.Equal(t, 1, c.GetStatusInfo(ttlTestNode).GetNumDeltaWatches(), "the watch stays")
+}
+
+func TestDeltaHeartbeatSkipsVirtualHosts(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	ttl := time.Minute
+	snap, err := NewSnapshotWithTTLs("1", map[resource.Type][]types.ResourceWithTTL{
+		resource.VirtualHostType: {{Resource: &route.VirtualHost{Name: "a"}, TTL: &ttl}},
+	})
+	require.NoError(t, err)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+
+	req := deltaRequest("")
+	req.TypeUrl = resource.VirtualHostType
+	sub := stream.NewDeltaSubscription(nil, nil, nil, true)
+	out := make(chan DeltaResponse, 1)
+	_, err = c.CreateDeltaWatch(req, sub, out)
+	require.NoError(t, err)
+	first := <-out
+	sub.SetReturnedResources(first.GetReturnedResources())
+	require.Len(t, first.GetReturnedResources(), 1)
+
+	req = deltaRequest("nonce")
+	req.TypeUrl = resource.VirtualHostType
+	_, err = c.CreateDeltaWatch(req, sub, out)
+	require.NoError(t, err)
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	assert.Empty(t, out)
 	assert.Equal(t, 1, c.GetStatusInfo(ttlTestNode).GetNumDeltaWatches(), "the watch stays")
 }

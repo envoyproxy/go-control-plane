@@ -68,8 +68,10 @@ This will trigger all open watches internal to the caching [config watchers](htt
 
 Set a TTL on a resource to make a delta client remove it if the control plane stops sending it. Create the cache with `NewSnapshotCacheWithHeartbeating`. The cache then sends a heartbeat for each resource that has a TTL. A heartbeat has the version and the TTL of the resource, and no body.
 
-Use a heartbeat interval that is less than half of the shortest TTL.
+Use a heartbeat interval that is less than half of the shortest TTL. A longer interval can let a TTL expire between heartbeats.
 
-A delta client rejects a heartbeat for a resource that it no longer holds, for example after a TTL expired. The cache then sends the resources of that heartbeat again, with their bodies.
+Envoy rejects a heartbeat for a resource that it no longer holds, for example after a TTL expired. The cache then sends again the resources of that heartbeat that Envoy accepted before, with their bodies.
 
-If a delta client rejects an update, it keeps the version that it had. The cache sends heartbeats for that version. It sends no heartbeat for a resource that the client never held.
+If Envoy rejects an update, it keeps the version that it had. The cache sends heartbeats for that version. A heartbeat at the held version carries the TTL of the current resource. The cache sends no heartbeat for a resource that Envoy did not have before the update. If Envoy also rejects a heartbeat, the cache stops the heartbeats for a resource with a rejected update until that resource changes.
+
+Do not rely on TTL heartbeats for VirtualHost resources. Envoy does not accept heartbeats for them.

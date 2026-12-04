@@ -16,7 +16,6 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/log"
 	rsrc "github.com/envoyproxy/go-control-plane/pkg/resource/v3"
-	"github.com/envoyproxy/go-control-plane/pkg/server/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/test/resource/v3"
 )
 
@@ -34,7 +33,8 @@ type e2eEvent struct {
 	// ttls maps the name of each resource to its TTL. A resource without a TTL has no
 	// entry.
 	ttls map[string]time.Duration
-	// heartbeat is true if no resource has a body.
+	// heartbeat is true if the response has at least one resource and no resource has a
+	// body.
 	heartbeat bool
 	// nacked is true if the client rejected the response.
 	nacked bool
@@ -79,6 +79,20 @@ func (c *envoyLikeClient) run(ctx context.Context) {
 	}
 }
 
+// rejects reports whether the client rejects the response. The caller must hold c.mu.
+func (c *envoyLikeClient) rejects(resp *discovery.DeltaDiscoveryResponse) bool {
+	for _, r := range resp.GetResources() {
+		if r.GetResource() != nil {
+			if c.reject[r.GetName()] {
+				return true
+			}
+		} else if c.versions[r.GetName()] != r.GetVersion() {
+			return true
+		}
+	}
+	return false
+}
+
 // handle applies the response if the client accepts it, records it, and reports whether
 // the client rejected it.
 func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
@@ -90,6 +104,7 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 		bodies:    map[string]bool{},
 		ttls:      map[string]time.Duration{},
 		heartbeat: len(resp.GetResources()) > 0,
+		nacked:    c.rejects(resp),
 	}
 	for _, r := range resp.GetResources() {
 		event.versions[r.GetName()] = r.GetVersion()
@@ -99,11 +114,6 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 		if r.GetResource() != nil {
 			event.bodies[r.GetName()] = true
 			event.heartbeat = false
-			if c.reject[r.GetName()] {
-				event.nacked = true
-			}
-		} else if c.versions[r.GetName()] != r.GetVersion() {
-			event.nacked = true
 		}
 	}
 	if !event.nacked {
@@ -180,22 +190,14 @@ func startE2E(t *testing.T, first *cache.Snapshot) (cache.SnapshotCache, *envoyL
 	c := cache.NewSnapshotCacheWithHeartbeating(ctx, false, cache.IDHash{}, log.NewTestLogger(t), e2eInterval)
 	require.NoError(t, c.SetSnapshot(ctx, e2eNode, first))
 
-	s := server.NewServer(ctx, c, server.CallbackFuncs{})
-	st := &channelDeltaStream{
-		ctx:  ctx,
-		recv: make(chan *discovery.DeltaDiscoveryRequest, 4),
-		sent: make(chan *discovery.DeltaDiscoveryResponse, 4),
-	}
+	st := startDeltaServer(ctx, t, c)
 	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}}
 
 	var wg sync.WaitGroup
-	done := make(chan error, 1)
-	wg.Go(func() { done <- s.DeltaEndpoints(st) })
-	wg.Go(func() { client.run(ctx) })
+	wg.Go(func() { client.run(st.ctx) })
 	t.Cleanup(func() {
 		cancel()
 		wg.Wait()
-		assert.NoError(t, <-done)
 	})
 
 	st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType}
@@ -282,8 +284,8 @@ func TestDeltaNACKedResendDoesNotLoop(t *testing.T) {
 	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
 	require.True(t, client.snapshotEvents()[resend].nacked)
 
-	// The client rejected the resend. The server sends nothing more for b.
-	time.Sleep(3 * e2eInterval)
+	// The client rejected the resend. The server sends nothing more for b, in 6 intervals.
+	time.Sleep(6 * e2eInterval)
 	assert.Len(t, client.snapshotEvents(), resend+1)
 }
 
@@ -325,4 +327,38 @@ func TestDeltaTTLChangeArrivesAfterHeartbeats(t *testing.T) {
 	update := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.bodies["a"] })
 	assert.Equal(t, 2*time.Minute, client.snapshotEvents()[update].ttls["a"])
 	assert.False(t, client.snapshotEvents()[update].nacked)
+}
+
+func TestDeltaNACKedHeartbeatAfterNACKedUpdateRecoversOthers(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute, "c": time.Minute}
+	c, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1, "c": 1}, ttl))
+	first := client.snapshotEvents()[0]
+
+	// The client rejects a@v2 and keeps a@v1.
+	client.setReject("a", true)
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", map[string]uint32{"a": 2, "b": 1, "c": 1}, ttl)))
+	rejected := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	rejectedVersion := client.snapshotEvents()[rejected].versions["a"]
+	beat := client.waitEvent(t, rejected+1, isHeartbeatOf("a", "b", "c"))
+
+	// b expires. The next heartbeat has b, which the client does not hold, so the client
+	// rejects it.
+	client.drop("b")
+	nack := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked })
+	assert.True(t, client.snapshotEvents()[nack].heartbeat)
+
+	// The server sends b with a body again, and the client accepts it. Later heartbeats
+	// carry c.
+	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
+	assert.False(t, client.snapshotEvents()[resend].nacked)
+	assert.NotContains(t, client.snapshotEvents()[resend].versions, "a", "the server does not send a@v2 again")
+	later := client.waitEvent(t, resend+1, func(e e2eEvent) bool { return e.heartbeat && e.versions["c"] == first.versions["c"] })
+	client.waitEvent(t, later+1, func(e e2eEvent) bool { return e.heartbeat && e.versions["c"] == first.versions["c"] })
+
+	for _, e := range client.snapshotEvents()[nack+1:] {
+		assert.False(t, e.nacked)
+		if e.bodies["a"] {
+			assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
+		}
+	}
 }

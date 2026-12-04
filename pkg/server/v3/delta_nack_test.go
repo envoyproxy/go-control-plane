@@ -15,7 +15,6 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	rsrc "github.com/envoyproxy/go-control-plane/pkg/resource/v3"
-	"github.com/envoyproxy/go-control-plane/pkg/server/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/test/resource/v3"
 )
 
@@ -54,25 +53,8 @@ type nackHarness struct {
 
 func newNACKHarness(t *testing.T) *nackHarness {
 	t.Helper()
-	ctx, cancel := context.WithCancel(t.Context())
 	w := &nackWatcher{calls: make(chan nackWatchCall, 8)}
-	st := &channelDeltaStream{
-		ctx:  ctx,
-		recv: make(chan *discovery.DeltaDiscoveryRequest, 8),
-		sent: make(chan *discovery.DeltaDiscoveryResponse, 8),
-	}
-	s := server.NewServer(ctx, w, server.CallbackFuncs{})
-	done := make(chan error, 1)
-	go func() { done <- s.DeltaEndpoints(st) }()
-	t.Cleanup(func() {
-		cancel()
-		select {
-		case err := <-done:
-			assert.NoError(t, err)
-		case <-time.After(5 * time.Second):
-			t.Error("the server did not stop")
-		}
-	})
+	st := startDeltaServer(t.Context(), t, w)
 	return &nackHarness{t: t, watcher: w, stream: st}
 }
 
@@ -222,6 +204,22 @@ func TestDeltaNACKOfHeartbeatResetsVersions(t *testing.T) {
 	assert.Equal(t, map[string]string{"a": "", "b": ""}, next.sub.ReturnedResources())
 	// The earlier copy of the subscription keeps its returned versions.
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, c.sub.ReturnedResources())
+}
+
+func TestDeltaNACKOfHeartbeatStopsHeldNames(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1", "b": "v1"})
+
+	// The client rejects a@v2 and holds a@v1. Then it rejects a heartbeat of a and b.
+	h.nack(h.update(c, map[string]string{"a": "v2", "b": "v1"}, "b"))
+	c = h.nextCall()
+	h.nack(h.heartbeat(c, map[string]string{"a": "v2", "b": "v1"}))
+
+	// The update tracks only a, because b has no TTL there. The held entry of a becomes "", and the returned version of a stays. The server
+	// does not send a@v2 again. The returned version of b becomes "".
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v2", "b": ""}, next.sub.ReturnedResources())
 }
 
 func TestDeltaACKChangesNothing(t *testing.T) {

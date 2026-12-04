@@ -25,7 +25,6 @@ import (
 	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"github.com/envoyproxy/go-control-plane/internal/clientversion"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
@@ -82,15 +81,13 @@ type HeldVersionsSubscription interface {
 	HeldVersions() map[string]string
 }
 
-// ClientVersion returns the version of the resource name that the client holds. It is the
-// held version if the subscription has one, else the returned version. An empty result
-// means that the client holds no version.
-func ClientVersion(sub Subscription, name string) string {
-	var held map[string]string
+// heldVersionsOf returns the held versions of sub, or nil if sub does not implement
+// HeldVersionsSubscription.
+func heldVersionsOf(sub Subscription) map[string]string {
 	if h, ok := sub.(HeldVersionsSubscription); ok {
-		held = h.HeldVersions()
+		return h.HeldVersions()
 	}
-	return clientversion.Of(held, sub.ReturnedResources(), name)
+	return nil
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last

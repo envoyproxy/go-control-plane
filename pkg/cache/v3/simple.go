@@ -27,6 +27,7 @@ import (
 	"github.com/envoyproxy/go-control-plane/internal/clientversion"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/log"
+	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
 )
 
 // ResourceSnapshot is an abstract snapshot of a collection of resources that
@@ -190,14 +191,16 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 // resources with a TTL to open sotw and delta watches. A watch gets a heartbeat only
 // after the client acknowledges the previous response.
 //
-// Use a heartbeat interval that is less than half of the shortest TTL. Otherwise,
-// clients remove the resources between heartbeats. If a TTL expires, the client removes
-// the resource. A delta client rejects the next heartbeat that has this resource. The
-// cache then sends the resources of that heartbeat again, with their bodies.
+// Use a heartbeat interval that is less than half of the shortest TTL. A longer interval
+// can let a TTL expire between heartbeats. If a TTL expires, the client removes the
+// resource. Envoy then rejects the next heartbeat that has this resource. The cache then
+// sends again the resources of that heartbeat that the client accepted before, with their
+// bodies.
 //
-// If a delta client rejects an update, it keeps the version that it had. The cache then
-// sends heartbeats for that version, and not for the rejected one. If the client had no
-// version, the cache sends no heartbeat for the resource.
+// If Envoy rejects an update, it keeps the version that it had. The cache then sends
+// heartbeats for that version, with the TTL of the current resource, and not for the
+// rejected one. If Envoy had no version, the cache sends no heartbeat for the resource.
+// The cache sends no heartbeats for VirtualHost resources.
 //
 // ADS flag forces a delay in responding to streaming requests until all
 // resources are explicitly named in the request. This avoids the problem of a
@@ -307,6 +310,11 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 
 	for id, watch := range info.deltaWatches {
 		typeURL := watch.Request.GetTypeUrl()
+		if typeURL == resource.VirtualHostType {
+			// Envoy does not accept heartbeats for VirtualHost resources. It rejects
+			// them, and the cache would send the resources again.
+			continue
+		}
 		if !hasHeartbeatResources(snapshot, typeURL) {
 			continue
 		}
@@ -314,21 +322,14 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 		resources := snapshot.GetResourcesAndTTL(typeURL)
 		versionMap := snapshot.GetVersionMap(typeURL)
 		returned := watch.subscription.ReturnedResources()
-		var held map[string]string
-		if h, ok := watch.subscription.(HeldVersionsSubscription); ok {
-			held = h.HeldVersions()
-		}
+		held := heldVersionsOf(watch.subscription)
 
 		resourcesToReturn := make([]*cachedResource, 0, heartbeatCapacity(snapshot, typeURL, watch.subscription))
 		forEachHeartbeatResource(snapshot, typeURL, resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
-			clientVersion := clientversion.Of(held, returned, name)
-			if clientVersion == "" {
-				// The client holds no version, so a heartbeat cannot refresh it.
-				return
-			}
-			if _, isHeld := held[name]; !isHeld && clientVersion != versionMap[name] {
-				// The client has an older version than the current one. A heartbeat
-				// cannot refresh it.
+			clientVersion, send := clientversion.Heartbeat(held, returned, versionMap[name], name)
+			if !send {
+				// The client does not hold the current version. A heartbeat cannot
+				// refresh it.
 				return
 			}
 			resourcesToReturn = append(resourcesToReturn, newHeartbeatCachedResource(name, res, version, clientVersion))
@@ -359,7 +360,7 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 
 // ttlNames returns the names of the resources of the type typeURL that have a TTL. The
 // second result is false if the snapshot has no such index. Only a *Snapshot that has a
-// version map has it. A *Snapshot with a nil VersionMap has no index.
+// version map has it.
 func ttlNames(snapshot ResourceSnapshot, typeURL string) ([]string, bool) {
 	s, ok := snapshot.(*Snapshot)
 	if !ok || s.VersionMap == nil || s.ttlNames == nil {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"iter"
-	"maps"
 	"slices"
 	"strconv"
 	"sync/atomic"
@@ -330,10 +329,26 @@ func (w *watch) applyNACK() {
 		return
 	}
 
-	// The client does not hold these versions. The server sets their returned versions to
-	// "", so the cache sends the resources again with bodies or reports them as removed.
-	w.subscription.ResetReturnedVersions(maps.Keys(held))
-	w.subscription.ClearHeldVersions(maps.Keys(held))
+	// The client does not hold the versions of this heartbeat. A name with a held entry
+	// has a rejected update. The server does not send that update again. It sets the held
+	// entry to "", so the cache sends no heartbeat for the name until the name changes.
+	// For the other names, the server sets the returned version to "". The cache then
+	// sends the resources again with bodies, or reports them as removed.
+	prior := w.subscription.HeldVersions()
+	var stop map[string]string
+	var reset []string
+	for name := range held {
+		if _, ok := prior[name]; ok {
+			if stop == nil {
+				stop = make(map[string]string)
+			}
+			stop[name] = ""
+		} else {
+			reset = append(reset, name)
+		}
+	}
+	w.subscription.RecordHeldVersions(stop)
+	w.subscription.ResetReturnedVersions(slices.Values(reset))
 }
 
 // heldVersions returns, for each resource with a TTL in the response, the version that the

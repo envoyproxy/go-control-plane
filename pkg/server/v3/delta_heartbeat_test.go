@@ -47,6 +47,32 @@ func (s *channelDeltaStream) Recv() (*discovery.DeltaDiscoveryRequest, error) {
 	}
 }
 
+// startDeltaServer runs a delta endpoint server for the watcher on a channelDeltaStream.
+// The server stops when parent ends or when the test ends. The cleanup checks that the
+// server returns without an error.
+func startDeltaServer(parent context.Context, tb testing.TB, watcher cache.Cache) *channelDeltaStream {
+	tb.Helper()
+	ctx, cancel := context.WithCancel(parent)
+	st := &channelDeltaStream{
+		ctx:  ctx,
+		recv: make(chan *discovery.DeltaDiscoveryRequest, 8),
+		sent: make(chan *discovery.DeltaDiscoveryResponse, 8),
+	}
+	s := server.NewServer(ctx, watcher, server.CallbackFuncs{})
+	done := make(chan error, 1)
+	go func() { done <- s.DeltaEndpoints(st) }()
+	tb.Cleanup(func() {
+		cancel()
+		select {
+		case err := <-done:
+			assert.NoError(tb, err)
+		case <-time.After(5 * time.Second):
+			tb.Error("the server did not stop")
+		}
+	})
+	return st
+}
+
 func TestDeltaHeartbeatThroughServer(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
@@ -62,14 +88,7 @@ func TestDeltaHeartbeatThroughServer(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, c.SetSnapshot(ctx, "node", snapshot))
 
-	s := server.NewServer(ctx, c, server.CallbackFuncs{})
-	st := &channelDeltaStream{
-		ctx:  ctx,
-		recv: make(chan *discovery.DeltaDiscoveryRequest, 4),
-		sent: make(chan *discovery.DeltaDiscoveryResponse, 4),
-	}
-	done := make(chan error, 1)
-	go func() { done <- s.DeltaEndpoints(st) }()
+	st := startDeltaServer(ctx, t, c)
 
 	receive := func() *discovery.DeltaDiscoveryResponse {
 		t.Helper()
@@ -123,12 +142,4 @@ func TestDeltaHeartbeatThroughServer(t *testing.T) {
 	require.Len(t, again.GetResources(), 1)
 	assert.Nil(t, again.GetResources()[0].GetResource())
 	assert.Equal(t, versions["with-ttl"], again.GetResources()[0].GetVersion())
-
-	cancel()
-	select {
-	case err := <-done:
-		require.NoError(t, err)
-	case <-time.After(5 * time.Second):
-		t.Fatal("the stream did not end")
-	}
 }

@@ -6,7 +6,10 @@
 
 - `NewSnapshotCacheWithHeartbeating` sends heartbeats to delta watches
 - `RawDeltaResponse.Heartbeat` makes a delta response omit the resource bodies
-- After a delta client rejects an update, heartbeats refresh the version that the client still holds. After it rejects a heartbeat, the cache sends those resources again
+- After a delta client rejects an update, heartbeats refresh the version that the client still holds. After a delta client rejects a heartbeat, the cache sends again the resources of that heartbeat that the client accepted before
+- `cache.HeldVersionsSubscription` is an optional interface of a subscription that knows the versions that a client holds after it rejected an update
+- `stream.Subscription` has the methods `RecordHeldVersions`, `ClearHeldVersions`, `HeldVersions` and `ResetReturnedVersions`
+- A type that wraps a subscription must also implement `HeldVersions`. Otherwise, heartbeats do not see the versions that a client kept after a NACK
 
 ### Changed
 

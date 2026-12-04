@@ -24,15 +24,11 @@ type returnedOnlySubscription struct {
 
 func (s returnedOnlySubscription) ReturnedResources() map[string]string { return s.returned }
 
-func TestClientVersion(t *testing.T) {
-	sub := stream.NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v2", "c": "v2"}, false)
+func TestHeldVersionsOf(t *testing.T) {
+	sub := stream.NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v2"}, false)
 	sub.RecordHeldVersions(map[string]string{"a": "v1", "c": ""})
-
-	assert.Equal(t, "v1", ClientVersion(sub, "a"), "held version")
-	assert.Equal(t, "v2", ClientVersion(sub, "b"), "returned version")
-	assert.Empty(t, ClientVersion(sub, "c"), "held \"\" means no version")
-	assert.Empty(t, ClientVersion(sub, "missing"))
+	assert.Equal(t, map[string]string{"a": "v1", "c": ""}, heldVersionsOf(sub))
 
 	plain := returnedOnlySubscription{returned: map[string]string{"a": "v3"}}
-	assert.Equal(t, "v3", ClientVersion(plain, "a"), "no held versions interface")
+	assert.Nil(t, heldVersionsOf(plain), "no held versions interface")
 }
