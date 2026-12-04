@@ -63,3 +63,33 @@ if err := cache.SetSnapshot("envoy-node-id", snapshot); err != nil {
 This will trigger all open watches internal to the caching [config watchers](https://github.com/envoyproxy/go-control-plane/blob/main/pkg/cache/v3/cache.go#L45) and anything listening for changes will received updates and responses from the new snapshot.
 
 *Note*: that a node ID must be provided along with the snapshot object. Internally a mapping of the two is kept so each node can receive the latest version of its configuration.
+
+## Update part of a snapshot
+
+To change some resources of one type, use `WithChanges`. This saves work for delta xDS clients. `WithChanges` returns a new snapshot. It does not change the current snapshot. Its arguments are the type, the new version of that type, the resources to add or update, and the names of the resources to remove.
+
+```go
+next, err := snap.WithChanges(resource.ClusterType, "v1", []types.Resource{updatedCluster}, []string{"old-cluster"})
+if err != nil {
+    return err
+}
+if err := cache.SetSnapshot(ctx, "envoy-node-id", next); err != nil {
+    return err
+}
+```
+
+`WithChanges` marshals and hashes the resources that you add or update, and returns an error if one fails.
+
+For each unchanged resource, the cache reuses the version from `snap`. It does this only if all of these conditions are true:
+
+- You set `next` on a node whose current snapshot is `snap`.
+- The cache built the versions of `snap`. A delta watch on the node builds them.
+- You do not replace an entry of `Resources` in `snap` or `next`.
+
+If a condition is false, the cache hashes all resources, as for a snapshot from `NewSnapshot`.
+
+Do not change a resource after you add it to a snapshot. Do not write to the `Items` maps of `snap` or `next`, because the two snapshots share these maps. The cache cannot detect these changes, so delta clients do not get them.
+
+To change more than one type, call `WithChanges` one time for each type, on the result of the previous call. Set each snapshot of this chain on the node. If you set only the last snapshot, the cache hashes all resources.
+
+For resources with a TTL, use `WithChangesWithTTLs`.
