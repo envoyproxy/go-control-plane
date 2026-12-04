@@ -134,7 +134,21 @@ func runRandomSeed(t *testing.T, seed uint64) {
 			}
 		}
 		return true
-	}, 15*time.Second, e2eInterval, "the client holds a resource that gets no heartbeat, or misses a healthy one")
+	}, 15*time.Second, e2eInterval, "the client holds a resource that gets no heartbeat")
+
+	// Invariant 3: the client holds each name that it requests and never rejected. The
+	// snapshot always has all names. A healthy name is not lost because it shared a
+	// response with a name that the client rejects.
+	require.Eventually(t, func() bool {
+		client.mu.Lock()
+		defer client.mu.Unlock()
+		for _, name := range randomNames {
+			if _, held := client.versions[name]; !held && client.subscribed[name] && !everRejected[name] {
+				return false
+			}
+		}
+		return true
+	}, 15*time.Second, e2eInterval, "the client requests a healthy name and does not hold it")
 
 	// Invariant 2: after every name changes and the client accepts, the client holds all
 	// names at the current version and gets heartbeats for all of them.
