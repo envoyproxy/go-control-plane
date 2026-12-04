@@ -1,6 +1,6 @@
 module github.com/envoyproxy/go-control-plane
 
-go 1.26.11
+go 1.26.0
 
 replace (
 	github.com/envoyproxy/go-control-plane/envoy => ./envoy

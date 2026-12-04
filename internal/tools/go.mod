@@ -1,6 +1,6 @@
 module github.com/envoyproxy/go-control-plane/internal/tools
 
-go 1.26.11
+go 1.26.0
 
 require (
 	github.com/golangci/golangci-lint/v2 v2.15.0
