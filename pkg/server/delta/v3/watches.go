@@ -55,6 +55,9 @@ type pendingResponse struct {
 	// part is true if the response is a part of a split recovery resend. The server
 	// tracks every part, also a part without a TTL resource.
 	part bool
+	// suspect is true if the response is a heartbeat part that has only names of the
+	// watch probe set.
+	suspect bool
 	// names and removed hold the names of the resources and of the removed resources of
 	// a part.
 	names, removed []string
@@ -71,6 +74,12 @@ type watch struct {
 	// split is true after a NACK made the cache send resources again. The server splits
 	// the next response with resources in two parts.
 	split bool
+
+	// probe holds the names that have a held version, in a heartbeat that the client
+	// rejected. The client can hold these names, so the server does not stop them. The
+	// server sends them in smaller heartbeats to find the name that the client rejects.
+	// It is nil if there are no such names.
+	probe map[string]struct{}
 
 	subscription stream.Subscription
 }

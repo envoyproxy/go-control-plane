@@ -623,3 +623,54 @@ func TestDeltaRejectedResendKeepsHeartbeatsOfOtherResources(t *testing.T) {
 		assert.NotContains(t, e.versions, "a")
 	}
 }
+
+func TestDeltaRejectedHeartbeatKeepsHeartbeatsOfHeldName(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	ports := map[string]uint32{"a": 1, "b": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b")
+	first := client.snapshotEvents()[0]
+
+	// The client rejects a@v2 and holds a@v1. Then b expires, and the client rejects the
+	// next heartbeat.
+	client.setReject("a", true)
+	ports["a"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	beat := client.waitEvent(t, nack+1, isHeartbeatOf("a", "b"))
+	client.drop("b")
+	rejected := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
+
+	// b comes back, and the heartbeats of a at the held version go on.
+	client.waitEvent(t, rejected+1, func(e e2eEvent) bool { return e.bodies["b"] && !e.nacked })
+	later := client.waitEvent(t, rejected+1, isHeartbeatOf("a", "b"))
+	client.waitEvent(t, later+1, isHeartbeatOf("a", "b"))
+	for _, e := range client.snapshotEvents()[later:] {
+		assert.False(t, e.nacked)
+		assert.Equal(t, first.versions["a"], e.versions["a"])
+	}
+}
+
+func TestDeltaRejectedHeartbeatStopsOnlyTheExpiredHeldName(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	ports := map[string]uint32{"a": 1, "b": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b")
+
+	// The client rejects a@v2, and then a expires. The client rejects the next heartbeat.
+	client.setReject("a", true)
+	ports["a"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	beat := client.waitEvent(t, nack+1, isHeartbeatOf("a", "b"))
+	client.drop("a")
+
+	// The server sends a alone in a heartbeat, and the client rejects it. Then the
+	// server stops the heartbeats of a, and the heartbeats of b go on.
+	rejected := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
+	alone := client.waitEvent(t, rejected+1, func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("a")(e) })
+	only := client.waitEvent(t, alone+1, isHeartbeatOf("b"))
+	client.waitEvent(t, only+1, isHeartbeatOf("b"))
+	for _, e := range client.snapshotEvents()[only:] {
+		assert.False(t, e.nacked)
+		assert.NotContains(t, e.versions, "a")
+	}
+}

@@ -70,8 +70,8 @@ Set a TTL on a resource to make a delta client remove it if the control plane st
 
 Use a heartbeat interval that is less than half of the shortest TTL. A longer interval can let a TTL expire between heartbeats.
 
-Envoy rejects a heartbeat for a resource that it no longer holds, for example after a TTL expired. The cache then sends again the resources of that heartbeat that Envoy accepted before, with their bodies. If Envoy rejects a resend after a heartbeat, the cache sends the resources again in smaller groups to find the resource that Envoy rejects. It stops the heartbeats only for that resource.
+Envoy rejects a heartbeat for a resource that it no longer holds, for example after a TTL expired. The cache then sends again the resources of that heartbeat that Envoy accepted before, with their bodies.
 
-If Envoy rejects an update, it keeps the version that it had. The cache sends heartbeats for that version. A heartbeat at the held version carries the TTL of the current resource. The cache sends no heartbeat for a resource that Envoy did not have before the update. If Envoy also rejects a heartbeat, the cache stops the heartbeats for a resource with a rejected update until that resource changes. Envoy then removes that resource when its TTL expires. If Envoy rejects an update that removes the TTL of a resource, the cache sends no heartbeat for that resource.
+If Envoy rejects an update, it keeps the version that it had. The cache sends heartbeats for that version. A heartbeat at the held version carries the TTL of the current resource. The cache sends no heartbeat for a resource that Envoy did not have before the update. If Envoy rejects a heartbeat, the cache sends the resources again in smaller groups, or sends heartbeats for them in smaller groups, to find the resource that Envoy rejects. It stops the heartbeats only for that resource. Envoy then removes that resource when its TTL expires. If Envoy rejects an update that removes the TTL of a resource, the cache sends no heartbeat for that resource.
 
 Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so Envoy removes them when the TTL expires.

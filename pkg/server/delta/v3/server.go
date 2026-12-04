@@ -139,8 +139,26 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		watch := watches.deltaWatches[typ]
 		heartbeat := isHeartbeat(response)
 		parts := []*discovery.DeltaDiscoveryResponse{response}
+		var suspects []bool
 		split := false
-		if !heartbeat {
+		if heartbeat {
+			// The client can hold the probe names, but it rejected a heartbeat. The
+			// server sends these names in smaller heartbeats.
+			if len(watch.probe) > 0 {
+				if probed, flags := splitHeartbeat(response, watch.probe); probed != nil {
+					parts, suspects = probed, flags
+				}
+			}
+		} else {
+			if len(watch.probe) > 0 {
+				// The answer to this response decides these names.
+				for name := range resourceNames(response) {
+					delete(watch.probe, name)
+				}
+				for _, name := range response.GetRemovedResources() {
+					delete(watch.probe, name)
+				}
+			}
 			// After a heartbeat NACK, the next response with resources is the
 			// recovery resend. The server splits it to find the resource that the
 			// client rejects. Any response that is not a heartbeat ends the wait.
@@ -159,12 +177,15 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		// Read the held versions before the next line replaces the returned resources.
 		// The returned resources of resp cover all parts. If the client rejects a part,
 		// the NACK resets only the names of that part.
-		for _, part := range parts {
+		for i, part := range parts {
 			held := heldVersions(part, watch.subscription)
 			if len(held) == 0 && !split {
 				continue
 			}
 			p := pendingResponse{nonce: part.GetNonce(), held: held, heartbeat: heartbeat}
+			if suspects != nil {
+				p.suspect = suspects[i]
+			}
 			if split {
 				p.part = true
 				p.names = slices.Collect(resourceNames(part))
@@ -288,6 +309,11 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 					response := watch.answer(answered)
 					if nack {
 						watch.applyNACK(response)
+					} else if response.heartbeat {
+						// The client accepted the heartbeat, so it holds these names.
+						for name := range response.held {
+							delete(watch.probe, name)
+						}
 					}
 				}
 
@@ -365,13 +391,39 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 	// The later updates decide their own names, so the server leaves them out. The
 	// answer to such an update records or resets the name.
 	held := withoutSentAgain(rejected.held, w.pending)
-	// A name with a held entry has a rejected update. The server does not send that
-	// update again. It sets the held entry to "", so the cache sends no heartbeat for
-	// the name until the name changes. For the other names, the server sets the returned
-	// version to "". The cache then sends the resources again with bodies, or reports
-	// them as removed.
-	stop, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
-	w.subscription.RecordHeldVersions(stop)
+	for name := range rejected.held {
+		if _, ok := held[name]; !ok {
+			delete(w.probe, name)
+		}
+	}
+	if rejected.suspect {
+		// The part has only names that the client can hold. If it has several names,
+		// they stay in the probe set, and the next heartbeat splits them again. If it has
+		// one name, the client rejects that name: it expired on the client, and the
+		// client rejects its current content. The server sets its held version to "", so
+		// the cache sends no heartbeat for it until the name changes.
+		if len(rejected.held) == 1 {
+			stop := make(map[string]string, len(held))
+			for name := range held {
+				stop[name] = ""
+				delete(w.probe, name)
+			}
+			w.subscription.RecordHeldVersions(stop)
+		}
+		return
+	}
+	// A name with a held entry has a rejected update. The client can hold the held
+	// version, so the server does not stop the name. It adds the name to the probe set,
+	// and the next heartbeat sends it in a smaller part. For the other names, the server
+	// sets the returned version to "". The cache then sends the resources again with
+	// bodies, or reports them as removed.
+	suspect, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
+	for _, name := range suspect {
+		if w.probe == nil {
+			w.probe = make(map[string]struct{})
+		}
+		w.probe[name] = struct{}{}
+	}
 	w.subscription.ResetReturnedVersions(slices.Values(reset))
 	// The cache sends the reset names again. The server splits that resend.
 	w.split = len(reset) > 0
@@ -532,16 +584,13 @@ func splitResponse(response *discovery.DeltaDiscoveryResponse) []*discovery.Delt
 	}
 }
 
-// splitHeartbeatNames splits the names of a rejected heartbeat. A name with an entry
-// in prior goes into stop, with the value "". The other names go into reset. stop is
-// nil if no name has an entry in prior.
-func splitHeartbeatNames(held, prior map[string]string) (stop map[string]string, reset []string) {
+// splitHeartbeatNames splits the names of a rejected heartbeat. A name with an entry in
+// prior goes into suspect. The other names go into reset. Each result is nil if it has no
+// names.
+func splitHeartbeatNames(held, prior map[string]string) (suspect, reset []string) {
 	for name := range held {
 		if _, ok := prior[name]; ok {
-			if stop == nil {
-				stop = make(map[string]string)
-			}
-			stop[name] = ""
+			suspect = append(suspect, name)
 			continue
 		}
 		if reset == nil {
@@ -549,7 +598,51 @@ func splitHeartbeatNames(held, prior map[string]string) (stop map[string]string,
 		}
 		reset = append(reset, name)
 	}
-	return stop, reset
+	return suspect, reset
+}
+
+// splitHeartbeat splits a heartbeat that has names of probe. The first part has the other
+// names, if there are any. The probe names follow in halves, sorted by name. The second
+// result tells for each part if it has only probe names. The function returns nil if the
+// heartbeat has no probe name.
+func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string]struct{}) ([]*discovery.DeltaDiscoveryResponse, []bool) {
+	var others, probed []*discovery.Resource
+	for _, r := range response.GetResources() {
+		if _, ok := probe[r.GetName()]; ok {
+			probed = append(probed, r)
+		} else {
+			others = append(others, r)
+		}
+	}
+	if len(probed) == 0 {
+		return nil, nil
+	}
+	slices.SortFunc(probed, func(a, b *discovery.Resource) int {
+		return strings.Compare(a.GetName(), b.GetName())
+	})
+
+	var parts []*discovery.DeltaDiscoveryResponse
+	var suspect []bool
+	add := func(resources []*discovery.Resource, only bool) {
+		parts = append(parts, &discovery.DeltaDiscoveryResponse{
+			SystemVersionInfo: response.GetSystemVersionInfo(),
+			TypeUrl:           response.GetTypeUrl(),
+			ControlPlane:      response.GetControlPlane(),
+			Resources:         resources,
+		})
+		suspect = append(suspect, only)
+	}
+	if len(others) > 0 {
+		add(others, false)
+	}
+	if len(probed) == 1 {
+		add(probed, true)
+	} else {
+		middle := len(probed) / 2
+		add(probed[:middle], true)
+		add(probed[middle:], true)
+	}
+	return parts, suspect
 }
 
 // heldVersions returns, for each resource with a TTL in the response, the version that

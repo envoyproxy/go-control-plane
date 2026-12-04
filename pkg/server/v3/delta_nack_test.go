@@ -206,7 +206,7 @@ func TestDeltaNACKOfHeartbeatResetsVersions(t *testing.T) {
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, c.sub.ReturnedResources())
 }
 
-func TestDeltaNACKOfHeartbeatStopsHeldNames(t *testing.T) {
+func TestDeltaNACKOfHeartbeatKeepsHeldNames(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1", "b": "v1"})
 
@@ -216,11 +216,11 @@ func TestDeltaNACKOfHeartbeatStopsHeldNames(t *testing.T) {
 	// The real cache keeps the returned versions in a heartbeat, so a stays at v2.
 	h.nack(h.heartbeat(c, map[string]string{"a": "v2", "b": "v1"}))
 
-	// The update tracks only a, because b has no TTL there. The held entry of a
-	// becomes "", and the returned version of a stays. The server does not send a@v2
-	// again. The returned version of b becomes "".
+	// The update tracks only a, because b has no TTL there. The client can hold a@v1, so
+	// the held entry of a stays, and the returned version of a stays. The server does
+	// not send a@v2 again. The returned version of b becomes "".
 	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
 	assert.Equal(t, map[string]string{"a": "v2", "b": ""}, next.sub.ReturnedResources())
 }
 
@@ -472,4 +472,64 @@ func TestDeltaResendWithOneResourceIsNotSplit(t *testing.T) {
 	c = h.nextCall()
 	parts := h.sendParts(c, all, 1, "a")
 	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+}
+
+// heartbeatParts sends a heartbeat for the names of returned through the watch, and returns
+// the n responses that the server writes for it. The server splits a heartbeat that has
+// suspect names.
+func (h *nackHarness) heartbeatParts(c nackWatchCall, returned map[string]string, n int) []*discovery.DeltaDiscoveryResponse {
+	h.t.Helper()
+	ttl := time.Minute
+	res := make([]types.ResourceWithTTL, 0, len(returned))
+	for name := range returned {
+		res = append(res, types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, 1234), TTL: &ttl})
+	}
+	resp := cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
+	resp.Heartbeat = true
+	c.out <- resp
+	parts := make([]*discovery.DeltaDiscoveryResponse, 0, n)
+	for range n {
+		parts = append(parts, h.nextResponse())
+	}
+	return parts
+}
+
+func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
+	h := newNACKHarness(t)
+	v1 := map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1"}
+	c := h.settle(h.start("a", "b", "c", "d"), v1)
+
+	// The client rejects a@v2 and b@v2, and holds a@v1 and b@v1.
+	v2 := map[string]string{"a": "v2", "b": "v2", "c": "v1", "d": "v1"}
+	h.nack(h.update(c, v2, "c", "d"))
+	c = h.nextCall()
+	require.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, c.sub))
+
+	// The client rejects a heartbeat. The server does not stop a and b, because the
+	// client can hold them. It resets c and d, and sends them again.
+	h.nack(h.heartbeat(c, v2))
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, c.sub))
+	assert.Equal(t, map[string]string{"a": "v2", "b": "v2", "c": "", "d": ""}, c.sub.ReturnedResources())
+	resend := h.sendParts(c, v2, 2, "c", "d")
+	h.ack(resend[0])
+	h.ack(resend[1])
+	h.nextCall()
+	c = h.nextCall()
+
+	// The next heartbeat is in three parts: the names that are not suspect, and one part
+	// for each suspect name. The client rejects the part of a.
+	parts := h.heartbeatParts(c, v2, 3)
+	assert.Equal(t, []string{"c", "d"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"a"}, responseNames(parts[1]))
+	assert.Equal(t, []string{"b"}, responseNames(parts[2]))
+	h.ack(parts[0])
+	h.nack(parts[1])
+	h.ack(parts[2])
+
+	// Only a stops. The client holds b.
+	h.nextCall()
+	h.nextCall()
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": "v1"}, heldOf(t, next.sub))
 }
