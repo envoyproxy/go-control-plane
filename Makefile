@@ -81,6 +81,19 @@ integration.ads.delta: $(BINDIR)/test $(BINDIR)/upstream
 	env XDS=delta-ads scripts/integration.sh
 
 #--------------------------------------
+#-- benchmarks
+#--------------------------------------
+# BENCH selects benchmarks, COUNT sets the runs, and PKG sets the packages. PROFILE=1 writes
+# CPU and memory profiles. See CONTRIBUTING.md.
+.PHONY: benchmark benchmark-compare
+
+benchmark:
+	@scripts/benchmark.sh run
+
+benchmark-compare: $(BENCHSTAT)
+	@BENCHSTAT=$(BENCHSTAT) scripts/benchmark.sh compare $(or $(BASE),main)
+
+#--------------------------------------
 #-- example xDS control plane server
 #--------------------------------------
 .PHONY: $(BINDIR)/example example

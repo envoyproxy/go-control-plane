@@ -71,6 +71,39 @@ following guidelines for all code, APIs, and documentation:
   changes for 7 days. Obviously PRs that are closed due to lack of activity can be reopened later.
   Closing stale PRs helps us to keep on top of all of the work currently in flight.
 
+## Benchmarks
+
+If your change can affect performance, compare the benchmarks of your branch with `main`. Run
+both on the same machine. Results from different machines are not comparable.
+
+```
+make benchmark-compare
+```
+
+This command runs the benchmarks of `main` and of your working tree in turns, and prints a
+[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat) comparison. To compare with a
+different commit, set `BASE`, for example `BASE=v0.14.0`.
+
+To run the benchmarks of your working tree only, use `make benchmark`.
+
+Both commands write their results to the `bench` directory. These variables change what runs:
+
+| Variable  | Default     | Description                                                         |
+|-----------|-------------|---------------------------------------------------------------------|
+| `BENCH`   | `.`         | A regular expression that selects the benchmarks.                   |
+| `COUNT`   | `10`        | The number of runs of each benchmark. `benchstat` needs at least 6. |
+| `PKG`     | `./pkg/...` | The packages to benchmark.                                          |
+| `PROFILE` | `0`         | With `make benchmark`, `1` also writes CPU and memory profiles.     |
+
+For example, to profile one benchmark:
+
+```
+make benchmark BENCH=SnapshotCache PKG=./pkg/cache/v3/ PROFILE=1
+go tool pprof bench/cpu.out
+```
+
+`PROFILE=1` needs `PKG` to name one package.
+
 ## PR review policy for maintainers
 
 * See [OWNERS.md](OWNERS.md) for the current list of maintainers.
