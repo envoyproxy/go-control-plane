@@ -326,7 +326,8 @@ func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modif
 	response, err := cache.computeResponseFromChanges(ww.watch, false, changed, removed)
 	if err == nil && response == nil && len(removed) > 0 {
 		// sotw cannot notify deletions for non full-state types, so the subscription keeps the
-		// removed names and no longer mirrors the cache.
+		// removed names and no longer mirrors the cache. It compares the whole cache until it
+		// next gets a response.
 		ww.synced = false
 	}
 	return response, err
@@ -418,7 +419,17 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 	return watch.buildResponse(resources, removedResources, returnedVersions, cache.getVersion()), nil
 }
 
-func (cache *LinearCache) notifyAll(modified []string) error {
+func (cache *LinearCache) notifyAll(modified []string) (err error) {
+	defer func() {
+		if err != nil {
+			// Some watches may not have seen the update, so none can be assumed to only differ
+			// on the resources of the next one.
+			for _, ww := range cache.wildcardWatches {
+				ww.synced = false
+			}
+		}
+	}()
+
 	// Gather the list of watches impacted by the modified resources.
 	triggeredWatches := newWatches()
 	for _, name := range modified {
@@ -610,11 +621,11 @@ func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value 
 
 	changed, removed, err := cache.computeResourceChange(sub, watch.useResourceVersion())
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 	response, err := cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changed, removed)
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 	if response != nil {
 		cache.log.Debugf("[linear cache] replying to the watch with resources %v (subscription values %v, known %v)", response.GetReturnedResources(), sub.SubscribedResources(), sub.ReturnedResources())
@@ -641,11 +652,11 @@ func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscripti
 
 	changed, removed, err := cache.computeResourceChange(sub, watch.useResourceVersion())
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 	response, err := cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changed, removed)
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 
 	if response != nil {

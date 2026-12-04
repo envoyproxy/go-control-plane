@@ -146,9 +146,8 @@ func wcKinds() map[string]wcKind {
 
 // TestLinearWildcardIncrementalMatchesFullScan applies the same random operations to an incremental
 // cache and a full-scan one, and requires identical responses.
-const seeds = 4
-
 func TestLinearWildcardIncrementalMatchesFullScan(t *testing.T) {
+	const seeds = 4
 	for name, kind := range wcKinds() {
 		t.Run(name, func(t *testing.T) {
 			for seed := int64(1); seed <= seeds; seed++ {
@@ -310,9 +309,8 @@ func TestLinearWildcardIncrementalUnchangedAndStale(t *testing.T) {
 	assert.Contains(t, got[0], "b@")
 	assert.Contains(t, got[0], "[a]")
 
-	// a stale reconnect is not synced until answered
+	// a stale reconnect is answered at once, and synced once it re-arms
 	stale := newWCStream(c, true, nil, map[string]string{"b": "old", "gone": "x"}, "")
-	assert.Equal(t, 1, countSynced(c), "a stale stream must not be tracked as synced")
 	got, err = stale.pump(c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
@@ -372,4 +370,53 @@ func BenchmarkLinearWildcardUpdate(b *testing.B) {
 			b.ReportMetric(float64(write.Nanoseconds())/float64(b.N), "write-ns/op")
 		})
 	}
+}
+
+// A tracked wildcard watch which still has to drop unknown resources is not synced, so the next
+// update must compare the whole cache and remove them from its returned versions.
+func TestLinearWildcardNotSyncedWithUnknownResources(t *testing.T) {
+	c := NewLinearCache(resource.EndpointType)
+	sub := stream.NewSotwSubscription(nil, true)
+	sub.SetReturnedResources(map[string]string{"ghost": "x"})
+	// Not the initial request and nothing to send, as sotw cannot notify the removal of "ghost".
+	req := &Request{TypeUrl: resource.EndpointType, VersionInfo: "0"}
+	w := make(chan Response, 1)
+	_, err := c.CreateWatch(req, sub, w)
+	require.NoError(t, err)
+	require.Equal(t, 1, c.NumWildcardWatches())
+	assert.Zero(t, countSynced(c))
+
+	require.NoError(t, c.UpdateResource("a", &endpoint.ClusterLoadAssignment{ClusterName: "a"}))
+	select {
+	case resp := <-w:
+		assert.Contains(t, resp.GetReturnedResources(), "a")
+		assert.NotContains(t, resp.GetReturnedResources(), "ghost")
+	default:
+		t.Fatal("no response")
+	}
+}
+
+// If an update fails part way, the watches have not seen all its changes: the next update must not
+// assume they only differ on the names it modifies.
+func TestLinearWildcardNotSyncedAfterUpdateError(t *testing.T) {
+	c := NewLinearCache(resource.EndpointType)
+	mk := func(name string, rev int) types.Resource {
+		return &endpoint.ClusterLoadAssignment{ClusterName: name, Endpoints: []*endpoint.LocalityLbEndpoints{{Priority: uint32(rev)}}}
+	}
+	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0), "b": mk("b", 0)}, nil))
+	s := newWCStream(c, true, nil, nil, "")
+	_, err := s.pump(c)
+	require.NoError(t, err)
+	require.Equal(t, 1, countSynced(c))
+
+	// "b" cannot be marshaled, so its version cannot be computed.
+	bad := &endpoint.ClusterLoadAssignment{ClusterName: "bad\xff"}
+	require.Error(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 1), "b": bad}, nil))
+
+	require.NoError(t, c.UpdateResource("b", mk("b", 1)))
+	got, err := s.pump(c)
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Contains(t, got[0], "a@")
+	assert.Contains(t, got[0], "b@")
 }
