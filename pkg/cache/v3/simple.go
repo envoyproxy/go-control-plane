@@ -100,6 +100,14 @@ type snapshotCache struct {
 	watchCount      atomic.Int64
 	deltaWatchCount atomic.Int64
 
+	// deltaUpdatesFromDiff counts the delta watches that SetSnapshot checks with a diff
+	// instead of a full comparison. deltaACKsFromDiff counts the ACKs and NACKs that
+	// CreateDeltaWatch checks with a diff. For an ACK from a client that is current, the
+	// diff is empty and the cache does no check. Each count includes a request or watch
+	// that gets no response, and a response that then fails to send. Tests read the counts.
+	deltaUpdatesFromDiff atomic.Int64
+	deltaACKsFromDiff    atomic.Int64
+
 	log log.Logger
 
 	// ads flag to hold responses until all resources are named
@@ -290,9 +298,17 @@ func (cache *snapshotCache) SetSnapshot(ctx context.Context, node string, snapsh
 	defer cache.mu.Unlock()
 
 	cache.log.Debugf("setting snapshot for node %s", node)
-	if next, ok := snapshot.(*Snapshot); ok && cache.reuseUnchangedResources {
-		next.keepMarshaled = true
-		if prev, ok := cache.snapshots[node].(*Snapshot); ok {
+	// The previous snapshot of the node, if it is a *Snapshot.
+	prev, _ := cache.snapshots[node].(*Snapshot)
+	if next, ok := snapshot.(*Snapshot); ok {
+		if cache.reuseUnchangedResources {
+			next.keepMarshaled = true
+		}
+		// If WithChanges derived next from prev, build the VersionMap of next from the
+		// VersionMap of prev. With the reuse option, any other snapshot can inherit the
+		// versions of unchanged objects from prev.
+		next.buildVersionMapFromParent(prev)
+		if cache.reuseUnchangedResources {
 			next.inheritVersions(prev)
 		}
 	}
@@ -310,7 +326,7 @@ func (cache *snapshotCache) SetSnapshot(ctx context.Context, node string, snapsh
 		}
 
 		// Respond to delta watches for the node.
-		return cache.respondDeltaWatches(ctx, info, snapshot)
+		return cache.respondDeltaWatches(ctx, info, prev, snapshot)
 	}
 
 	return nil
@@ -369,7 +385,25 @@ func (cache *snapshotCache) respondSOTWWatches(ctx context.Context, info *status
 	return nil
 }
 
-func (cache *snapshotCache) respondDeltaWatches(ctx context.Context, info *statusInfo, snapshot ResourceSnapshot) error {
+// respondDeltaWatches responds to the open delta watches of a node after SetSnapshot moved
+// the node from prev to snapshot. prev is nil if the node had no *Snapshot.
+//
+// If the client is current with prev and the cache can diff prev against snapshot, the
+// cache checks only the changed names of the diff. Otherwise the cache compares all
+// resources, as createDeltaResponse does. Both methods give the same responses.
+//
+// A watch that stays open records the snapshot that it is current with. A watch that
+// this function does not reach, because an earlier watch fails, keeps its old value, and
+// the next call uses the full comparison for it.
+//
+// What stays O(n):
+//   - The full comparison.
+//   - The diff from prev to a snapshot that WithChanges did not make from prev. The cache
+//     compares the VersionMaps of one type one time for all nodes that move between the two
+//     snapshots.
+//   - The first response after a subscription change. It still clones the known versions,
+//     because the subscription has no returned snapshot yet.
+func (cache *snapshotCache) respondDeltaWatches(ctx context.Context, info *statusInfo, prev *Snapshot, snapshot ResourceSnapshot) error {
 	// We only calculate version hashes when using delta. We don't
 	// want to do this when using SOTW so we can avoid unnecessary
 	// computational cost if not using delta.
@@ -382,11 +416,21 @@ func (cache *snapshotCache) respondDeltaWatches(ctx context.Context, info *statu
 		return err
 	}
 
+	// Compute the deltaRef values one time for all watches.
+	move := deltaMove{snapshot: snapshot, prev: prev, nextRef: snapshotRefOf(snapshot)}
+	if move.nextRef != nil && prev != nil {
+		move.prevRef = prev.existingRef()
+	}
+
 	replyWatch := func(watch DeltaResponseWatch, id int64) error {
-		resp := createDeltaResponse(snapshot, watch, false)
+		resp := cache.deltaResponseAfterSet(move, watch)
 		// If we receive a nil response here, that means there has been no state change
 		// so we don't want to respond or remove any existing resource watches
 		if resp == nil {
+			// The client is current with the new snapshot. The map holds copies of the
+			// watch, so write it back. The key exists, so this does not add a key.
+			watch.returnedSnapshot = move.nextRef
+			info.deltaWatches[id] = watch
 			return nil
 		}
 
@@ -417,6 +461,42 @@ func (cache *snapshotCache) respondDeltaWatches(ctx context.Context, info *statu
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+// deltaMove describes how SetSnapshot moves a node from prev to snapshot.
+type deltaMove struct {
+	snapshot ResourceSnapshot
+	// prev is the earlier snapshot of the node, or nil.
+	prev *Snapshot
+	// nextRef is the deltaRef value of snapshot, or nil if snapshot is not a *Snapshot.
+	// prevRef is the deltaRef value that prev owns. It is nil if prev or nextRef is nil, or
+	// if prev owns no deltaRef value.
+	nextRef, prevRef any
+}
+
+// deltaResponseAfterSet returns the response for a watch of a node that SetSnapshot moved,
+// or nil if the watch has nothing to receive. It checks only the changed names if the client
+// is current with the earlier snapshot and the cache has a diff. Otherwise it compares all
+// resources.
+func (cache *snapshotCache) deltaResponseAfterSet(m deltaMove, watch DeltaResponseWatch) *RawDeltaResponse {
+	if m.prevRef != nil && watch.returnedSnapshot == m.prevRef {
+		// A prevRef that is not nil means that snapshot is a *Snapshot.
+		next := m.snapshot.(*Snapshot)
+		if resp, ok := responseFromDiff(next, m.nextRef, m.prev, m.prevRef, watch); ok {
+			cache.deltaUpdatesFromDiff.Add(1)
+			return resp
+		}
+	}
+	return createDeltaResponse(m.snapshot, m.nextRef, watch, false)
+}
+
+// snapshotRefOf returns the deltaRef value of the snapshot, or nil if the snapshot is not
+// a *Snapshot.
+func snapshotRefOf(snapshot ResourceSnapshot) any {
+	if s, ok := snapshot.(*Snapshot); ok && s != nil {
+		return s.deltaRef()
 	}
 	return nil
 }
@@ -607,7 +687,7 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 		}
 
 		if len(changedResources) == 0 && len(deletedResources) == 0 {
-			// Nothing's changed
+			// Nothing changed.
 			return nil, nil
 		}
 	}
@@ -697,12 +777,10 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 	// find the current cache snapshot for the provided node
 	snapshot, exists := cache.snapshots[nodeID]
 	if exists {
-		err := snapshot.ConstructVersionMap()
+		resp, ref, err := cache.deltaResponseForNewWatch(snapshot, watch)
 		if err != nil {
-			return func() {}, fmt.Errorf("computing version map: %w", err)
+			return func() {}, err
 		}
-
-		resp := createDeltaResponse(snapshot, watch, sub.IsWildcard() && request.ResponseNonce == "")
 		if resp != nil {
 			err := cache.respondDelta(context.Background(), watch, resp)
 			if err != nil {
@@ -712,7 +790,9 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 			return func() {}, nil
 		}
 
-		// We did not reply, fallthrough to watch tracking
+		// The cache did not reply. The client is current with the snapshot, so the watch
+		// records it and the code continues to watch tracking.
+		watch.returnedSnapshot = ref
 	}
 
 	// There are two different cases that leads to a delayed watch trigger:
@@ -729,86 +809,294 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 	return cache.cancelDeltaWatch(nodeID, watchID), nil
 }
 
-func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, replyIfEmpty bool) *RawDeltaResponse {
-	typeURL := watch.Request.TypeUrl
+// deltaResponseForNewWatch returns the response for a new delta watch on a node that has
+// the snapshot, or nil if the client has nothing to receive. It also returns the
+// deltaRef value of the snapshot, or nil if the snapshot is not a *Snapshot.
+//
+// If a request that acknowledges a response qualifies, the cache checks it with a diff
+// instead of a full comparison. Each qualifying request adds 1 to deltaACKsFromDiff. A
+// request qualifies if all of these are true:
+//   - The subscription is a DeltaSubscription with a returned snapshot of the cache.
+//   - The request has a response nonce and does not subscribe or unsubscribe names.
+//   - The snapshot is a *Snapshot.
+//   - The client is current with the snapshot, or with an earlier snapshot that is still
+//     in memory and that changedNames can diff against the snapshot.
+//
+// A NACK follows the same rules, because the cache does not read the error detail. Any
+// other request uses createDeltaResponse. The caller must hold the lock of the cache
+// exclusively.
+func (cache *snapshotCache) deltaResponseForNewWatch(snapshot ResourceSnapshot, watch DeltaResponseWatch) (*RawDeltaResponse, any, error) {
+	ref := snapshotRefOf(snapshot)
+	if resp, fromDiff, err := cache.deltaResponseForACK(snapshot, ref, watch); err != nil || fromDiff {
+		return resp, ref, err
+	}
+	if err := snapshot.ConstructVersionMap(); err != nil {
+		return nil, nil, fmt.Errorf("computing version map: %w", err)
+	}
+	replyIfEmpty := watch.subscription.IsWildcard() && watch.Request.ResponseNonce == ""
+	return createDeltaResponse(snapshot, ref, watch, replyIfEmpty), ref, nil
+}
 
-	version := snapshot.GetVersion(typeURL)
-	resources := snapshot.GetResourcesAndTTL(typeURL)
-	versionMap := snapshot.GetVersionMap(typeURL)
-	subscribed := watch.subscription.SubscribedResources()
-	s, _ := snapshot.(*Snapshot)
-
-	var resourcesToReturn []*cachedResource
-	var deletedResources []string
-	returnedResources := maps.Clone(watch.subscription.ReturnedResources())
-
-	if watch.subscription.IsWildcard() {
-		resourcesToReturn = make([]*cachedResource, 0, len(resources)+len(subscribed))
-	} else {
-		resourcesToReturn = make([]*cachedResource, 0, len(subscribed))
+// deltaResponseForACK checks an ACK for deltaResponseForNewWatch with a diff. If the client
+// is current with cur, the diff is empty and it returns a nil response. Otherwise it diffs
+// the snapshot of the client against cur. If fromDiff is false, the request does not
+// qualify and the caller must use createDeltaResponse. ref must be the deltaRef value of
+// cur.
+func (cache *snapshotCache) deltaResponseForACK(cur ResourceSnapshot, ref any, watch DeltaResponseWatch) (resp *RawDeltaResponse, fromDiff bool, err error) {
+	req := watch.Request
+	ds, ok := watch.subscription.(DeltaSubscription)
+	if !ok || ref == nil || req.GetResponseNonce() == "" ||
+		len(req.GetResourceNamesSubscribe()) > 0 || len(req.GetResourceNamesUnsubscribe()) > 0 {
+		return nil, false, nil
+	}
+	r, ok := asSnapshotRef(ds.ReturnedSnapshot())
+	if !ok {
+		return nil, false, nil
+	}
+	if any(r) == ref {
+		// The client is current with cur. The response that recorded ref built the
+		// VersionMap of cur.
+		cache.deltaACKsFromDiff.Add(1)
+		return nil, true, nil
 	}
 
-	// Check if a resource was not previously returned or has changed version.
-	addIfChanged := func(name string, res types.ResourceWithTTL) {
-		resVersion := versionMap[name] // Version in snapshot
-		knownVersion, known := returnedResources[name]
-		if known && knownVersion == resVersion {
+	// The subscription value identifies an earlier snapshot if that snapshot is still in
+	// memory and its deltaRef value equals the subscription value. Pass the deltaRef value
+	// of cur to changedNames. Do not pass the subscription value. cur can be a struct copy
+	// that shares the delta state of the earlier snapshot.
+	next, ok := cur.(*Snapshot)
+	prev := r.p.Value()
+	if !ok || prev == nil || prev.existingRef() != any(r) {
+		return nil, false, nil
+	}
+	if err := next.ConstructVersionMap(); err != nil {
+		return nil, false, fmt.Errorf("computing version map: %w", err)
+	}
+	resp, ok = responseFromDiff(next, ref, prev, any(r), watch)
+	if !ok {
+		return nil, false, nil
+	}
+	cache.deltaACKsFromDiff.Add(1)
+	return resp, true, nil
+}
+
+// responseFromDiff returns the response for a client that is current with prev, from the
+// changed names between prev and next. It returns false if the cache has no diff. Then the
+// caller must compare all resources. The response is nil if the client has nothing to
+// receive. nextRef and prevRef must be the deltaRef values of next and prev.
+func responseFromDiff(next *Snapshot, nextRef any, prev *Snapshot, prevRef any, watch DeltaResponseWatch) (*RawDeltaResponse, bool) {
+	names, ok := next.changedNames(nextRef, prev, prevRef, watch.Request.TypeUrl)
+	if !ok {
+		return nil, false
+	}
+	return createDeltaResponseForNames(next, nextRef, watch, names), true
+}
+
+// deltaScan is the result of comparing the returned resources of a client with a snapshot.
+type deltaScan struct {
+	// resources are the resources to send.
+	resources []*cachedResource
+	// updated holds the version of each resource in resources, by name. It is nil if
+	// resources is empty.
+	updated map[string]string
+	// removed holds the names that the client must drop.
+	removed []string
+}
+
+// empty reports whether the scan found nothing to send.
+func (d deltaScan) empty() bool {
+	return len(d.resources) == 0 && len(d.removed) == 0
+}
+
+// deltaScanner holds the inputs of the per-name rules of a delta scan. Its methods do not
+// write to these maps.
+type deltaScanner struct {
+	// snapshot is the snapshot as a *Snapshot, or nil. It provides marshaled resources.
+	snapshot   *Snapshot
+	typeURL    string
+	version    string
+	resources  map[string]types.ResourceWithTTL
+	versionMap map[string]string
+	subscribed map[string]struct{}
+	known      map[string]string
+	wildcard   bool
+}
+
+func newDeltaScanner(snapshot ResourceSnapshot, typeURL string, sub Subscription) deltaScanner {
+	s, _ := snapshot.(*Snapshot)
+	return deltaScanner{
+		snapshot:   s,
+		typeURL:    typeURL,
+		version:    snapshot.GetVersion(typeURL),
+		resources:  snapshot.GetResourcesAndTTL(typeURL),
+		versionMap: snapshot.GetVersionMap(typeURL),
+		subscribed: sub.SubscribedResources(),
+		known:      sub.ReturnedResources(),
+		wildcard:   sub.IsWildcard(),
+	}
+}
+
+// watches reports whether the subscription watches name: it is wildcard, or it names the
+// resource. A prefix does not match.
+func (d *deltaScanner) watches(name string) bool {
+	if d.wildcard {
+		return true
+	}
+	_, subscribed := d.subscribed[name]
+	return subscribed
+}
+
+// addIfChanged adds a resource that the client did not receive or that has a new version.
+// A name that is in scan.updated is already in the response.
+func (d *deltaScanner) addIfChanged(scan *deltaScan, name string, res types.ResourceWithTTL) {
+	resVersion := d.versionMap[name] // Version in snapshot
+	if knownVersion, ok := d.known[name]; ok && knownVersion == resVersion {
+		return
+	}
+	if _, added := scan.updated[name]; added {
+		return
+	}
+	cached := newCachedResourceWithTTL(name, res, d.version)
+	if d.snapshot != nil {
+		if marshaled := d.snapshot.getMarshaledResource(d.typeURL, name); marshaled != nil {
+			cached = newMarshaledCachedResourceWithTTL(name, res, d.version, marshaled, resVersion)
+		}
+	}
+	if scan.updated == nil {
+		scan.updated = make(map[string]string)
+	}
+	scan.resources = append(scan.resources, cached)
+	scan.updated[name] = resVersion
+}
+
+// removeIfDropped adds name to the removed names if the client knows it and the client must
+// drop it: the snapshot does not have it, or the client no longer watches it.
+func (d *deltaScanner) removeIfDropped(scan *deltaScan, name string) {
+	if _, known := d.known[name]; !known {
+		return
+	}
+	if _, exist := d.resources[name]; !exist {
+		scan.removed = append(scan.removed, name)
+		return
+	}
+	if !d.watches(name) {
+		// Resource is no longer watched.
+		scan.removed = append(scan.removed, name)
+	}
+}
+
+// scanDelta compares the returned resources of the subscription with the resources of the
+// snapshot. It does not write to a map of the subscription. It allocates only when it
+// finds a resource to send or a name to remove.
+func scanDelta(snapshot ResourceSnapshot, typeURL string, sub Subscription) deltaScan {
+	d := newDeltaScanner(snapshot, typeURL, sub)
+	var scan deltaScan
+
+	if d.wildcard {
+		for name, res := range d.resources {
+			d.addIfChanged(&scan, name, res)
+		}
+	}
+
+	for name := range d.subscribed {
+		res, exist := d.resources[name]
+		if !exist {
+			continue
+		}
+		d.addIfChanged(&scan, name, res)
+	}
+
+	// The loop reads only known. A name that is only in updated is in resources and is
+	// watched, so it is never removed.
+	for name := range d.known {
+		d.removeIfDropped(&scan, name)
+	}
+	return scan
+}
+
+// scanDeltaNames applies the rules of scanDelta to names only. The caller must know that
+// the client has nothing to receive for any other name. Then the result is the same as the
+// result of scanDelta.
+func scanDeltaNames(snapshot ResourceSnapshot, typeURL string, sub Subscription, names []string) deltaScan {
+	d := newDeltaScanner(snapshot, typeURL, sub)
+	var scan deltaScan
+
+	for _, name := range names {
+		if res, exist := d.resources[name]; exist && d.watches(name) {
+			d.addIfChanged(&scan, name, res)
+		}
+		d.removeIfDropped(&scan, name)
+	}
+	return scan
+}
+
+// attachReturnedResources sets how r provides the returned resources of the
+// client after the response. If sub tracks a returned snapshot, the server
+// applies the changes to the map of sub, so r keeps that map and builds the full
+// map on demand. Otherwise, the server can replace its map with the map of r, so
+// r holds a map of its own.
+func (r *RawDeltaResponse) attachReturnedResources(sub Subscription) {
+	known := sub.ReturnedResources()
+	if ds, ok := sub.(DeltaSubscription); ok {
+		if _, ok := asSnapshotRef(ds.ReturnedSnapshot()); ok {
+			r.baseReturned = known
+			if r.baseReturned == nil {
+				r.baseReturned = map[string]string{}
+			}
 			return
 		}
-		cached := newCachedResourceWithTTL(name, res, version)
-		if s != nil {
-			if marshaled := s.getMarshaledResource(typeURL, name); marshaled != nil {
-				cached = newMarshaledCachedResourceWithTTL(name, res, version, marshaled, resVersion)
-			}
-		}
-		resourcesToReturn = append(resourcesToReturn, cached)
-		returnedResources[name] = resVersion
 	}
+	r.returnedResources = applyReturnedChanges(known, r.removedResources, r.updated)
+}
 
-	if watch.subscription.IsWildcard() {
-		for name, res := range resources {
-			addIfChanged(name, res)
-		}
-	}
-
-	for name := range subscribed {
-		res, exist := resources[name]
-		if !exist {
-			continue
-		}
-		addIfChanged(name, res)
-	}
-
-	for name := range returnedResources {
-		_, exist := resources[name]
-		if !exist {
-			deletedResources = append(deletedResources, name)
-			delete(returnedResources, name)
-			continue
-		}
-
-		if watch.subscription.IsWildcard() {
-			continue
-		}
-		if _, watched := subscribed[name]; !watched {
-			// Resource is no longer watched.
-			deletedResources = append(deletedResources, name)
-			delete(returnedResources, name)
-		}
-	}
-
-	if len(resourcesToReturn) == 0 && len(deletedResources) == 0 && !replyIfEmpty {
-		// Nothing's changed
+// createDeltaResponse compares the returned resources of the client with the resources of
+// the snapshot. It returns nil if the client is up to date, unless replyIfEmpty is true.
+// ref must be snapshotRefOf(snapshot).
+//
+// It does not write to the maps of the subscription. It allocates only if it has a response
+// to return.
+func createDeltaResponse(snapshot ResourceSnapshot, ref any, watch DeltaResponseWatch, replyIfEmpty bool) *RawDeltaResponse {
+	scan := scanDelta(snapshot, watch.Request.TypeUrl, watch.subscription)
+	if scan.empty() && !replyIfEmpty {
+		// Nothing changed.
 		return nil
 	}
+	return buildDeltaResponse(snapshot, ref, watch, scan)
+}
 
-	return &RawDeltaResponse{
-		DeltaRequest:      watch.Request,
-		SystemVersionInfo: version,
-		resources:         resourcesToReturn,
-		removedResources:  deletedResources,
-		returnedResources: returnedResources,
+// createDeltaResponseForNames is createDeltaResponse for a client that is current except
+// for names. For each name:
+//   - If the snapshot has the name and the watch is wildcard or subscribes to it, the name
+//     goes into the updated resources when its version differs from the known version.
+//   - If the client knows the name and the snapshot does not have it, or the watch no
+//     longer subscribes to it, the name goes into the removed names.
+//
+// It returns nil if both are empty. The caller must know that the client has nothing to
+// receive for any other name. ref must be snapshotRefOf(snapshot). The same rule about
+// the maps of the subscription as for createDeltaResponse applies.
+func createDeltaResponseForNames(snapshot *Snapshot, ref any, watch DeltaResponseWatch, names []string) *RawDeltaResponse {
+	scan := scanDeltaNames(snapshot, watch.Request.TypeUrl, watch.subscription, names)
+	if scan.empty() {
+		return nil
 	}
+	return buildDeltaResponse(snapshot, ref, watch, scan)
+}
+
+// buildDeltaResponse returns the response for scan. ref is the returned snapshot value of
+// the response.
+func buildDeltaResponse(snapshot ResourceSnapshot, ref any, watch DeltaResponseWatch, scan deltaScan) *RawDeltaResponse {
+	typeURL := watch.Request.TypeUrl
+	resp := &RawDeltaResponse{
+		DeltaRequest:      watch.Request,
+		SystemVersionInfo: snapshot.GetVersion(typeURL),
+		resources:         scan.resources,
+		removedResources:  scan.removed,
+		hasChangeSet:      true,
+		updated:           scan.updated,
+		returnedSnapshot:  ref,
+	}
+	resp.attachReturnedResources(watch.subscription)
+	return resp
 }
 
 // Respond to a delta watch with the provided snapshot value. If the response is nil, there has been no state change.

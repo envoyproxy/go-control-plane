@@ -1,6 +1,9 @@
 package stream
 
-import "strings"
+import (
+	"maps"
+	"strings"
+)
 
 const (
 	explicitWildcard = "*"
@@ -8,6 +11,15 @@ const (
 )
 
 // Subscription stores the server view of a given type subscription in a stream.
+//
+// A copy of a Subscription value shares the returned resources map with the
+// original.
+//
+// A type that embeds Subscription also gets ReturnedSnapshot. Such a type can
+// change the returned resources other than through the Subscription methods.
+// For example, it can override ReturnedResources, or write to the map that
+// ReturnedResources returns. If it does, it must override ReturnedSnapshot or
+// call SetReturnedResources after the change.
 type Subscription struct {
 	// wildcard indicates if the subscription currently has a wildcard watch.
 	wildcard bool
@@ -29,6 +41,16 @@ type Subscription struct {
 
 	// returnedResources contains the resources acknowledged by the client and the acknowledged versions.
 	returnedResources map[string]string
+
+	// returnedSnapshot is an opaque value that identifies the snapshot that
+	// returnedResources matches. It is nil if it is unknown.
+	returnedSnapshot any
+
+	// ownsReturnedResources is true only if this Subscription allocated
+	// returnedResources. If it is true, the Subscription changes the map in
+	// place. If it is false, the Subscription copies the map before its first
+	// in-place change.
+	ownsReturnedResources bool
 }
 
 // newSubscription initializes a subscription state.
@@ -50,6 +72,7 @@ func newSubscription(emptyRequest, allowLegacyWildcard bool, initialResourceVers
 
 	if initialResourceVersions == nil {
 		state.returnedResources = make(map[string]string)
+		state.ownsReturnedResources = true
 	}
 
 	return state
@@ -67,6 +90,8 @@ func NewSotwSubscription(subscribed []string, allowLegacyWildcard bool) Subscrip
 // Behavior is based on
 // https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#how-the-client-specifies-what-resources-to-return
 func (s *Subscription) SetResourceSubscription(subscribed []string) {
+	s.returnedSnapshot = nil
+
 	if s.allowLegacyWildcard {
 		if len(subscribed) == 0 {
 			// We were wildcard based on legacy behavior and still don't request any resource
@@ -105,6 +130,7 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 			if matchesAnyPrefix(subscribedPrefixes, resource) {
 				continue
 			}
+			s.ownReturnedResources()
 			delete(s.returnedResources, resource)
 		}
 	}
@@ -133,6 +159,10 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 }
 
 func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []string, resendSubscribed bool) {
+	if len(subscribed) > 0 || len(unsubscribed) > 0 {
+		s.returnedSnapshot = nil
+	}
+
 	// Handles legacy wildcard behavior first to exit if we are still in this behavior
 	if s.allowLegacyWildcard {
 		// The protocol (as of v1.36.0) only references subscribed as triggering
@@ -155,9 +185,10 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 	for _, resource := range subscribed {
 		if resource == explicitWildcard {
 			s.wildcard = true
-			if resendSubscribed {
+			if resendSubscribed && len(s.returnedResources) > 0 {
 				// Wildcard "*" in resource_names_subscribe covers every resource, so all returned resources
 				// must be returned again.
+				s.ownReturnedResources()
 				for name := range s.returnedResources {
 					s.returnedResources[name] = ""
 				}
@@ -167,9 +198,10 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 		if strings.HasSuffix(resource, globSuffix) {
 			prefix := strings.TrimSuffix(resource, "*")
 			s.subscribedPrefixes[prefix] = struct{}{}
-			if resendSubscribed {
+			if resendSubscribed && len(s.returnedResources) > 0 {
 				// A prefix in resource_names_subscribe covers every resource matching it, so those
 				// returned resources must be returned again.
+				s.ownReturnedResources()
 				for name := range s.returnedResources {
 					if strings.HasPrefix(name, prefix) {
 						s.returnedResources[name] = ""
@@ -184,6 +216,7 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			// even if the server believes the client already has their latest version, as the client
 			// may have dropped them before re-subscribing. See
 			// https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#subscribing-to-resources
+			s.ownReturnedResources()
 			s.returnedResources[resource] = ""
 		}
 	}
@@ -208,11 +241,15 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			// To achieve that, we mark the resource as having been returned with an empty version. While creating the response, the cache will either:
 			// * detect the version change, and return the resource (as an update)
 			// * detect the resource deletion, and set it as removed in the response
+			s.ownReturnedResources()
 			s.returnedResources[resource] = ""
 		} else {
 			// Cleanup unsubscribed resources. This avoids returning a response
 			// if the versions have not changed
-			delete(s.returnedResources, resource)
+			if _, ok := s.returnedResources[resource]; ok {
+				s.ownReturnedResources()
+				delete(s.returnedResources, resource)
+			}
 		}
 		delete(s.subscribedResourceNames, resource)
 	}
@@ -252,6 +289,52 @@ func (s Subscription) ReturnedResources() map[string]string {
 
 // SetReturnedResources sets a list of resource versions currently known by the client
 // The cache can use this state to compute resources added/updated/deleted.
+//
+// It sets the returned snapshot to nil. The subscription does not own the map,
+// so it copies the map before its first in-place change.
 func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) {
 	s.returnedResources = resourceVersions
+	s.returnedSnapshot = nil
+	s.ownsReturnedResources = false
+}
+
+// ReturnedSnapshot returns an opaque value that identifies the snapshot that
+// ReturnedResources matches, or nil if it is unknown. ApplyReturnedResources
+// sets it. SetReturnedResources and SetResourceSubscription set it to nil.
+// UpdateResourceSubscriptions sets it to nil when it receives a name to
+// subscribe or unsubscribe.
+func (s Subscription) ReturnedSnapshot() any {
+	return s.returnedSnapshot
+}
+
+// ApplyReturnedResources records a response that the client received. It sets
+// the versions in updated, removes the names in removed, and sets the returned
+// snapshot. If updated or removed is nil, it makes no change of that kind. A
+// nil snapshot sets the returned snapshot to nil. The subscription does not
+// keep updated or removed.
+//
+// ApplyReturnedResources changes the map in place. After this call, a map from
+// ReturnedResources or from GetReturnedResources of an earlier response for
+// this subscription is not valid. Copies of a Subscription value share the
+// map, so only the copy that the server keeps is valid after the call.
+func (s *Subscription) ApplyReturnedResources(updated map[string]string, removed []string, snapshot any) {
+	s.ownReturnedResources()
+	// This applies the same rule as applyReturnedChanges in the cache package, in the same order.
+	for _, name := range removed {
+		delete(s.returnedResources, name)
+	}
+	maps.Copy(s.returnedResources, updated)
+	s.returnedSnapshot = snapshot
+}
+
+// ownReturnedResources copies the returned resources map if this Subscription
+// did not allocate it. Call it before each in-place change of the map.
+func (s *Subscription) ownReturnedResources() {
+	if s.ownsReturnedResources {
+		return
+	}
+	owned := make(map[string]string, len(s.returnedResources))
+	maps.Copy(owned, s.returnedResources)
+	s.returnedResources = owned
+	s.ownsReturnedResources = true
 }

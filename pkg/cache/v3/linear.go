@@ -87,6 +87,9 @@ type LinearCache struct {
 
 	// version is the current version of the cache. It is incremented each time resources are updated.
 	version uint64
+	// changes remembers the resources modified by the latest versions. It lets a wildcard delta watch
+	// find what changed since the version its client is current with, without comparing all resources.
+	changes changeLog
 	// versionPrefix is used to modify the version returned to clients, and can be used to uniquely identify
 	// cache instances and avoid issues of version reuse.
 	versionPrefix string
@@ -121,6 +124,16 @@ func WithInitialResources(resources map[string]types.Resource) LinearCacheOption
 	}
 }
 
+// WithChangeLogLimit sets how many modified resource names the cache remembers, 65536 by default. A
+// wildcard delta watch of a client which is current with a remembered version does not compare all
+// resources. A client behind them, or an update modifying more resources than the limit, falls back
+// to comparing all resources. A limit of 0 turns the log off.
+func WithChangeLogLimit(limit int) LinearCacheOption {
+	return func(cache *LinearCache) {
+		cache.changes.limit = max(limit, 0)
+	}
+}
+
 func WithLogger(log log.Logger) LinearCacheOption {
 	return func(cache *LinearCache) {
 		cache.log = log
@@ -138,6 +151,7 @@ func NewLinearCache(typeURL string, opts ...LinearCacheOption) *LinearCache {
 		version:         0,
 		currentWatchID:  0,
 		log:             log.NewDefaultLogger(),
+		changes:         changeLog{limit: defaultChangeLogLimit},
 	}
 	for _, opt := range opts {
 		opt(out)
@@ -393,11 +407,8 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 		}
 	}
 
-	// returnedVersions includes all resources currently known to the subscription and their version.
-	// Clone the current returned versions. The cache should not alter the subscription
-	returnedVersions := maps.Clone(sub.ReturnedResources())
-
 	resources := make([]*cachedResource, 0, len(resourcesToReturn))
+	updated := make(map[string]string, len(resourcesToReturn))
 	for _, resourceName := range resourcesToReturn {
 		cachedResource := cache.resources[resourceName]
 		resources = append(resources, cachedResource)
@@ -405,8 +416,17 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 		if err != nil {
 			return nil, fmt.Errorf("failed to compute version of %s: %w", resourceName, err)
 		}
-		returnedVersions[resourceName] = version
+		updated[resourceName] = version
 	}
+
+	if dw, ok := watch.(DeltaResponseWatch); ok && sub.IsWildcard() {
+		return cache.buildWildcardDeltaResponse(dw, resources, removedResources, updated), nil
+	}
+
+	// returnedVersions includes all resources currently known to the subscription and their version.
+	// Clone the current returned versions. The cache should not alter the subscription
+	returnedVersions := maps.Clone(sub.ReturnedResources())
+	maps.Copy(returnedVersions, updated)
 
 	// Cleanup resources no longer existing in the cache or no longer subscribed.
 	// In sotw we cannot return those if not full state,
@@ -418,7 +438,36 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 	return watch.buildResponse(resources, removedResources, returnedVersions, cache.getVersion()), nil
 }
 
+// buildWildcardDeltaResponse returns a response that holds the changes it makes to the returned
+// resources of the client, and the state of the cache which the returned resources then match. If the
+// subscription already tracks such a state, the response does not copy its returned resources.
+func (cache *LinearCache) buildWildcardDeltaResponse(watch DeltaResponseWatch, resources []*cachedResource, removed []string, updated map[string]string) WatchResponse {
+	resp := &RawDeltaResponse{
+		DeltaRequest:      watch.Request,
+		SystemVersionInfo: cache.getVersion(),
+		resources:         resources,
+		removedResources:  removed,
+		hasChangeSet:      true,
+		updated:           updated,
+		returnedSnapshot:  linearRef{cache: cache, version: cache.version},
+		Ctx:               context.Background(),
+	}
+	known := watch.subscription.ReturnedResources()
+	if ds, ok := watch.subscription.(DeltaSubscription); ok {
+		if _, tracked := asLinearRef(ds.ReturnedSnapshot()); tracked {
+			resp.baseReturned = known
+			if resp.baseReturned == nil {
+				resp.baseReturned = map[string]string{}
+			}
+			return resp
+		}
+	}
+	resp.returnedResources = applyReturnedChanges(known, removed, updated)
+	return resp
+}
+
 func (cache *LinearCache) notifyAll(modified []string) (err error) {
+	cache.changes.record(cache.version, modified)
 	defer func() {
 		if err != nil {
 			// Watches may have missed this update: compare the whole cache on the next one.
@@ -648,7 +697,10 @@ func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscripti
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 
-	changed, removed, err := cache.computeResourceChange(sub, watch.useResourceVersion())
+	changed, removed, fromLog, err := cache.computeChangeSinceReturned(request, sub)
+	if err == nil && !fromLog {
+		changed, removed, err = cache.computeResourceChange(sub, watch.useResourceVersion())
+	}
 	if err != nil {
 		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
@@ -664,6 +716,28 @@ func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscripti
 	}
 
 	return cache.trackWatch(watch, len(changed) == 0 && len(removed) == 0), nil
+}
+
+// computeChangeSinceReturned is computeResourceChange for a wildcard delta request that follows a
+// response of this cache. The subscription then holds the cache as of the version of that response,
+// so only the resources modified since can differ. It returns false if it cannot tell, and the caller
+// must compare all resources. Must be called under lock.
+func (cache *LinearCache) computeChangeSinceReturned(request *DeltaRequest, sub Subscription) (updated, removed []string, ok bool, err error) {
+	ds, tracks := sub.(DeltaSubscription)
+	if !tracks || !sub.IsWildcard() || request.GetResponseNonce() == "" ||
+		len(request.GetResourceNamesSubscribe()) > 0 || len(request.GetResourceNamesUnsubscribe()) > 0 {
+		return nil, nil, false, nil
+	}
+	ref, ok := asLinearRef(ds.ReturnedSnapshot())
+	if !ok || ref.cache != cache || ref.version > cache.version {
+		return nil, nil, false, nil
+	}
+	modified, ok := cache.changes.since(ref.version)
+	if !ok {
+		return nil, nil, false, nil
+	}
+	updated, removed, err = cache.computeWildcardChangeFromModified(sub, true, uniqueNames(modified))
+	return updated, removed, true, err
 }
 
 func (cache *LinearCache) nextWatchID() uint64 {
