@@ -6,10 +6,12 @@
 
 - `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
 - `cache.DeltaSubscription`, `(*stream.Subscription).ApplyReturnedResources` and `(*cache.RawDeltaResponse).ReturnedResourcesChanges` let a server update the returned resources of a delta subscription in place. The cost depends on the number of changed resources, not on the number of resources that the client has
+- `WithChangeLogLimit` sets how many modified resource names a `LinearCache` remembers for wildcard delta watches. The default is 65536. 0 turns the log off
 
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
+- `LinearCache` wildcard delta responses hold only their changes and the cache version that the returned resources then match. For a subscription that is a `DeltaSubscription`, the cache compares only the resources modified since that version, and a response does not copy the returned resources of the client
 - Delta watches in `SnapshotCache` check only the changed resources for clients that are up to date
 - Do not change a `Snapshot` after you pass it to `SetSnapshot` or after the cache builds its `VersionMap`. To change the configuration, make a new snapshot
 - After `ApplyReturnedResources`, the map from `GetReturnedResources` of earlier responses is not valid
