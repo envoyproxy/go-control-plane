@@ -463,11 +463,9 @@ func TestDeltaNACKedResendDoesNotLoop(t *testing.T) {
 
 	// The client rejected the resend. It can hold a version of b, so the server tests that
 	// version in a heartbeat of b. The client rejects it, because b expired. The server
-	// then tests b alone one more time, and the client rejects that too. After that, the
-	// server sends nothing more for b, in 6 intervals.
+	// then sends nothing more for b, in 6 intervals.
 	rejectedBeat := func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("b")(e) }
 	probe := client.waitEvent(t, resend+1, rejectedBeat)
-	probe = client.waitEvent(t, probe+1, rejectedBeat)
 	time.Sleep(6 * e2eInterval)
 	assert.Len(t, client.snapshotEvents(), probe+1)
 }
@@ -578,14 +576,14 @@ func TestDeltaNACKArrivingAfterLaterResponseKeepsHeartbeats(t *testing.T) {
 	}
 }
 
-func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKKeepsHeartbeats(t *testing.T) {
+func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKOmitsTheName(t *testing.T) {
 	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute, "c": time.Minute, "x": time.Minute}
 	ports := map[string]uint32{"a": 1, "b": 1, "c": 1, "x": 1}
 	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b", "c", "x")
 	first := client.snapshotEvents()[0]
 
 	// The client unsubscribes from x, and then it reads a heartbeat before it answers the
-	// rejected update. It rejects that heartbeat too, because it does not hold a@v2.
+	// rejected update.
 	client.setReject("a", true)
 	client.mu.Lock()
 	client.early = &earlyRequest{unsubscribe: []string{"x"}, wait: 1}
@@ -595,17 +593,22 @@ func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKKeepsHeartbeats(t *testing
 
 	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
 	rejectedVersion := client.snapshotEvents()[nack].versions["a"]
-	rejectedHeartbeat := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
 
-	// After both rejections, the heartbeats carry a at the held version.
-	beat := client.waitEvent(t, rejectedHeartbeat+1, isHeartbeatOf("a", "b", "c"))
+	// The server does not know if the client holds a@v1 or a@v2 before it gets the answer.
+	// So the heartbeat has no a. The client accepts it.
+	between := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.heartbeat })
+	assert.False(t, client.snapshotEvents()[between].nacked)
+	assert.NotContains(t, client.snapshotEvents()[between].versions, "a")
+
+	// After the answer, the heartbeats carry a at the held version.
+	beat := client.waitEvent(t, between+1, isHeartbeatOf("a", "b", "c"))
 	client.waitEvent(t, beat+1, isHeartbeatOf("a", "b", "c"))
-	for _, e := range client.snapshotEvents()[rejectedHeartbeat+1:] {
+	for _, e := range client.snapshotEvents()[between:] {
 		assert.False(t, e.nacked)
 		assert.True(t, e.heartbeat, "the server does not send a response with bodies")
-		assert.Equal(t, first.versions["a"], e.versions["a"])
 		assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
 	}
+	assert.Equal(t, first.versions["a"], client.snapshotEvents()[beat].versions["a"])
 }
 
 func hasBody(resp *discovery.DeltaDiscoveryResponse) bool {

@@ -3,10 +3,14 @@ package delta
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
+	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/log"
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
 )
 
@@ -31,99 +35,225 @@ func TestDeltaWatches(t *testing.T) {
 	})
 }
 
-func TestSplitHeartbeatNames(t *testing.T) {
-	tests := []struct {
-		name        string
-		held        map[string]string
-		prior       map[string]string
-		wantSuspect []string
-		wantReset   []string
-	}{
-		{name: "no names"},
-		{name: "no prior", held: map[string]string{"a": "v1", "b": "v1"}, wantReset: []string{"a", "b"}},
-		{
-			name:        "all prior",
-			held:        map[string]string{"a": "v1", "b": "v1"},
-			prior:       map[string]string{"a": "v0", "b": ""},
-			wantSuspect: []string{"a", "b"},
-		},
-		{
-			name:        "mixed",
-			held:        map[string]string{"a": "v1", "b": "v1"},
-			prior:       map[string]string{"a": "v0", "c": "v0"},
-			wantSuspect: []string{"a"},
-			wantReset:   []string{"b"},
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			suspect, reset := splitHeartbeatNames(tt.held, tt.prior)
-			assert.ElementsMatch(t, tt.wantSuspect, suspect)
-			assert.ElementsMatch(t, tt.wantReset, reset)
-		})
-	}
-}
-
 func TestWatchPending(t *testing.T) {
-	var w watch
+	w := watch{subscription: stream.NewDeltaSubscription([]string{"a"}, nil, nil, false)}
 	assert.Equal(t, -1, w.findPending("1"))
 
-	for i := 1; i <= maxPending+2; i++ {
+	// The first entry has a TTL name. The list drops it as if the client accepted it.
+	w.addPending(pendingResponse{nonce: "1", sent: map[string]string{"a": "v1"}})
+	for i := 2; i <= maxPending+1; i++ {
 		w.addPending(pendingResponse{nonce: strconv.Itoa(i)})
 	}
-	require.Len(t, w.pending, maxPending, "the list drops the oldest entries")
-	assert.Equal(t, "3", w.pending[0].nonce)
-	assert.Equal(t, -1, w.findPending("2"))
+	require.Len(t, w.pending, maxPending, "the list drops the oldest entry")
+	assert.Equal(t, "2", w.pending[0].nonce)
+	assert.Equal(t, -1, w.findPending("1"))
 	assert.Equal(t, -1, w.findPending(""), "no nonce answers nothing")
-
-	// An answer drops the response and all earlier ones.
-	i := w.findPending("5")
-	require.Equal(t, 2, i)
-	answered := w.answer(i)
-	assert.Equal(t, "5", answered.nonce)
-	require.Len(t, w.pending, maxPending-3)
-	assert.Equal(t, "6", w.pending[0].nonce)
-	assert.Equal(t, -1, w.findPending("4"))
-
-	// The last answer empties the list.
-	w.answer(len(w.pending) - 1)
-	assert.Nil(t, w.pending)
+	assert.Equal(t, map[string]string{"a": "v1"}, w.confirmed, "an overflow counts as an ACK")
 }
 
-func TestWithoutSentAgain(t *testing.T) {
-	held := map[string]string{"a": "v1", "b": "v1"}
-	later := []pendingResponse{{held: map[string]string{"b": "v2"}}}
-
-	assert.Equal(t, held, withoutSentAgain(held, nil))
-	assert.Equal(t, map[string]string{"a": "v1"}, withoutSentAgain(held, later))
-	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, held, "the argument stays")
-}
-
-func TestDropHeartbeatsOf(t *testing.T) {
-	w := watch{pending: []pendingResponse{
-		{nonce: "1", held: map[string]string{"a": "v1"}, heartbeat: true},
-		{nonce: "2", held: map[string]string{"a": "v1"}},
-		{nonce: "3", held: map[string]string{"b": "v1"}, heartbeat: true},
-	}}
-	w.dropHeartbeatsOf(map[string]string{"a": "v0"})
-	require.Len(t, w.pending, 2)
-	assert.Equal(t, "2", w.pending[0].nonce, "an update stays")
-	assert.Equal(t, "3", w.pending[1].nonce, "a heartbeat without the name stays")
-
-	w.dropHeartbeatsOf(map[string]string{"x": "v0"})
-	assert.Len(t, w.pending, 2, "no name in common")
-}
-
-func TestPatchLater(t *testing.T) {
-	later := []pendingResponse{
-		{held: map[string]string{"a": "heartbeat"}, heartbeat: true},
-		{held: map[string]string{"a": "v2"}},
-		{held: map[string]string{"a": "v3"}},
+func TestWatchAnswer(t *testing.T) {
+	logger := log.NewDefaultLogger()
+	newWatch := func() *watch {
+		w := &watch{subscription: stream.NewDeltaSubscription([]string{"a", "b"}, nil, nil, false)}
+		w.addPending(pendingResponse{nonce: "1", sent: map[string]string{"a": "v1"}})
+		w.addPending(pendingResponse{nonce: "2", sent: map[string]string{"a": "v2", "b": "v1"}})
+		w.addPending(pendingResponse{nonce: "3", sent: map[string]string{"b": "v2"}})
+		return w
 	}
-	patchLater(map[string]string{"a": "v1"}, later)
-	assert.Equal(t, "heartbeat", later[0].held["a"], "a heartbeat is not patched")
-	assert.Equal(t, "v1", later[1].held["a"], "the first later update is patched")
-	assert.Equal(t, "v3", later[2].held["a"], "the next update is not")
+
+	t.Run("an ACK answers the earlier responses too", func(t *testing.T) {
+		w := newWatch()
+		w.answer(w.findPending("2"), false, logger)
+		assert.Equal(t, map[string]string{"a": "v2", "b": "v1"}, w.confirmed)
+		require.Len(t, w.pending, 1)
+		assert.Equal(t, "3", w.pending[0].nonce)
+	})
+	t.Run("a NACK changes no confirmed version of the answered response", func(t *testing.T) {
+		w := newWatch()
+		w.answer(w.findPending("2"), true, logger)
+		assert.Equal(t, map[string]string{"a": "v1", "b": ""}, w.confirmed, "the earlier response counts as an ACK")
+		assert.Equal(t, map[string]string{"a": "v2", "b": "v1"}, w.rejected)
+	})
+	t.Run("the last answer empties the list", func(t *testing.T) {
+		w := newWatch()
+		w.answer(2, false, logger)
+		assert.Nil(t, w.pending)
+	})
+}
+
+func TestNewUpdateEntry(t *testing.T) {
+	ttl := durationpb.New(time.Minute)
+	response := &discovery.DeltaDiscoveryResponse{
+		Resources: []*discovery.Resource{
+			{Name: "a", Version: "v1", Ttl: ttl},
+			{Name: "b", Version: "v1"},
+			{Name: "c", Version: "v1"},
+		},
+		RemovedResources: []string{"d", "e"},
+	}
+
+	t.Run("a watch without tracked names tracks only the TTL names", func(t *testing.T) {
+		var w watch
+		p, ok := w.newUpdateEntry(response)
+		require.True(t, ok)
+		assert.Equal(t, map[string]string{"a": "v1"}, p.sent)
+		assert.Empty(t, p.forget)
+		assert.Equal(t, map[string]string{"a": ""}, w.confirmed)
+	})
+	t.Run("a response without TTLs makes no entry", func(t *testing.T) {
+		var w watch
+		_, ok := w.newUpdateEntry(&discovery.DeltaDiscoveryResponse{Resources: response.GetResources()[1:], RemovedResources: []string{"d"}})
+		assert.False(t, ok)
+		assert.Nil(t, w.confirmed)
+	})
+	t.Run("a tracked name that the response sends without a TTL is forgotten on an ACK", func(t *testing.T) {
+		w := watch{confirmed: map[string]string{"b": "v0", "d": "v0"}}
+		p, ok := w.newUpdateEntry(response)
+		require.True(t, ok)
+		assert.ElementsMatch(t, []string{"b", "d"}, p.forget, "b has no TTL, d is removed")
+	})
+	t.Run("an unanswered update tracks its names", func(t *testing.T) {
+		w := watch{pending: []pendingResponse{{nonce: "1", sent: map[string]string{"c": "v0"}}}}
+		p, ok := w.newUpdateEntry(&discovery.DeltaDiscoveryResponse{Resources: response.GetResources()[2:]})
+		require.True(t, ok)
+		assert.Equal(t, []string{"c"}, p.forget)
+	})
+}
+
+func TestSyncHeld(t *testing.T) {
+	newWatch := func() *watch {
+		w := &watch{subscription: stream.NewDeltaSubscription([]string{"a", "b", "c"}, nil, nil, false)}
+		w.subscription.SetReturnedResources(map[string]string{"a": "v2", "b": "v1", "c": "v2"})
+		w.confirmed = map[string]string{"a": "v1", "b": "v1", "c": ""}
+		return w
+	}
+
+	t.Run("a name has a held version if the confirmed version is not the returned one", func(t *testing.T) {
+		w := newWatch()
+		w.syncHeld()
+		assert.Equal(t, map[string]string{"a": "v1", "c": ""}, w.subscription.HeldVersions())
+	})
+	t.Run("an unanswered update stops the heartbeats of its names", func(t *testing.T) {
+		w := newWatch()
+		w.pending = []pendingResponse{{nonce: "1", sent: map[string]string{"b": "v1"}}}
+		w.syncHeld()
+		assert.Equal(t, map[string]string{"a": "v1", "b": "", "c": ""}, w.subscription.HeldVersions())
+	})
+	t.Run("a name that is not tracked has no held version", func(t *testing.T) {
+		w := newWatch()
+		w.syncHeld()
+		delete(w.confirmed, "a")
+		w.confirmed["b"] = "v2"
+		w.syncHeld()
+		assert.Equal(t, map[string]string{"b": "v2", "c": ""}, w.subscription.HeldVersions())
+		w.confirmed["b"] = "v1"
+		w.syncHeld()
+		assert.Equal(t, map[string]string{"c": ""}, w.subscription.HeldVersions())
+	})
+	t.Run("an earlier copy of the subscription keeps its held versions", func(t *testing.T) {
+		w := newWatch()
+		w.syncHeld()
+		earlier := w.subscription
+		w.confirmed["a"] = "v2"
+		w.syncHeld()
+		assert.Equal(t, map[string]string{"a": "v1", "c": ""}, earlier.HeldVersions())
+		assert.Equal(t, map[string]string{"c": ""}, w.subscription.HeldVersions())
+	})
+}
+
+func TestRejectHeartbeat(t *testing.T) {
+	newWatch := func(returned, confirmed, rejected map[string]string) *watch {
+		w := &watch{subscription: stream.NewDeltaSubscription([]string{"a", "b", "c"}, nil, nil, false)}
+		w.subscription.SetReturnedResources(returned)
+		w.confirmed, w.rejected = confirmed, rejected
+		return w
+	}
+	heartbeat := func(names ...string) pendingResponse {
+		p := pendingResponse{heartbeat: true, sent: map[string]string{}}
+		for _, name := range names {
+			p.sent[name] = "v1"
+		}
+		return p
+	}
+
+	t.Run("a name with the confirmed version as returned version is reset", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v1", "b": "v1"}, map[string]string{"a": "v1", "b": "v1"}, nil)
+		w.rejectHeartbeat(heartbeat("a", "b"))
+		assert.Equal(t, map[string]string{"a": "", "b": ""}, w.subscription.ReturnedResources())
+		assert.Empty(t, w.probe)
+	})
+	t.Run("a name with a rejected update is probed", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v2", "b": "v1"}, map[string]string{"a": "v1", "b": "v1"}, map[string]string{"a": "v2"})
+		w.rejectHeartbeat(heartbeat("a", "b"))
+		assert.Equal(t, map[string]string{"a": "v2", "b": ""}, w.subscription.ReturnedResources())
+		assert.Equal(t, map[string]int{"a": 1}, w.probe)
+	})
+	t.Run("a rejected resend of the confirmed version is probed", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v1", "b": "v1"}, map[string]string{"a": "v1", "b": "v1"}, map[string]string{"a": "v1", "b": "v1"})
+		w.rejectHeartbeat(heartbeat("a", "b"))
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, w.subscription.ReturnedResources())
+		assert.Equal(t, map[string]int{"a": 1, "b": 1}, w.probe)
+	})
+	t.Run("a name that the server never confirmed is reset", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v1"}, nil, nil)
+		w.rejectHeartbeat(heartbeat("a"))
+		assert.Equal(t, map[string]string{"a": ""}, w.subscription.ReturnedResources())
+	})
+	t.Run("the rejection of a heartbeat with one probed name stops the name", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v2"}, map[string]string{"a": "v1"}, map[string]string{"a": "v2"})
+		w.probe = map[string]int{"a": 1}
+		w.rejectHeartbeat(heartbeat("a"))
+		assert.Equal(t, map[string]string{"a": ""}, w.confirmed)
+		assert.Equal(t, map[string]string{"a": ""}, w.subscription.HeldVersions())
+		assert.Empty(t, w.probe)
+	})
+	t.Run("a name with an unanswered update is left to that update", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v2"}, map[string]string{"a": "v1"}, nil)
+		w.pending = []pendingResponse{{nonce: "2", sent: map[string]string{"a": "v2"}}}
+		w.rejectHeartbeat(heartbeat("a"))
+		assert.Equal(t, map[string]string{"a": "v2"}, w.subscription.ReturnedResources())
+		assert.Empty(t, w.probe)
+		assert.Equal(t, map[string]string{"a": "v1"}, w.confirmed)
+	})
+	t.Run("a name that the client no longer requests changes nothing", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v1", "x": "v1"}, map[string]string{"a": "v1", "x": "v1"}, nil)
+		w.rejectHeartbeat(heartbeat("a", "x"))
+		assert.Equal(t, map[string]string{"a": "v1", "x": "v1"}, w.subscription.ReturnedResources())
+		assert.Empty(t, w.probe)
+	})
+}
+
+func TestSplitHeartbeat(t *testing.T) {
+	resources := func(names ...string) []*discovery.Resource {
+		var rs []*discovery.Resource
+		for _, name := range names {
+			rs = append(rs, &discovery.Resource{Name: name})
+		}
+		return rs
+	}
+	names := func(parts []*discovery.DeltaDiscoveryResponse) [][]string {
+		var out [][]string
+		for _, part := range parts {
+			out = append(out, responseNames(part))
+		}
+		return out
+	}
+	response := &discovery.DeltaDiscoveryResponse{Resources: resources("e", "d", "c", "b", "a")}
+
+	assert.Nil(t, splitHeartbeat(response, map[string]int{"x": 1}), "no probe name")
+	assert.Equal(t, [][]string{{"c", "e"}, {"a"}, {"b"}, {"d"}},
+		names(splitHeartbeat(response, map[string]int{"a": 1, "b": 2, "d": 2})),
+		"the other names first, then each group, a group of two in halves")
+	assert.Equal(t, [][]string{{"a"}, {"b", "c"}},
+		names(splitHeartbeat(&discovery.DeltaDiscoveryResponse{Resources: resources("c", "b", "a")}, map[string]int{"a": 1, "b": 1, "c": 1})))
+}
+
+func responseNames(resp *discovery.DeltaDiscoveryResponse) []string {
+	names := make([]string, 0, len(resp.GetResources()))
+	for _, r := range resp.GetResources() {
+		names = append(names, r.GetName())
+	}
+	return names
 }
 
 func TestHasUntracked(t *testing.T) {

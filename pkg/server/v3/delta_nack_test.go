@@ -44,6 +44,24 @@ func (w *nackWatcher) CreateDeltaWatch(req *discovery.DeltaDiscoveryRequest, sub
 	return func() {}, nil
 }
 
+// versionedResponse is a delta response whose resources carry the versions of the returned
+// map, as the real cache does. NewTestRawDeltaResponse computes other versions.
+type versionedResponse struct {
+	*cache.RawDeltaResponse
+	versions map[string]string
+}
+
+func (r versionedResponse) GetDeltaDiscoveryResponse() (*discovery.DeltaDiscoveryResponse, error) {
+	resp, err := r.RawDeltaResponse.GetDeltaDiscoveryResponse()
+	if err != nil {
+		return nil, err
+	}
+	for _, res := range resp.GetResources() {
+		res.Version = r.versions[res.GetName()]
+	}
+	return resp, nil
+}
+
 // nackHarness runs a delta endpoint server against a nackWatcher.
 type nackHarness struct {
 	t       *testing.T
@@ -103,7 +121,7 @@ func (h *nackHarness) send(c nackWatchCall, returned map[string]string, heartbea
 	}
 	resp := cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
 	resp.Heartbeat = heartbeat
-	c.out <- resp
+	c.out <- versionedResponse{resp, returned}
 	return h.nextResponse()
 }
 
@@ -122,7 +140,7 @@ func (h *nackHarness) heartbeat(c nackWatchCall, returned map[string]string) *di
 // remove sends a response through the watch that removes the names.
 func (h *nackHarness) remove(c nackWatchCall, returned map[string]string, names ...string) *discovery.DeltaDiscoveryResponse {
 	h.t.Helper()
-	c.out <- cache.NewTestRawDeltaResponse(c.req, "", nil, names, returned)
+	c.out <- versionedResponse{cache.NewTestRawDeltaResponse(c.req, "", nil, names, returned), returned}
 	return h.nextResponse()
 }
 
@@ -161,7 +179,7 @@ func heldOf(t *testing.T, sub cache.Subscription) map[string]string {
 	return r.HeldVersions()
 }
 
-func TestDeltaNACKOfUpdateRecordsHeldVersions(t *testing.T) {
+func TestDeltaNACKOfUpdateKeepsConfirmedVersions(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b", "c", "d"), map[string]string{"a": "v1", "b": "v1"})
 
@@ -170,8 +188,10 @@ func TestDeltaNACKOfUpdateRecordsHeldVersions(t *testing.T) {
 	resp := h.update(c, map[string]string{"a": "v2", "b": "v1", "c": "v2", "d": "v2"}, "d")
 	h.nack(resp)
 
+	// The held versions list only the names where the client holds another version than
+	// the returned version. b is the same version in both.
 	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "c": ""}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v1", "c": ""}, heldOf(t, next.sub))
 	assert.Equal(t, map[string]string{"a": "v2", "b": "v1", "c": "v2", "d": "v2"}, next.sub.ReturnedResources())
 }
 
@@ -199,8 +219,9 @@ func TestDeltaNACKOfHeartbeatResetsVersions(t *testing.T) {
 	assert.Nil(t, hb.GetResources()[0].GetResource())
 	h.nack(hb)
 
+	// The cache sends both names again. The client held both before.
 	next := h.nextCall()
-	assert.Empty(t, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, next.sub))
 	assert.Equal(t, map[string]string{"a": "", "b": ""}, next.sub.ReturnedResources())
 	// The earlier copy of the subscription keeps its returned versions.
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, c.sub.ReturnedResources())
@@ -216,11 +237,11 @@ func TestDeltaNACKOfHeartbeatKeepsHeldNames(t *testing.T) {
 	// The real cache keeps the returned versions in a heartbeat, so a stays at v2.
 	h.nack(h.heartbeat(c, map[string]string{"a": "v2", "b": "v1"}))
 
-	// The update tracks only a, because b has no TTL there. The client can hold a@v1, so
-	// the held entry of a stays, and the returned version of a stays. The server does
-	// not send a@v2 again. The returned version of b becomes "".
+	// The client can hold a@v1, so the held entry of a stays, and the returned version of
+	// a stays. The server does not send a@v2 again. The returned version of b becomes "",
+	// and the client held b@v1 before.
 	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, next.sub))
 	assert.Equal(t, map[string]string{"a": "v2", "b": ""}, next.sub.ReturnedResources())
 }
 
@@ -236,19 +257,50 @@ func TestDeltaACKChangesNothing(t *testing.T) {
 	assert.Equal(t, returned, next.sub.ReturnedResources())
 }
 
-func TestDeltaLateNACKSkipsNamesSentAgain(t *testing.T) {
+func TestDeltaUnansweredUpdateStopsHeartbeatsOfItsNames(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1", "b": "v1"})
+
+	// A heartbeat of a before the client answers can carry a version that the client does
+	// not hold. The held version "" stops it.
+	resp := h.update(c, map[string]string{"a": "v2", "b": "v1"})
+	h.request(&discovery.DeltaDiscoveryRequest{ResourceNamesSubscribe: []string{"x"}})
+	assert.Equal(t, map[string]string{"a": "", "b": ""}, heldOf(t, h.nextCall().sub))
+
+	// The client accepts the update, and the held entries go.
+	h.ack(resp)
+	assert.Empty(t, heldOf(t, h.nextCall().sub))
+}
+
+func TestDeltaUnansweredResponseCountsAsAccepted(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a"), map[string]string{"a": "v1"})
+
+	// Envoy answers each response in order. If the client answers only the last one, it
+	// accepted the earlier ones.
+	h.update(c, map[string]string{"a": "v2"})
+	third := h.update(c, map[string]string{"a": "v3"})
+	h.nack(third)
+
+	assert.Equal(t, map[string]string{"a": "v2"}, heldOf(t, h.nextCall().sub))
+}
+
+func TestDeltaLateNACKLeavesNamesToTheLaterUpdate(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})
 
 	old := h.update(c, map[string]string{"a": "v2"})
 	latest := map[string]string{"a": "v3", "b": "v1"}
-	h.update(c, latest)
+	newer := h.update(c, latest)
 	h.nack(old)
 
-	// A later response sent a again, so the NACK of the old response records nothing for a.
+	// The later update sent a again, so heartbeats of a and b wait for its answer.
 	next := h.nextCall()
-	assert.Empty(t, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "", "b": ""}, heldOf(t, next.sub))
 	assert.Equal(t, latest, next.sub.ReturnedResources())
+
+	h.ack(newer)
+	assert.Empty(t, heldOf(t, h.nextCall().sub))
 }
 
 func TestDeltaLateNACKsKeepTheHeldVersionBeforeBoth(t *testing.T) {
@@ -265,7 +317,7 @@ func TestDeltaLateNACKsKeepTheHeldVersionBeforeBoth(t *testing.T) {
 	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, h.nextCall().sub))
 }
 
-func TestDeltaLateNACKsPatchOneUpdateAtATime(t *testing.T) {
+func TestDeltaLateNACKsKeepTheVersionOfTheLastAcceptedUpdate(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a"), map[string]string{"a": "v1"})
 
@@ -292,22 +344,30 @@ func TestDeltaNACKOfUpdateAfterUnsubscribeRecordsNothing(t *testing.T) {
 	h.nack(resp)
 
 	// The client no longer tracks a, so the server records no held version for it.
-	assert.Equal(t, map[string]string{"b": "v1"}, heldOf(t, h.nextCall().sub))
+	assert.Empty(t, heldOf(t, h.nextCall().sub))
 }
 
-func TestDeltaLateNACKRecordsNamesNotSentAgain(t *testing.T) {
+func TestDeltaUpdateWithoutTTLEndsTheTracking(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})
 
-	old := h.update(c, map[string]string{"a": "v2"})
-	latest := map[string]string{"a": "v2", "b": "v1"}
-	h.update(c, latest, "a")
-	h.nack(old)
+	// The update sends a again without a TTL. The client accepts it, so the server does
+	// not track a. A later NACK of an update of a records nothing.
+	h.ack(h.update(c, map[string]string{"a": "v2", "b": "v1"}, "a"))
+	c = h.nextCall()
+	assert.Empty(t, heldOf(t, c.sub))
+	h.nack(h.update(c, map[string]string{"a": "v3", "b": "v1"}, "a"))
+	assert.Empty(t, heldOf(t, h.nextCall().sub))
+}
 
-	// The later response has no TTL for a, so it does not track a. The NACK records a.
-	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
-	assert.Equal(t, latest, next.sub.ReturnedResources())
+func TestDeltaRejectedUpdateWithoutTTLKeepsTheTracking(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a"), map[string]string{"a": "v1"})
+
+	// The client rejects an update that sends a without a TTL. It holds a@v1 with its TTL.
+	h.nack(h.update(c, map[string]string{"a": "v2"}, "a"))
+
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, h.nextCall().sub))
 }
 
 func TestDeltaNACKOfHeartbeatAfterUnsubscribeChangesNothing(t *testing.T) {
@@ -356,7 +416,7 @@ func TestDeltaNACKWithSubscriptionChange(t *testing.T) {
 	resp := h.update(c, map[string]string{"a": "v2", "b": "v2"})
 	h.nack(resp, "b")
 
-	// The server records a and b, and then the unsubscribe deletes the entry of b.
+	// The NACK keeps a and b, and then the unsubscribe deletes the entry of b.
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
 	assert.Equal(t, map[string]struct{}{"a": {}}, next.sub.SubscribedResources())
@@ -381,10 +441,11 @@ func TestDeltaHeartbeatKeepsHeldVersions(t *testing.T) {
 	c := h.settle(h.start("a"), map[string]string{"a": "v1"})
 	h.nack(h.update(c, map[string]string{"a": "v2"}))
 
-	// A heartbeat does not change the version that the client holds.
+	// A heartbeat does not change the version that the client holds. The real cache keeps
+	// the returned versions in a heartbeat, so a stays at v2.
 	c = h.nextCall()
 	require.NotEmpty(t, heldOf(t, c.sub))
-	h.ack(h.heartbeat(c, map[string]string{"a": "v1"}))
+	h.ack(h.heartbeat(c, map[string]string{"a": "v2"}))
 
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
@@ -404,21 +465,17 @@ func TestDeltaRemovalClearsHeldVersions(t *testing.T) {
 	assert.Empty(t, heldOf(t, next.sub))
 }
 
-// sendParts sends one response with the named resources through the watch, and returns
-// the n responses that the server writes for it. The server splits a recovery resend.
-func (h *nackHarness) sendParts(c nackWatchCall, returned map[string]string, n int, names ...string) []*discovery.DeltaDiscoveryResponse {
+// sendNames sends one response with the named resources through the watch. The versions
+// of the resources are in returned.
+func (h *nackHarness) sendNames(c nackWatchCall, returned map[string]string, names ...string) *discovery.DeltaDiscoveryResponse {
 	h.t.Helper()
 	ttl := time.Minute
 	res := make([]types.ResourceWithTTL, 0, len(names))
 	for _, name := range names {
 		res = append(res, types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, 1234), TTL: &ttl})
 	}
-	c.out <- cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
-	parts := make([]*discovery.DeltaDiscoveryResponse, 0, n)
-	for range n {
-		parts = append(parts, h.nextResponse())
-	}
-	return parts
+	c.out <- versionedResponse{cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned), returned}
+	return h.nextResponse()
 }
 
 func responseNames(resp *discovery.DeltaDiscoveryResponse) []string {
@@ -429,66 +486,9 @@ func responseNames(resp *discovery.DeltaDiscoveryResponse) []string {
 	return names
 }
 
-func TestDeltaRecoveryResendIsSplitToFindTheRejectedResource(t *testing.T) {
-	h := newNACKHarness(t)
-	all := map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1"}
-	c := h.settle(h.start("a", "b", "c", "d"), all)
-
-	// The client rejects a heartbeat. The server resends the four names in two parts.
-	h.nack(h.heartbeat(c, all))
-	c = h.nextCall()
-	parts := h.sendParts(c, all, 2, "a", "b", "c", "d")
-	assert.Equal(t, []string{"a", "b"}, responseNames(parts[0]))
-	assert.Equal(t, []string{"c", "d"}, responseNames(parts[1]))
-
-	// The client rejects {a, b} and accepts {c, d}. The server resets only a and b.
-	h.nack(parts[0])
-	h.ack(parts[1])
-	h.nextCall()
-	c = h.nextCall()
-	assert.Equal(t, map[string]string{"a": "", "b": "", "c": "v1", "d": "v1"}, c.sub.ReturnedResources())
-	assert.Empty(t, heldOf(t, c.sub))
-
-	// The resend of {a, b} is split again. The client rejects {a} and accepts {b}.
-	parts = h.sendParts(c, all, 2, "a", "b")
-	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
-	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
-	h.nack(parts[0])
-	h.ack(parts[1])
-
-	// The client can hold a from before the resend. The server keeps v1 as the held
-	// version of a, and the other names keep their versions.
-	h.nextCall()
-	c = h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, c.sub))
-	assert.Equal(t, all, c.sub.ReturnedResources())
-
-	// The next heartbeat tests a alone. The client rejects it, so it does not hold a.
-	// Only then the server stops the heartbeats of a.
-	beat := h.heartbeatParts(c, all, 2)
-	assert.Equal(t, []string{"b", "c", "d"}, responseNames(beat[0]))
-	assert.Equal(t, []string{"a"}, responseNames(beat[1]))
-	h.ack(beat[0])
-	h.nack(beat[1])
-	h.nextCall()
-	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
-}
-
-func TestDeltaResendWithOneResourceIsNotSplit(t *testing.T) {
-	h := newNACKHarness(t)
-	all := map[string]string{"a": "v1", "b": "v1"}
-	c := h.settle(h.start("a", "b"), all)
-
-	h.nack(h.heartbeat(c, all))
-	c = h.nextCall()
-	parts := h.sendParts(c, all, 1, "a")
-	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
-}
-
 // heartbeatParts sends a heartbeat for the names of returned through the watch, and returns
 // the n responses that the server writes for it. The server splits a heartbeat that has
-// suspect names.
+// probe names.
 func (h *nackHarness) heartbeatParts(c nackWatchCall, returned map[string]string, n int) []*discovery.DeltaDiscoveryResponse {
 	h.t.Helper()
 	ttl := time.Minute
@@ -498,12 +498,40 @@ func (h *nackHarness) heartbeatParts(c nackWatchCall, returned map[string]string
 	}
 	resp := cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
 	resp.Heartbeat = true
-	c.out <- resp
+	c.out <- versionedResponse{resp, returned}
 	parts := make([]*discovery.DeltaDiscoveryResponse, 0, n)
 	for range n {
 		parts = append(parts, h.nextResponse())
 	}
 	return parts
+}
+
+func TestDeltaRejectedResendOfConfirmedVersionIsProbedThenStopped(t *testing.T) {
+	h := newNACKHarness(t)
+	all := map[string]string{"a": "v1", "b": "v1"}
+	c := h.settle(h.start("a", "b"), all)
+
+	// The client rejects a heartbeat. The server resets a and b, and the cache sends them
+	// again. The client rejects the resend, because a expired and its content is bad.
+	h.nack(h.heartbeat(c, all))
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": ""}, c.sub.ReturnedResources())
+	h.nack(h.sendNames(c, all, "a", "b"))
+	c = h.nextCall()
+	assert.Empty(t, heldOf(t, c.sub), "the returned version is the confirmed version")
+
+	// The next heartbeat is rejected too. The names go to the probe set, and the next
+	// heartbeat tests them one by one. The client rejects a and accepts b.
+	h.nack(h.heartbeat(c, all))
+	c = h.nextCall()
+	parts := h.heartbeatParts(c, all, 2)
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
+	h.nack(parts[0])
+	h.ack(parts[1])
+
+	h.nextCall()
+	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, h.nextCall().sub), "only a stops")
 }
 
 func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
@@ -521,12 +549,9 @@ func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
 	// client can hold them. It resets c and d, and sends them again.
 	h.nack(h.heartbeat(c, v2))
 	c = h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, c.sub))
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1"}, heldOf(t, c.sub))
 	assert.Equal(t, map[string]string{"a": "v2", "b": "v2", "c": "", "d": ""}, c.sub.ReturnedResources())
-	resend := h.sendParts(c, v2, 2, "c", "d")
-	h.ack(resend[0])
-	h.ack(resend[1])
-	h.nextCall()
+	h.ack(h.sendNames(c, v2, "c", "d"))
 	c = h.nextCall()
 
 	// The next heartbeat is in three parts: the names that are not suspect, and one part
@@ -577,7 +602,7 @@ func TestDeltaHeartbeatSplitGoesDeeperAfterEachNACK(t *testing.T) {
 	assert.Equal(t, []string{"d", "e"}, responseNames(parts[3]))
 }
 
-func TestDeltaRejectedSingleResendKeepsTheVersionBeforeTheReset(t *testing.T) {
+func TestDeltaRejectedResendKeepsTheVersionBeforeTheReset(t *testing.T) {
 	h := newNACKHarness(t)
 	all := map[string]string{"a": "v1", "b": "v1"}
 	c := h.settle(h.start("a", "b"), all)
@@ -586,9 +611,8 @@ func TestDeltaRejectedSingleResendKeepsTheVersionBeforeTheReset(t *testing.T) {
 	// alone, with new content, and the client rejects it. It can still hold a@v1.
 	h.nack(h.heartbeat(c, all))
 	c = h.nextCall()
-	parts := h.sendParts(c, map[string]string{"a": "v2", "b": ""}, 1, "a")
-	h.nack(parts[0])
+	h.nack(h.sendNames(c, map[string]string{"a": "v2", "b": ""}, "a"))
 
 	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, next.sub))
 }

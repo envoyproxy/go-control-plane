@@ -41,6 +41,7 @@ func randomSeeds(t *testing.T) int {
 //
 // Set DELTA_NACK_RANDOM_SEEDS to run more seeds.
 func TestDeltaNACKRandom(t *testing.T) {
+	t.Parallel()
 	for seed := range randomSeeds(t) {
 		t.Run(fmt.Sprintf("seed=%d", seed), func(t *testing.T) {
 			t.Parallel()
@@ -50,7 +51,8 @@ func TestDeltaNACKRandom(t *testing.T) {
 }
 
 func runRandomSeed(t *testing.T, seed uint64) {
-	rng := rand.New(rand.NewPCG(seed, 1))
+	t.Helper()
+	rng := rand.New(rand.NewPCG(seed, 1)) //nolint:gosec // A seeded generator makes a failing run repeatable.
 	var trace []string
 	step := func(format string, args ...any) { trace = append(trace, fmt.Sprintf(format, args...)) }
 	t.Cleanup(func() {
@@ -71,7 +73,7 @@ func runRandomSeed(t *testing.T, seed uint64) {
 	change := func(names ...string) {
 		version++
 		for _, name := range names {
-			ports[name] += 1
+			ports[name]++
 		}
 		step("change %v", names)
 		require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, strconv.Itoa(version), ports, ttl)))
