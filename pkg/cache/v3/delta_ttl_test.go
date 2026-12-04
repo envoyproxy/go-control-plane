@@ -127,7 +127,8 @@ func TestDeltaVersionsWithReuse(t *testing.T) {
 	require.NoError(t, second.ConstructVersionMap())
 	assert.Equal(t, first.GetVersionMap(resource.EndpointType)["a"], second.GetVersionMap(resource.EndpointType)["a"])
 
-	// Same object and another TTL: the version changes, so the snapshot does not inherit it.
+	// Same object and another TTL: the version changes, so the snapshot does not
+	// inherit it.
 	changed := types.ResourceWithTTL{Resource: res.Resource, TTL: new(2 * time.Second)}
 	third := endpointSnapshot(t, "3", changed)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, third))
@@ -408,4 +409,84 @@ func TestHeartbeatResourceHasNoBytes(t *testing.T) {
 	version, err := r.getResourceVersion()
 	require.NoError(t, err)
 	assert.Equal(t, "v", version)
+}
+
+// indexedSubscriptionSnapshot has a TTL index with 2 names, a and b. A watch that
+// subscribes to a, c and d has more subscribed names than TTL names, so the heartbeat
+// uses the index. The watch does not subscribe to b.
+func indexedSubscriptionSnapshot(t *testing.T) *Snapshot {
+	t.Helper()
+	snap := endpointSnapshot(t, "1",
+		endpointWithTTL("a", 1, new(time.Second)),
+		endpointWithTTL("b", 2, new(2*time.Second)),
+		endpointWithTTL("c", 3, nil),
+		endpointWithTTL("d", 4, nil),
+	)
+	require.NoError(t, snap.ConstructVersionMap())
+	require.Len(t, snap.ttlNames[resource.EndpointType], 2)
+	return snap
+}
+
+func TestHeartbeatIndexedSubscriptionDelta(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	snap := indexedSubscriptionSnapshot(t)
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
+	names := []string{"a", "c", "d"}
+	_, sub := openDeltaWatchFor(t, c, names)
+
+	out := make(chan DeltaResponse, 1)
+	req := deltaRequest("nonce")
+	req.ResourceNamesSubscribe = names
+	_, err := c.CreateDeltaWatch(req, sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+	// The client has b at the current version, but the subscription excludes it. The
+	// subscription shares the map with the watch, so this does not trigger a response.
+	sub.ReturnedResources()["b"] = snap.GetVersionMap(resource.EndpointType)["b"]
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	select {
+	case r := <-out:
+		got := resourcesByName(t, r)
+		require.Len(t, got, 1)
+		assert.Contains(t, got, "a")
+	default:
+		t.Fatal("no heartbeat")
+	}
+}
+
+func TestHeartbeatIndexedSubscriptionSotw(t *testing.T) {
+	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
+	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, indexedSubscriptionSnapshot(t)))
+	names := []string{"a", "c", "d"}
+	req := &Request{
+		Node:          &core.Node{Id: ttlTestNode},
+		TypeUrl:       resource.EndpointType,
+		ResourceNames: names,
+		VersionInfo:   "1",
+	}
+	out := make(chan Response, 1)
+	sub := stream.NewSotwSubscription(names, true)
+	sub.SetReturnedResources(map[string]string{"a": "1", "c": "1", "d": "1"})
+	_, err := c.CreateWatch(req, sub, out)
+	require.NoError(t, err)
+	require.Empty(t, out)
+
+	c.mu.Lock()
+	c.sendHeartbeats(context.Background(), ttlTestNode)
+	c.mu.Unlock()
+
+	select {
+	case r := <-out:
+		raw := r.(*RawResponse)
+		require.True(t, raw.Heartbeat)
+		got := raw.GetRawResources()
+		require.Len(t, got, 1)
+		assert.Equal(t, "a", GetResourceName(got[0].Resource))
+	default:
+		t.Fatal("no heartbeat")
+	}
 }

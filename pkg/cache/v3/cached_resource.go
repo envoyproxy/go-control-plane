@@ -79,11 +79,10 @@ func newCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersi
 	return cachedRes
 }
 
-// newMarshaledCachedResourceWithTTL creates a cachedResource from bytes and a version
-// that the caller already computed for res. It does not compute them again. The version
-// must include the TTL. Use resourceVersion to make it. If marshaled is nil, the
-// resource marshals res on the first call that needs the bytes. The version of the
-// resource is always the version that the caller gives.
+// newMarshaledCachedResourceWithTTL creates a cachedResource with a fixed delta version.
+// The version is the version in the version map of the snapshot. If marshaled is nil,
+// the resource marshals res on the first call that needs the bytes. Otherwise, it
+// uses marshaled and does not marshal res again.
 func newMarshaledCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion string, marshaled []byte, version string) *cachedResource {
 	c := &cachedResource{
 		name:         name,
@@ -127,8 +126,9 @@ func (c *cachedResource) getMarshaledResource() ([]byte, error) {
 	return c.marshalFunc()
 }
 
-// getResourceVersion returns the delta version of the resource. The version includes
-// the TTL. See resourceVersion.
+// getResourceVersion returns the delta version of the resource. If the resource has a
+// fixed version, it returns that version. Otherwise, it computes the version with
+// resourceVersion on the first call.
 func (c *cachedResource) getResourceVersion() (string, error) {
 	if c.computeResourceVersionFunc == nil {
 		return c.version, nil

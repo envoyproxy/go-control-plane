@@ -54,7 +54,8 @@ type ResourceSnapshot interface {
 
 	// GetVersionMap returns a map of resource name to resource version for all the
 	// resources of the type typeURL. Delta responses and delta heartbeats send these
-	// versions.
+	// versions. The map must have an entry for each resource. Otherwise, the resource is
+	// sent with an empty version.
 	GetVersionMap(typeURL string) map[string]string
 }
 
@@ -240,7 +241,7 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 			version := snapshot.GetVersion(watch.Request.GetTypeUrl())
 			resources := snapshot.GetResourcesAndTTL(watch.Request.GetTypeUrl())
 
-			var resourcesToReturn []*cachedResource
+			resourcesToReturn := make([]*cachedResource, 0, heartbeatCapacity(snapshot, watch.Request.GetTypeUrl(), watch.subscription))
 			forEachHeartbeatResource(snapshot, watch.Request.GetTypeUrl(), resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
 				resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, res, version))
 			})
@@ -303,15 +304,13 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 		versionMap := snapshot.GetVersionMap(typeURL)
 		returned := watch.subscription.ReturnedResources()
 
-		var resourcesToReturn []*cachedResource
+		resourcesToReturn := make([]*cachedResource, 0, heartbeatCapacity(snapshot, typeURL, watch.subscription))
 		forEachHeartbeatResource(snapshot, typeURL, resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
 			resVersion := versionMap[name]
 			if known, ok := returned[name]; !ok || known != resVersion {
-				// The client does not have the current version. A heartbeat cannot refresh it.
+				// The client does not have the current version. A heartbeat cannot
+				// refresh it.
 				return
-			}
-			if resourcesToReturn == nil {
-				resourcesToReturn = make([]*cachedResource, 0, 1)
 			}
 			resourcesToReturn = append(resourcesToReturn, newHeartbeatCachedResource(name, res, version, resVersion))
 		})
@@ -324,7 +323,8 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 			DeltaRequest:      watch.Request,
 			SystemVersionInfo: version,
 			resources:         resourcesToReturn,
-			// Keep the returned resources. A heartbeat does not change what the client has.
+			// Keep the returned resources. A heartbeat does not change what the
+			// client has.
 			returnedResources: returned,
 			Heartbeat:         true,
 		}
@@ -349,13 +349,28 @@ func ttlNames(snapshot ResourceSnapshot, typeURL string) ([]string, bool) {
 	return s.ttlNames[typeURL], true
 }
 
-// hasHeartbeatResources reports false if the snapshot has no resource of the type
-// typeURL that has a TTL. It does not scan the resources if the snapshot has the index.
+// hasHeartbeatResources reports whether the snapshot can have a resource of the type
+// typeURL with a TTL. If the snapshot has a TTL index, it does not scan the resources.
+// If the snapshot has no index, it returns true.
 func hasHeartbeatResources(snapshot ResourceSnapshot, typeURL string) bool {
 	if names, ok := ttlNames(snapshot, typeURL); ok {
 		return len(names) > 0
 	}
 	return true
+}
+
+// heartbeatCapacity returns the largest number of resources that
+// forEachHeartbeatResource can give for sub. It returns 0 if the snapshot has no TTL
+// index.
+func heartbeatCapacity(snapshot ResourceSnapshot, typeURL string, sub Subscription) int {
+	names, indexed := ttlNames(snapshot, typeURL)
+	if !indexed {
+		return 0
+	}
+	if sub.IsWildcard() {
+		return len(names)
+	}
+	return min(len(names), len(sub.SubscribedResources()))
 }
 
 // forEachHeartbeatResource calls fn for each resource that a heartbeat for sub can
@@ -368,7 +383,9 @@ func forEachHeartbeatResource(snapshot ResourceSnapshot, typeURL string, resourc
 	if sub.IsWildcard() {
 		if indexed {
 			for _, name := range names {
-				fn(name, resources[name])
+				if res, ok := resources[name]; ok && res.TTL != nil {
+					fn(name, res)
+				}
 			}
 			return
 		}
@@ -383,8 +400,11 @@ func forEachHeartbeatResource(snapshot ResourceSnapshot, typeURL string, resourc
 	subscribed := sub.SubscribedResources()
 	if indexed && len(names) < len(subscribed) {
 		for _, name := range names {
-			if _, ok := subscribed[name]; ok {
-				fn(name, resources[name])
+			if _, ok := subscribed[name]; !ok {
+				continue
+			}
+			if res, ok := resources[name]; ok && res.TTL != nil {
+				fn(name, res)
 			}
 		}
 		return

@@ -233,8 +233,9 @@ type RawDeltaResponse struct {
 
 	// Heartbeat is true for a heartbeat response. A heartbeat response has no resource
 	// bodies. Each resource has only its name, its version and its TTL. The client uses
-	// a heartbeat to reset the TTL timer of each resource. The client accepts a heartbeat
-	// resource only if its version equals the version that the client has.
+	// a heartbeat to reset the TTL timer of each resource. A client such as Envoy treats a
+	// resource as a heartbeat only if its version equals the version that the client has.
+	// Otherwise, the client rejects the response.
 	Heartbeat bool
 
 	// Context provided at the time of response creation. This allows associating additional

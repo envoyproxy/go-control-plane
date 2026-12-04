@@ -9,9 +9,10 @@
 
 ### Changed
 
-- Delta responses include the TTL of each resource. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is shorter than the shortest TTL
-- The delta version of a resource with a TTL includes the TTL, so a change of the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time
-- `OnStreamDeltaResponse` can receive heartbeat responses, in which the resources have no body
+- Delta responses include the TTL of each resource that has one. Before, the snapshot cache did not send TTLs to delta clients. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is shorter than the shortest TTL
+- The delta version of a `Snapshot` resource with a TTL includes the TTL, so a change of the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time. Treat versions as opaque
+- For a custom `ResourceSnapshot`, delta responses send the versions from its `GetVersionMap` instead of a content hash. After the upgrade, delta clients receive each resource one more time
+- `OnStreamDeltaResponse` and custom servers that read `DeltaResponse` can receive heartbeat responses, in which the resources have no body
 
 ### Fixed
 
