@@ -66,14 +66,14 @@ type Subscription interface {
 	IsWildcard() bool
 }
 
-// HeldVersionsSubscription is a Subscription that knows which resource versions the
-// client holds after it rejected a newer version.
+// HeldVersionsSubscription is a Subscription that knows the version of a resource that the
+// client holds, if it differs from the returned version.
 //
-// The map can be nil. An entry is the version that the client holds after it rejected a
-// newer one. This version can differ from the returned version. The value "" means that
-// the client holds no version. The cache uses the map only for heartbeats. A type that
-// wraps a subscription must also implement HeldVersions. Otherwise, the cache does not
-// see the held versions.
+// The map can be nil. An entry replaces the returned version of the name in a heartbeat.
+// The value is the version that the client holds. The value "" means that the client
+// holds no version that a heartbeat can refresh now, so the cache sends no heartbeat for
+// the name. The cache uses the map only for heartbeats. A type that wraps a subscription
+// must also implement HeldVersions. Otherwise, the cache does not see the held versions.
 type HeldVersionsSubscription interface {
 	Subscription
 	// HeldVersions returns, for each name, the version that the client holds. The cache

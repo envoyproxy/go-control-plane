@@ -35,9 +35,9 @@ type Subscription struct {
 	// returnedResources contains the resources acknowledged by the client and the acknowledged versions.
 	returnedResources map[string]string
 
-	// heldVersions contains, for each name, the version that the client holds after it
-	// rejected a newer one with a NACK. The value "" means that the client holds no
-	// version. The map is nil when there are no entries.
+	// heldVersions contains, for each name, the version that the client holds if it
+	// differs from the returned version. The value "" means that the client holds no
+	// version that a heartbeat can refresh. The map is nil when there are no entries.
 	heldVersions map[string]string
 }
 
@@ -298,8 +298,8 @@ func cloneOrMake(m map[string]string) map[string]string {
 
 // RecordHeldVersions records the versions that the client holds. The argument maps each
 // resource name to the version that the client holds. This version can differ from the
-// returned version. The value "" means that the client holds no version. An entry
-// replaces any earlier entry for the same name.
+// returned version. The value "" means that the client holds no version that a heartbeat
+// can refresh. An entry replaces any earlier entry for the same name.
 //
 // The method never changes a map that an earlier copy of the subscription holds. If the
 // call adds or replaces no entry, the method keeps the current map. The method does not
@@ -364,9 +364,9 @@ func nilIfEmpty(m map[string]string) map[string]string {
 	return m
 }
 
-// HeldVersions returns, for each name, the version that the client holds after it
-// rejected a newer one. The value "" means that the client holds no version. The map can
-// be nil. The caller must not change the map.
+// HeldVersions returns, for each name, the version that the client holds if it differs
+// from the returned version. The value "" means that the client holds no version that a
+// heartbeat can refresh. The map can be nil. The caller must not change the map.
 func (s Subscription) HeldVersions() map[string]string {
 	return s.heldVersions
 }

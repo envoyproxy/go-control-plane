@@ -193,17 +193,21 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 //
 // Use a heartbeat interval that is less than half of the shortest TTL. A longer interval
 // can let a TTL expire between heartbeats. If a TTL expires, the client removes the
-// resource. Envoy then rejects the next heartbeat that has this resource. The cache then
-// sends again the resources of that heartbeat that the client accepted before, with their
-// bodies.
+// resource, and Envoy rejects the next heartbeat that has this resource.
 //
-// If Envoy rejects an update, it keeps the version that it had. The cache then sends
-// heartbeats for that version, with the TTL of the current resource, and not for the
-// rejected one. If Envoy had no version, the cache sends no heartbeat for the resource.
-// If Envoy rejects a heartbeat, the cache sends the resources again in smaller groups, or
-// sends heartbeats for them in smaller groups, to find the resource that Envoy rejects. It
-// stops the heartbeats only for that resource. Envoy then removes that resource when its
-// TTL expires.
+// The delta server knows the version of each TTL resource that the client holds, because
+// the client answers each response in order. A heartbeat carries that version. The cache
+// sends no heartbeat for a resource while the client has not answered an update of it.
+// If Envoy rejects an update, it keeps the version that it had. The cache sends
+// heartbeats for that version, with the TTL of the current resource. It does not send the
+// rejected content again until the content changes. If Envoy had no version, the cache
+// sends no heartbeat for the resource.
+//
+// If Envoy rejects a heartbeat, a resource of the heartbeat expired. The cache sends
+// again the resources whose current content the client accepted before, with their
+// bodies. For the other resources, it sends heartbeats in smaller groups to find the
+// resource that Envoy rejects. It stops the heartbeats only for that resource. Envoy then
+// removes that resource when its TTL expires.
 //
 // Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so
 // Envoy removes them when the TTL expires.
@@ -297,8 +301,8 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 // A heartbeat contains each resource that has all of these properties:
 //   - it has a TTL;
 //   - the subscription tracks it;
-//   - the client holds a version of it: the current version, or the version that it
-//     kept when it rejected a newer one.
+//   - the client holds a version of it that a heartbeat can refresh: the held version of
+//     the subscription, or else the current version.
 //
 // A heartbeat carries the version that the client holds.
 //
