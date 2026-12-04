@@ -92,7 +92,9 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{"resource"}, nil)
 		assert.True(t, sub.IsWildcard()) // Wildcard not unsubscribed
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
-		assert.Equal(t, map[string]string{"resource": "version"}, sub.ReturnedResources())
+		// The resource was already returned, version is reset so it gets returned again
+		assert.Equal(t, map[string]string{"resource": ""}, sub.ReturnedResources())
+		sub.SetReturnedResources(map[string]string{"resource": "version"})
 
 		// Unsubscribe from "resource", still wildcard
 		sub.UpdateResourceSubscriptions(nil, []string{"resource"})
@@ -120,7 +122,9 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{"resource"}, []string{})
 		assert.True(t, sub.IsWildcard())
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
-		assert.Equal(t, map[string]string{"resource": "version"}, sub.ReturnedResources())
+		// The resource was already returned, version is reset so it gets returned again
+		assert.Equal(t, map[string]string{"resource": ""}, sub.ReturnedResources())
+		sub.SetReturnedResources(map[string]string{"resource": "version"})
 
 		// Unsubscribe from resource while wildcard
 		sub.UpdateResourceSubscriptions([]string{"otherresource"}, []string{"resource"})
@@ -159,6 +163,59 @@ func TestDeltaSubscriptions(t *testing.T) {
 		sub.UpdateResourceSubscriptions([]string{}, []string{"otherresource"})
 		assert.True(t, sub.IsWildcard())
 		assert.Equal(t, map[string]struct{}{"resource": {}}, sub.SubscribedResources())
+	})
+}
+
+func TestDeltaSubscriptionsResubscribe(t *testing.T) {
+	t.Run("initial request keeps initial resource versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A", "B"}, nil, map[string]string{"A": "v1", "B": "v1"}, true)
+		assert.False(t, sub.IsWildcard())
+		assert.Equal(t, map[string]string{"A": "v1", "B": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to a returned resource resets its version", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A", "B"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1", "B": "v1"})
+
+		// Client dropped A and subscribes again without unsubscribing first
+		sub.UpdateResourceSubscriptions([]string{"A"}, nil)
+		assert.Equal(t, map[string]struct{}{"A": {}, "B": {}}, sub.SubscribedResources())
+		assert.Equal(t, map[string]string{"A": "", "B": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to a new resource does not add it to returned resources", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1"})
+
+		sub.UpdateResourceSubscriptions([]string{"B"}, nil)
+		assert.Equal(t, map[string]struct{}{"A": {}, "B": {}}, sub.SubscribedResources())
+		assert.Equal(t, map[string]string{"A": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to wildcard again resets all returned versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"*"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1", "B": "v2"})
+
+		sub.UpdateResourceSubscriptions([]string{"*"}, nil)
+		assert.True(t, sub.IsWildcard())
+		assert.Equal(t, map[string]string{"A": "", "B": ""}, sub.ReturnedResources())
+	})
+
+	t.Run("subscribing to a prefix again resets versions of matching resources", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"col/*", "other"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"col/a": "v1", "col/b": "v1", "other": "v1"})
+
+		sub.UpdateResourceSubscriptions([]string{"col/*"}, nil)
+		assert.Equal(t, map[string]struct{}{"col/": {}}, sub.SubscribedPrefixes())
+		assert.Equal(t, map[string]string{"col/a": "", "col/b": "", "other": "v1"}, sub.ReturnedResources())
+	})
+
+	t.Run("acks without subscription changes keep versions", func(t *testing.T) {
+		sub := NewDeltaSubscription([]string{"A"}, nil, nil, true)
+		sub.SetReturnedResources(map[string]string{"A": "v1"})
+
+		sub.UpdateResourceSubscriptions(nil, nil)
+		assert.Equal(t, map[string]string{"A": "v1"}, sub.ReturnedResources())
 	})
 }
 
@@ -390,6 +447,43 @@ func TestResetReturnedVersionsWithoutChangeKeepsMap(t *testing.T) {
 	sub.ResetReturnedVersions(slices.Values([]string(nil)))
 	sub.ResetReturnedVersions(nil)
 	assert.Equal(t, before, reflect.ValueOf(sub.ReturnedResources()).Pointer())
+}
+
+func TestSubscribeAgainDoesNotChangeEarlierCopies(t *testing.T) {
+	tests := map[string]struct {
+		subscribe []string
+		want      map[string]string
+	}{
+		"name":     {subscribe: []string{"a"}, want: map[string]string{"a": "", "b": "v1", "x/c": "v1"}},
+		"prefix":   {subscribe: []string{"x/*"}, want: map[string]string{"a": "v1", "b": "v1", "x/c": ""}},
+		"wildcard": {subscribe: []string{"*"}, want: map[string]string{"a": "", "b": "", "x/c": ""}},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			sub := NewDeltaSubscription([]string{"a", "b", "x/c"}, nil, nil, false)
+			returned := map[string]string{"a": "v1", "b": "v1", "x/c": "v1"}
+			sub.SetReturnedResources(returned)
+			cp := sub
+
+			// The client subscribes again, so the server returns the resources again.
+			sub.UpdateResourceSubscriptions(tc.subscribe, nil)
+
+			assert.Equal(t, tc.want, sub.ReturnedResources())
+			assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "x/c": "v1"}, cp.ReturnedResources())
+			assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "x/c": "v1"}, returned)
+		})
+	}
+}
+
+func TestSubscribeAgainWithoutChangeKeepsMap(t *testing.T) {
+	sub := NewDeltaSubscription([]string{"a"}, nil, nil, false)
+	returned := map[string]string{"a": ""}
+	sub.SetReturnedResources(returned)
+
+	// The returned version of a is already "", so nothing changes and no copy is made.
+	sub.UpdateResourceSubscriptions([]string{"a", "*"}, nil)
+
+	assert.Equal(t, reflect.ValueOf(returned).Pointer(), reflect.ValueOf(sub.ReturnedResources()).Pointer())
 }
 
 func TestUnsubscribeDoesNotChangeEarlierCopies(t *testing.T) {

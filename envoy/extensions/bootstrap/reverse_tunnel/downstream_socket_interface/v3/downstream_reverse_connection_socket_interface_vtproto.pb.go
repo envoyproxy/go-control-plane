@@ -159,6 +159,28 @@ func (m *DownstreamReverseConnectionSocketInterface) MarshalToSizedBufferVTStric
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.CustomHandshake != nil {
+		if vtmsg, ok := interface{}(m.CustomHandshake).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.CustomHandshake)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x3a
+	}
 	if m.MaintainInterval != nil {
 		size, err := (*durationpb.Duration)(m.MaintainInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -313,6 +335,16 @@ func (m *DownstreamReverseConnectionSocketInterface) SizeVT() (n int) {
 	}
 	if m.MaintainInterval != nil {
 		l = (*durationpb.Duration)(m.MaintainInterval).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.CustomHandshake != nil {
+		if size, ok := interface{}(m.CustomHandshake).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.CustomHandshake)
+		}
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

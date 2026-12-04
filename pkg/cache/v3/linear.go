@@ -48,6 +48,13 @@ type watch interface {
 
 type watches map[uint64]watch
 
+// wildcardWatch is a wildcard watch. synced means its subscription holds exactly the cache's
+// versions, so an update can only affect the modified resources.
+type wildcardWatch struct {
+	watch  watch
+	synced bool
+}
+
 func newWatches() watches {
 	return make(watches)
 }
@@ -74,7 +81,7 @@ type LinearCache struct {
 	// Keyed by the prefix with the trailing glob stripped but the separator kept (e.g. "collection/").
 	prefixWatches map[string]watches
 	// wildcardWatches keeps track of all wildcard watches currently opened.
-	wildcardWatches watches
+	wildcardWatches map[uint64]*wildcardWatch
 	// currentWatchID is used to index new watches.
 	currentWatchID uint64
 
@@ -127,7 +134,7 @@ func NewLinearCache(typeURL string, opts ...LinearCacheOption) *LinearCache {
 		resources:       make(map[string]*cachedResource),
 		resourceWatches: make(map[string]watches),
 		prefixWatches:   make(map[string]watches),
-		wildcardWatches: newWatches(),
+		wildcardWatches: make(map[uint64]*wildcardWatch),
 		version:         0,
 		currentWatchID:  0,
 		log:             log.NewDefaultLogger(),
@@ -260,11 +267,73 @@ func (cache *LinearCache) computeResourceChange(sub Subscription, useResourceVer
 }
 
 func (cache *LinearCache) computeResponse(watch watch, replyEvenIfEmpty bool) (WatchResponse, error) {
-	sub := watch.getSubscription()
-	changedResources, removedResources, err := cache.computeResourceChange(sub, watch.useResourceVersion())
+	changedResources, removedResources, err := cache.computeResourceChange(watch.getSubscription(), watch.useResourceVersion())
 	if err != nil {
 		return nil, err
 	}
+	return cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changedResources, removedResources)
+}
+
+// computeWildcardChangeFromModified is computeResourceChange for a synced wildcard subscription:
+// only the given (unique) modified resources can differ, so only those are compared.
+func (cache *LinearCache) computeWildcardChangeFromModified(sub Subscription, useResourceVersion bool, modified []string) (updated, removed []string, err error) {
+	knownVersions := sub.ReturnedResources()
+	for _, name := range modified {
+		res, inCache := cache.resources[name]
+		knownVersion, known := knownVersions[name]
+		switch {
+		case !inCache:
+			if known {
+				removed = append(removed, name)
+			}
+		case !known:
+			updated = append(updated, name)
+		default:
+			resourceVersion, err := res.getVersion(useResourceVersion)
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to compute version of %s: %w", name, err)
+			}
+			if knownVersion != resourceVersion {
+				updated = append(updated, name)
+			}
+		}
+	}
+	return updated, removed, nil
+}
+
+// uniqueNames returns names without duplicates.
+func uniqueNames(names []string) []string {
+	if len(names) < 2 {
+		return names
+	}
+	seen := make(map[string]struct{}, len(names))
+	out := make([]string, 0, len(names))
+	for _, name := range names {
+		if _, dup := seen[name]; !dup {
+			seen[name] = struct{}{}
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+// computeSyncedWildcardResponse is computeResponse for a synced wildcard watch.
+func (cache *LinearCache) computeSyncedWildcardResponse(ww *wildcardWatch, modified []string) (WatchResponse, error) {
+	changed, removed, err := cache.computeWildcardChangeFromModified(ww.watch.getSubscription(), ww.watch.useResourceVersion(), modified)
+	if err != nil {
+		return nil, err
+	}
+	response, err := cache.computeResponseFromChanges(ww.watch, false, changed, removed)
+	if err == nil && response == nil && len(removed) > 0 {
+		// No response is sent for a deletion in sotw (non full-state), so the subscription keeps
+		// the deleted names: compare the whole cache until the next response.
+		ww.synced = false
+	}
+	return response, err
+}
+
+func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmpty bool, changedResources, removedResources []string) (WatchResponse, error) {
+	sub := watch.getSubscription()
 
 	if len(changedResources) == 0 && len(removedResources) == 0 && !replyEvenIfEmpty {
 		// Nothing changed.
@@ -349,7 +418,16 @@ func (cache *LinearCache) computeResponse(watch watch, replyEvenIfEmpty bool) (W
 	return watch.buildResponse(resources, removedResources, returnedVersions, cache.getVersion()), nil
 }
 
-func (cache *LinearCache) notifyAll(modified []string) error {
+func (cache *LinearCache) notifyAll(modified []string) (err error) {
+	defer func() {
+		if err != nil {
+			// Watches may have missed this update: compare the whole cache on the next one.
+			for _, ww := range cache.wildcardWatches {
+				ww.synced = false
+			}
+		}
+	}()
+
 	// Gather the list of watches impacted by the modified resources.
 	triggeredWatches := newWatches()
 	for _, name := range modified {
@@ -376,8 +454,20 @@ func (cache *LinearCache) notifyAll(modified []string) error {
 		}
 	}
 
-	for watchID, watch := range cache.wildcardWatches {
-		response, err := cache.computeResponse(watch, false)
+	// A name can be listed twice by UpdateResources when it is both updated and deleted.
+	var uniqueModified []string
+	if len(cache.wildcardWatches) > 0 {
+		uniqueModified = uniqueNames(modified)
+	}
+	for watchID, ww := range cache.wildcardWatches {
+		watch := ww.watch
+		var response WatchResponse
+		var err error
+		if ww.synced {
+			response, err = cache.computeSyncedWildcardResponse(ww, uniqueModified)
+		} else {
+			response, err = cache.computeResponse(watch, false)
+		}
 		if err != nil {
 			return err
 		}
@@ -527,9 +617,13 @@ func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value 
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 
-	response, err := cache.computeResponse(watch, replyEvenIfEmpty)
+	changed, removed, err := cache.computeResourceChange(sub, watch.useResourceVersion())
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
+	}
+	response, err := cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changed, removed)
+	if err != nil {
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 	if response != nil {
 		cache.log.Debugf("[linear cache] replying to the watch with resources %v (subscription values %v, known %v)", response.GetReturnedResources(), sub.SubscribedResources(), sub.ReturnedResources())
@@ -537,7 +631,7 @@ func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value 
 		return func() {}, nil
 	}
 
-	return cache.trackWatch(watch), nil
+	return cache.trackWatch(watch, len(changed) == 0 && len(removed) == 0), nil
 }
 
 func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscription, value chan DeltaResponse) (func(), error) {
@@ -554,9 +648,13 @@ func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscripti
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 
-	response, err := cache.computeResponse(watch, replyEvenIfEmpty)
+	changed, removed, err := cache.computeResourceChange(sub, watch.useResourceVersion())
 	if err != nil {
-		return nil, fmt.Errorf("failed to compute the watch respnse: %w", err)
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
+	}
+	response, err := cache.computeResponseFromChanges(watch, replyEvenIfEmpty, changed, removed)
+	if err != nil {
+		return nil, fmt.Errorf("failed to compute the watch response: %w", err)
 	}
 
 	if response != nil {
@@ -565,7 +663,7 @@ func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscripti
 		return nil, nil
 	}
 
-	return cache.trackWatch(watch), nil
+	return cache.trackWatch(watch, len(changed) == 0 && len(removed) == 0), nil
 }
 
 func (cache *LinearCache) nextWatchID() uint64 {
@@ -576,8 +674,11 @@ func (cache *LinearCache) nextWatchID() uint64 {
 	return cache.currentWatchID
 }
 
+// trackWatch registers a watch with nothing to send. synced tells whether a wildcard watch holds
+// exactly the cache's versions.
+//
 // Must be called under lock.
-func (cache *LinearCache) trackWatch(watch watch) func() {
+func (cache *LinearCache) trackWatch(watch watch, synced bool) func() {
 	cache.watchCount++
 
 	watchID := cache.nextWatchID()
@@ -586,7 +687,7 @@ func (cache *LinearCache) trackWatch(watch watch) func() {
 	if sub.IsWildcard() {
 		cache.log.Infof("[linear cache] open watch %d (delta: %t) for %s all resources", watchID, watch.isDelta(), cache.typeURL)
 		cache.log.Debugf("[linear cache] subscription details for watch %d: known versions %v, system version %q", watchID, sub.ReturnedResources(), cache.getVersion())
-		cache.wildcardWatches[watchID] = watch
+		cache.wildcardWatches[watchID] = &wildcardWatch{watch: watch, synced: synced}
 		return func() {
 			cache.mu.Lock()
 			defer cache.mu.Unlock()

@@ -29,6 +29,97 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// This enum controls how the server evaluates limits and mutates quota for a request.
+type QuotaMode int32
+
+const (
+	// The server uses ``CHECK_AND_CONSUME`` behavior.
+	QuotaMode_DEFAULT QuotaMode = 0
+	// The server checks limits and consumes quota in a single step.
+	QuotaMode_CHECK_AND_CONSUME QuotaMode = 1
+	// The server checks limits without consuming quota.
+	//
+	// The server evaluates :ref:`domain <envoy_v3_api_field_service.ratelimit.v3.RateLimitRequest.domain>`
+	// and :ref:`descriptors <envoy_v3_api_field_service.ratelimit.v3.RateLimitRequest.descriptors>`
+	// using the effective ``hits_addend``. The effective ``hits_addend`` comes from
+	// :ref:`RateLimitDescriptor.hits_addend
+	// <envoy_v3_api_field_extensions.common.ratelimit.v3.RateLimitDescriptor.hits_addend>` if it is
+	// set, or from :ref:`RateLimitRequest.hits_addend
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitRequest.hits_addend>` (which defaults to
+	// ``1``). The server checks whether admitting the request would exceed any matched limit.
+	//
+	// The server does not mutate counters, reserve quota, or return cacheable
+	// ``RateLimitResponse.Quota`` grants. The server populates :ref:`overall_code
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.overall_code>` (``OK`` or
+	// ``OVER_LIMIT``) and :ref:`statuses
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.statuses>`. Each
+	// :ref:`limit_remaining
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.DescriptorStatus.limit_remaining>`
+	// value reflects the current unconsumed budget.
+	QuotaMode_CHECK QuotaMode = 2
+	// The server unconditionally consumes quota without performing an admission check.
+	//
+	// The server applies the effective ``hits_addend`` (and :ref:`is_negative_hits
+	// <envoy_v3_api_field_extensions.common.ratelimit.v3.RateLimitDescriptor.is_negative_hits>` if it
+	// is set) to all matched :ref:`descriptors
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitRequest.descriptors>`. The server applies
+	// these changes even if a descriptor is already over limit or exceeds its limit after deduction.
+	// The server updates the active quota windows at call time, regardless of any earlier ``CHECK``
+	// calls. The server must not return cacheable ``RateLimitResponse.Quota`` grants.
+	//
+	// The server populates :ref:`overall_code
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.overall_code>` and :ref:`statuses
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.statuses>` with the post-consumption
+	// state of each descriptor.
+	//
+	// This operation is not idempotent. A timeout or transport error can leave the outcome unknown.
+	// The client must not automatically retry if the previous attempt may have applied any updates.
+	QuotaMode_CONSUME QuotaMode = 3
+)
+
+// Enum value maps for QuotaMode.
+var (
+	QuotaMode_name = map[int32]string{
+		0: "DEFAULT",
+		1: "CHECK_AND_CONSUME",
+		2: "CHECK",
+		3: "CONSUME",
+	}
+	QuotaMode_value = map[string]int32{
+		"DEFAULT":           0,
+		"CHECK_AND_CONSUME": 1,
+		"CHECK":             2,
+		"CONSUME":           3,
+	}
+)
+
+func (x QuotaMode) Enum() *QuotaMode {
+	p := new(QuotaMode)
+	*p = x
+	return p
+}
+
+func (x QuotaMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (QuotaMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_envoy_service_ratelimit_v3_rls_proto_enumTypes[0].Descriptor()
+}
+
+func (QuotaMode) Type() protoreflect.EnumType {
+	return &file_envoy_service_ratelimit_v3_rls_proto_enumTypes[0]
+}
+
+func (x QuotaMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use QuotaMode.Descriptor instead.
+func (QuotaMode) EnumDescriptor() ([]byte, []int) {
+	return file_envoy_service_ratelimit_v3_rls_proto_rawDescGZIP(), []int{0}
+}
+
 type RateLimitResponse_Code int32
 
 const (
@@ -65,11 +156,11 @@ func (x RateLimitResponse_Code) String() string {
 }
 
 func (RateLimitResponse_Code) Descriptor() protoreflect.EnumDescriptor {
-	return file_envoy_service_ratelimit_v3_rls_proto_enumTypes[0].Descriptor()
+	return file_envoy_service_ratelimit_v3_rls_proto_enumTypes[1].Descriptor()
 }
 
 func (RateLimitResponse_Code) Type() protoreflect.EnumType {
-	return &file_envoy_service_ratelimit_v3_rls_proto_enumTypes[0]
+	return &file_envoy_service_ratelimit_v3_rls_proto_enumTypes[1]
 }
 
 func (x RateLimitResponse_Code) Number() protoreflect.EnumNumber {
@@ -139,11 +230,11 @@ func (x RateLimitResponse_RateLimit_Unit) String() string {
 }
 
 func (RateLimitResponse_RateLimit_Unit) Descriptor() protoreflect.EnumDescriptor {
-	return file_envoy_service_ratelimit_v3_rls_proto_enumTypes[1].Descriptor()
+	return file_envoy_service_ratelimit_v3_rls_proto_enumTypes[2].Descriptor()
 }
 
 func (RateLimitResponse_RateLimit_Unit) Type() protoreflect.EnumType {
-	return &file_envoy_service_ratelimit_v3_rls_proto_enumTypes[1]
+	return &file_envoy_service_ratelimit_v3_rls_proto_enumTypes[2]
 }
 
 func (x RateLimitResponse_RateLimit_Unit) Number() protoreflect.EnumNumber {
@@ -175,7 +266,18 @@ type RateLimitRequest struct {
 	// limit. If the value is not set in the message, a request increases the matched limit by 1.
 	// This value can be overridden by setting filter state value ``envoy.ratelimit.hits_addend``
 	// to the desired number. Invalid number (< 0) or number will be ignored.
-	HitsAddend    uint32 `protobuf:"varint,3,opt,name=hits_addend,json=hitsAddend,proto3" json:"hits_addend,omitempty"`
+	HitsAddend uint32 `protobuf:"varint,3,opt,name=hits_addend,json=hitsAddend,proto3" json:"hits_addend,omitempty"`
+	// This field specifies how the server evaluates limits and mutates quota for this request.
+	// When this field is unset, it defaults to ``DEFAULT``, which uses ``CHECK_AND_CONSUME``
+	// behavior.
+	//
+	// The server must mirror this value into :ref:`RateLimitResponse.quota_mode
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.quota_mode>`. If the server does
+	// not support the requested mode, the server must reject the request with an error. The client
+	// must verify that :ref:`RateLimitResponse.quota_mode
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitResponse.quota_mode>` matches this value.
+	// If the response value does not match, the client must treat the response as a server error.
+	QuotaMode     QuotaMode `protobuf:"varint,4,opt,name=quota_mode,json=quotaMode,proto3,enum=envoy.service.ratelimit.v3.QuotaMode" json:"quota_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -231,8 +333,15 @@ func (x *RateLimitRequest) GetHitsAddend() uint32 {
 	return 0
 }
 
+func (x *RateLimitRequest) GetQuotaMode() QuotaMode {
+	if x != nil {
+		return x.QuotaMode
+	}
+	return QuotaMode_DEFAULT
+}
+
 // A response from a ShouldRateLimit call.
-// [#next-free-field: 8]
+// [#next-free-field: 9]
 type RateLimitResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The overall response code which takes into account all of the descriptors that were passed
@@ -269,7 +378,15 @@ type RateLimitResponse struct {
 	// If there is not sufficient quota and the cached entry exists for a RLS descriptor set is out-of-quota but not expired,
 	// the request will be treated as OVER_LIMIT.
 	// [#not-implemented-hide:]
-	Quota         *RateLimitResponse_Quota `protobuf:"bytes,7,opt,name=quota,proto3" json:"quota,omitempty"`
+	Quota *RateLimitResponse_Quota `protobuf:"bytes,7,opt,name=quota,proto3" json:"quota,omitempty"`
+	// This field mirrors :ref:`RateLimitRequest.quota_mode
+	// <envoy_v3_api_field_service.ratelimit.v3.RateLimitRequest.quota_mode>` from the request.
+	//
+	// The server must set this field to the exact value from the request. A server that does not
+	// support ``quota_mode`` leaves this field unset (``DEFAULT``). The client must check that this
+	// value matches the requested ``quota_mode``. If the values do not match, the client must treat
+	// the response as a server error.
+	QuotaMode     QuotaMode `protobuf:"varint,8,opt,name=quota_mode,json=quotaMode,proto3,enum=envoy.service.ratelimit.v3.QuotaMode" json:"quota_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -351,6 +468,13 @@ func (x *RateLimitResponse) GetQuota() *RateLimitResponse_Quota {
 		return x.Quota
 	}
 	return nil
+}
+
+func (x *RateLimitResponse) GetQuotaMode() QuotaMode {
+	if x != nil {
+		return x.QuotaMode
+	}
+	return QuotaMode_DEFAULT
 }
 
 // Defines an actual rate limit in terms of requests per unit of time and the unit itself.
@@ -649,13 +773,15 @@ var File_envoy_service_ratelimit_v3_rls_proto protoreflect.FileDescriptor
 
 const file_envoy_service_ratelimit_v3_rls_proto_rawDesc = "" +
 	"\n" +
-	"$envoy/service/ratelimit/v3/rls.proto\x12\x1aenvoy.service.ratelimit.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a4envoy/extensions/common/ratelimit/v3/ratelimit.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xdc\x01\n" +
+	"$envoy/service/ratelimit/v3/rls.proto\x12\x1aenvoy.service.ratelimit.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a4envoy/extensions/common/ratelimit/v3/ratelimit.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xac\x02\n" +
 	"\x10RateLimitRequest\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12[\n" +
 	"\vdescriptors\x18\x02 \x03(\v29.envoy.extensions.common.ratelimit.v3.RateLimitDescriptorR\vdescriptors\x12\x1f\n" +
 	"\vhits_addend\x18\x03 \x01(\rR\n" +
-	"hitsAddend:2\x9aň\x1e-\n" +
-	"+envoy.service.ratelimit.v2.RateLimitRequest\"\x96\r\n" +
+	"hitsAddend\x12N\n" +
+	"\n" +
+	"quota_mode\x18\x04 \x01(\x0e2%.envoy.service.ratelimit.v3.QuotaModeB\b\xfaB\x05\x82\x01\x02\x10\x01R\tquotaMode:2\x9aň\x1e-\n" +
+	"+envoy.service.ratelimit.v2.RateLimitRequest\"\xe6\r\n" +
 	"\x11RateLimitResponse\x12U\n" +
 	"\foverall_code\x18\x01 \x01(\x0e22.envoy.service.ratelimit.v3.RateLimitResponse.CodeR\voverallCode\x12Z\n" +
 	"\bstatuses\x18\x02 \x03(\v2>.envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatusR\bstatuses\x12X\n" +
@@ -663,7 +789,9 @@ const file_envoy_service_ratelimit_v3_rls_proto_rawDesc = "" +
 	"\x16request_headers_to_add\x18\x04 \x03(\v2!.envoy.config.core.v3.HeaderValueR\x13requestHeadersToAdd\x12\x19\n" +
 	"\braw_body\x18\x05 \x01(\fR\arawBody\x12B\n" +
 	"\x10dynamic_metadata\x18\x06 \x01(\v2\x17.google.protobuf.StructR\x0fdynamicMetadata\x12I\n" +
-	"\x05quota\x18\a \x01(\v23.envoy.service.ratelimit.v3.RateLimitResponse.QuotaR\x05quota\x1a\x8b\x03\n" +
+	"\x05quota\x18\a \x01(\v23.envoy.service.ratelimit.v3.RateLimitResponse.QuotaR\x05quota\x12N\n" +
+	"\n" +
+	"quota_mode\x18\b \x01(\x0e2%.envoy.service.ratelimit.v3.QuotaModeB\b\xfaB\x05\x82\x01\x02\x10\x01R\tquotaMode\x1a\x8b\x03\n" +
 	"\tRateLimit\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12*\n" +
 	"\x11requests_per_unit\x18\x01 \x01(\rR\x0frequestsPerUnit\x12P\n" +
@@ -700,7 +828,12 @@ const file_envoy_service_ratelimit_v3_rls_proto_rawDesc = "" +
 	"\x02OK\x10\x01\x12\x0e\n" +
 	"\n" +
 	"OVER_LIMIT\x10\x02:3\x9aň\x1e.\n" +
-	",envoy.service.ratelimit.v2.RateLimitResponse2\x84\x01\n" +
+	",envoy.service.ratelimit.v2.RateLimitResponse*G\n" +
+	"\tQuotaMode\x12\v\n" +
+	"\aDEFAULT\x10\x00\x12\x15\n" +
+	"\x11CHECK_AND_CONSUME\x10\x01\x12\t\n" +
+	"\x05CHECK\x10\x02\x12\v\n" +
+	"\aCONSUME\x10\x032\x84\x01\n" +
 	"\x10RateLimitService\x12p\n" +
 	"\x0fShouldRateLimit\x12,.envoy.service.ratelimit.v3.RateLimitRequest\x1a-.envoy.service.ratelimit.v3.RateLimitResponse\"\x00B\x8d\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"(io.envoyproxy.envoy.service.ratelimit.v3B\bRlsProtoP\x01ZMgithub.com/envoyproxy/go-control-plane/envoy/service/ratelimit/v3;ratelimitv3b\x06proto3"
@@ -717,45 +850,48 @@ func file_envoy_service_ratelimit_v3_rls_proto_rawDescGZIP() []byte {
 	return file_envoy_service_ratelimit_v3_rls_proto_rawDescData
 }
 
-var file_envoy_service_ratelimit_v3_rls_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_envoy_service_ratelimit_v3_rls_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_envoy_service_ratelimit_v3_rls_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_envoy_service_ratelimit_v3_rls_proto_goTypes = []any{
-	(RateLimitResponse_Code)(0),                // 0: envoy.service.ratelimit.v3.RateLimitResponse.Code
-	(RateLimitResponse_RateLimit_Unit)(0),      // 1: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.Unit
-	(*RateLimitRequest)(nil),                   // 2: envoy.service.ratelimit.v3.RateLimitRequest
-	(*RateLimitResponse)(nil),                  // 3: envoy.service.ratelimit.v3.RateLimitResponse
-	(*RateLimitResponse_RateLimit)(nil),        // 4: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit
-	(*RateLimitResponse_Quota)(nil),            // 5: envoy.service.ratelimit.v3.RateLimitResponse.Quota
-	(*RateLimitResponse_DescriptorStatus)(nil), // 6: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus
-	(*v3.RateLimitDescriptor)(nil),             // 7: envoy.extensions.common.ratelimit.v3.RateLimitDescriptor
-	(*v31.HeaderValue)(nil),                    // 8: envoy.config.core.v3.HeaderValue
-	(*structpb.Struct)(nil),                    // 9: google.protobuf.Struct
-	(*wrapperspb.UInt32Value)(nil),             // 10: google.protobuf.UInt32Value
-	(*timestamppb.Timestamp)(nil),              // 11: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                // 12: google.protobuf.Duration
+	(QuotaMode)(0),                             // 0: envoy.service.ratelimit.v3.QuotaMode
+	(RateLimitResponse_Code)(0),                // 1: envoy.service.ratelimit.v3.RateLimitResponse.Code
+	(RateLimitResponse_RateLimit_Unit)(0),      // 2: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.Unit
+	(*RateLimitRequest)(nil),                   // 3: envoy.service.ratelimit.v3.RateLimitRequest
+	(*RateLimitResponse)(nil),                  // 4: envoy.service.ratelimit.v3.RateLimitResponse
+	(*RateLimitResponse_RateLimit)(nil),        // 5: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit
+	(*RateLimitResponse_Quota)(nil),            // 6: envoy.service.ratelimit.v3.RateLimitResponse.Quota
+	(*RateLimitResponse_DescriptorStatus)(nil), // 7: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus
+	(*v3.RateLimitDescriptor)(nil),             // 8: envoy.extensions.common.ratelimit.v3.RateLimitDescriptor
+	(*v31.HeaderValue)(nil),                    // 9: envoy.config.core.v3.HeaderValue
+	(*structpb.Struct)(nil),                    // 10: google.protobuf.Struct
+	(*wrapperspb.UInt32Value)(nil),             // 11: google.protobuf.UInt32Value
+	(*timestamppb.Timestamp)(nil),              // 12: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                // 13: google.protobuf.Duration
 }
 var file_envoy_service_ratelimit_v3_rls_proto_depIdxs = []int32{
-	7,  // 0: envoy.service.ratelimit.v3.RateLimitRequest.descriptors:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitDescriptor
-	0,  // 1: envoy.service.ratelimit.v3.RateLimitResponse.overall_code:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Code
-	6,  // 2: envoy.service.ratelimit.v3.RateLimitResponse.statuses:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus
-	8,  // 3: envoy.service.ratelimit.v3.RateLimitResponse.response_headers_to_add:type_name -> envoy.config.core.v3.HeaderValue
-	8,  // 4: envoy.service.ratelimit.v3.RateLimitResponse.request_headers_to_add:type_name -> envoy.config.core.v3.HeaderValue
-	9,  // 5: envoy.service.ratelimit.v3.RateLimitResponse.dynamic_metadata:type_name -> google.protobuf.Struct
-	5,  // 6: envoy.service.ratelimit.v3.RateLimitResponse.quota:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Quota
-	1,  // 7: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.unit:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.Unit
-	10, // 8: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.unit_multiplier:type_name -> google.protobuf.UInt32Value
-	11, // 9: envoy.service.ratelimit.v3.RateLimitResponse.Quota.valid_until:type_name -> google.protobuf.Timestamp
-	0,  // 10: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.code:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Code
-	4,  // 11: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.current_limit:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.RateLimit
-	12, // 12: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.duration_until_reset:type_name -> google.protobuf.Duration
-	5,  // 13: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.quota:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Quota
-	2,  // 14: envoy.service.ratelimit.v3.RateLimitService.ShouldRateLimit:input_type -> envoy.service.ratelimit.v3.RateLimitRequest
-	3,  // 15: envoy.service.ratelimit.v3.RateLimitService.ShouldRateLimit:output_type -> envoy.service.ratelimit.v3.RateLimitResponse
-	15, // [15:16] is the sub-list for method output_type
-	14, // [14:15] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	8,  // 0: envoy.service.ratelimit.v3.RateLimitRequest.descriptors:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitDescriptor
+	0,  // 1: envoy.service.ratelimit.v3.RateLimitRequest.quota_mode:type_name -> envoy.service.ratelimit.v3.QuotaMode
+	1,  // 2: envoy.service.ratelimit.v3.RateLimitResponse.overall_code:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Code
+	7,  // 3: envoy.service.ratelimit.v3.RateLimitResponse.statuses:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus
+	9,  // 4: envoy.service.ratelimit.v3.RateLimitResponse.response_headers_to_add:type_name -> envoy.config.core.v3.HeaderValue
+	9,  // 5: envoy.service.ratelimit.v3.RateLimitResponse.request_headers_to_add:type_name -> envoy.config.core.v3.HeaderValue
+	10, // 6: envoy.service.ratelimit.v3.RateLimitResponse.dynamic_metadata:type_name -> google.protobuf.Struct
+	6,  // 7: envoy.service.ratelimit.v3.RateLimitResponse.quota:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Quota
+	0,  // 8: envoy.service.ratelimit.v3.RateLimitResponse.quota_mode:type_name -> envoy.service.ratelimit.v3.QuotaMode
+	2,  // 9: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.unit:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.Unit
+	11, // 10: envoy.service.ratelimit.v3.RateLimitResponse.RateLimit.unit_multiplier:type_name -> google.protobuf.UInt32Value
+	12, // 11: envoy.service.ratelimit.v3.RateLimitResponse.Quota.valid_until:type_name -> google.protobuf.Timestamp
+	1,  // 12: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.code:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Code
+	5,  // 13: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.current_limit:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.RateLimit
+	13, // 14: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.duration_until_reset:type_name -> google.protobuf.Duration
+	6,  // 15: envoy.service.ratelimit.v3.RateLimitResponse.DescriptorStatus.quota:type_name -> envoy.service.ratelimit.v3.RateLimitResponse.Quota
+	3,  // 16: envoy.service.ratelimit.v3.RateLimitService.ShouldRateLimit:input_type -> envoy.service.ratelimit.v3.RateLimitRequest
+	4,  // 17: envoy.service.ratelimit.v3.RateLimitService.ShouldRateLimit:output_type -> envoy.service.ratelimit.v3.RateLimitResponse
+	17, // [17:18] is the sub-list for method output_type
+	16, // [16:17] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_envoy_service_ratelimit_v3_rls_proto_init() }
@@ -771,7 +907,7 @@ func file_envoy_service_ratelimit_v3_rls_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_service_ratelimit_v3_rls_proto_rawDesc), len(file_envoy_service_ratelimit_v3_rls_proto_rawDesc)),
-			NumEnums:      2,
+			NumEnums:      3,
 			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,

@@ -138,7 +138,11 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 
 func NewDeltaSubscription(subscribed, unsubscribed []string, initialResourceVersions map[string]string, allowLegacyWildcard bool) Subscription {
 	sub := newSubscription(len(subscribed) == 0, allowLegacyWildcard, initialResourceVersions)
-	sub.UpdateResourceSubscriptions(subscribed, unsubscribed)
+	// Subscriptions in the first request of a stream do not force a resend. returnedResources is
+	// seeded from the initial_resource_versions, so it reflects what the client holds right now.
+	// Subscribed resources missing from initial_resource_versions or with an outdated version are
+	// still sent to the client in the response.
+	sub.updateResourceSubscriptions(subscribed, unsubscribed, false)
 	return sub
 }
 
@@ -146,6 +150,10 @@ func NewDeltaSubscription(subscribed, unsubscribed []string, initialResourceVers
 // based on newly subscribed or unsubscribed resources
 // Used in delta subscriptions.
 func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []string) {
+	s.updateResourceSubscriptions(subscribed, unsubscribed, true)
+}
+
+func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []string, resendSubscribed bool) {
 	// Handles legacy wildcard behavior first to exit if we are still in this behavior
 	if s.allowLegacyWildcard {
 		// The protocol (as of v1.36.0) only references subscribed as triggering
@@ -164,23 +172,65 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 		s.allowLegacyWildcard = false
 	}
 
+	// Both loops change a copy of the returned resources, because an earlier copy of the
+	// subscription can hold the current map. The copy is made at the first change.
+	returned := s.returnedResources
+	cloned := false
+
 	// Handle subscriptions first
 	for _, resource := range subscribed {
 		if resource == explicitWildcard {
 			s.wildcard = true
+			if resendSubscribed {
+				// Wildcard "*" in resource_names_subscribe covers every resource, so all returned resources
+				// must be returned again.
+				for name, version := range returned {
+					if version == "" {
+						continue
+					}
+					if !cloned {
+						returned = cloneOrMake(returned)
+						cloned = true
+					}
+					returned[name] = ""
+				}
+			}
 			continue
 		}
 		if strings.HasSuffix(resource, globSuffix) {
-			s.subscribedPrefixes[strings.TrimSuffix(resource, "*")] = struct{}{}
+			prefix := strings.TrimSuffix(resource, "*")
+			s.subscribedPrefixes[prefix] = struct{}{}
+			if resendSubscribed {
+				// A prefix in resource_names_subscribe covers every resource matching it, so those
+				// returned resources must be returned again.
+				for name, version := range returned {
+					if version == "" || !strings.HasPrefix(name, prefix) {
+						continue
+					}
+					if !cloned {
+						returned = cloneOrMake(returned)
+						cloned = true
+					}
+					returned[name] = ""
+				}
+			}
 			continue
 		}
 		s.subscribedResourceNames[resource] = struct{}{}
+		if version, ok := returned[resource]; ok && version != "" && resendSubscribed {
+			// The XDS protocol states that resources listed in resource_names_subscribe must be returned
+			// even if the server believes the client already has their latest version, as the client
+			// may have dropped them before re-subscribing. See
+			// https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#subscribing-to-resources
+			if !cloned {
+				returned = cloneOrMake(returned)
+				cloned = true
+			}
+			returned[resource] = ""
+		}
 	}
 
-	// Then unsubscriptions. The loop changes a copy of the returned resources, because an
-	// earlier copy of the subscription can hold the current map.
-	returned := s.returnedResources
-	cloned := false
+	// Then unsubscriptions.
 	for _, resource := range unsubscribed {
 		if resource == explicitWildcard {
 			s.wildcard = false
