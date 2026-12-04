@@ -200,7 +200,12 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 // If Envoy rejects an update, it keeps the version that it had. The cache then sends
 // heartbeats for that version, with the TTL of the current resource, and not for the
 // rejected one. If Envoy had no version, the cache sends no heartbeat for the resource.
-// The cache sends no heartbeats for VirtualHost resources.
+// If Envoy also rejects a heartbeat, the cache stops the heartbeats for a resource with a
+// rejected update until that resource changes. Envoy then removes that resource when its
+// TTL expires.
+//
+// Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so
+// Envoy removes them when the TTL expires.
 //
 // ADS flag forces a delay in responding to streaming requests until all
 // resources are explicitly named in the request. This avoids the problem of a
@@ -328,8 +333,7 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 		forEachHeartbeatResource(snapshot, typeURL, resources, watch.subscription, func(name string, res types.ResourceWithTTL) {
 			clientVersion, send := clientversion.Heartbeat(held, returned, versionMap[name], name)
 			if !send {
-				// The client does not hold the current version. A heartbeat cannot
-				// refresh it.
+				// The client holds no version that a heartbeat can refresh.
 				return
 			}
 			resourcesToReturn = append(resourcesToReturn, newHeartbeatCachedResource(name, res, version, clientVersion))

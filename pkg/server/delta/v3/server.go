@@ -329,26 +329,35 @@ func (w *watch) applyNACK() {
 		return
 	}
 
-	// The client does not hold the versions of this heartbeat. A name with a held entry
-	// has a rejected update. The server does not send that update again. It sets the held
+	// The client rejected the heartbeat, because it does not hold at least one of its
+	// versions. The server cannot tell which one. A name with a held entry has a
+	// rejected update. The server does not send that update again. It sets the held
 	// entry to "", so the cache sends no heartbeat for the name until the name changes.
 	// For the other names, the server sets the returned version to "". The cache then
 	// sends the resources again with bodies, or reports them as removed.
-	prior := w.subscription.HeldVersions()
-	var stop map[string]string
-	var reset []string
+	stop, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
+	w.subscription.RecordHeldVersions(stop)
+	w.subscription.ResetReturnedVersions(slices.Values(reset))
+}
+
+// splitHeartbeatNames splits the names of a rejected heartbeat. A name with an entry
+// in prior goes into stop, with the value "". The other names go into reset. stop is
+// nil if no name has an entry in prior.
+func splitHeartbeatNames(held, prior map[string]string) (stop map[string]string, reset []string) {
 	for name := range held {
 		if _, ok := prior[name]; ok {
 			if stop == nil {
 				stop = make(map[string]string)
 			}
 			stop[name] = ""
-		} else {
-			reset = append(reset, name)
+			continue
 		}
+		if reset == nil {
+			reset = make([]string, 0, len(held))
+		}
+		reset = append(reset, name)
 	}
-	w.subscription.RecordHeldVersions(stop)
-	w.subscription.ResetReturnedVersions(slices.Values(reset))
+	return stop, reset
 }
 
 // heldVersions returns, for each resource with a TTL in the response, the version that the

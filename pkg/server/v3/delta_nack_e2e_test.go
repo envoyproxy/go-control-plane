@@ -352,8 +352,9 @@ func TestDeltaNACKedHeartbeatAfterNACKedUpdateRecoversOthers(t *testing.T) {
 	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
 	assert.False(t, client.snapshotEvents()[resend].nacked)
 	assert.NotContains(t, client.snapshotEvents()[resend].versions, "a", "the server does not send a@v2 again")
-	later := client.waitEvent(t, resend+1, func(e e2eEvent) bool { return e.heartbeat && e.versions["c"] == first.versions["c"] })
-	client.waitEvent(t, later+1, func(e e2eEvent) bool { return e.heartbeat && e.versions["c"] == first.versions["c"] })
+	heartbeatOfC := func(e e2eEvent) bool { return e.heartbeat && e.versions["c"] == first.versions["c"] }
+	later := client.waitEvent(t, resend+1, heartbeatOfC)
+	client.waitEvent(t, later+1, heartbeatOfC)
 
 	for _, e := range client.snapshotEvents()[nack+1:] {
 		assert.False(t, e.nacked)
