@@ -5,6 +5,7 @@ import (
 	"errors"
 	"iter"
 	"maps"
+	"slices"
 	"strconv"
 	"sync/atomic"
 
@@ -146,15 +147,19 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		watch := watches.deltaWatches[typ]
 		watch.nonce = response.GetNonce()
 		// Read the held versions before the next line replaces the returned resources.
-		watch.held, watch.sentHeartbeat = heldVersions(response, watch.subscription)
+		watch.held = heldVersions(response, watch.subscription)
+		watch.sentHeartbeat = isHeartbeat(response)
 
 		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
 		if !watch.sentHeartbeat {
-			// The client may have held versions of these resources. This response sends
-			// them again, so the server deletes the held versions. If the client rejects
-			// this response, the NACK records them again. A heartbeat does not change
-			// the version that the client holds, so it keeps the held versions.
+			// The subscription can have held versions for these resources. This response sends
+			// the resources again, so the server deletes the held versions. If the client rejects
+			// this response, the NACK records them again. A heartbeat does not change the version
+			// that the client holds, so the server keeps the held versions after a heartbeat.
+			// This response also removes some resources. The client holds no version of them,
+			// so the server deletes their held versions too.
 			watch.subscription.ClearHeldVersions(resourceNames(response))
+			watch.subscription.ClearHeldVersions(slices.Values(response.GetRemovedResources()))
 		}
 		watches.deltaWatches[typ] = watch
 		return nil
@@ -299,9 +304,9 @@ func (s *server) DeltaStreamHandler(str stream.DeltaStream, typeURL string) erro
 	return s.processDelta(str, reqCh, typeURL)
 }
 
-// isNACK returns whether the request is a NACK of the last response. A request is a NACK
-// of the last response if it has the nonce of that response and an error detail. Only
-// resources with a TTL are tracked, so a response without them has nothing to record.
+// isNACK returns whether the request is a NACK of the last response: the request has
+// the nonce of that response and an error detail. The server tracks only resources with
+// a TTL, so a response without them has nothing to record.
 func isNACK(w watch, req *discovery.DeltaDiscoveryRequest) bool {
 	return len(w.held) > 0 &&
 		req.GetResponseNonce() == w.nonce &&
@@ -323,41 +328,32 @@ func (w *watch) applyNACK() {
 		return
 	}
 
-	// The client does not hold these versions. The server resets them in the returned
-	// resources, so the cache sends the resources again with bodies.
-	returned := maps.Clone(w.subscription.ReturnedResources())
-	if returned == nil {
-		returned = make(map[string]string, len(held))
-	}
-	for name := range held {
-		returned[name] = ""
-	}
-	w.subscription.SetReturnedResources(returned)
-	w.subscription.ClearHeldVersions(maps.Keys(held))
+	// The client does not hold these versions. The server sets their returned versions to
+	// "", so the cache sends the resources again with bodies or reports them as removed.
+	w.subscription.ResetReturnedResources(maps.Keys(held))
 }
 
 // heldVersions returns, for each resource with a TTL in the response, the version that the
-// client holds before the response. That is the held version if there is one, else the
-// returned version, else "". The map is nil if no resource has a TTL. The function also
-// returns whether the response is a heartbeat.
-func heldVersions(response *discovery.DeltaDiscoveryResponse, sub stream.Subscription) (map[string]string, bool) {
-	resources := response.GetResources()
-	var held map[string]string
-	for _, r := range resources {
-		if r.GetTtl() == nil {
-			continue
-		}
-		if held == nil {
-			held = make(map[string]string, len(resources))
-		}
-		name := r.GetName()
-		if version, ok := sub.HeldVersions()[name]; ok {
-			held[name] = version
-		} else {
-			held[name] = sub.ReturnedResources()[name]
+// client holds before the response. The map is nil if no resource has a TTL.
+func heldVersions(response *discovery.DeltaDiscoveryResponse, sub stream.Subscription) map[string]string {
+	count := 0
+	for _, r := range response.GetResources() {
+		if r.GetTtl() != nil {
+			count++
 		}
 	}
-	return held, isHeartbeat(response)
+	if count == 0 {
+		return nil
+	}
+
+	heldBefore, returned := sub.HeldVersions(), sub.ReturnedResources()
+	held := make(map[string]string, count)
+	for _, r := range response.GetResources() {
+		if r.GetTtl() != nil {
+			held[r.GetName()] = cache.ClientVersionIn(heldBefore, returned, r.GetName())
+		}
+	}
+	return held
 }
 
 // isHeartbeat returns whether the response has at least one resource, and no resource has a

@@ -105,10 +105,10 @@ func (h *nackHarness) nextResponse() *discovery.DeltaDiscoveryResponse {
 	}
 }
 
-// update sends an update through the watch and returns what the server wrote. The fake
+// send sends a response through the watch and returns what the server wrote. The fake
 // cache returns the versions in returned. Every resource has a TTL, except the ones in
-// noTTL.
-func (h *nackHarness) update(c nackWatchCall, returned map[string]string, noTTL ...string) *discovery.DeltaDiscoveryResponse {
+// noTTL. The response has no bodies if heartbeat is true.
+func (h *nackHarness) send(c nackWatchCall, returned map[string]string, heartbeat bool, noTTL ...string) *discovery.DeltaDiscoveryResponse {
 	h.t.Helper()
 	ttl := time.Minute
 	res := make([]types.ResourceWithTTL, 0, len(returned))
@@ -119,21 +119,28 @@ func (h *nackHarness) update(c nackWatchCall, returned map[string]string, noTTL 
 		}
 		res = append(res, r)
 	}
-	c.out <- cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
+	resp := cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
+	resp.Heartbeat = heartbeat
+	c.out <- resp
 	return h.nextResponse()
 }
 
-// heartbeat sends a heartbeat through the watch and returns what the server wrote.
+// update sends an update through the watch.
+func (h *nackHarness) update(c nackWatchCall, returned map[string]string, noTTL ...string) *discovery.DeltaDiscoveryResponse {
+	h.t.Helper()
+	return h.send(c, returned, false, noTTL...)
+}
+
+// heartbeat sends a heartbeat through the watch.
 func (h *nackHarness) heartbeat(c nackWatchCall, returned map[string]string) *discovery.DeltaDiscoveryResponse {
 	h.t.Helper()
-	ttl := time.Minute
-	res := make([]types.ResourceWithTTL, 0, len(returned))
-	for name := range returned {
-		res = append(res, types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, 1234), TTL: &ttl})
-	}
-	resp := cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
-	resp.Heartbeat = true
-	c.out <- resp
+	return h.send(c, returned, true)
+}
+
+// remove sends a response through the watch that removes the names.
+func (h *nackHarness) remove(c nackWatchCall, returned map[string]string, names ...string) *discovery.DeltaDiscoveryResponse {
+	h.t.Helper()
+	c.out <- cache.NewTestRawDeltaResponse(c.req, "", nil, names, returned)
 	return h.nextResponse()
 }
 
@@ -214,7 +221,7 @@ func TestDeltaNACKOfHeartbeatResetsVersions(t *testing.T) {
 	assert.Empty(t, heldOf(t, next.sub))
 	assert.Equal(t, map[string]string{"a": "", "b": ""}, next.sub.ReturnedResources())
 	// The earlier copy of the subscription keeps its returned versions.
-	assert.Equal(t, returned, c.sub.ReturnedResources())
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, c.sub.ReturnedResources())
 }
 
 func TestDeltaACKChangesNothing(t *testing.T) {
@@ -249,11 +256,17 @@ func TestDeltaRepeatedNACKRecordsOnce(t *testing.T) {
 
 	resp := h.update(c, map[string]string{"a": "v2"})
 	h.nack(resp)
+	require.Equal(t, map[string]string{"a": "v1"}, heldOf(t, h.nextCall().sub))
+
+	// The client unsubscribes from a and subscribes again. This deletes the held entry.
+	h.request(&discovery.DeltaDiscoveryRequest{ResourceNamesUnsubscribe: []string{"a"}})
+	require.Empty(t, heldOf(t, h.nextCall().sub))
+	h.request(&discovery.DeltaDiscoveryRequest{ResourceNamesSubscribe: []string{"a"}})
 	h.nextCall()
-	// The same nonce again does nothing, so the held version stays v1.
+
+	// The same nonce again does nothing, so the entry stays deleted.
 	h.nack(resp)
-	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Empty(t, heldOf(t, h.nextCall().sub))
 }
 
 func TestDeltaNACKWithSubscriptionChange(t *testing.T) {
@@ -291,8 +304,22 @@ func TestDeltaHeartbeatKeepsHeldVersions(t *testing.T) {
 	// A heartbeat does not change the version that the client holds.
 	c = h.nextCall()
 	require.NotEmpty(t, heldOf(t, c.sub))
-	h.ack(h.heartbeat(c, map[string]string{"a": "v2"}))
+	h.ack(h.heartbeat(c, map[string]string{"a": "v1"}))
 
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+}
+
+func TestDeltaRemovalClearsHeldVersions(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("*"), map[string]string{"a": "v1"})
+	h.nack(h.update(c, map[string]string{"a": "v2"}))
+
+	// The server removes a. The client holds no version of it, so the held entry goes.
+	c = h.nextCall()
+	require.Equal(t, map[string]string{"a": "v1"}, heldOf(t, c.sub))
+	h.ack(h.remove(c, map[string]string{}, "a"))
+
+	next := h.nextCall()
+	assert.Empty(t, heldOf(t, next.sub))
 }

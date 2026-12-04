@@ -169,6 +169,7 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 	}
 
 	// Then unsubscriptions
+	var reset []string
 	for _, resource := range unsubscribed {
 		if resource == explicitWildcard {
 			s.wildcard = false
@@ -188,16 +189,19 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 			// To achieve that, we mark the resource as having been returned with an empty version. While creating the response, the cache will either:
 			// * detect the version change, and return the resource (as an update)
 			// * detect the resource deletion, and set it as removed in the response
-			s.returnedResources[resource] = ""
+			reset = append(reset, resource)
 		} else {
 			// Cleanup unsubscribed resources. This avoids returning a response
 			// if the versions have not changed
 			delete(s.returnedResources, resource)
-			// A held version of an unsubscribed name must not survive a new subscription.
-			s.ClearHeldVersions(slices.Values([]string{resource}))
 		}
 		delete(s.subscribedResourceNames, resource)
 	}
+	if len(reset) > 0 {
+		s.ResetReturnedResources(slices.Values(reset))
+	}
+	// A held version of an unsubscribed name must not survive a new subscription.
+	s.ClearHeldVersions(slices.Values(unsubscribed))
 }
 
 // SubscribedResources returns the list of resources currently explicitly subscribed to.
@@ -238,10 +242,27 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 	s.returnedResources = resourceVersions
 }
 
+// ResetReturnedResources sets the returned version of each given name to "" and deletes
+// the held versions of these names. The cache then sends the resources again with bodies,
+// or reports them as removed. The method reads names more than once.
+//
+// The method never changes a map that an earlier copy of the subscription holds.
+func (s *Subscription) ResetReturnedResources(names iter.Seq[string]) {
+	returned := maps.Clone(s.returnedResources)
+	if returned == nil {
+		returned = make(map[string]string)
+	}
+	for name := range names {
+		returned[name] = ""
+	}
+	s.returnedResources = returned
+	s.ClearHeldVersions(names)
+}
+
 // RecordHeldVersions records the versions that the client holds. The argument maps each
-// resource name to the version that the client holds, which is not the returned version.
-// The value "" means that the client holds no version. An entry replaces any earlier
-// entry for the same name.
+// resource name to the version that the client holds. This version can differ from the
+// returned version. The value "" means that the client holds no version. An entry
+// replaces any earlier entry for the same name.
 //
 // The method never changes a map that an earlier copy of the subscription holds. If the
 // call adds or replaces no entry, the method keeps the current map. The method does not

@@ -369,3 +369,15 @@ func TestUnsubscribeClearsHeldVersion(t *testing.T) {
 	sub.UpdateResourceSubscriptions([]string{"a"}, nil)
 	assert.NotContains(t, sub.HeldVersions(), "a")
 }
+
+func TestResetReturnedResources(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v2"}, false)
+	sub.RecordHeldVersions(map[string]string{"a": "v1", "b": "v1"})
+	cp := sub
+
+	sub.ResetReturnedResources(slices.Values([]string{"a", "new"}))
+	assert.Equal(t, map[string]string{"a": "", "b": "v2", "new": ""}, sub.ReturnedResources())
+	assert.Equal(t, map[string]string{"b": "v1"}, sub.HeldVersions())
+	assert.Equal(t, map[string]string{"a": "v2", "b": "v2"}, cp.ReturnedResources())
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.HeldVersions())
+}

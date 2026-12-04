@@ -70,7 +70,7 @@ type Subscription interface {
 // client holds after it rejected a newer version.
 //
 // The map can be nil. An entry is the version that the client holds after it rejected a
-// newer one. The value "" means that the client holds no version. The cache uses the map
+// newer one. This version can differ from the returned version. The value "" means that the client holds no version. The cache uses the map
 // only for heartbeats. A type that wraps a subscription must also implement
 // HeldVersions. Otherwise, the cache does not see the held versions.
 type HeldVersionsSubscription interface {
@@ -78,6 +78,26 @@ type HeldVersionsSubscription interface {
 	// HeldVersions returns, for each name, the version that the client holds. The cache
 	// must not change the map.
 	HeldVersions() map[string]string
+}
+
+// ClientVersion returns the version of the resource name that the client holds. It is the
+// held version if the subscription has one, else the returned version. An empty result
+// means that the client holds no version.
+func ClientVersion(sub Subscription, name string) string {
+	var held map[string]string
+	if h, ok := sub.(HeldVersionsSubscription); ok {
+		held = h.HeldVersions()
+	}
+	return ClientVersionIn(held, sub.ReturnedResources(), name)
+}
+
+// ClientVersionIn is ClientVersion for callers that have the held and returned maps. It
+// takes no interface, so the caller does not allocate. The held map can be nil.
+func ClientVersionIn(held, returned map[string]string, name string) string {
+	if version, ok := held[name]; ok {
+		return version
+	}
+	return returned[name]
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last
