@@ -8,8 +8,8 @@ package downstream_socket_interfacev3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	v3 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
-	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -29,7 +29,7 @@ const (
 // Configuration for the downstream reverse connection socket interface.
 // This interface initiates reverse connections to upstream Envoys and provides
 // them as socket connections for downstream requests.
-// [#next-free-field: 7]
+// [#next-free-field: 8]
 type DownstreamReverseConnectionSocketInterface struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Stat prefix to be used for downstream reverse connection socket interface stats.
@@ -41,12 +41,18 @@ type DownstreamReverseConnectionSocketInterface struct {
 	// Optional HTTP handshake configuration. When unset, the initiator envoy uses the defaults
 	// provided by ``HttpHandshakeConfig``.
 	HttpHandshake *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig `protobuf:"bytes,3,opt,name=http_handshake,json=httpHandshake,proto3" json:"http_handshake,omitempty"`
+	// Handshake provided by an extension registered under the
+	// ``envoy.reverse_tunnel.initiator_handshake`` category. The extension receives ``typed_config``
+	// and supplies the handshake implementation, including the deadline for receiving the
+	// handshake response. Setting this field together with ``http_handshake`` is rejected.
+	// [#extension-category: envoy.reverse_tunnel.initiator_handshake]
+	CustomHandshake *v3.TypedExtensionConfig `protobuf:"bytes,7,opt,name=custom_handshake,json=customHandshake,proto3" json:"custom_handshake,omitempty"`
 	// Access log configuration for reverse tunnel initiator lifecycle events.
 	// Logs are emitted on handshake success, handshake failure, connection draining, and
 	// connection close. Reverse tunnel metadata (``node_id``, ``cluster_id``, ``tenant_id``,
 	// upstream cluster, ``connection_key``, ``connection_id``, etc.) is available via
 	// ``%DYNAMIC_METADATA(envoy.reverse_tunnel.initiator:*)%`` substitutions.
-	AccessLog []*v3.AccessLog `protobuf:"bytes,4,rep,name=access_log,json=accessLog,proto3" json:"access_log,omitempty"`
+	AccessLog []*v31.AccessLog `protobuf:"bytes,4,rep,name=access_log,json=accessLog,proto3" json:"access_log,omitempty"`
 	// Upper bound on the per-host reconnect backoff. The initiator retries a failed handshake on a
 	// deterministic exponential schedule (1s, 2s, 4s, ...) with small upward jitter; this value caps
 	// that schedule.
@@ -110,7 +116,14 @@ func (x *DownstreamReverseConnectionSocketInterface) GetHttpHandshake() *Downstr
 	return nil
 }
 
-func (x *DownstreamReverseConnectionSocketInterface) GetAccessLog() []*v3.AccessLog {
+func (x *DownstreamReverseConnectionSocketInterface) GetCustomHandshake() *v3.TypedExtensionConfig {
+	if x != nil {
+		return x.CustomHandshake
+	}
+	return nil
+}
+
+func (x *DownstreamReverseConnectionSocketInterface) GetAccessLog() []*v31.AccessLog {
 	if x != nil {
 		return x.AccessLog
 	}
@@ -132,6 +145,7 @@ func (x *DownstreamReverseConnectionSocketInterface) GetMaintainInterval() *dura
 }
 
 // HTTP handshake settings for initiator envoy initiated reverse tunnels.
+// [#extension: envoy.reverse_tunnel.initiator_handshake.http1]
 // [#next-free-field: 6]
 type DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -139,7 +153,7 @@ type DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig struct {
 	// "/reverse_connections/request".
 	RequestPath string `protobuf:"bytes,1,opt,name=request_path,json=requestPath,proto3" json:"request_path,omitempty"`
 	// Additional headers to include in the HTTP handshake request.
-	AdditionalHeaders []*v31.HeaderValueOption `protobuf:"bytes,2,rep,name=additional_headers,json=additionalHeaders,proto3" json:"additional_headers,omitempty"`
+	AdditionalHeaders []*v3.HeaderValueOption `protobuf:"bytes,2,rep,name=additional_headers,json=additionalHeaders,proto3" json:"additional_headers,omitempty"`
 	// Perform the handshake as an HTTP/1.1 ``Upgrade`` exchange (``Upgrade: reverse-tunnel``,
 	// success on ``101``) so HTTP proxies can route the handshake and splice the tunnel
 	// afterward. The responder must set this flag to the same value.
@@ -147,9 +161,10 @@ type DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig struct {
 	UseHttpUpgrade bool `protobuf:"varint,3,opt,name=use_http_upgrade,json=useHttpUpgrade,proto3" json:"use_http_upgrade,omitempty"`
 	// Formatter extensions usable in ``additional_headers`` substitution. See the formatter
 	// extensions documentation for details. When set, ``additional_headers`` values are evaluated
-	// as substitution format strings; when empty, the values are sent literally.
+	// as substitution format strings; when empty, the values are sent literally. Rejected when
+	// this message is the ``typed_config`` of ``custom_handshake``.
 	// [#extension-category: envoy.formatter]
-	Formatters []*v31.TypedExtensionConfig `protobuf:"bytes,4,rep,name=formatters,proto3" json:"formatters,omitempty"`
+	Formatters []*v3.TypedExtensionConfig `protobuf:"bytes,4,rep,name=formatters,proto3" json:"formatters,omitempty"`
 	// Maximum time to receive the handshake response after the connection opens. If not specified,
 	// defaults to ``15s``. On expiry the attempt is closed, recorded with failure reason
 	// ``timeout``, and normal backoff applies.
@@ -195,7 +210,7 @@ func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetRequ
 	return ""
 }
 
-func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetAdditionalHeaders() []*v31.HeaderValueOption {
+func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetAdditionalHeaders() []*v3.HeaderValueOption {
 	if x != nil {
 		return x.AdditionalHeaders
 	}
@@ -209,7 +224,7 @@ func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetUseH
 	return false
 }
 
-func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetFormatters() []*v31.TypedExtensionConfig {
+func (x *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) GetFormatters() []*v3.TypedExtensionConfig {
 	if x != nil {
 		return x.Formatters
 	}
@@ -227,12 +242,13 @@ var File_envoy_extensions_bootstrap_reverse_tunnel_downstream_socket_interface_v
 
 const file_envoy_extensions_bootstrap_reverse_tunnel_downstream_socket_interface_v3_downstream_reverse_connection_socket_interface_proto_rawDesc = "" +
 	"\n" +
-	"}envoy/extensions/bootstrap/reverse_tunnel/downstream_socket_interface/v3/downstream_reverse_connection_socket_interface.proto\x12Henvoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3\x1a)envoy/config/accesslog/v3/accesslog.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\x8b\a\n" +
+	"}envoy/extensions/bootstrap/reverse_tunnel/downstream_socket_interface/v3/downstream_reverse_connection_socket_interface.proto\x12Henvoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3\x1a)envoy/config/accesslog/v3/accesslog.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xe2\a\n" +
 	"*DownstreamReverseConnectionSocketInterface\x12\x1f\n" +
 	"\vstat_prefix\x18\x01 \x01(\tR\n" +
 	"statPrefix\x122\n" +
 	"\x15enable_detailed_stats\x18\x02 \x01(\bR\x13enableDetailedStats\x12\xb0\x01\n" +
-	"\x0ehttp_handshake\x18\x03 \x01(\v2\x88\x01.envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfigR\rhttpHandshake\x12C\n" +
+	"\x0ehttp_handshake\x18\x03 \x01(\v2\x88\x01.envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfigR\rhttpHandshake\x12U\n" +
+	"\x10custom_handshake\x18\a \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fcustomHandshake\x12C\n" +
 	"\n" +
 	"access_log\x18\x04 \x03(\v2$.envoy.config.accesslog.v3.AccessLogR\taccessLog\x12Y\n" +
 	"\x15max_reconnect_backoff\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\n" +
@@ -266,24 +282,25 @@ var file_envoy_extensions_bootstrap_reverse_tunnel_downstream_socket_interface_v
 var file_envoy_extensions_bootstrap_reverse_tunnel_downstream_socket_interface_v3_downstream_reverse_connection_socket_interface_proto_goTypes = []any{
 	(*DownstreamReverseConnectionSocketInterface)(nil),                     // 0: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface
 	(*DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig)(nil), // 1: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig
-	(*v3.AccessLog)(nil),             // 2: envoy.config.accesslog.v3.AccessLog
-	(*durationpb.Duration)(nil),      // 3: google.protobuf.Duration
-	(*v31.HeaderValueOption)(nil),    // 4: envoy.config.core.v3.HeaderValueOption
-	(*v31.TypedExtensionConfig)(nil), // 5: envoy.config.core.v3.TypedExtensionConfig
+	(*v3.TypedExtensionConfig)(nil),                                        // 2: envoy.config.core.v3.TypedExtensionConfig
+	(*v31.AccessLog)(nil),                                                  // 3: envoy.config.accesslog.v3.AccessLog
+	(*durationpb.Duration)(nil),                                            // 4: google.protobuf.Duration
+	(*v3.HeaderValueOption)(nil),                                           // 5: envoy.config.core.v3.HeaderValueOption
 }
 var file_envoy_extensions_bootstrap_reverse_tunnel_downstream_socket_interface_v3_downstream_reverse_connection_socket_interface_proto_depIdxs = []int32{
 	1, // 0: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.http_handshake:type_name -> envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig
-	2, // 1: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.access_log:type_name -> envoy.config.accesslog.v3.AccessLog
-	3, // 2: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.max_reconnect_backoff:type_name -> google.protobuf.Duration
-	3, // 3: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.maintain_interval:type_name -> google.protobuf.Duration
-	4, // 4: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.additional_headers:type_name -> envoy.config.core.v3.HeaderValueOption
-	5, // 5: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.formatters:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	3, // 6: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.handshake_timeout:type_name -> google.protobuf.Duration
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	2, // 1: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.custom_handshake:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	3, // 2: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.access_log:type_name -> envoy.config.accesslog.v3.AccessLog
+	4, // 3: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.max_reconnect_backoff:type_name -> google.protobuf.Duration
+	4, // 4: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.maintain_interval:type_name -> google.protobuf.Duration
+	5, // 5: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.additional_headers:type_name -> envoy.config.core.v3.HeaderValueOption
+	2, // 6: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.formatters:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	4, // 7: envoy.extensions.bootstrap.reverse_tunnel.downstream_socket_interface.v3.DownstreamReverseConnectionSocketInterface.HttpHandshakeConfig.handshake_timeout:type_name -> google.protobuf.Duration
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() {
