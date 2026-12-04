@@ -206,8 +206,9 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 // If Envoy rejects a heartbeat, a resource of the heartbeat expired. The cache sends
 // again the resources whose current content the client accepted before, with their
 // bodies. For the other resources, it sends heartbeats in smaller groups to find the
-// resource that Envoy rejects. It stops the heartbeats only for that resource. Envoy then
-// removes that resource when its TTL expires.
+// resource that Envoy rejects. It sends that resource again with its body, alone. If Envoy
+// rejects it, the cache stops the heartbeats for that resource only. Envoy then removes
+// that resource when its TTL expires.
 //
 // Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so
 // Envoy removes them when the TTL expires.

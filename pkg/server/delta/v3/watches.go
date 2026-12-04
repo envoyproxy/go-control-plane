@@ -54,6 +54,12 @@ type pendingResponse struct {
 	// forget lists the names that the client forgets if it accepts the response: the
 	// resources without a TTL and the removed resources, if the watch tracks them.
 	forget []string
+	// single is true if the response has one resource and no removed resource. If the
+	// client rejects it, the client rejects the content of that resource.
+	single bool
+	// solo is true if the server sent the response to test one name that the client can
+	// have lost. If the client rejects it, the server stops the name.
+	solo bool
 }
 
 // watch contains the necessary modifiables for receiving resource responses.
@@ -73,6 +79,15 @@ type watch struct {
 	// rejected maps a tracked name to the version of the last update that the client
 	// rejected. The answer to a later update of the name deletes the entry.
 	rejected map[string]string
+	// own maps a tracked name to the version of the last update that the client rejected
+	// in a response with this resource only. The client rejects this content for sure. A
+	// resource of a larger response can be only a companion of the resource that the
+	// client rejects.
+	own map[string]string
+
+	// solo holds the names that a rejected heartbeat of one name left without a version
+	// that the client can hold. The server sends each of them in a response of its own.
+	solo map[string]struct{}
 
 	// probe holds the names that a rejected heartbeat has. The client can hold them, but
 	// the server does not know which of them it rejects. The server sends them in smaller

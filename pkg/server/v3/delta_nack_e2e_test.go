@@ -461,13 +461,10 @@ func TestDeltaNACKedResendDoesNotLoop(t *testing.T) {
 	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
 	require.True(t, client.snapshotEvents()[resend].nacked)
 
-	// The client rejected the resend. It can hold a version of b, so the server tests that
-	// version in a heartbeat of b. The client rejects it, because b expired. The server
-	// then sends nothing more for b, in 6 intervals.
-	rejectedBeat := func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("b")(e) }
-	probe := client.waitEvent(t, resend+1, rejectedBeat)
+	// The client rejected the resend of b alone, so b expired and its content is bad. The
+	// server sends nothing more for b, in 6 intervals.
 	time.Sleep(6 * e2eInterval)
-	assert.Len(t, client.snapshotEvents(), probe+1)
+	assert.Len(t, client.snapshotEvents(), resend+1)
 }
 
 func TestDeltaHeldResourceGetsCurrentVersionAfterChange(t *testing.T) {
@@ -671,7 +668,8 @@ func TestDeltaRejectedResendKeepsHeartbeatsOfOtherResources(t *testing.T) {
 	// The server sends a alone in a heartbeat, and the client rejects it. Then the server
 	// stops the heartbeats of a. The heartbeats of b go on.
 	alone := client.waitEvent(t, rejected+1, func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("a")(e) })
-	only := client.waitEvent(t, alone+1, isHeartbeatOf("b"))
+	resendA := client.waitEvent(t, alone+1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
+	only := client.waitEvent(t, resendA+1, isHeartbeatOf("b"))
 	client.waitEvent(t, only+1, isHeartbeatOf("b"))
 	for _, e := range client.snapshotEvents()[only:] {
 		assert.False(t, e.nacked)
@@ -756,5 +754,29 @@ func TestDeltaRejectedResendKeepsHeartbeatsOfTheVersionTheClientHolds(t *testing
 	client.waitEvent(t, beat+1, atHeld)
 	for _, e := range client.snapshotEvents()[resend+1:] {
 		assert.NotEqual(t, rejectedVersion, e.versions["b"], "the client receives b@v2 again")
+	}
+}
+
+func TestDeltaExpiredNameThatSharedARejectedResendGetsItsBodyAlone(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	_, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl), "a", "b")
+	beat := client.waitEvent(t, 1, isHeartbeatOf("a", "b"))
+
+	// Both names expire, and the client rejects the content of a. The client rejects the
+	// resend of a and b together because of a. b is healthy, but it shared the resend.
+	client.setReject("a", true)
+	client.drop("a", "b")
+	shared := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] && e.bodies["b"] })
+
+	// The server finds a, and stops it. It sends b alone with a body, and the client
+	// accepts it. The heartbeats of b go on.
+	alone := client.waitEvent(t, shared+1, func(e e2eEvent) bool {
+		return !e.nacked && e.bodies["b"] && len(e.versions) == 1
+	})
+	later := client.waitEvent(t, alone+1, isHeartbeatOf("b"))
+	client.waitEvent(t, later+1, isHeartbeatOf("b"))
+	for _, e := range client.snapshotEvents()[later:] {
+		assert.False(t, e.nacked)
+		assert.NotContains(t, e.versions, "a", "the server stopped a")
 	}
 }

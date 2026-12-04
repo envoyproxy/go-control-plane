@@ -84,7 +84,8 @@ for that resource.
 Envoy rejects a heartbeat for a resource that it no longer holds, for example after a TTL
 expired. The cache then sends again the resources whose current content Envoy accepted
 before, with their bodies. For the other resources, the cache sends heartbeats in smaller
-groups to find the resource that Envoy rejects. It stops the heartbeats only for that
-resource. Envoy then removes that resource when its TTL expires.
+groups to find the resource that Envoy rejects. It sends that resource again with its
+body, alone. If Envoy rejects it, the cache stops the heartbeats for that resource only.
+Envoy then removes that resource when its TTL expires.
 
 Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so Envoy removes them when the TTL expires.

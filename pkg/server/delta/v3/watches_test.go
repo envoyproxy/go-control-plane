@@ -199,13 +199,22 @@ func TestRejectHeartbeat(t *testing.T) {
 		w.rejectHeartbeat(heartbeat("a"))
 		assert.Equal(t, map[string]string{"a": ""}, w.subscription.ReturnedResources())
 	})
-	t.Run("the rejection of a heartbeat with one probed name stops the name", func(t *testing.T) {
+	t.Run("the rejection of a heartbeat with one name whose own content was rejected stops it", func(t *testing.T) {
 		w := newWatch(map[string]string{"a": "v2"}, map[string]string{"a": "v1"}, map[string]string{"a": "v2"})
+		w.own = map[string]string{"a": "v2"}
 		w.probe = map[string]int{"a": 1}
 		w.rejectHeartbeat(heartbeat("a"))
 		assert.Equal(t, map[string]string{"a": ""}, w.confirmed)
 		assert.Equal(t, map[string]string{"a": ""}, w.subscription.HeldVersions())
 		assert.Empty(t, w.probe)
+		assert.Empty(t, w.solo)
+	})
+	t.Run("the rejection of a heartbeat with one name that shared a rejected update resets it alone", func(t *testing.T) {
+		w := newWatch(map[string]string{"a": "v1"}, map[string]string{"a": "v1"}, map[string]string{"a": "v1"})
+		w.rejectHeartbeat(heartbeat("a"))
+		assert.Equal(t, map[string]string{"a": "v1"}, w.confirmed)
+		assert.Equal(t, map[string]string{"a": ""}, w.subscription.ReturnedResources())
+		assert.Contains(t, w.solo, "a")
 	})
 	t.Run("a name with an unanswered update is left to that update", func(t *testing.T) {
 		w := newWatch(map[string]string{"a": "v2"}, map[string]string{"a": "v1"}, nil)
@@ -246,6 +255,47 @@ func TestSplitHeartbeat(t *testing.T) {
 		"the other names first, then each group, a group of two in halves")
 	assert.Equal(t, [][]string{{"a"}, {"b", "c"}},
 		names(splitHeartbeat(&discovery.DeltaDiscoveryResponse{Resources: resources("c", "b", "a")}, map[string]int{"a": 1, "b": 1, "c": 1})))
+}
+
+func TestSplitSolo(t *testing.T) {
+	resources := func(names ...string) []*discovery.Resource {
+		var rs []*discovery.Resource
+		for _, name := range names {
+			rs = append(rs, &discovery.Resource{Name: name})
+		}
+		return rs
+	}
+	response := &discovery.DeltaDiscoveryResponse{Resources: resources("a", "b", "c"), RemovedResources: []string{"x"}}
+
+	parts, flags := splitSolo(response, map[string]struct{}{"y": {}})
+	assert.Equal(t, []*discovery.DeltaDiscoveryResponse{response}, parts)
+	assert.Nil(t, flags, "no solo name")
+
+	parts, flags = splitSolo(response, map[string]struct{}{"b": {}, "c": {}})
+	require.Len(t, parts, 3)
+	assert.Equal(t, []bool{false, true, true}, flags)
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"x"}, parts[0].GetRemovedResources(), "removed resources stay in the first part")
+	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
+	assert.Equal(t, []string{"c"}, responseNames(parts[2]))
+
+	parts, flags = splitSolo(&discovery.DeltaDiscoveryResponse{Resources: resources("b")}, map[string]struct{}{"b": {}})
+	require.Len(t, parts, 1, "a response with only a solo name has one part")
+	assert.Equal(t, []bool{true}, flags)
+}
+
+func TestRejectSoloResend(t *testing.T) {
+	w := &watch{subscription: stream.NewDeltaSubscription([]string{"a"}, nil, nil, false)}
+	w.confirmed = map[string]string{"a": "v1"}
+	w.reject(pendingResponse{sent: map[string]string{"a": "v1"}, single: true, solo: true})
+	assert.Equal(t, map[string]string{"a": ""}, w.confirmed, "a rejected solo resend stops the name")
+	assert.Equal(t, map[string]string{"a": "v1"}, w.own)
+
+	w = &watch{subscription: stream.NewDeltaSubscription([]string{"a", "b"}, nil, nil, false)}
+	w.confirmed = map[string]string{"a": "v1", "b": "v1"}
+	w.reject(pendingResponse{sent: map[string]string{"a": "v1", "b": "v1"}})
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, w.confirmed)
+	assert.Empty(t, w.own, "a response with two resources does not decide a name")
 }
 
 func responseNames(resp *discovery.DeltaDiscoveryResponse) []string {

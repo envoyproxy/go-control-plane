@@ -156,13 +156,17 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				delete(watch.probe, name)
 			}
 		}
+		var solo []bool
+		if !heartbeat && len(watch.solo) > 0 {
+			parts, solo = splitSolo(response, watch.solo)
+		}
 		for _, part := range parts {
 			if err := send(resp, part); err != nil {
 				return err
 			}
 		}
 
-		for _, part := range parts {
+		for i, part := range parts {
 			if heartbeat {
 				p := pendingResponse{nonce: part.GetNonce(), heartbeat: true, sent: make(map[string]string, len(part.GetResources()))}
 				for _, r := range part.GetResources() {
@@ -171,7 +175,18 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				watch.addPending(p)
 			} else if p, ok := watch.newUpdateEntry(part); ok {
 				p.nonce = part.GetNonce()
+				p.single = len(part.GetResources()) == 1 && len(part.GetRemovedResources()) == 0
+				p.solo = solo != nil && solo[i]
 				watch.addPending(p)
+			}
+		}
+		if len(watch.solo) > 0 && !heartbeat {
+			// The names were sent, or the response removes them.
+			for name := range resourceNames(response) {
+				delete(watch.solo, name)
+			}
+			for _, name := range response.GetRemovedResources() {
+				delete(watch.solo, name)
 			}
 		}
 
@@ -358,6 +373,45 @@ func hasUntracked(sub stream.Subscription, names map[string]string) bool {
 		}
 	}
 	return false
+}
+
+// splitSolo splits an update so that each resource with a name in solo goes in a response
+// of its own. The other resources and the removed resources stay together in the first
+// part, if there are any. The second result tells for each part if it is a solo part. The
+// function returns the response and nil if it has no solo name.
+func splitSolo(response *discovery.DeltaDiscoveryResponse, solo map[string]struct{}) ([]*discovery.DeltaDiscoveryResponse, []bool) {
+	var rest, alone []*discovery.Resource
+	for _, r := range response.GetResources() {
+		if _, ok := solo[r.GetName()]; ok {
+			alone = append(alone, r)
+		} else {
+			rest = append(rest, r)
+		}
+	}
+	if len(alone) == 0 {
+		return []*discovery.DeltaDiscoveryResponse{response}, nil
+	}
+
+	part := func(resources []*discovery.Resource, removed []string) *discovery.DeltaDiscoveryResponse {
+		return &discovery.DeltaDiscoveryResponse{
+			SystemVersionInfo: response.GetSystemVersionInfo(),
+			TypeUrl:           response.GetTypeUrl(),
+			ControlPlane:      response.GetControlPlane(),
+			Resources:         resources,
+			RemovedResources:  removed,
+		}
+	}
+	var parts []*discovery.DeltaDiscoveryResponse
+	var flags []bool
+	if len(rest) > 0 || len(response.GetRemovedResources()) > 0 {
+		parts = append(parts, part(rest, response.GetRemovedResources()))
+		flags = append(flags, false)
+	}
+	for _, r := range alone {
+		parts = append(parts, part([]*discovery.Resource{r}, nil))
+		flags = append(flags, true)
+	}
+	return parts, flags
 }
 
 // splitHeartbeat splits a heartbeat that has names of probe. The first part has the other

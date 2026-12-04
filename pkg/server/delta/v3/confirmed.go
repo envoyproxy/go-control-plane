@@ -107,13 +107,20 @@ func (w *watch) accept(p pendingResponse) {
 			w.track(name)
 			w.confirmed[name] = version
 		}
-		delete(w.rejected, name)
+		w.forgetRejection(name)
 	}
 	for _, name := range p.forget {
 		delete(w.confirmed, name)
-		delete(w.rejected, name)
+		w.forgetRejection(name)
 		delete(w.probe, name)
+		delete(w.solo, name)
 	}
+}
+
+// forgetRejection deletes the record of the rejected updates of the name.
+func (w *watch) forgetRejection(name string) {
+	delete(w.rejected, name)
+	delete(w.own, name)
 }
 
 // reject applies a NACK. The confirmed versions stay. The returned versions stay at the
@@ -129,6 +136,17 @@ func (w *watch) reject(p pendingResponse) {
 				w.rejected = make(map[string]string)
 			}
 			w.rejected[name] = version
+			if p.single {
+				if w.own == nil {
+					w.own = make(map[string]string)
+				}
+				w.own[name] = version
+			}
+			if p.solo {
+				// The server found that the client lost the confirmed version. The
+				// client rejects the current content too.
+				w.confirmed[name] = ""
+			}
 		}
 		return
 	}
@@ -169,11 +187,24 @@ func (w *watch) rejectHeartbeat(p pendingResponse) {
 		probe = append(probe, name)
 	}
 
-	if len(p.sent) == 1 && len(probe) == 1 {
-		// The client rejects the name alone, so it expired. The client rejects its
-		// current content too. The held version "" stops the heartbeats.
-		w.confirmed[probe[0]] = ""
-		delete(w.probe, probe[0])
+	if len(p.sent) == 1 && len(reset)+len(probe) == 1 {
+		// The client rejects the name alone, so it expired.
+		name := append(reset, probe...)[0]
+		if own := w.own[name]; own != "" && own == returned[name] {
+			// The client rejected the content of this name alone. The held version
+			// "" stops the heartbeats until the content changes.
+			w.confirmed[name] = ""
+			delete(w.probe, name)
+		} else {
+			// The name can be a companion of a rejected resource. The server sends
+			// its content again, in a response of its own. The answer decides.
+			if w.solo == nil {
+				w.solo = make(map[string]struct{})
+			}
+			w.solo[name] = struct{}{}
+			delete(w.probe, name)
+			w.subscription.ResetReturnedVersions(slices.Values([]string{name}))
+		}
 		w.syncHeld()
 		return
 	}
@@ -268,8 +299,9 @@ func (w *watch) forgetUntracked() {
 	for name := range w.confirmed {
 		if !isTracked(w.subscription, name) {
 			delete(w.confirmed, name)
-			delete(w.rejected, name)
+			w.forgetRejection(name)
 			delete(w.probe, name)
+			delete(w.solo, name)
 		}
 	}
 }

@@ -68,6 +68,9 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		ports[name] = 1
 	}
 	version := 1
+	// everRejected holds the names that the client was told to reject at some time. The
+	// server can stop such a name for good.
+	everRejected := map[string]bool{}
 	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), randomNames...)
 
 	change := func(names ...string) {
@@ -87,6 +90,7 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		case n < 55:
 			reject := rng.IntN(2) == 0
 			step("reject %s=%t", name, reject)
+			everRejected[name] = everRejected[name] || reject
 			client.setReject(name, reject)
 		case n < 70:
 			step("drop %s", name)
@@ -130,7 +134,7 @@ func runRandomSeed(t *testing.T, seed uint64) {
 			}
 		}
 		return true
-	}, 15*time.Second, e2eInterval, "the client holds a resource that gets no heartbeat")
+	}, 15*time.Second, e2eInterval, "the client holds a resource that gets no heartbeat, or misses a healthy one")
 
 	// Invariant 2: after every name changes and the client accepts, the client holds all
 	// names at the current version and gets heartbeats for all of them.

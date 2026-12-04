@@ -530,7 +530,12 @@ func TestDeltaRejectedResendOfConfirmedVersionIsProbedThenStopped(t *testing.T) 
 	h.nack(parts[0])
 	h.ack(parts[1])
 
+	// The resend of a shared a rejected resend with b, so the server cannot tell if the
+	// content of a is bad. It sends a again, alone. The client rejects it, so only a stops.
 	h.nextCall()
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": "v1"}, c.sub.ReturnedResources())
+	h.nack(h.sendNames(c, all, "a"))
 	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, h.nextCall().sub), "only a stops")
 }
 
@@ -564,9 +569,12 @@ func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
 	h.nack(parts[1])
 	h.ack(parts[2])
 
-	// Only a stops. The client holds b.
+	// The server sends a again, alone. The client rejects it, so only a stops. The client
+	// holds b.
 	h.nextCall()
 	h.nextCall()
+	c = h.nextCall()
+	h.nack(h.sendNames(c, v2, "a"))
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "", "b": "v1"}, heldOf(t, next.sub))
 }
