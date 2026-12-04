@@ -280,7 +280,82 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 				delete(info.watches, id)
 			}
 		}
+		cache.sendDeltaHeartbeats(ctx, info, snapshot)
 		info.mu.Unlock()
+	}
+}
+
+// sendDeltaHeartbeats sends a heartbeat to each open delta watch of the node. The caller
+// holds the cache lock and info.mu.
+//
+// A heartbeat has the resources that have a TTL, that the subscription tracks, and that
+// the client has at the current version. A watch without such a resource gets no
+// heartbeat. After a heartbeat, the watch is deleted. The client must ack the response
+// to create a new watch.
+func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statusInfo, snapshot ResourceSnapshot) {
+	if len(info.deltaWatches) == 0 {
+		return
+	}
+	if err := snapshot.ConstructVersionMap(); err != nil {
+		cache.log.Errorf("failed to compute the version map for delta heartbeats: %v", err)
+		return
+	}
+
+	for id, watch := range info.deltaWatches {
+		typeURL := watch.Request.GetTypeUrl()
+		version := snapshot.GetVersion(typeURL)
+		resources := snapshot.GetResourcesAndTTL(typeURL)
+		versionMap := snapshot.GetVersionMap(typeURL)
+		returned := watch.subscription.ReturnedResources()
+
+		var resourcesToReturn []*cachedResource
+		seen := map[string]struct{}{}
+		addResource := func(name string, res types.ResourceWithTTL) {
+			if res.TTL == nil {
+				return
+			}
+			if _, ok := seen[name]; ok {
+				return
+			}
+			resVersion := versionMap[name]
+			if known, ok := returned[name]; !ok || known != resVersion {
+				// The client does not have this version. A heartbeat can not refresh it.
+				return
+			}
+			seen[name] = struct{}{}
+			resourcesToReturn = append(resourcesToReturn, newMarshaledCachedResourceWithTTL(name, res, version, nil, resVersion))
+		}
+
+		if watch.subscription.IsWildcard() {
+			for name, res := range resources {
+				addResource(name, res)
+			}
+		}
+		for name := range watch.subscription.SubscribedResources() {
+			if res, ok := resources[name]; ok {
+				addResource(name, res)
+			}
+		}
+
+		if len(resourcesToReturn) == 0 {
+			continue
+		}
+
+		resp := &RawDeltaResponse{
+			DeltaRequest:      watch.Request,
+			SystemVersionInfo: version,
+			resources:         resourcesToReturn,
+			// Do not alter it. Those TTLs do not change what the client knows.
+			returnedResources: returned,
+			Heartbeat:         true,
+		}
+
+		cache.log.Debugf("respond open delta watch %d %v with heartbeat for version %q", id, watch.Request.GetResourceNamesSubscribe(), version)
+		if err := cache.respondDelta(ctx, watch, resp); err != nil {
+			cache.log.Errorf("received error when attempting to respond to delta watches: %v", err)
+			continue
+		}
+		delete(info.deltaWatches, id)
 	}
 }
 

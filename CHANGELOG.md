@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Delta xDS sends resource TTLs, and `NewSnapshotCacheWithHeartbeating` sends heartbeats to delta watches
+- `RawDeltaResponse.Heartbeat`
+
+### Changed
+
+- The delta version of a snapshot resource with a TTL includes the TTL, so a change of the TTL sends an update
+
 ### Fixed
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources

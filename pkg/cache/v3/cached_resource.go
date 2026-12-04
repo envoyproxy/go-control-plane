@@ -2,6 +2,7 @@ package cache
 
 import (
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -28,19 +29,39 @@ func newCachedResource(name string, res types.Resource, cacheVersion string) *ca
 	marshalFunc := sync.OnceValues(func() ([]byte, error) {
 		return MarshalResource(res)
 	})
-	return &cachedResource{
+	c := &cachedResource{
 		name:         name,
 		resource:     res,
 		cacheVersion: cacheVersion,
 		marshalFunc:  marshalFunc,
-		computeResourceVersionFunc: sync.OnceValues(func() (string, error) {
-			marshaled, err := marshalFunc()
-			if err != nil {
-				return "", fmt.Errorf("marshaling resource: %w", err)
-			}
-			return HashResource(marshaled), nil
-		}),
 	}
+	// The function reads c.ttl when it runs for the first time. The callers set the
+	// TTL before they ask for the version.
+	c.computeResourceVersionFunc = sync.OnceValues(func() (string, error) {
+		marshaled, err := marshalFunc()
+		if err != nil {
+			return "", fmt.Errorf("marshaling resource: %w", err)
+		}
+		return resourceVersion(HashResource(marshaled), c.ttl), nil
+	})
+	return c
+}
+
+// resourceVersion returns the delta version of a resource from its content hash and
+// its TTL.
+//
+// A resource without a TTL has the content hash as its version. A resource with a TTL
+// has the version "<hash>+ttl=<nanoseconds>". The TTL is part of the version, so a
+// change of the TTL, or the removal of the TTL, changes the version. The cache then
+// sends the resource again with the new TTL.
+//
+// Every code that computes a delta version must call this function. The version in a
+// response must equal the version in the VersionMap of the snapshot.
+func resourceVersion(hash string, ttl *time.Duration) string {
+	if ttl == nil {
+		return hash
+	}
+	return hash + "+ttl=" + strconv.FormatInt(ttl.Nanoseconds(), 10)
 }
 
 func newCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion string) *cachedResource {
@@ -50,7 +71,8 @@ func newCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersi
 }
 
 // newMarshaledCachedResourceWithTTL creates a cachedResource from bytes and a resource
-// version already computed for res, so neither is computed again.
+// version already computed for res, so neither is computed again. The version must
+// include the TTL, as resourceVersion builds it.
 func newMarshaledCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion string, marshaled []byte, resourceVersion string) *cachedResource {
 	return &cachedResource{
 		name:         name,
@@ -71,7 +93,8 @@ func (c *cachedResource) getMarshaledResource() ([]byte, error) {
 	return c.marshalFunc()
 }
 
-// getResourceVersion lazily hashes the resource and returns the stable hash used to track version changes.
+// getResourceVersion lazily hashes the resource and returns the stable delta version used
+// to track changes. The version includes the TTL, as resourceVersion builds it.
 func (c *cachedResource) getResourceVersion() (string, error) {
 	return c.computeResourceVersionFunc()
 }

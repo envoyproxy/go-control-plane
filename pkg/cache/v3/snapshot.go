@@ -17,6 +17,7 @@ package cache
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
@@ -208,12 +209,12 @@ func (s *Snapshot) ConstructVersionMap() error {
 			if err != nil {
 				return err
 			}
-			v := HashResource(marshaledResource)
-			if v == "" {
+			hash := HashResource(marshaledResource)
+			if hash == "" {
 				return errors.New("failed to build resource version")
 			}
 
-			versions[name] = v
+			versions[name] = resourceVersion(hash, r.TTL)
 			if !s.keepMarshaled {
 				continue
 			}
@@ -252,7 +253,7 @@ func (s *Snapshot) inheritVersions(prev *Snapshot) {
 		for name, r := range resources.Items {
 			prevRes, sameName := prevItems[name]
 			v, hasVersion := prevVersions[name]
-			if !sameName || !hasVersion || prevRes.Resource != r.Resource {
+			if !sameName || !hasVersion || prevRes.Resource != r.Resource || !sameTTL(prevRes.TTL, r.TTL) {
 				continue
 			}
 			if s.inheritedVersions == nil {
@@ -264,6 +265,14 @@ func (s *Snapshot) inheritVersions(prev *Snapshot) {
 			s.inheritedVersions[typeURL][name] = v
 		}
 	}
+}
+
+// sameTTL reports whether a and b are both unset or hold the same duration.
+func sameTTL(a, b *time.Duration) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }
 
 // getMarshaledResource returns the bytes encoded for name while building the version

@@ -231,6 +231,12 @@ type RawDeltaResponse struct {
 	// across requests, and the cache is responsible for its interpretation.
 	returnedResources map[string]string
 
+	// Whether this is a heartbeat response. For xDS versions that support TTL, this
+	// will be converted into a response that doesn't contain the actual resource protobuf.
+	// Each resource then has only a name, a version and a TTL.
+	// This allows for more lightweight updates that serve only to update the TTL timer.
+	Heartbeat bool
+
 	// Context provided at the time of response creation. This allows associating additional
 	// information with a generated response.
 	Ctx context.Context
@@ -363,22 +369,29 @@ func (r *RawDeltaResponse) GetDeltaDiscoveryResponse() (*discovery.DeltaDiscover
 
 	marshaledResources := make([]*discovery.Resource, 0, len(r.resources))
 	for _, resource := range r.resources {
-		marshaledResource, err := resource.getMarshaledResource()
-		if err != nil {
-			return nil, fmt.Errorf("processing %s: %w", resource.name, err)
-		}
 		version, err := resource.getResourceVersion()
 		if err != nil {
 			return nil, fmt.Errorf("processing version of %s: %w", resource.name, err)
 		}
-		marshaledResources = append(marshaledResources, &discovery.Resource{
-			Name: resource.name,
-			Resource: &anypb.Any{
+		res := &discovery.Resource{
+			Name:    resource.name,
+			Version: version,
+		}
+		if resource.ttl != nil {
+			res.Ttl = durationpb.New(*resource.ttl)
+		}
+		// A heartbeat carries only the name, the version and the TTL.
+		if !r.Heartbeat {
+			marshaledResource, err := resource.getMarshaledResource()
+			if err != nil {
+				return nil, fmt.Errorf("processing %s: %w", resource.name, err)
+			}
+			res.Resource = &anypb.Any{
 				TypeUrl: r.GetDeltaRequest().GetTypeUrl(),
 				Value:   marshaledResource,
-			},
-			Version: version,
-		})
+			}
+		}
+		marshaledResources = append(marshaledResources, res)
 	}
 
 	marshaledResponse = &discovery.DeltaDiscoveryResponse{
