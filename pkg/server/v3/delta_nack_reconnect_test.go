@@ -1,6 +1,7 @@
 package server_test
 
 import (
+	"context"
 	"maps"
 	"sync"
 	"testing"
@@ -17,8 +18,9 @@ import (
 // reconnect starts a second stream for a client that already holds versions.
 func reconnect(t *testing.T, c cache.SnapshotCache, held map[string]string, subscribe ...string) *envoyLikeClient {
 	t.Helper()
-	st := startDeltaServer(t.Context(), t, c)
-	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}, subscribed: map[string]bool{}}
+	streamCtx, stopStream := context.WithCancel(t.Context())
+	st := startDeltaServer(streamCtx, t, c)
+	client := &envoyLikeClient{st: st, stop: stopStream, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}, subscribed: map[string]bool{}}
 	maps.Copy(client.versions, held)
 	for _, n := range subscribe {
 		client.subscribed[n] = true

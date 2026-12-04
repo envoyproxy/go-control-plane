@@ -69,6 +69,8 @@ type envoyLikeClient struct {
 	// of a name with each resource that it accepts, and a name without a TTL does not
 	// expire.
 	noTTL map[string]bool
+	// stop ends the stream of the client.
+	stop func()
 	// delay is the time in nanoseconds that the client waits before it answers.
 	delay atomic.Int64
 }
@@ -369,8 +371,9 @@ func startE2E(t *testing.T, first *cache.Snapshot, subscribe ...string) (cache.S
 	c := cache.NewSnapshotCacheWithHeartbeating(ctx, false, cache.IDHash{}, log.NewTestLogger(t), e2eInterval)
 	require.NoError(t, c.SetSnapshot(ctx, e2eNode, first))
 
-	st := startDeltaServer(ctx, t, c)
-	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}}
+	streamCtx, stopStream := context.WithCancel(ctx)
+	st := startDeltaServer(streamCtx, t, c)
+	client := &envoyLikeClient{st: st, stop: stopStream, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}}
 	if len(subscribe) > 0 {
 		client.subscribed = map[string]bool{}
 		for _, name := range subscribe {

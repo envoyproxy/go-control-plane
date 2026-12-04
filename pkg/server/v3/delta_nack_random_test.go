@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"fmt"
+	"maps"
 	"math/rand/v2"
 	"os"
 	"slices"
@@ -106,6 +107,32 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		publish()
 	}
 
+	// restart ends the stream of the client, and starts a new one. The new client holds the
+	// versions of the old one, and tells the server in initial_resource_versions. It does
+	// nothing if the client requests no name, because an empty list is a wildcard.
+	var oldViolations []string
+	restart := func() {
+		client.mu.Lock()
+		names := slices.Sorted(maps.Keys(client.subscribed))
+		held := maps.Clone(client.versions)
+		rejects := maps.Clone(client.reject)
+		noTTL := maps.Clone(client.noTTL)
+		delay := client.delay.Load()
+		oldViolations = append(oldViolations, client.violations...)
+		client.mu.Unlock()
+		if len(names) == 0 {
+			return
+		}
+		step("restart with %d held versions", len(held))
+		client.stop()
+		client = reconnect(t, c, held, names...)
+		client.mu.Lock()
+		client.reject = rejects
+		client.noTTL = noTTL
+		client.mu.Unlock()
+		client.delay.Store(delay)
+	}
+
 	for range 30 {
 		name := randomNames[rng.IntN(len(randomNames))]
 		switch n := rng.IntN(100); {
@@ -131,12 +158,14 @@ func runRandomSeed(t *testing.T, seed uint64) {
 			d := time.Duration(rng.IntN(4)) * e2eInterval
 			step("delay %v", d)
 			client.delay.Store(int64(d))
-		case n < 96:
+		case n < 95:
 			// The snapshot drops the name, or has it again.
 			removed[name] = !removed[name]
 			touched[name] = true
 			step("remove %s=%t", name, removed[name])
 			publish()
+		case n < 97:
+			restart()
 		default:
 			// The name gets a TTL, or loses it. The version of the resource changes.
 			if _, ok := ttl[name]; ok {
@@ -221,7 +250,7 @@ func runRandomSeed(t *testing.T, seed uint64) {
 
 	client.mu.Lock()
 	defer client.mu.Unlock()
-	assert.Empty(t, client.violations, "invariant 1")
+	assert.Empty(t, append(oldViolations, client.violations...), "invariant 1")
 	assert.Len(t, client.versions, len(randomNames), "the client holds every name")
 	for _, e := range client.events[beat+1:] {
 		assert.False(t, e.nacked && e.heartbeat, "the client rejects a heartbeat")
