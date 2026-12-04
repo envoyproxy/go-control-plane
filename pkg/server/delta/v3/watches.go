@@ -86,9 +86,8 @@ func (w *watch) findPending(nonce string) int {
 }
 
 // answer drops the response at index i and all earlier responses. It returns the dropped
-// response and the later responses that stay. The later responses share memory with the
-// watch.
-func (w *watch) answer(i int) (answered pendingResponse, later []pendingResponse) {
+// response. The later responses stay in w.pending.
+func (w *watch) answer(i int) (answered pendingResponse) {
 	answered = w.pending[i]
 	n := copy(w.pending, w.pending[i+1:])
 	clear(w.pending[n:])
@@ -96,7 +95,7 @@ func (w *watch) answer(i int) (answered pendingResponse, later []pendingResponse
 	if n == 0 {
 		w.pending = nil
 	}
-	return answered, w.pending
+	return answered
 }
 
 // Cancel calls terminate and cancel.

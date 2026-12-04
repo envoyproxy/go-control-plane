@@ -52,44 +52,70 @@ type envoyLikeClient struct {
 	versions map[string]string
 	reject   map[string]bool
 	events   []e2eEvent
-	// earlySubscribe holds names. Before the client rejects a response, it subscribes
-	// to them once, with a request that has no nonce.
-	earlySubscribe []string
+	// early is sent once, before the client rejects a response.
+	early *earlyRequest
+}
+
+// earlyRequest is a request that the client sends before it rejects a response, and
+// has no nonce.
+type earlyRequest struct {
+	subscribe   []string
+	unsubscribe []string
+	// wait is the number of further responses that the client reads before it answers
+	// any response.
+	wait int
 }
 
 func (c *envoyLikeClient) run(ctx context.Context) {
-	for {
-		var resp *discovery.DeltaDiscoveryResponse
+	recv := func() (*discovery.DeltaDiscoveryResponse, bool) {
 		select {
-		case resp = <-c.st.sent:
+		case resp := <-c.st.sent:
+			return resp, true
 		case <-ctx.Done():
-			return
+			return nil, false
 		}
-		nacked := c.handle(resp)
-		if early := c.takeEarlySubscribe(nacked); len(early) > 0 {
-			subscribe := &discovery.DeltaDiscoveryRequest{
-				Node:                   &core.Node{Id: e2eNode},
-				TypeUrl:                rsrc.EndpointType,
-				ResourceNamesSubscribe: early,
-			}
-			select {
-			case c.st.recv <- subscribe:
-			case <-ctx.Done():
-				return
-			}
-		}
-		req := &discovery.DeltaDiscoveryRequest{
-			Node:          &core.Node{Id: e2eNode},
-			TypeUrl:       rsrc.EndpointType,
-			ResponseNonce: resp.GetNonce(),
-		}
-		if nacked {
-			req.ErrorDetail = &status.Status{Message: "rejected"}
-		}
+	}
+	send := func(req *discovery.DeltaDiscoveryRequest) bool {
+		req.Node = &core.Node{Id: e2eNode}
+		req.TypeUrl = rsrc.EndpointType
 		select {
 		case c.st.recv <- req:
+			return true
 		case <-ctx.Done():
+			return false
+		}
+	}
+	for {
+		resp, ok := recv()
+		if !ok {
 			return
+		}
+		responses := []*discovery.DeltaDiscoveryResponse{resp}
+		nacks := []bool{c.handle(resp)}
+		if early := c.takeEarlyRequest(nacks[0]); early != nil {
+			if !send(&discovery.DeltaDiscoveryRequest{
+				ResourceNamesSubscribe:   early.subscribe,
+				ResourceNamesUnsubscribe: early.unsubscribe,
+			}) {
+				return
+			}
+			for range early.wait {
+				more, ok := recv()
+				if !ok {
+					return
+				}
+				responses = append(responses, more)
+				nacks = append(nacks, c.handle(more))
+			}
+		}
+		for i, r := range responses {
+			req := &discovery.DeltaDiscoveryRequest{ResponseNonce: r.GetNonce()}
+			if nacks[i] {
+				req.ErrorDetail = &status.Status{Message: "rejected"}
+			}
+			if !send(req) {
+				return
+			}
 		}
 	}
 }
@@ -143,17 +169,17 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 	return event.nacked
 }
 
-// takeEarlySubscribe returns the names for the subscribe request that comes before a
-// rejection, and forgets them.
-func (c *envoyLikeClient) takeEarlySubscribe(nacked bool) []string {
+// takeEarlyRequest returns the early request for a response that the client rejects, and
+// forgets it. It returns nil if there is none.
+func (c *envoyLikeClient) takeEarlyRequest(nacked bool) *earlyRequest {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if !nacked {
 		return nil
 	}
-	names := c.earlySubscribe
-	c.earlySubscribe = nil
-	return names
+	early := c.early
+	c.early = nil
+	return early
 }
 
 func (c *envoyLikeClient) setReject(name string, reject bool) {
@@ -402,7 +428,7 @@ func TestDeltaNACKArrivingAfterLaterResponseKeepsHeartbeats(t *testing.T) {
 	// with a response for d, so the NACK is not for the last response.
 	client.setReject("a", true)
 	client.mu.Lock()
-	client.earlySubscribe = []string{"d"}
+	client.early = &earlyRequest{subscribe: []string{"d"}}
 	client.mu.Unlock()
 	ports["a"] = 2
 	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
@@ -419,6 +445,36 @@ func TestDeltaNACKArrivingAfterLaterResponseKeepsHeartbeats(t *testing.T) {
 		if e.heartbeat {
 			assert.Equal(t, first.versions["a"], e.versions["a"])
 		}
+		assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
+	}
+}
+
+func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKKeepsHeartbeats(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute, "c": time.Minute, "x": time.Minute}
+	ports := map[string]uint32{"a": 1, "b": 1, "c": 1, "x": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b", "c", "x")
+	first := client.snapshotEvents()[0]
+
+	// The client unsubscribes from x, and then it reads a heartbeat before it answers the
+	// rejected update. It rejects that heartbeat too, because it does not hold a@v2.
+	client.setReject("a", true)
+	client.mu.Lock()
+	client.early = &earlyRequest{unsubscribe: []string{"x"}, wait: 1}
+	client.mu.Unlock()
+	ports["a"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
+	rejectedVersion := client.snapshotEvents()[nack].versions["a"]
+	rejectedHeartbeat := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
+
+	// After both rejections, the heartbeats carry a at the held version.
+	beat := client.waitEvent(t, rejectedHeartbeat+1, isHeartbeatOf("a", "b", "c"))
+	client.waitEvent(t, beat+1, isHeartbeatOf("a", "b", "c"))
+	for _, e := range client.snapshotEvents()[rejectedHeartbeat+1:] {
+		assert.False(t, e.nacked)
+		assert.True(t, e.heartbeat, "the server does not send a response with bodies")
+		assert.Equal(t, first.versions["a"], e.versions["a"])
 		assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
 	}
 }

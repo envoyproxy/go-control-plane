@@ -6,6 +6,7 @@ import (
 	"iter"
 	"slices"
 	"strconv"
+	"strings"
 	"sync/atomic"
 
 	"google.golang.org/grpc/codes"
@@ -264,9 +265,9 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				// The changes to the subscription happen after Cancel.
 				if answered >= 0 {
 					nack := req.GetErrorDetail() != nil
-					response, later := watch.answer(answered)
+					response := watch.answer(answered)
 					if nack {
-						watch.applyNACK(response, later)
+						watch.applyNACK(response)
 					}
 				}
 
@@ -311,18 +312,22 @@ func (s *server) DeltaStreamHandler(str stream.DeltaStream, typeURL string) erro
 	return s.processDelta(str, reqCh, typeURL)
 }
 
-// applyNACK changes the subscription after the client rejected the response rejected.
-// The later argument holds the responses that the server sent after it.
-func (w *watch) applyNACK(rejected pendingResponse, later []pendingResponse) {
+// applyNACK changes the subscription after the client rejected the given response. The
+// unanswered responses that the server sent after it are in w.pending.
+func (w *watch) applyNACK(rejected pendingResponse) {
 	if !rejected.heartbeat {
 		// The client rejected the response. The cache does not send an update again
 		// unless its content changes (see #962). The client still holds the versions it
-		// had before. The server records them, so heartbeats refresh those versions. A
-		// later response that has the name is not recorded here. Before that response,
-		// the client held the version that it held before the rejected one, so the
-		// server patches the held version of the later response.
-		w.subscription.RecordHeldVersions(withoutSentAgain(rejected.held, later))
-		patchLater(rejected.held, later)
+		// had before. The server records them, so heartbeats refresh those versions.
+		//
+		// A later heartbeat has a version that the client never held, so the client
+		// rejects it too. The server forgets that heartbeat, and its NACK changes
+		// nothing. A later update that has a name is not recorded here. Before that
+		// update, the client held the version that it held before the rejected one, so
+		// the server patches the held version of that update.
+		w.dropHeartbeatsOf(rejected.held)
+		w.subscription.RecordHeldVersions(withoutSentAgain(rejected.held, w.pending))
+		patchLater(rejected.held, w.pending)
 		return
 	}
 
@@ -343,8 +348,29 @@ func (w *watch) applyNACK(rejected pendingResponse, later []pendingResponse) {
 	w.subscription.ResetReturnedVersions(slices.Values(reset))
 }
 
-// withoutSentAgain returns held without the names that a response in later has. It
-// returns held if there are no later responses.
+// dropHeartbeatsOf deletes the unanswered heartbeats that have a name in held. If it
+// deletes too many, the next heartbeat still finds a real expiry.
+func (w *watch) dropHeartbeatsOf(held map[string]string) {
+	w.pending = slices.DeleteFunc(w.pending, func(p pendingResponse) bool {
+		return p.heartbeat && sharesName(p.held, held)
+	})
+	if len(w.pending) == 0 {
+		w.pending = nil
+	}
+}
+
+// sharesName reports whether a and b have a common name.
+func sharesName(a, b map[string]string) bool {
+	for name := range a {
+		if _, ok := b[name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// withoutSentAgain returns held without the names that an update in later has. A
+// heartbeat does not send a name again. It returns held if there are no later updates.
 func withoutSentAgain(held map[string]string, later []pendingResponse) map[string]string {
 	if len(later) == 0 {
 		return held
@@ -353,7 +379,7 @@ func withoutSentAgain(held map[string]string, later []pendingResponse) map[strin
 	for name, version := range held {
 		sentAgain := slices.ContainsFunc(later, func(p pendingResponse) bool {
 			_, ok := p.held[name]
-			return ok
+			return ok && !p.heartbeat
 		})
 		if !sentAgain {
 			kept[name] = version
@@ -362,29 +388,45 @@ func withoutSentAgain(held map[string]string, later []pendingResponse) map[strin
 	return kept
 }
 
-// patchLater sets the held version of each name in held to the given version in every
-// response of later that has the name. The maps of later belong to the watch, so the
-// function changes them in place.
+// patchLater sets the held version of each name in held to the given version in the
+// first update of later that has the name. A NACK of that update patches the next one.
+// The maps of later belong to the watch, so the function changes them in place.
 func patchLater(held map[string]string, later []pendingResponse) {
-	for _, p := range later {
-		for name := range p.held {
-			if version, ok := held[name]; ok {
+	for name, version := range held {
+		for _, p := range later {
+			if _, ok := p.held[name]; ok && !p.heartbeat {
 				p.held[name] = version
+				break
 			}
 		}
 	}
 }
 
+// matchesAnyPrefix reports whether name starts with a key of prefixes.
+func matchesAnyPrefix(prefixes map[string]struct{}, name string) bool {
+	for prefix := range prefixes {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 // hasUntracked reports whether a name in names is not tracked by the subscription. A
 // wildcard subscription tracks all names. Other subscriptions track the subscribed
-// names.
+// names and the names that match a prefix glob subscription.
 func hasUntracked(sub stream.Subscription, names map[string]string) bool {
 	if sub.IsWildcard() {
 		return false
 	}
-	subscribed := sub.SubscribedResources()
+	subscribed, prefixes := sub.SubscribedResources(), sub.SubscribedPrefixes()
 	for name := range names {
-		if _, ok := subscribed[name]; !ok {
+		if _, ok := subscribed[name]; ok {
+			continue
+		}
+		// A name is tracked if it matches a prefix glob subscription, as the
+		// subscription does for its own checks.
+		if !matchesAnyPrefix(prefixes, name) {
 			return true
 		}
 	}
