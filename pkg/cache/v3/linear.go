@@ -84,7 +84,10 @@ type LinearCache struct {
 	// cache instances and avoid issues of version reuse.
 	versionPrefix string
 
-	watchCount int
+	// openWatches holds all open watches by ID. The cache removes a watch when it sends the
+	// response, and again when the server calls the cancel function. The second removal has
+	// no effect.
+	openWatches watches
 
 	log log.Logger
 
@@ -128,6 +131,7 @@ func NewLinearCache(typeURL string, opts ...LinearCacheOption) *LinearCache {
 		resourceWatches: make(map[string]watches),
 		prefixWatches:   make(map[string]watches),
 		wildcardWatches: newWatches(),
+		openWatches:     newWatches(),
 		version:         0,
 		currentWatchID:  0,
 		log:             log.NewDefaultLogger(),
@@ -578,9 +582,8 @@ func (cache *LinearCache) nextWatchID() uint64 {
 
 // Must be called under lock.
 func (cache *LinearCache) trackWatch(watch watch) func() {
-	cache.watchCount++
-
 	watchID := cache.nextWatchID()
+	cache.openWatches[watchID] = watch
 	sub := watch.getSubscription()
 
 	if sub.IsWildcard() {
@@ -621,7 +624,7 @@ func (cache *LinearCache) trackWatch(watch watch) func() {
 
 // Must be called under lock.
 func (cache *LinearCache) removeWildcardWatch(watchID uint64) {
-	cache.watchCount--
+	delete(cache.openWatches, watchID)
 	delete(cache.wildcardWatches, watchID)
 }
 
@@ -643,7 +646,7 @@ func (cache *LinearCache) removeWatch(watchID uint64, sub Subscription) {
 			delete(cache.prefixWatches, prefix)
 		}
 	}
-	cache.watchCount--
+	delete(cache.openWatches, watchID)
 }
 
 func (cache *LinearCache) getVersion() string {
@@ -697,5 +700,5 @@ func (cache *LinearCache) NumWildcardWatches() int {
 func (cache *LinearCache) NumCacheWatches() int {
 	cache.mu.RLock()
 	defer cache.mu.RUnlock()
-	return cache.watchCount
+	return len(cache.openWatches)
 }

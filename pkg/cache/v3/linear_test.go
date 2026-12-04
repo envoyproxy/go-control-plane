@@ -1643,3 +1643,37 @@ func TestIsSubscribedTo(t *testing.T) {
 	assert.False(t, isSubscribedTo(subExact, "c"))
 	assert.Empty(t, subExact.SubscribedPrefixes())
 }
+
+// TestLinearCancelAfterResponseKeepsWatchCount covers a named watch and a wildcard watch
+// that the cache removes when it sends a response. The server then calls the cancel
+// function of each watch. The cancel functions must not change NumCacheWatches.
+func TestLinearCancelAfterResponseKeepsWatchCount(t *testing.T) {
+	c := NewLinearCache(testType, WithInitialResources(map[string]types.Resource{"a": testResource("a")}))
+
+	// openWatch makes the client current with the cache, then opens a watch that the cache
+	// tracks.
+	openWatch := func(names []string) (<-chan Response, func()) {
+		w := make(chan Response, 1)
+		req := &Request{ResourceNames: names, TypeUrl: testType}
+		sub := subFromRequest(req)
+		_, err := c.CreateWatch(req, sub, w)
+		require.NoError(t, err)
+		updateFromSotwResponse(verifyResponse(t, w, "0", 1), &sub, req)
+		cancel, err := c.CreateWatch(req, sub, w)
+		require.NoError(t, err)
+		require.NotNil(t, cancel)
+		return w, cancel
+	}
+	named, cancelNamed := openWatch([]string{"a"})
+	wildcard, cancelWildcard := openWatch(nil)
+	checkTotalWatchCount(t, c, 2)
+
+	require.NoError(t, c.UpdateResource("a", testResource("a2")))
+	verifyResponse(t, named, "1", 1)
+	verifyResponse(t, wildcard, "1", 1)
+	checkTotalWatchCount(t, c, 0)
+
+	cancelNamed()
+	cancelWildcard()
+	checkTotalWatchCount(t, c, 0)
+}
