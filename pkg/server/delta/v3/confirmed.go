@@ -73,14 +73,25 @@ func (w *watch) trackFirstSend(name string) {
 	seed := w.subscription.ReturnedResources()[name]
 	if version, ok := w.initial[name]; ok {
 		seed = version
-		if !w.initialOwned {
-			// The map belongs to the request. The first use copies it.
-			w.initial = maps.Clone(w.initial)
-			w.initialOwned = true
-		}
-		delete(w.initial, name)
+		w.dropInitial(name)
 	}
 	w.track(name, seed)
+}
+
+// dropInitial deletes the initial version of the name. The map belongs to the request, so
+// the first change copies it. The watch releases the map when it is empty.
+func (w *watch) dropInitial(name string) {
+	if _, ok := w.initial[name]; !ok {
+		return
+	}
+	if !w.initialOwned {
+		w.initial = maps.Clone(w.initial)
+		w.initialOwned = true
+	}
+	delete(w.initial, name)
+	if len(w.initial) == 0 {
+		w.initial, w.initialOwned = nil, false
+	}
 }
 
 // isTrackedName reports whether the watch tracks the name, or has an unanswered update
@@ -363,6 +374,12 @@ func (w *watch) syncHeld() {
 // forgetUntracked deletes the confirmed versions of the names that the subscription does
 // not track any more.
 func (w *watch) forgetUntracked() {
+	// The client holds no initial version of a name that it unsubscribed.
+	for name := range w.initial {
+		if !isTracked(w.subscription, name) {
+			w.dropInitial(name)
+		}
+	}
 	for name := range w.confirmed {
 		if !isTracked(w.subscription, name) {
 			delete(w.confirmed, name)

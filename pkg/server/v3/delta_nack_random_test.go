@@ -125,11 +125,7 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		}
 		step("restart with %d held versions", len(held))
 		client.stop()
-		client = reconnect(t, c, held, names...)
-		client.mu.Lock()
-		client.reject = rejects
-		client.noTTL = noTTL
-		client.mu.Unlock()
+		client = reconnectAs(t, c, held, rejects, noTTL, names...)
 		client.delay.Store(delay)
 	}
 

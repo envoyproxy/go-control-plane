@@ -386,8 +386,32 @@ func TestTrackFirstSendPrefersInitialVersion(t *testing.T) {
 	assert.Equal(t, map[string]string{"a": "v1", "c": "v7"}, w.confirmed, "the initial version has priority")
 	assert.Equal(t, map[string]string{"b": "v1"}, w.initial)
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, initial, "the map of the request stays")
+	w.trackFirstSend("b")
+	assert.Nil(t, w.initial, "the watch releases the empty map")
 
 	w.confirmed["a"] = "v3"
 	w.trackFirstSend("a")
 	assert.Equal(t, "v3", w.confirmed["a"], "a tracked name keeps its version")
+}
+
+func TestForgetUntrackedDropsInitialVersions(t *testing.T) {
+	initial := map[string]string{"a": "v1", "b": "v1"}
+	w := &watch{initial: initial, subscription: stream.NewDeltaSubscription([]string{"a", "b"}, nil, initial, false)}
+
+	// The client unsubscribes from a, and then subscribes again. The server cannot use the
+	// initial version of a any more.
+	w.subscription.UpdateResourceSubscriptions(nil, []string{"a"})
+	w.forgetUntracked()
+	assert.Equal(t, map[string]string{"b": "v1"}, w.initial)
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, initial, "the map of the request stays")
+	w.subscription.UpdateResourceSubscriptions([]string{"a"}, nil)
+	w.subscription.SetReturnedResources(map[string]string{"a": "v5", "b": "v1"})
+	w.trackFirstSend("a")
+	assert.Equal(t, "v5", w.confirmed["a"], "the seed is not the stale initial version")
+
+	// The watch releases the map when it has no name left.
+	w.subscription.UpdateResourceSubscriptions(nil, []string{"b"})
+	w.forgetUntracked()
+	assert.Nil(t, w.initial)
+	assert.False(t, w.initialOwned)
 }

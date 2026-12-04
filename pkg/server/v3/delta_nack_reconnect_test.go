@@ -18,10 +18,21 @@ import (
 // reconnect starts a second stream for a client that already holds versions.
 func reconnect(t *testing.T, c cache.SnapshotCache, held map[string]string, subscribe ...string) *envoyLikeClient {
 	t.Helper()
+	return reconnectAs(t, c, held, nil, nil, subscribe...)
+}
+
+// reconnectAs is reconnect for a client that also keeps the reject flags and the TTL flags
+// of an earlier client. The function sets them before the client starts.
+func reconnectAs(t *testing.T, c cache.SnapshotCache, held map[string]string, reject, noTTL map[string]bool, subscribe ...string) *envoyLikeClient {
+	t.Helper()
 	streamCtx, stopStream := context.WithCancel(t.Context())
 	st := startDeltaServer(streamCtx, t, c)
 	client := &envoyLikeClient{st: st, stop: stopStream, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}, subscribed: map[string]bool{}}
 	maps.Copy(client.versions, held)
+	maps.Copy(client.reject, reject)
+	if len(noTTL) > 0 {
+		client.noTTL = maps.Clone(noTTL)
+	}
 	for _, n := range subscribe {
 		client.subscribed[n] = true
 	}
