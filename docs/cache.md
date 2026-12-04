@@ -66,20 +66,28 @@ This will trigger all open watches internal to the caching [config watchers](htt
 
 ## Resource TTLs for delta xDS
 
-Set a TTL on a resource to make a delta client remove it if the control plane stops sending it. Create the cache with `NewSnapshotCacheWithHeartbeating`. The cache then sends a heartbeat for each resource that has a TTL. A heartbeat has the version and the TTL of the resource, and no body.
+Set a TTL on a resource to make a delta client remove it if the control plane stops
+sending it. Create the cache with `NewSnapshotCacheWithHeartbeating`. The cache then sends
+a heartbeat for each resource that has a TTL. A heartbeat has the version and the TTL of
+the resource, and no body.
 
-Use a heartbeat interval that is less than half of the shortest TTL. A longer interval can let a TTL expire between heartbeats.
+Use a heartbeat interval that is less than half of the shortest TTL. A longer interval can
+let a TTL expire between heartbeats. Each heartbeat costs work for each resource with a TTL
+in each watch. With many streams and many such resources, use a longer interval.
+
+Use this cache only with clients that support TTLs. A client that rejects every heartbeat
+makes the cache send every resource with a TTL again at each interval.
 
 The delta server knows the version of each TTL resource that the client holds, because
-Envoy answers each response in order. A heartbeat carries that version. The cache sends
-no heartbeat for a resource while Envoy has not answered an update of it.
+Envoy answers each response in order. A heartbeat carries that version. The cache sends no
+heartbeat for a resource while Envoy has not answered an update of it.
 
 If Envoy rejects an update, it keeps the version that it had. The cache sends heartbeats
-for that version. A heartbeat at the held version carries the TTL of the current
-resource. The cache does not send the rejected content again until the content changes.
-The cache sends no heartbeat for a resource that Envoy did not have before the update. If
-Envoy rejects an update that removes the TTL of a resource, the cache sends no heartbeat
-for that resource.
+for that version. A heartbeat at the held version carries the TTL of the current resource.
+The cache does not send the rejected content again until the content changes. The cache
+sends no heartbeat for a resource that Envoy did not have before the update. If Envoy
+rejects an update that removes the TTL of a resource, the cache sends no heartbeat for
+that resource.
 
 Envoy rejects a heartbeat for a resource that it no longer holds, for example after a TTL
 expired. The cache then sends again the resources whose current content Envoy accepted
@@ -88,4 +96,5 @@ groups to find the resource that Envoy rejects. It sends that resource again wit
 body, alone. If Envoy rejects it, the cache stops the heartbeats for that resource only.
 Envoy then removes that resource when its TTL expires.
 
-Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so Envoy removes them when the TTL expires.
+Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so Envoy
+removes them when the TTL expires.

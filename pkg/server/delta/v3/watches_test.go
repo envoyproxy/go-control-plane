@@ -257,7 +257,7 @@ func TestSplitHeartbeat(t *testing.T) {
 		names(splitHeartbeat(&discovery.DeltaDiscoveryResponse{Resources: resources("c", "b", "a")}, map[string]int{"a": 1, "b": 1, "c": 1})))
 }
 
-func TestSplitSolo(t *testing.T) {
+func TestSplitUpdate(t *testing.T) {
 	resources := func(names ...string) []*discovery.Resource {
 		var rs []*discovery.Resource
 		for _, name := range names {
@@ -267,11 +267,11 @@ func TestSplitSolo(t *testing.T) {
 	}
 	response := &discovery.DeltaDiscoveryResponse{Resources: resources("a", "b", "c"), RemovedResources: []string{"x"}}
 
-	parts, flags := splitSolo(response, map[string]struct{}{"y": {}})
+	parts, flags := splitUpdate(response, map[string]struct{}{"y": {}}, nil)
 	assert.Equal(t, []*discovery.DeltaDiscoveryResponse{response}, parts)
 	assert.Nil(t, flags, "no solo name")
 
-	parts, flags = splitSolo(response, map[string]struct{}{"b": {}, "c": {}})
+	parts, flags = splitUpdate(response, map[string]struct{}{"b": {}, "c": {}}, nil)
 	require.Len(t, parts, 3)
 	assert.Equal(t, []bool{false, true, true}, flags)
 	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
@@ -279,9 +279,55 @@ func TestSplitSolo(t *testing.T) {
 	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
 	assert.Equal(t, []string{"c"}, responseNames(parts[2]))
 
-	parts, flags = splitSolo(&discovery.DeltaDiscoveryResponse{Resources: resources("b")}, map[string]struct{}{"b": {}})
+	parts, flags = splitUpdate(&discovery.DeltaDiscoveryResponse{Resources: resources("b")}, map[string]struct{}{"b": {}}, nil)
 	require.Len(t, parts, 1, "a response with only a solo name has one part")
 	assert.Equal(t, []bool{true}, flags)
+}
+
+func TestSplitUpdateIsolateGroups(t *testing.T) {
+	var resources []*discovery.Resource
+	for _, name := range []string{"e", "d", "c", "b", "a"} {
+		resources = append(resources, &discovery.Resource{Name: name})
+	}
+	response := &discovery.DeltaDiscoveryResponse{Resources: resources}
+
+	parts, flags := splitUpdate(response, nil, map[string]int{"a": 1, "b": 1, "c": 1, "d": 2})
+	require.Len(t, parts, 4)
+	assert.Equal(t, []bool{false, false, false, false}, flags)
+	assert.Equal(t, []string{"e"}, responseNames(parts[0]), "the other names come first")
+	assert.Equal(t, []string{"a"}, responseNames(parts[1]), "a group goes in halves")
+	assert.Equal(t, []string{"b", "c"}, responseNames(parts[2]))
+	assert.Equal(t, []string{"d"}, responseNames(parts[3]), "a group of one goes alone")
+}
+
+func TestIsolateUnconfirmed(t *testing.T) {
+	newWatch := func() *watch {
+		w := &watch{subscription: stream.NewDeltaSubscription([]string{"a", "b", "c"}, nil, nil, false)}
+		w.subscription.SetReturnedResources(map[string]string{"a": "v1", "b": "v1", "c": "v1"})
+		w.confirmed = map[string]string{"a": "", "b": "", "c": "v0"}
+		return w
+	}
+	sent := map[string]string{"a": "v1", "b": "v1", "c": "v1"}
+
+	t.Run("names without a confirmed version are reset and grouped", func(t *testing.T) {
+		w := newWatch()
+		w.reject(pendingResponse{sent: sent})
+		assert.Equal(t, map[string]int{"a": 1, "b": 1}, w.isolate)
+		assert.Equal(t, map[string]string{"a": "", "b": "", "c": "v1"}, w.subscription.ReturnedResources())
+		assert.Equal(t, map[string]string{"c": "v0"}, map[string]string{"c": w.confirmed["c"]}, "a confirmed version stays")
+	})
+	t.Run("a response with one resource decides the name", func(t *testing.T) {
+		w := newWatch()
+		w.reject(pendingResponse{sent: map[string]string{"a": "v1"}, single: true})
+		assert.Empty(t, w.isolate)
+		assert.Equal(t, map[string]string{"a": "v1"}, w.own)
+	})
+	t.Run("a name with an unanswered update is left to that update", func(t *testing.T) {
+		w := newWatch()
+		w.pending = []pendingResponse{{nonce: "2", sent: map[string]string{"a": "v2"}}}
+		w.reject(pendingResponse{sent: sent})
+		assert.Equal(t, map[string]int{"b": 1}, w.isolate)
+	})
 }
 
 func TestRejectSoloResend(t *testing.T) {
@@ -314,4 +360,10 @@ func TestHasUntracked(t *testing.T) {
 	assert.False(t, hasUntracked(sub, map[string]string{"a": "v1", "collection/x": "v1"}), "a prefix match tracks the name")
 	assert.True(t, hasUntracked(sub, map[string]string{"a": "v1", "other": "v1"}))
 	assert.False(t, hasUntracked(wildcard, map[string]string{"other": "v1"}))
+}
+
+func TestNewServerWithNilLogger(t *testing.T) {
+	s, ok := NewServer(t.Context(), nil, nil, WithLogger(nil)).(*server)
+	require.True(t, ok)
+	assert.NotNil(t, s.opts.Logger, "a nil logger must not make the server panic")
 }

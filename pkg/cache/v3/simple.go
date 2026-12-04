@@ -193,7 +193,12 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 //
 // Use a heartbeat interval that is less than half of the shortest TTL. A longer interval
 // can let a TTL expire between heartbeats. If a TTL expires, the client removes the
-// resource, and Envoy rejects the next heartbeat that has this resource.
+// resource, and Envoy rejects the next heartbeat that has this resource. Each heartbeat
+// costs work for each resource with a TTL in each watch. With many streams and many such
+// resources, use a longer interval.
+//
+// Use this cache only with clients that support TTLs. A client that rejects every
+// heartbeat makes the cache send every resource with a TTL again at each interval.
 //
 // The delta server knows the version of each TTL resource that the client holds, because
 // the client answers each response in order. A heartbeat carries that version. The cache

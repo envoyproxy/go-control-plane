@@ -89,6 +89,14 @@ type watch struct {
 	// that the client can hold. The server sends each of them in a response of its own.
 	solo map[string]struct{}
 
+	// isolate holds the names of a rejected response with more than one resource that
+	// have no confirmed version. The server sends each group in halves, to find the
+	// resource that the client rejects. The value is the number of the group. The names
+	// of a group were in one rejected response.
+	isolate map[string]int
+	// isolateGroups is the number of the last isolate group.
+	isolateGroups int
+
 	// probe holds the names that a rejected heartbeat has. The client can hold them, but
 	// the server does not know which of them it rejects. The server sends them in smaller
 	// heartbeats. The value is the number of the group of the name. The names of a group

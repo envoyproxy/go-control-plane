@@ -1,6 +1,7 @@
 package server_test
 
 import (
+	"maps"
 	"sync"
 	"testing"
 	"time"
@@ -18,9 +19,7 @@ func reconnect(t *testing.T, c cache.SnapshotCache, held map[string]string, subs
 	t.Helper()
 	st := startDeltaServer(t.Context(), t, c)
 	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}, subscribed: map[string]bool{}}
-	for k, v := range held {
-		client.versions[k] = v
-	}
+	maps.Copy(client.versions, held)
 	for _, n := range subscribe {
 		client.subscribed[n] = true
 	}
@@ -47,13 +46,13 @@ func seen(c *envoyLikeClient, from int, d time.Duration, match func(e2eEvent) bo
 	return -1
 }
 
-func dump(t testing.TB, c *envoyLikeClient, from int) {
-	t.Helper()
+func dump(tb testing.TB, c *envoyLikeClient, from int) {
+	tb.Helper()
 	for i, e := range c.snapshotEvents()[from:] {
 		if i > 40 {
 			break
 		}
-		t.Logf("event %d: hb=%t nacked=%t bodies=%v versions=%v", from+i, e.heartbeat, e.nacked, e.bodies, e.versions)
+		tb.Logf("event %d: hb=%t nacked=%t bodies=%v versions=%v", from+i, e.heartbeat, e.nacked, e.bodies, e.versions)
 	}
 }
 

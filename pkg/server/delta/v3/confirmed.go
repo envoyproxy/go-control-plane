@@ -32,7 +32,10 @@ func (w *watch) newUpdateEntry(response *discovery.DeltaDiscoveryResponse) (pend
 				p.sent = make(map[string]string)
 			}
 			p.sent[name] = r.GetVersion()
-			w.track(name)
+			// After a reconnect, the client holds the returned version of a name that this
+			// stream did not send yet. If the client rejects the update, it keeps that
+			// version.
+			w.track(name, w.subscription.ReturnedResources()[name])
 		case mayTrack && w.isTrackedName(name):
 			p.forget = append(p.forget, name)
 		}
@@ -47,16 +50,16 @@ func (w *watch) newUpdateEntry(response *discovery.DeltaDiscoveryResponse) (pend
 	return p, len(p.sent) > 0 || len(p.forget) > 0
 }
 
-// track starts to track the name. The client holds no version that the server knows.
-// If the watch tracks the name, the function changes nothing.
-func (w *watch) track(name string) {
+// track starts to track the name. The client holds the given version, "" if the server
+// does not know one. If the watch tracks the name, the function changes nothing.
+func (w *watch) track(name, version string) {
 	if _, ok := w.confirmed[name]; ok {
 		return
 	}
 	if w.confirmed == nil {
 		w.confirmed = make(map[string]string)
 	}
-	w.confirmed[name] = ""
+	w.confirmed[name] = version
 }
 
 // isTrackedName reports whether the watch tracks the name, or has an unanswered update
@@ -104,7 +107,7 @@ func (w *watch) accept(p pendingResponse) {
 	for name, version := range p.sent {
 		// The client can unsubscribe a name before it answers.
 		if isTracked(w.subscription, name) {
-			w.track(name)
+			w.track(name, "")
 			w.confirmed[name] = version
 		}
 		w.forgetRejection(name)
@@ -114,6 +117,7 @@ func (w *watch) accept(p pendingResponse) {
 		w.forgetRejection(name)
 		delete(w.probe, name)
 		delete(w.solo, name)
+		delete(w.isolate, name)
 	}
 }
 
@@ -131,7 +135,7 @@ func (w *watch) reject(p pendingResponse) {
 			if !isTracked(w.subscription, name) {
 				continue
 			}
-			w.track(name)
+			w.track(name, "")
 			if w.rejected == nil {
 				w.rejected = make(map[string]string)
 			}
@@ -148,9 +152,48 @@ func (w *watch) reject(p pendingResponse) {
 				w.confirmed[name] = ""
 			}
 		}
+		if !p.single {
+			w.isolateUnconfirmed(p)
+		}
 		return
 	}
 	w.rejectHeartbeat(p)
+}
+
+// isolateUnconfirmed finds the resource that the client rejects in a rejected response with
+// more than one resource. The server cannot tell which resource it is. A name with a
+// confirmed version stays: the client keeps that version, and the cache does not send the
+// rejected content again (see #962). A name without a confirmed version has nothing else
+// to keep, so the cache sends these names again. The server sends them in halves
+// (splitUpdate). The answer to a response with one resource decides the name. An ACK
+// confirms it. A NACK stops it until its content changes.
+func (w *watch) isolateUnconfirmed(p pendingResponse) {
+	inFlight := w.inFlight()
+	var names []string
+	for name, version := range p.sent {
+		if confirmed, ok := w.confirmed[name]; !ok || confirmed != "" {
+			continue
+		}
+		if _, ok := inFlight[name]; ok {
+			// The answer to the later update decides this name.
+			continue
+		}
+		if w.own[name] == version {
+			continue
+		}
+		names = append(names, name)
+	}
+	if len(names) == 0 {
+		return
+	}
+	w.isolateGroups++
+	if w.isolate == nil {
+		w.isolate = make(map[string]int, len(names))
+	}
+	for _, name := range names {
+		w.isolate[name] = w.isolateGroups
+	}
+	w.subscription.ResetReturnedVersions(slices.Values(names))
 }
 
 // rejectHeartbeat applies a NACK of a heartbeat. The heartbeat has only confirmed
@@ -174,13 +217,16 @@ func (w *watch) rejectHeartbeat(p pendingResponse) {
 	inFlight := w.inFlight()
 	returned := w.subscription.ReturnedResources()
 	var reset, probe []string
-	for name := range p.sent {
+	for name, version := range p.sent {
+		// After a reconnect, the client holds names that this stream did not send. The
+		// heartbeat carried the version that it holds.
+		w.track(name, version)
 		if _, ok := inFlight[name]; ok {
 			// The answer to the later update decides this name.
 			continue
 		}
-		confirmed, tracked := w.confirmed[name]
-		if !tracked || (confirmed != "" && confirmed == returned[name] && w.rejected[name] != confirmed) {
+		confirmed := w.confirmed[name]
+		if confirmed != "" && confirmed == returned[name] && w.rejected[name] != confirmed {
 			reset = append(reset, name)
 			continue
 		}
@@ -302,6 +348,7 @@ func (w *watch) forgetUntracked() {
 			w.forgetRejection(name)
 			delete(w.probe, name)
 			delete(w.solo, name)
+			delete(w.isolate, name)
 		}
 	}
 }

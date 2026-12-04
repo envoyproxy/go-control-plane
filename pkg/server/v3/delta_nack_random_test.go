@@ -72,14 +72,38 @@ func runRandomSeed(t *testing.T, seed uint64) {
 	// server can stop such a name for good.
 	everRejected := map[string]bool{}
 	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), randomNames...)
+	t.Cleanup(func() {
+		if !t.Failed() {
+			return
+		}
+		client.mu.Lock()
+		defer client.mu.Unlock()
+		t.Logf("the client holds %v and requests %v, noTTL %v", client.versions, client.subscribed, client.noTTL)
+		for i, e := range client.events[max(0, len(client.events)-12):] {
+			t.Logf("last event %d: heartbeat=%t nacked=%t bodies=%v versions=%.60v", i, e.heartbeat, e.nacked, e.bodies, e.versions)
+		}
+	})
 
-	change := func(names ...string) {
+	// removed holds the names that the snapshot does not have. touched holds the names
+	// that the test removed or changed the TTL of.
+	removed := map[string]bool{}
+	touched := map[string]bool{}
+	publish := func() {
 		version++
+		present := map[string]uint32{}
+		for name, port := range ports {
+			if !removed[name] {
+				present[name] = port
+			}
+		}
+		require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, strconv.Itoa(version), present, ttl)))
+	}
+	change := func(names ...string) {
 		for _, name := range names {
 			ports[name]++
 		}
 		step("change %v", names)
-		require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, strconv.Itoa(version), ports, ttl)))
+		publish()
 	}
 
 	for range 30 {
@@ -103,20 +127,46 @@ func runRandomSeed(t *testing.T, seed uint64) {
 				step("subscribe %s", name)
 				client.subscribe(name)
 			}
-		default:
+		case n < 92:
 			d := time.Duration(rng.IntN(4)) * e2eInterval
 			step("delay %v", d)
 			client.delay.Store(int64(d))
+		case n < 96:
+			// The snapshot drops the name, or has it again.
+			removed[name] = !removed[name]
+			touched[name] = true
+			step("remove %s=%t", name, removed[name])
+			publish()
+		default:
+			// The name gets a TTL, or loses it. The version of the resource changes.
+			if _, ok := ttl[name]; ok {
+				delete(ttl, name)
+			} else {
+				ttl[name] = time.Minute
+			}
+			touched[name] = true
+			change(name)
 		}
 		time.Sleep(time.Duration(rng.IntN(int(e2eInterval) + 1)))
 	}
 
-	// The input stops. The client answers at once.
+	// The input stops. The snapshot has all names again, each with a TTL. The client
+	// answers at once.
+	var undo []string
+	for name := range touched {
+		removed[name] = false
+		ttl[name] = time.Minute
+		undo = append(undo, name)
+	}
+	if len(undo) > 0 {
+		slices.Sort(undo)
+		change(undo...)
+	}
 	step("settle")
 	client.delay.Store(0)
 	client.settle(t, 8)
 
-	// Invariant 2: the client gets heartbeats for each resource that it holds. Under load,
+	// Invariant 2: the client gets heartbeats for each resource that it holds with a TTL. Under load,
 	// a late recovery can still change what the client holds. The check uses the versions
 	// that the client holds at the time of each poll.
 	client.mu.Lock()
@@ -126,6 +176,10 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		client.mu.Lock()
 		defer client.mu.Unlock()
 		for name, v := range client.versions {
+			if client.noTTL[name] {
+				// The held version has no TTL, so the name does not expire.
+				continue
+			}
 			seen := slices.ContainsFunc(client.events[from:], func(e e2eEvent) bool {
 				return e.heartbeat && !e.nacked && e.versions[name] == v
 			})

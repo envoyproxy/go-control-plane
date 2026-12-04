@@ -189,10 +189,11 @@ func TestDeltaNACKOfUpdateKeepsConfirmedVersions(t *testing.T) {
 	h.nack(resp)
 
 	// The held versions list only the names where the client holds another version than
-	// the returned version. b is the same version in both.
+	// the returned version. b is the same version in both. c is new, so the client has no
+	// version of it, and the server resets it to send it again.
 	next := h.nextCall()
-	assert.Equal(t, map[string]string{"a": "v1", "c": ""}, heldOf(t, next.sub))
-	assert.Equal(t, map[string]string{"a": "v2", "b": "v1", "c": "v2", "d": "v2"}, next.sub.ReturnedResources())
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v2", "b": "v1", "c": "", "d": "v2"}, next.sub.ReturnedResources())
 }
 
 func TestDeltaNACKOfUpdateKeepsOlderHeldVersion(t *testing.T) {
@@ -559,8 +560,8 @@ func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
 	h.ack(h.sendNames(c, v2, "c", "d"))
 	c = h.nextCall()
 
-	// The next heartbeat is in three parts: the names that are not suspect, and one part
-	// for each suspect name. The client rejects the part of a.
+	// The next heartbeat is in three parts: the names that are not probed, and one part
+	// for each probed name. The client rejects the part of a.
 	parts := h.heartbeatParts(c, v2, 3)
 	assert.Equal(t, []string{"c", "d"}, responseNames(parts[0]))
 	assert.Equal(t, []string{"a"}, responseNames(parts[1]))
@@ -589,7 +590,7 @@ func TestDeltaHeartbeatSplitGoesDeeperAfterEachNACK(t *testing.T) {
 	h.nack(h.update(c, v2))
 	c = h.nextCall()
 
-	// The client rejects a heartbeat of all names. They are all suspect.
+	// The client rejects a heartbeat of all names. The server probes all of them.
 	h.nack(h.heartbeat(c, v2))
 	c = h.nextCall()
 
@@ -623,4 +624,55 @@ func TestDeltaRejectedResendKeepsTheVersionBeforeTheReset(t *testing.T) {
 
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, heldOf(t, next.sub))
+}
+
+// sendParts sends one response with the named resources through the watch, and returns
+// the n responses that the server writes for it.
+func (h *nackHarness) sendParts(c nackWatchCall, returned map[string]string, n int, names ...string) []*discovery.DeltaDiscoveryResponse {
+	h.t.Helper()
+	ttl := time.Minute
+	res := make([]types.ResourceWithTTL, 0, len(names))
+	for _, name := range names {
+		res = append(res, types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, 1234), TTL: &ttl})
+	}
+	c.out <- versionedResponse{cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned), returned}
+	parts := make([]*discovery.DeltaDiscoveryResponse, 0, n)
+	for range n {
+		parts = append(parts, h.nextResponse())
+	}
+	return parts
+}
+
+func TestDeltaRejectedFirstSendOfSeveralNamesIsIsolated(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.start("a", "b", "c", "d")
+	all := map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1"}
+
+	// The client rejects the first response of four new names, because of a.
+	h.nack(h.update(c, all))
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": "", "c": "", "d": ""}, c.sub.ReturnedResources())
+
+	// The server sends the names again in halves. The client rejects {a, b} and accepts
+	// {c, d}.
+	parts := h.sendParts(c, all, 2, "a", "b", "c", "d")
+	assert.Equal(t, []string{"a", "b"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"c", "d"}, responseNames(parts[1]))
+	h.nack(parts[0])
+	h.ack(parts[1])
+	h.nextCall()
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": "", "c": "v1", "d": "v1"}, c.sub.ReturnedResources())
+
+	// The server sends {a, b} in halves again. The client rejects {a} and accepts {b}. The
+	// rejection of a response with one resource stops a.
+	parts = h.sendParts(c, all, 2, "a", "b")
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
+	h.nack(parts[0])
+	h.ack(parts[1])
+	h.nextCall()
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub), "only a stops")
+	assert.Equal(t, all, next.sub.ReturnedResources(), "the cache does not send a again")
 }

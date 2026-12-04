@@ -65,6 +65,10 @@ type envoyLikeClient struct {
 	rejectedBodies map[string]map[string]int
 	// violations lists the bodies that the server sent too often at a rejected version.
 	violations []string
+	// noTTL is the set of names whose held version has no TTL. Envoy sets or clears the TTL
+	// of a name with each resource that it accepts, and a name without a TTL does not
+	// expire.
+	noTTL map[string]bool
 	// delay is the time in nanoseconds that the client waits before it answers.
 	delay atomic.Int64
 }
@@ -221,6 +225,10 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 			// The client ignores a resource that it no longer requests.
 			if c.subscribed == nil || c.subscribed[r.GetName()] {
 				c.versions[r.GetName()] = r.GetVersion()
+				if c.noTTL == nil {
+					c.noTTL = map[string]bool{}
+				}
+				c.noTTL[r.GetName()] = r.GetTtl() == nil
 			}
 		}
 		for _, name := range resp.GetRemovedResources() {
