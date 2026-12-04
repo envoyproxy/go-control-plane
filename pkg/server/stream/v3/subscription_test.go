@@ -370,14 +370,52 @@ func TestUnsubscribeClearsHeldVersion(t *testing.T) {
 	assert.NotContains(t, sub.HeldVersions(), "a")
 }
 
-func TestResetReturnedResources(t *testing.T) {
+func TestResetReturnedVersions(t *testing.T) {
 	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v2"}, false)
 	sub.RecordHeldVersions(map[string]string{"a": "v1", "b": "v1"})
 	cp := sub
 
-	sub.ResetReturnedResources(slices.Values([]string{"a", "new"}))
+	sub.ResetReturnedVersions(slices.Values([]string{"a", "new"}))
 	assert.Equal(t, map[string]string{"a": "", "b": "v2", "new": ""}, sub.ReturnedResources())
-	assert.Equal(t, map[string]string{"b": "v1"}, sub.HeldVersions())
 	assert.Equal(t, map[string]string{"a": "v2", "b": "v2"}, cp.ReturnedResources())
-	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.HeldVersions())
+	// The method does not change the held versions.
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, sub.HeldVersions())
+}
+
+func TestResetReturnedVersionsWithoutChangeKeepsMap(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": ""}, false)
+	before := reflect.ValueOf(sub.ReturnedResources()).Pointer()
+
+	sub.ResetReturnedVersions(slices.Values([]string{"a"}))
+	sub.ResetReturnedVersions(slices.Values([]string(nil)))
+	sub.ResetReturnedVersions(nil)
+	assert.Equal(t, before, reflect.ValueOf(sub.ReturnedResources()).Pointer())
+}
+
+func TestUnsubscribeDoesNotChangeEarlierCopies(t *testing.T) {
+	t.Run("delta", func(t *testing.T) {
+		returned := map[string]string{"a": "v1", "b": "v1", "c": "v1"}
+		sub := NewDeltaSubscription([]string{"*", "a", "b"}, nil, returned, false)
+		cp := sub
+
+		// The watch is a wildcard, so the server resets b. The server deletes c.
+		sub.UpdateResourceSubscriptions(nil, []string{"b", "c"})
+
+		assert.Equal(t, map[string]string{"a": "v1", "b": ""}, sub.ReturnedResources())
+		assert.NotContains(t, sub.ReturnedResources(), "c")
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "c": "v1"}, cp.ReturnedResources())
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1", "c": "v1"}, returned)
+	})
+
+	t.Run("sotw", func(t *testing.T) {
+		returned := map[string]string{"a": "v1", "b": "v1"}
+		sub := NewSotwSubscription([]string{"a", "b"}, false)
+		sub.SetReturnedResources(returned)
+		cp := sub
+
+		sub.SetResourceSubscription([]string{"a"})
+		assert.Equal(t, map[string]string{"a": "v1"}, sub.ReturnedResources())
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, cp.ReturnedResources())
+		assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, returned)
+	})
 }

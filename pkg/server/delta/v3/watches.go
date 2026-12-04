@@ -42,9 +42,9 @@ type watch struct {
 	nonce  string
 
 	// held maps the name of each resource with a TTL in the last response of the type to
-	// the version that the client holds before that response. This version can differ from
-	// the returned version. The value "" means that the
-	// client holds no version. The server clears it when it handles a NACK of that response.
+	// the version that the client holds before that response. This version can differ
+	// from the returned version. The value "" means that the client holds no version.
+	// The server clears it when it handles a NACK of that response.
 	held map[string]string
 	// sentHeartbeat is true if the last response of the type was a heartbeat.
 	sentHeartbeat bool

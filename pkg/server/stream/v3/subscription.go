@@ -108,6 +108,8 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 		// Cleanup resources no longer subscribed to.
 		// This ensures later subscriptions will trigger responses,
 		// even if the version has not changed
+		var removed []string
+		returned := s.returnedResources
 		for resource := range s.returnedResources {
 			if _, ok := subscribedResources[resource]; ok {
 				continue
@@ -115,9 +117,16 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 			if matchesAnyPrefix(subscribedPrefixes, resource) {
 				continue
 			}
-			delete(s.returnedResources, resource)
+			if len(removed) == 0 {
+				returned = maps.Clone(returned)
+			}
+			delete(returned, resource)
+			removed = append(removed, resource)
+		}
+		if len(removed) > 0 {
+			s.returnedResources = returned
 			// A held version of an unsubscribed name must not survive a new subscription.
-			s.ClearHeldVersions(slices.Values([]string{resource}))
+			s.ClearHeldVersions(slices.Values(removed))
 		}
 	}
 
@@ -168,8 +177,10 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 		s.subscribedResourceNames[resource] = struct{}{}
 	}
 
-	// Then unsubscriptions
-	var reset []string
+	// Then unsubscriptions. The loop changes a copy of the returned resources, because an
+	// earlier copy of the subscription can hold the current map.
+	returned := s.returnedResources
+	cloned := false
 	for _, resource := range unsubscribed {
 		if resource == explicitWildcard {
 			s.wildcard = false
@@ -189,16 +200,24 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 			// To achieve that, we mark the resource as having been returned with an empty version. While creating the response, the cache will either:
 			// * detect the version change, and return the resource (as an update)
 			// * detect the resource deletion, and set it as removed in the response
-			reset = append(reset, resource)
-		} else {
+			if !cloned {
+				returned = cloneOrMake(returned)
+				cloned = true
+			}
+			returned[resource] = ""
+		} else if _, ok := returned[resource]; ok {
 			// Cleanup unsubscribed resources. This avoids returning a response
 			// if the versions have not changed
-			delete(s.returnedResources, resource)
+			if !cloned {
+				returned = cloneOrMake(returned)
+				cloned = true
+			}
+			delete(returned, resource)
 		}
 		delete(s.subscribedResourceNames, resource)
 	}
-	if len(reset) > 0 {
-		s.ResetReturnedResources(slices.Values(reset))
+	if cloned {
+		s.returnedResources = returned
 	}
 	// A held version of an unsubscribed name must not survive a new subscription.
 	s.ClearHeldVersions(slices.Values(unsubscribed))
@@ -242,21 +261,39 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 	s.returnedResources = resourceVersions
 }
 
-// ResetReturnedResources sets the returned version of each given name to "" and deletes
-// the held versions of these names. The cache then sends the resources again with bodies,
-// or reports them as removed. The method reads names more than once.
+// ResetReturnedVersions sets the returned version of each given name to "". The cache then
+// sends the resources again with bodies, or reports them as removed. The method does not
+// change the held versions.
 //
-// The method never changes a map that an earlier copy of the subscription holds.
-func (s *Subscription) ResetReturnedResources(names iter.Seq[string]) {
-	returned := maps.Clone(s.returnedResources)
-	if returned == nil {
-		returned = make(map[string]string)
+// The method never changes a map that an earlier copy of the subscription holds. If no
+// returned version changes, the method keeps the current map.
+func (s *Subscription) ResetReturnedVersions(names iter.Seq[string]) {
+	if names == nil {
+		return
 	}
+	returned := s.returnedResources
+	cloned := false
 	for name := range names {
+		if version, ok := returned[name]; ok && version == "" {
+			continue
+		}
+		if !cloned {
+			returned = cloneOrMake(returned)
+			cloned = true
+		}
 		returned[name] = ""
 	}
-	s.returnedResources = returned
-	s.ClearHeldVersions(names)
+	if cloned {
+		s.returnedResources = returned
+	}
+}
+
+// cloneOrMake returns a copy of m. It returns an empty map if m is nil.
+func cloneOrMake(m map[string]string) map[string]string {
+	if m == nil {
+		return make(map[string]string)
+	}
+	return maps.Clone(m)
 }
 
 // RecordHeldVersions records the versions that the client holds. The argument maps each

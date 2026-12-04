@@ -25,6 +25,7 @@ import (
 	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/envoyproxy/go-control-plane/internal/clientversion"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
@@ -70,9 +71,10 @@ type Subscription interface {
 // client holds after it rejected a newer version.
 //
 // The map can be nil. An entry is the version that the client holds after it rejected a
-// newer one. This version can differ from the returned version. The value "" means that the client holds no version. The cache uses the map
-// only for heartbeats. A type that wraps a subscription must also implement
-// HeldVersions. Otherwise, the cache does not see the held versions.
+// newer one. This version can differ from the returned version. The value "" means that
+// the client holds no version. The cache uses the map only for heartbeats. A type that
+// wraps a subscription must also implement HeldVersions. Otherwise, the cache does not
+// see the held versions.
 type HeldVersionsSubscription interface {
 	Subscription
 	// HeldVersions returns, for each name, the version that the client holds. The cache
@@ -88,16 +90,7 @@ func ClientVersion(sub Subscription, name string) string {
 	if h, ok := sub.(HeldVersionsSubscription); ok {
 		held = h.HeldVersions()
 	}
-	return ClientVersionIn(held, sub.ReturnedResources(), name)
-}
-
-// ClientVersionIn is ClientVersion for callers that have the held and returned maps. It
-// takes no interface, so the caller does not allocate. The held map can be nil.
-func ClientVersionIn(held, returned map[string]string, name string) string {
-	if version, ok := held[name]; ok {
-		return version
-	}
-	return returned[name]
+	return clientversion.Of(held, sub.ReturnedResources(), name)
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last

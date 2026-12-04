@@ -14,6 +14,7 @@ import (
 
 	core "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
+	"github.com/envoyproxy/go-control-plane/internal/clientversion"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/log"
 	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
@@ -152,12 +153,13 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 
 		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
 		if !watch.sentHeartbeat {
-			// The subscription can have held versions for these resources. This response sends
-			// the resources again, so the server deletes the held versions. If the client rejects
-			// this response, the NACK records them again. A heartbeat does not change the version
-			// that the client holds, so the server keeps the held versions after a heartbeat.
-			// This response also removes some resources. The client holds no version of them,
-			// so the server deletes their held versions too.
+			// The subscription can have held versions for these resources. This
+			// response sends the resources again, so the server deletes the held
+			// versions. If the client rejects this response, the NACK records them
+			// again. If the response removes resources, the client holds no version
+			// of them, so the server deletes their held versions too. A heartbeat
+			// does not change the version that the client holds, so the server keeps
+			// the held versions after a heartbeat.
 			watch.subscription.ClearHeldVersions(resourceNames(response))
 			watch.subscription.ClearHeldVersions(slices.Values(response.GetRemovedResources()))
 		}
@@ -330,7 +332,8 @@ func (w *watch) applyNACK() {
 
 	// The client does not hold these versions. The server sets their returned versions to
 	// "", so the cache sends the resources again with bodies or reports them as removed.
-	w.subscription.ResetReturnedResources(maps.Keys(held))
+	w.subscription.ResetReturnedVersions(maps.Keys(held))
+	w.subscription.ClearHeldVersions(maps.Keys(held))
 }
 
 // heldVersions returns, for each resource with a TTL in the response, the version that the
@@ -350,7 +353,7 @@ func heldVersions(response *discovery.DeltaDiscoveryResponse, sub stream.Subscri
 	held := make(map[string]string, count)
 	for _, r := range response.GetResources() {
 		if r.GetTtl() != nil {
-			held[r.GetName()] = cache.ClientVersionIn(heldBefore, returned, r.GetName())
+			held[r.GetName()] = clientversion.Of(heldBefore, returned, r.GetName())
 		}
 	}
 	return held
