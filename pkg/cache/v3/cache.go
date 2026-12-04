@@ -19,6 +19,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"sync"
 	"sync/atomic"
 
 	"google.golang.org/protobuf/proto"
@@ -88,6 +90,27 @@ func heldVersionsOf(sub Subscription) map[string]string {
 		return h.HeldVersions()
 	}
 	return nil
+}
+
+// DeltaSubscription is a Subscription that records which snapshot its returned
+// resources match. With this information, the cache can compare only the
+// resources that changed, not every resource. A Subscription that does not
+// implement DeltaSubscription gets the same responses, but the cache compares
+// every resource.
+//
+// The cache never changes a DeltaSubscription.
+type DeltaSubscription interface {
+	Subscription
+
+	// ReturnedSnapshot returns an opaque value that identifies the snapshot
+	// that ReturnedResources matches, or nil if it is unknown. Values are
+	// compared with ==. Any change to the returned resources or to the
+	// subscription (names, prefixes or wildcard), other than through a
+	// response, must set it to nil. If it does not, the cache can skip updates
+	// for the client. The value must be comparable. The cache treats a value
+	// that is not of its own type as nil. Use a subscription with one cache
+	// only, as with a snapshot.
+	ReturnedSnapshot() any
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last
@@ -192,11 +215,14 @@ type DeltaResponse interface {
 	// GetNextVersionMap provides the version map of the internal cache.
 	// The version map consists of updated version mappings after this response is applied.
 	//
+	// For a RawDeltaResponse, see its GetReturnedResources for when the result is valid.
+	//
 	// Deprecated: use GetReturnedResources instead
 	GetNextVersionMap() map[string]string
 
 	// GetReturnedResources provides the version map of the internal cache.
 	// The version map consists of updated version mappings after this response is applied.
+	// For a RawDeltaResponse, see its GetReturnedResources for when the result is valid.
 	GetReturnedResources() map[string]string
 
 	// GetContext returns the context provided during response creation.
@@ -261,6 +287,25 @@ type RawDeltaResponse struct {
 	// a resource as a heartbeat only if its version equals the version that the client
 	// has. Otherwise, the client rejects the response.
 	Heartbeat bool
+
+	// hasChangeSet is true if updated, removedResources and returnedSnapshot describe the
+	// changes that this response makes to the returned resources of the client.
+	hasChangeSet bool
+
+	// updated holds the version of each resource that this response sends, by name.
+	updated map[string]string
+
+	// returnedSnapshot identifies the snapshot that the returned resources match after
+	// this response. It is nil if it is unknown.
+	returnedSnapshot any
+
+	// baseReturned is the map of the subscription, not a copy. GetReturnedResources
+	// builds the result from it on the first call, and then clears it.
+	baseReturned map[string]string
+
+	// buildReturned makes the first call of GetReturnedResources build returnedResources
+	// from baseReturned one time.
+	buildReturned sync.Once
 
 	// Context provided at the time of response creation. This allows associating additional
 	// information with a generated response.
@@ -478,6 +523,7 @@ func (r *RawDeltaResponse) GetResponseVersion() string {
 }
 
 // GetNextVersionMap returns the version map which consists of updated version mappings after this response is applied.
+// See GetReturnedResources for when the result is valid.
 //
 // Deprecated: use GetReturnedResources instead.
 func (r *RawDeltaResponse) GetNextVersionMap() map[string]string {
@@ -485,8 +531,52 @@ func (r *RawDeltaResponse) GetNextVersionMap() map[string]string {
 }
 
 // GetReturnedResources returns the version map which consists of updated version mappings after this response is applied.
+// Each call returns the same map. The caller must not change it.
+//
+// If the returned snapshot of the subscription is a value that the cache made, the first call
+// builds the map from the map of the subscription. The result depends on the subscription at
+// that time:
+//   - If the subscription did not change after the cache made this response, the result is
+//     the map after this response.
+//   - If the subscription changed, the result applies the changes of this response to the
+//     changed map. For example, a name that the client unsubscribed from is not in the
+//     result, unless this response sends that name.
+//
+// Call this method only on the goroutine that owns the subscription. After the first call,
+// the result does not change.
 func (r *RawDeltaResponse) GetReturnedResources() map[string]string {
+	r.buildReturned.Do(func() {
+		if r.baseReturned == nil {
+			return
+		}
+		r.returnedResources = applyReturnedChanges(r.baseReturned, r.removedResources, r.updated)
+		// Do not keep the map of the subscription alive.
+		r.baseReturned = nil
+	})
 	return r.returnedResources
+}
+
+// applyReturnedChanges returns a new map that holds known without the names in removed,
+// and with the versions in updated. It does not change its arguments. ApplyReturnedResources
+// of stream.Subscription follows the same rule, in the same order.
+func applyReturnedChanges(known map[string]string, removed []string, updated map[string]string) map[string]string {
+	returned := make(map[string]string, len(known)+len(updated))
+	maps.Copy(returned, known)
+	for _, name := range removed {
+		delete(returned, name)
+	}
+	maps.Copy(returned, updated)
+	return returned
+}
+
+// ReturnedResourcesChanges returns the changes that this response makes to the returned
+// resources of the client, and the returned snapshot. ok is false if the response does not have
+// this information. If ok is false, use GetReturnedResources. The caller must not change updated or removed.
+//
+// updated and removed can be empty. snapshot can be nil. To record the response, call
+// ApplyReturnedResources on the subscription with these values.
+func (r *RawDeltaResponse) ReturnedResourcesChanges() (updated map[string]string, removed []string, snapshot any, ok bool) {
+	return r.updated, r.removedResources, r.returnedSnapshot, r.hasChangeSet
 }
 
 func (r *RawDeltaResponse) GetContext() context.Context {

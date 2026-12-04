@@ -128,7 +128,14 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		return str.Send(part)
 	}
 
-	// process a single delta response
+	// process a single delta response.
+	//
+	// The server updates the returned resources of the subscription in place only if the
+	// response is a RawDeltaResponse with a change set and answers the request of the
+	// latest watch. Otherwise it sets the returned resources from the response, as it does
+	// for any other response. A custom ConfigWatcher can deliver a response of a canceled
+	// watch. An in-place update from that response would race with the cache, which can
+	// read the same map through the new watch.
 	process := func(resp cache.DeltaResponse) error {
 		typ := resp.GetDeltaRequest().GetTypeUrl()
 		if resp == deltaErrorResponse {
@@ -196,7 +203,28 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			}
 		}
 
-		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
+		raw, isRaw := resp.(*cache.RawDeltaResponse)
+		answersWatch := isRaw && raw.GetDeltaRequest() == watch.request
+		// A heartbeat of the cache does not change what the client holds. Its map is the
+		// map of the subscription, so the subscription keeps the map and its returned
+		// snapshot. The returned versions still match that snapshot.
+		if !answersWatch || !raw.Heartbeat {
+			applied := false
+			if answersWatch {
+				if updated, removed, snapshot, ok := raw.ReturnedResourcesChanges(); ok {
+					watch.subscription.ApplyReturnedResources(updated, removed, snapshot)
+					applied = true
+				}
+			}
+			if !applied {
+				// This can be a response of a canceled watch, which the cache made before the
+				// subscription changed. GetReturnedResources applies the changes of the response to
+				// the current map of the subscription. This is the state of the client after it
+				// receives the response. The result holds a name that the client unsubscribed
+				// from only if this response sends that name.
+				watch.subscription.SetReturnedResources(resp.GetReturnedResources())
+			}
+		}
 		if !heartbeat {
 			// The names of the response have an unanswered update now.
 			watch.syncHeld()
@@ -295,12 +323,22 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				watch.initial = req.GetInitialResourceVersions()
 				watch.subscription = stream.NewDeltaSubscription(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe(), req.GetInitialResourceVersions(), s.opts.IsLegacyWildcardActive(typeURL))
 			} else {
-				answered := watch.findPending(req.GetResponseNonce())
-
 				watch.Cancel()
 
-				// The changes to the subscription happen after Cancel.
-				if answered >= 0 {
+				// Canceling the watch can leave a response in the channel, because the cache
+				// can send it before the cancellation. Process all pending responses before
+				// the subscription change. A response sets the returned resources of its
+				// subscription in watches, and adds a pending entry, so read the watch
+				// again. Then the subscription change applies to the versions that the
+				// client knows.
+				if err := processAll(); err != nil {
+					return err
+				}
+				watch = watches.deltaWatches[typeURL]
+
+				// The changes to the subscription happen after Cancel and processAll. The
+				// answer can reset returned versions, which clears the returned snapshot.
+				if answered := watch.findPending(req.GetResponseNonce()); answered >= 0 {
 					watch.answer(answered, req.GetErrorDetail() != nil, s.opts.Logger)
 				}
 
@@ -320,6 +358,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			if err != nil {
 				return err
 			}
+			watch.request = req
 			watches.deltaWatches[typeURL] = watch
 		}
 	}

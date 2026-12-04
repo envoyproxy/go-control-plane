@@ -106,6 +106,12 @@ type watch struct {
 	// probeGroups is the number of the last group.
 	probeGroups int
 
+	// request is the request that the server passed to the latest CreateDeltaWatch call.
+	// A response applies its changes to the subscription in place only if it answers this
+	// request. A custom ConfigWatcher can deliver a response of an earlier watch after the
+	// server cancels that watch. By then, the subscription can be different.
+	request *cache.DeltaRequest
+
 	subscription stream.Subscription
 
 	// initial holds the versions of initial_resource_versions of the first request. The

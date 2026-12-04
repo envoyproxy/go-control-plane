@@ -51,12 +51,12 @@ func newCachedResource(name string, res types.Resource, cacheVersion string) *ca
 		if err != nil {
 			return "", fmt.Errorf("marshaling resource: %w", err)
 		}
-		return resourceVersion(HashResource(marshaled), c.ttl), nil
+		return deltaVersion(HashResource(marshaled), c.ttl), nil
 	})
 	return c
 }
 
-// resourceVersion returns the delta version of a resource from its content hash and
+// deltaVersion returns the delta version of a resource from its content hash and
 // its TTL.
 //
 // A resource without a TTL has the content hash as its version. A resource with a TTL
@@ -66,7 +66,7 @@ func newCachedResource(name string, res types.Resource, cacheVersion string) *ca
 //
 // All code that computes a delta version must call this function. The version in a
 // response must be equal to the version in the VersionMap of the snapshot.
-func resourceVersion(hash string, ttl *time.Duration) string {
+func deltaVersion(hash string, ttl *time.Duration) string {
 	if ttl == nil {
 		return hash
 	}

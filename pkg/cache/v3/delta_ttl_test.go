@@ -53,15 +53,15 @@ func deltaRequest(nonce string) *discovery.DeltaDiscoveryRequest {
 	}
 }
 
-// openDeltaWatch opens a wildcard delta watch and returns the first response.
-func openDeltaWatch(t *testing.T, c SnapshotCache) (*RawDeltaResponse, stream.Subscription) {
+// openTTLWatch opens a wildcard delta watch and returns the first response.
+func openTTLWatch(t *testing.T, c SnapshotCache) (*RawDeltaResponse, stream.Subscription) {
 	t.Helper()
-	return openDeltaWatchFor(t, c, nil)
+	return openTTLWatchFor(t, c, nil)
 }
 
-// openDeltaWatchFor opens a delta watch for the names, or a wildcard watch if there are
+// openTTLWatchFor opens a delta watch for the names, or a wildcard watch if there are
 // no names. It returns the first response.
-func openDeltaWatchFor(t *testing.T, c SnapshotCache, names []string) (*RawDeltaResponse, stream.Subscription) {
+func openTTLWatchFor(t *testing.T, c SnapshotCache, names []string) (*RawDeltaResponse, stream.Subscription) {
 	t.Helper()
 	sub := stream.NewDeltaSubscription(names, nil, nil, true)
 	req := deltaRequest("")
@@ -98,7 +98,7 @@ func TestDeltaResponseHasTTL(t *testing.T) {
 	snap := endpointSnapshot(t, "1", withTTL, without)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
 
-	resp, _ := openDeltaWatch(t, c)
+	resp, _ := openTTLWatch(t, c)
 	got := resourcesByName(t, resp)
 	require.Len(t, got, 2)
 
@@ -139,7 +139,7 @@ func TestDeltaVersionsWithReuse(t *testing.T) {
 	assert.Equal(t, want, third.GetVersionMap(resource.EndpointType)["a"])
 
 	// The response carries the same version as the snapshot.
-	resp, _ := openDeltaWatch(t, c)
+	resp, _ := openTTLWatch(t, c)
 	assert.Equal(t, want, resourcesByName(t, resp)["a"].GetVersion())
 }
 
@@ -147,7 +147,7 @@ func TestDeltaTTLOnlyChangeSendsUpdate(t *testing.T) {
 	c := NewSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
 	res := endpointWithTTL("a", 1, new(time.Second))
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, endpointSnapshot(t, "1", res)))
-	resp, sub := openDeltaWatch(t, c)
+	resp, sub := openTTLWatch(t, c)
 	require.Contains(t, resourcesByName(t, resp), "a")
 
 	out := make(chan DeltaResponse, 1)
@@ -217,7 +217,7 @@ func heartbeatCache(t *testing.T) (*snapshotCache, *Snapshot, stream.Subscriptio
 		endpointWithTTL("c", 3, nil),
 	)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
-	resp, sub := openDeltaWatch(t, c)
+	resp, sub := openTTLWatch(t, c)
 	require.Len(t, resp.GetReturnedResources(), 3)
 
 	out := make(chan DeltaResponse, 1)
@@ -307,7 +307,7 @@ func TestDeltaHeartbeatNonWildcardWatch(t *testing.T) {
 		endpointWithTTL("c", 3, nil),
 	)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
-	resp, sub := openDeltaWatchFor(t, c, []string{"a", "c"})
+	resp, sub := openTTLWatchFor(t, c, []string{"a", "c"})
 	require.Len(t, resp.GetReturnedResources(), 2)
 
 	out := make(chan DeltaResponse, 1)
@@ -354,7 +354,7 @@ func TestDeltaVersionsOfCustomSnapshot(t *testing.T) {
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
 
 	// The response sends the versions of GetVersionMap.
-	resp, sub := openDeltaWatch(t, c)
+	resp, sub := openTTLWatch(t, c)
 	got := resourcesByName(t, resp)
 	require.Len(t, got, 2)
 	assert.Equal(t, "custom-a", got["a"].GetVersion())
@@ -434,7 +434,7 @@ func TestHeartbeatIndexedSubscriptionDelta(t *testing.T) {
 	snap := indexedSubscriptionSnapshot(t)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
 	names := []string{"a", "c", "d"}
-	_, sub := openDeltaWatchFor(t, c, names)
+	_, sub := openTTLWatchFor(t, c, names)
 
 	out := make(chan DeltaResponse, 1)
 	req := deltaRequest("nonce")
@@ -504,7 +504,7 @@ func heldHeartbeatCache(t *testing.T, held map[string]string) (*snapshotCache, *
 		endpointWithTTL("c", 3, nil),
 	)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
-	_, sub := openDeltaWatch(t, c)
+	_, sub := openTTLWatch(t, c)
 	sub.RecordHeldVersions(held)
 
 	out := make(chan DeltaResponse, 1)
@@ -568,9 +568,9 @@ func TestDeltaHeartbeatHeldVersionWithoutReturnedVersion(t *testing.T) {
 	assert.Equal(t, "held-a", resourcesByName(t, r)["a"].GetVersion())
 }
 
-// plainSubscription hides every method of the subscription except those of the
+// plainHeldSubscription hides every method of the subscription except those of the
 // Subscription interface.
-type plainSubscription struct {
+type plainHeldSubscription struct {
 	Subscription
 }
 
@@ -581,9 +581,9 @@ func TestDeltaHeartbeatWithoutHeldVersionsInterface(t *testing.T) {
 		endpointWithTTL("b", 2, new(2*time.Second)),
 	)
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
-	_, sub := openDeltaWatch(t, c)
+	_, sub := openTTLWatch(t, c)
 	sub.RecordHeldVersions(map[string]string{"a": "held-a"})
-	plain := plainSubscription{sub}
+	plain := plainHeldSubscription{sub}
 	_, isHeld := Subscription(plain).(HeldVersionsSubscription)
 	require.False(t, isHeld)
 
@@ -668,7 +668,7 @@ func TestDeltaHeartbeatRespondError(t *testing.T) {
 	c := newSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
 	snap := endpointSnapshot(t, "1", endpointWithTTL("a", 1, new(time.Second)))
 	require.NoError(t, c.SetSnapshot(context.Background(), ttlTestNode, snap))
-	_, sub := openDeltaWatch(t, c)
+	_, sub := openTTLWatch(t, c)
 
 	// Nobody reads from the unbuffered channel, so only the canceled context can end
 	// the send.

@@ -13,6 +13,15 @@ const (
 )
 
 // Subscription stores the server view of a given type subscription in a stream.
+//
+// A copy of a Subscription value shares the returned resources map with the
+// original.
+//
+// A type that embeds Subscription also gets ReturnedSnapshot. Such a type can
+// change the returned resources other than through the Subscription methods.
+// For example, it can override ReturnedResources, or write to the map that
+// ReturnedResources returns. If it does, it must override ReturnedSnapshot or
+// call SetReturnedResources after the change.
 type Subscription struct {
 	// wildcard indicates if the subscription currently has a wildcard watch.
 	wildcard bool
@@ -39,6 +48,16 @@ type Subscription struct {
 	// differs from the returned version. The value "" means that the client holds no
 	// version that a heartbeat can refresh. The map is nil when there are no entries.
 	heldVersions map[string]string
+
+	// returnedSnapshot is an opaque value that identifies the snapshot that
+	// returnedResources matches. It is nil if it is unknown.
+	returnedSnapshot any
+
+	// ownsReturnedResources is true only if this Subscription allocated
+	// returnedResources. If it is true, the Subscription changes the map in
+	// place. If it is false, the Subscription copies the map before its first
+	// in-place change.
+	ownsReturnedResources bool
 }
 
 // newSubscription initializes a subscription state.
@@ -60,6 +79,7 @@ func newSubscription(emptyRequest, allowLegacyWildcard bool, initialResourceVers
 
 	if initialResourceVersions == nil {
 		state.returnedResources = make(map[string]string)
+		state.ownsReturnedResources = true
 	}
 
 	return state
@@ -77,6 +97,8 @@ func NewSotwSubscription(subscribed []string, allowLegacyWildcard bool) Subscrip
 // Behavior is based on
 // https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#how-the-client-specifies-what-resources-to-return
 func (s *Subscription) SetResourceSubscription(subscribed []string) {
+	s.returnedSnapshot = nil
+
 	if s.allowLegacyWildcard {
 		if len(subscribed) == 0 {
 			// We were wildcard based on legacy behavior and still don't request any resource
@@ -109,7 +131,6 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 		// This ensures later subscriptions will trigger responses,
 		// even if the version has not changed
 		var removed []string
-		returned := s.returnedResources
 		for resource := range s.returnedResources {
 			if _, ok := subscribedResources[resource]; ok {
 				continue
@@ -117,14 +138,11 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 			if matchesAnyPrefix(subscribedPrefixes, resource) {
 				continue
 			}
-			if len(removed) == 0 {
-				returned = maps.Clone(returned)
-			}
-			delete(returned, resource)
+			s.ownReturnedResources()
+			delete(s.returnedResources, resource)
 			removed = append(removed, resource)
 		}
 		if len(removed) > 0 {
-			s.returnedResources = returned
 			// A held version of an unsubscribed name must not survive a new subscription.
 			s.ClearHeldVersions(slices.Values(removed))
 		}
@@ -154,6 +172,10 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 }
 
 func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []string, resendSubscribed bool) {
+	if len(subscribed) > 0 || len(unsubscribed) > 0 {
+		s.returnedSnapshot = nil
+	}
+
 	// Handles legacy wildcard behavior first to exit if we are still in this behavior
 	if s.allowLegacyWildcard {
 		// The protocol (as of v1.36.0) only references subscribed as triggering
@@ -172,27 +194,17 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 		s.allowLegacyWildcard = false
 	}
 
-	// Both loops change a copy of the returned resources, because an earlier copy of the
-	// subscription can hold the current map. The copy is made at the first change.
-	returned := s.returnedResources
-	cloned := false
-
 	// Handle subscriptions first
 	for _, resource := range subscribed {
 		if resource == explicitWildcard {
 			s.wildcard = true
-			if resendSubscribed {
+			if resendSubscribed && len(s.returnedResources) > 0 {
 				// Wildcard "*" in resource_names_subscribe covers every resource, so all returned resources
 				// must be returned again.
-				for name, version := range returned {
-					if version == "" {
-						continue
+				for name, version := range s.returnedResources {
+					if version != "" {
+						s.resetReturned(name)
 					}
-					if !cloned {
-						returned = cloneOrMake(returned)
-						cloned = true
-					}
-					returned[name] = ""
 				}
 			}
 			continue
@@ -200,33 +212,24 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 		if strings.HasSuffix(resource, globSuffix) {
 			prefix := strings.TrimSuffix(resource, "*")
 			s.subscribedPrefixes[prefix] = struct{}{}
-			if resendSubscribed {
+			if resendSubscribed && len(s.returnedResources) > 0 {
 				// A prefix in resource_names_subscribe covers every resource matching it, so those
 				// returned resources must be returned again.
-				for name, version := range returned {
-					if version == "" || !strings.HasPrefix(name, prefix) {
-						continue
+				for name, version := range s.returnedResources {
+					if version != "" && strings.HasPrefix(name, prefix) {
+						s.resetReturned(name)
 					}
-					if !cloned {
-						returned = cloneOrMake(returned)
-						cloned = true
-					}
-					returned[name] = ""
 				}
 			}
 			continue
 		}
 		s.subscribedResourceNames[resource] = struct{}{}
-		if version, ok := returned[resource]; ok && version != "" && resendSubscribed {
+		if version, ok := s.returnedResources[resource]; ok && version != "" && resendSubscribed {
 			// The XDS protocol states that resources listed in resource_names_subscribe must be returned
 			// even if the server believes the client already has their latest version, as the client
 			// may have dropped them before re-subscribing. See
 			// https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#subscribing-to-resources
-			if !cloned {
-				returned = cloneOrMake(returned)
-				cloned = true
-			}
-			returned[resource] = ""
+			s.resetReturned(resource)
 		}
 	}
 
@@ -250,24 +253,14 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			// To achieve that, we mark the resource as having been returned with an empty version. While creating the response, the cache will either:
 			// * detect the version change, and return the resource (as an update)
 			// * detect the resource deletion, and set it as removed in the response
-			if !cloned {
-				returned = cloneOrMake(returned)
-				cloned = true
-			}
-			returned[resource] = ""
-		} else if _, ok := returned[resource]; ok {
+			s.resetReturned(resource)
+		} else if _, ok := s.returnedResources[resource]; ok {
 			// Cleanup unsubscribed resources. This avoids returning a response
 			// if the versions have not changed
-			if !cloned {
-				returned = cloneOrMake(returned)
-				cloned = true
-			}
-			delete(returned, resource)
+			s.ownReturnedResources()
+			delete(s.returnedResources, resource)
 		}
 		delete(s.subscribedResourceNames, resource)
-	}
-	if cloned {
-		s.returnedResources = returned
 	}
 	// A held version of an unsubscribed name must not survive a new subscription.
 	s.ClearHeldVersions(slices.Values(unsubscribed))
@@ -307,43 +300,96 @@ func (s Subscription) ReturnedResources() map[string]string {
 
 // SetReturnedResources sets a list of resource versions currently known by the client
 // The cache can use this state to compute resources added/updated/deleted.
+//
+// It sets the returned snapshot to nil. The subscription does not own the map,
+// so it copies the map before its first in-place change.
 func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) {
 	s.returnedResources = resourceVersions
+	s.returnedSnapshot = nil
+	s.ownsReturnedResources = false
+}
+
+// ReturnedSnapshot returns an opaque value that identifies the snapshot that
+// ReturnedResources matches, or nil if it is unknown. ApplyReturnedResources
+// sets it. SetReturnedResources and SetResourceSubscription set it to nil.
+// UpdateResourceSubscriptions sets it to nil when it receives a name to
+// subscribe or unsubscribe.
+func (s Subscription) ReturnedSnapshot() any {
+	return s.returnedSnapshot
+}
+
+// ApplyReturnedResources records a response that the client received. It sets
+// the versions in updated, removes the names in removed, and sets the returned
+// snapshot. If updated or removed is nil, it makes no change of that kind. A
+// nil snapshot sets the returned snapshot to nil. The subscription does not
+// keep updated or removed.
+//
+// ApplyReturnedResources changes the map in place. After this call, a map from
+// ReturnedResources or from GetReturnedResources of an earlier response for
+// this subscription is not valid. Copies of a Subscription value share the
+// map, so only the copy that the server keeps is valid after the call.
+func (s *Subscription) ApplyReturnedResources(updated map[string]string, removed []string, snapshot any) {
+	s.ownReturnedResources()
+	// This applies the same rule as applyReturnedChanges in the cache package, in the same order.
+	for _, name := range removed {
+		delete(s.returnedResources, name)
+	}
+	maps.Copy(s.returnedResources, updated)
+	s.returnedSnapshot = snapshot
+}
+
+// ownReturnedResources copies the returned resources map if this Subscription did not
+// allocate it. It is the only way that a method writes to the map, so no method changes
+// a map that the caller handed in, or that SetReturnedResources set. Call it right before
+// the first write that changes the map, so that a call that changes nothing copies
+// nothing.
+//
+// The server cancels the watch of the cache before it calls a method that changes the
+// returned versions other than a response, so the cache does not read the map during the
+// write. A copy of the Subscription value that the caller made earlier shares the map
+// after the first write, as the type documents.
+func (s *Subscription) ownReturnedResources() {
+	if s.ownsReturnedResources {
+		return
+	}
+	owned := make(map[string]string, len(s.returnedResources))
+	maps.Copy(owned, s.returnedResources)
+	s.returnedResources = owned
+	s.ownsReturnedResources = true
+}
+
+// resetReturned sets the returned version of name to "" and sets the returned snapshot
+// to nil. A name that already has the version "" changes nothing, and copies nothing.
+// The cache then compares the version of the name again, so the next response has the
+// name if the snapshot still has it, or reports it as removed. It must be the only way
+// that a change other than a response sets a returned version to "", because the
+// snapshot that the cache recorded for an earlier response does not describe the name any
+// more.
+func (s *Subscription) resetReturned(name string) {
+	if version, ok := s.returnedResources[name]; ok && version == "" {
+		return
+	}
+	s.ownReturnedResources()
+	s.returnedResources[name] = ""
+	s.returnedSnapshot = nil
 }
 
 // ResetReturnedVersions sets the returned version of each given name to "". The cache
-// then sends the resources again with bodies, or reports them as removed. The method does
-// not change the held versions.
+// then sends the resources again with bodies, or reports them as removed. The method
+// sets the returned snapshot to nil if it changes a version, because the cache then
+// must compare all resources, not only the changes of a snapshot. The method does not
+// change the held versions.
 //
-// The method never changes a map that an earlier copy of the subscription holds. If no
-// returned version changes, the method keeps the current map.
+// The method never changes a map that the caller handed in, or that an earlier copy of
+// the subscription holds before its first change. If no returned version changes, the
+// method keeps the current map.
 func (s *Subscription) ResetReturnedVersions(names iter.Seq[string]) {
 	if names == nil {
 		return
 	}
-	returned := s.returnedResources
-	cloned := false
 	for name := range names {
-		if version, ok := returned[name]; ok && version == "" {
-			continue
-		}
-		if !cloned {
-			returned = cloneOrMake(returned)
-			cloned = true
-		}
-		returned[name] = ""
+		s.resetReturned(name)
 	}
-	if cloned {
-		s.returnedResources = returned
-	}
-}
-
-// cloneOrMake returns a copy of m. It returns an empty map if m is nil.
-func cloneOrMake(m map[string]string) map[string]string {
-	if m == nil {
-		return make(map[string]string)
-	}
-	return maps.Clone(m)
 }
 
 // RecordHeldVersions records the versions that the client holds. The argument maps each
