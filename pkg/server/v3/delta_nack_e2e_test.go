@@ -288,7 +288,7 @@ func (c *envoyLikeClient) waitEvent(t *testing.T, from int, match func(e2eEvent)
 			}
 		}
 		return false
-	}, 5*time.Second, time.Millisecond, "no matching response")
+	}, 15*time.Second, time.Millisecond, "no matching response")
 	return found
 }
 
@@ -417,9 +417,15 @@ func TestDeltaNACKedResendDoesNotLoop(t *testing.T) {
 	resend := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["b"] })
 	require.True(t, client.snapshotEvents()[resend].nacked)
 
-	// The client rejected the resend. The server sends nothing more for b, in 6 intervals.
+	// The client rejected the resend. It can hold a version of b, so the server tests that
+	// version in a heartbeat of b. The client rejects it, because b expired. The server
+	// then tests b alone one more time, and the client rejects that too. After that, the
+	// server sends nothing more for b, in 6 intervals.
+	rejectedBeat := func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("b")(e) }
+	probe := client.waitEvent(t, resend+1, rejectedBeat)
+	probe = client.waitEvent(t, probe+1, rejectedBeat)
 	time.Sleep(6 * e2eInterval)
-	assert.Len(t, client.snapshotEvents(), resend+1)
+	assert.Len(t, client.snapshotEvents(), probe+1)
 }
 
 func TestDeltaHeldResourceGetsCurrentVersionAfterChange(t *testing.T) {
@@ -615,8 +621,10 @@ func TestDeltaRejectedResendKeepsHeartbeatsOfOtherResources(t *testing.T) {
 	client.drop("a")
 	rejected := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
 
-	// The server finds a, and stops its heartbeats. The heartbeats of b go on.
-	only := client.waitEvent(t, rejected+1, isHeartbeatOf("b"))
+	// The server sends a alone in a heartbeat, and the client rejects it. Then the server
+	// stops the heartbeats of a. The heartbeats of b go on.
+	alone := client.waitEvent(t, rejected+1, func(e e2eEvent) bool { return e.nacked && isHeartbeatOf("a")(e) })
+	only := client.waitEvent(t, alone+1, isHeartbeatOf("b"))
 	client.waitEvent(t, only+1, isHeartbeatOf("b"))
 	for _, e := range client.snapshotEvents()[only:] {
 		assert.False(t, e.nacked)
@@ -672,5 +680,34 @@ func TestDeltaRejectedHeartbeatStopsOnlyTheExpiredHeldName(t *testing.T) {
 	for _, e := range client.snapshotEvents()[only:] {
 		assert.False(t, e.nacked)
 		assert.NotContains(t, e.versions, "a")
+	}
+}
+
+func TestDeltaRejectedResendKeepsHeartbeatsOfTheVersionTheClientHolds(t *testing.T) {
+	ttl := map[string]time.Duration{"b": time.Minute, "d": time.Minute}
+	ports := map[string]uint32{"b": 1, "d": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "b", "d")
+	first := client.snapshotEvents()[0]
+
+	// The client rejects updates of b and holds b@v1. Then d expires, and the client
+	// rejects the next heartbeat. The client answers late. Before that, b changes. No
+	// watch is open, so the server sends nothing for b.
+	client.setReject("b", true)
+	client.delay.Store(int64(10 * e2eInterval))
+	client.drop("d")
+	rejected := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked && e.heartbeat })
+	ports["b"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+	client.delay.Store(0)
+
+	// The server sends b@v2 and d again. The client rejects b@v2. It holds b@v1 and
+	// accepts d. The heartbeats of b at v1 go on.
+	resend := client.waitEvent(t, rejected+1, func(e e2eEvent) bool { return e.nacked && e.bodies["b"] })
+	rejectedVersion := client.snapshotEvents()[resend].versions["b"]
+	atHeld := func(e e2eEvent) bool { return e.heartbeat && !e.nacked && e.versions["b"] == first.versions["b"] }
+	beat := client.waitEvent(t, resend+1, atHeld)
+	client.waitEvent(t, beat+1, atHeld)
+	for _, e := range client.snapshotEvents()[resend+1:] {
+		assert.NotEqual(t, rejectedVersion, e.versions["b"], "the client receives b@v2 again")
 	}
 }

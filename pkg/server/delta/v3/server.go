@@ -179,6 +179,13 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		// the NACK resets only the names of that part.
 		for i, part := range parts {
 			held := heldVersions(part, watch.subscription)
+			// A name that a heartbeat NACK reset has no returned version. The client can
+			// still hold the version from before the reset.
+			for name, version := range held {
+				if version == "" {
+					held[name] = watch.lost[name]
+				}
+			}
 			if len(held) == 0 && !split {
 				continue
 			}
@@ -307,9 +314,19 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				if answered >= 0 {
 					nack := req.GetErrorDetail() != nil
 					response := watch.answer(answered)
-					if nack {
+					switch {
+					case nack:
 						watch.applyNACK(response)
-					} else if response.heartbeat {
+					case !response.heartbeat:
+						// The client accepted these names, so it holds their current
+						// versions.
+						for name := range response.held {
+							delete(watch.lost, name)
+						}
+						for _, name := range response.names {
+							delete(watch.lost, name)
+						}
+					default:
 						// The client accepted the heartbeat, so it holds these names.
 						for name := range response.held {
 							delete(watch.probe, name)
@@ -397,11 +414,11 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 		}
 	}
 	if rejected.suspect {
-		// The part has only names that the client can hold. If it has several names,
-		// they stay in the probe set, and the next heartbeat splits them again. If it has
-		// one name, the client rejects that name: it expired on the client, and the
-		// client rejects its current content. The server sets its held version to "", so
-		// the cache sends no heartbeat for it until the name changes.
+		// The part has only names that the client can hold. If it has several names, they
+		// form a new group in the probe set, and the next heartbeat splits that group in
+		// halves. If it has one name, the client rejects that name: it expired on the
+		// client, and the client rejects its current content. The server sets its held
+		// version to "", so the cache sends no heartbeat for it until the name changes.
 		if len(rejected.held) == 1 {
 			stop := make(map[string]string, len(held))
 			for name := range held {
@@ -409,7 +426,9 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 				delete(w.probe, name)
 			}
 			w.subscription.RecordHeldVersions(stop)
+			return
 		}
+		w.addProbeGroup(maps.Keys(held))
 		return
 	}
 	// A name with a held entry has a rejected update. The client can hold the held
@@ -418,13 +437,21 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 	// sets the returned version to "". The cache then sends the resources again with
 	// bodies, or reports them as removed.
 	suspect, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
-	for _, name := range suspect {
-		if w.probe == nil {
-			w.probe = make(map[string]struct{})
-		}
-		w.probe[name] = struct{}{}
-	}
+	w.addProbeGroup(slices.Values(suspect))
 	w.subscription.ResetReturnedVersions(slices.Values(reset))
+	// The cache sends the reset names again with their current content. If the client
+	// rejects it, the client still holds the version of this heartbeat.
+	for _, name := range reset {
+		if rejected.held[name] == "" {
+			// An earlier reset has set the returned version to "". The version before
+			// that reset stays.
+			continue
+		}
+		if w.lost == nil {
+			w.lost = make(map[string]string)
+		}
+		w.lost[name] = rejected.held[name]
+	}
 	// The cache sends the reset names again. The server splits that resend.
 	w.split = len(reset) > 0
 }
@@ -441,7 +468,7 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 func (w *watch) applyPartNACK(rejected pendingResponse) {
 	names := make(map[string]string, len(rejected.names)+len(rejected.removed))
 	for _, name := range rejected.names {
-		names[name] = ""
+		names[name] = w.heldBefore(name, rejected)
 	}
 	for _, name := range rejected.removed {
 		names[name] = ""
@@ -449,11 +476,39 @@ func (w *watch) applyPartNACK(rejected pendingResponse) {
 	w.dropHeartbeatsOf(names)
 	undecided := withoutSentAgain(w.onlyTracked(names), w.pending)
 	if len(rejected.names) == 1 {
-		w.subscription.RecordHeldVersions(undecided)
+		// The client can hold a version of this resource, from before the resend. The
+		// server records it as the held version and tests it in a heartbeat of its own. If
+		// the client holds no version, the held version is "".
+		for name, version := range undecided {
+			w.subscription.RecordHeldVersions(map[string]string{name: version})
+			if version != "" {
+				w.addProbeGroup(slices.Values([]string{name}))
+			}
+			delete(w.lost, name)
+		}
 		return
 	}
 	w.subscription.ResetReturnedVersions(maps.Keys(undecided))
+	// The reset removes the versions from the returned versions. The server keeps them.
+	for name, version := range undecided {
+		if _, ok := w.lost[name]; !ok && version != "" {
+			if w.lost == nil {
+				w.lost = make(map[string]string)
+			}
+			w.lost[name] = version
+		}
+	}
 	w.split = len(undecided) > 0
+}
+
+// heldBefore returns the version that the client can hold for a resource of a rejected
+// part: the version before the part, or the version before a heartbeat NACK reset it. It
+// returns "" if there is none.
+func (w *watch) heldBefore(name string, rejected pendingResponse) string {
+	if version := rejected.held[name]; version != "" {
+		return version
+	}
+	return w.lost[name]
 }
 
 // dropHeartbeatsOf deletes the unanswered heartbeats that have a name in held. If it
@@ -601,25 +656,35 @@ func splitHeartbeatNames(held, prior map[string]string) (suspect, reset []string
 	return suspect, reset
 }
 
+// addProbeGroup adds the names as a new group to the probe set. If a name is in a group
+// already, the new group replaces it.
+func (w *watch) addProbeGroup(names iter.Seq[string]) {
+	w.probeGroups++
+	for name := range names {
+		if w.probe == nil {
+			w.probe = make(map[string]int)
+		}
+		w.probe[name] = w.probeGroups
+	}
+}
+
 // splitHeartbeat splits a heartbeat that has names of probe. The first part has the other
-// names, if there are any. The probe names follow in halves, sorted by name. The second
-// result tells for each part if it has only probe names. The function returns nil if the
-// heartbeat has no probe name.
-func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string]struct{}) ([]*discovery.DeltaDiscoveryResponse, []bool) {
-	var others, probed []*discovery.Resource
+// names, if there are any. The probe names follow: each group of the probe set that is in
+// the heartbeat goes in halves, sorted by name. The second result tells for each part if
+// it has only probe names. The function returns nil if the heartbeat has no probe name.
+func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string]int) ([]*discovery.DeltaDiscoveryResponse, []bool) {
+	var others []*discovery.Resource
+	groups := map[int][]*discovery.Resource{}
 	for _, r := range response.GetResources() {
-		if _, ok := probe[r.GetName()]; ok {
-			probed = append(probed, r)
+		if group, ok := probe[r.GetName()]; ok {
+			groups[group] = append(groups[group], r)
 		} else {
 			others = append(others, r)
 		}
 	}
-	if len(probed) == 0 {
+	if len(groups) == 0 {
 		return nil, nil
 	}
-	slices.SortFunc(probed, func(a, b *discovery.Resource) int {
-		return strings.Compare(a.GetName(), b.GetName())
-	})
 
 	var parts []*discovery.DeltaDiscoveryResponse
 	var suspect []bool
@@ -633,14 +698,23 @@ func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string
 		suspect = append(suspect, only)
 	}
 	if len(others) > 0 {
+		slices.SortFunc(others, func(a, b *discovery.Resource) int {
+			return strings.Compare(a.GetName(), b.GetName())
+		})
 		add(others, false)
 	}
-	if len(probed) == 1 {
-		add(probed, true)
-	} else {
-		middle := len(probed) / 2
-		add(probed[:middle], true)
-		add(probed[middle:], true)
+	for _, group := range slices.Sorted(maps.Keys(groups)) {
+		resources := groups[group]
+		slices.SortFunc(resources, func(a, b *discovery.Resource) int {
+			return strings.Compare(a.GetName(), b.GetName())
+		})
+		if len(resources) == 1 {
+			add(resources, true)
+			continue
+		}
+		middle := len(resources) / 2
+		add(resources[:middle], true)
+		add(resources[middle:], true)
 	}
 	return parts, suspect
 }

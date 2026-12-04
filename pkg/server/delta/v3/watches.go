@@ -39,8 +39,9 @@ func (w *watches) Cancel() {
 }
 
 // maxPending is the largest number of unanswered responses that a watch tracks. Envoy
-// answers each response in order, so the normal number is 1.
-const maxPending = 8
+// answers each response in order, so the normal number is 1. A slow client can leave
+// several heartbeats unanswered, and a split sends several parts for each response.
+const maxPending = 64
 
 // pendingResponse is a response that the client has not answered. The server tracks only
 // responses that have a resource with a TTL.
@@ -78,8 +79,19 @@ type watch struct {
 	// probe holds the names that have a held version, in a heartbeat that the client
 	// rejected. The client can hold these names, so the server does not stop them. The
 	// server sends them in smaller heartbeats to find the name that the client rejects.
-	// It is nil if there are no such names.
-	probe map[string]struct{}
+	// The value is the number of the group of the name. The names of a group were in one
+	// rejected heartbeat. The next heartbeat splits each group in halves. It is nil if
+	// there are no such names.
+	probe map[string]int
+	// probeGroups is the number of the last group.
+	probeGroups int
+
+	// lost maps the name of a resource that a heartbeat NACK reset to the version that the
+	// client can hold: the version before the reset. The server keeps it until the client
+	// accepts the name again. The cache sends a reset name again with its current content.
+	// If the client rejects that content, it still holds the old version. It is nil if
+	// there are no such names.
+	lost map[string]string
 
 	subscription stream.Subscription
 }

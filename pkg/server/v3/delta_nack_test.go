@@ -456,11 +456,23 @@ func TestDeltaRecoveryResendIsSplitToFindTheRejectedResource(t *testing.T) {
 	h.nack(parts[0])
 	h.ack(parts[1])
 
-	// Only a gets no heartbeat. The other names keep their versions.
+	// The client can hold a from before the resend. The server keeps v1 as the held
+	// version of a, and the other names keep their versions.
+	h.nextCall()
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, c.sub))
+	assert.Equal(t, all, c.sub.ReturnedResources())
+
+	// The next heartbeat tests a alone. The client rejects it, so it does not hold a.
+	// Only then the server stops the heartbeats of a.
+	beat := h.heartbeatParts(c, all, 2)
+	assert.Equal(t, []string{"b", "c", "d"}, responseNames(beat[0]))
+	assert.Equal(t, []string{"a"}, responseNames(beat[1]))
+	h.ack(beat[0])
+	h.nack(beat[1])
 	h.nextCall()
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
-	assert.Equal(t, all, next.sub.ReturnedResources())
 }
 
 func TestDeltaResendWithOneResourceIsNotSplit(t *testing.T) {
@@ -532,4 +544,51 @@ func TestDeltaHeartbeatNACKSplitsHeartbeatsOfHeldNames(t *testing.T) {
 	h.nextCall()
 	next := h.nextCall()
 	assert.Equal(t, map[string]string{"a": "", "b": "v1"}, heldOf(t, next.sub))
+}
+
+func TestDeltaHeartbeatSplitGoesDeeperAfterEachNACK(t *testing.T) {
+	h := newNACKHarness(t)
+	v1 := map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1", "e": "v1"}
+	c := h.settle(h.start("a", "b", "c", "d", "e"), v1)
+
+	// The client rejects an update of all names, and holds v1 for all of them.
+	v2 := map[string]string{"a": "v2", "b": "v2", "c": "v2", "d": "v2", "e": "v2"}
+	h.nack(h.update(c, v2))
+	c = h.nextCall()
+
+	// The client rejects a heartbeat of all names. They are all suspect.
+	h.nack(h.heartbeat(c, v2))
+	c = h.nextCall()
+
+	// The next heartbeat is in two parts. The client rejects both of them.
+	parts := h.heartbeatParts(c, v2, 2)
+	assert.Equal(t, []string{"a", "b"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"c", "d", "e"}, responseNames(parts[1]))
+	h.nack(parts[0])
+	h.nack(parts[1])
+	h.nextCall()
+	c = h.nextCall()
+
+	// Each part splits again, so the split goes deeper after each rejection.
+	parts = h.heartbeatParts(c, v2, 4)
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
+	assert.Equal(t, []string{"c"}, responseNames(parts[2]))
+	assert.Equal(t, []string{"d", "e"}, responseNames(parts[3]))
+}
+
+func TestDeltaRejectedSingleResendKeepsTheVersionBeforeTheReset(t *testing.T) {
+	h := newNACKHarness(t)
+	all := map[string]string{"a": "v1", "b": "v1"}
+	c := h.settle(h.start("a", "b"), all)
+
+	// The client rejects a heartbeat. The server resets a and b. The cache sends a again
+	// alone, with new content, and the client rejects it. It can still hold a@v1.
+	h.nack(h.heartbeat(c, all))
+	c = h.nextCall()
+	parts := h.sendParts(c, map[string]string{"a": "v2", "b": ""}, 1, "a")
+	h.nack(parts[0])
+
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
 }
