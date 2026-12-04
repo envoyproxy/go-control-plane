@@ -41,6 +41,12 @@ type watch struct {
 	cancel func()
 	nonce  string
 
+	// sent maps the name of each resource in the last response of the type to its version.
+	// The server clears it when it handles a NACK of that response.
+	sent map[string]string
+	// sentHeartbeat is true if the last response of the type was a heartbeat.
+	sentHeartbeat bool
+
 	subscription stream.Subscription
 }
 
