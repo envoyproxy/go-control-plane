@@ -268,3 +268,37 @@ func TestDeltaSubscriptionsWithDeactivatedLegacyWildcardForTypes(t *testing.T) {
 		assert.True(t, subRoute.IsWildcard())
 	})
 }
+
+func TestRejectVersionsRecordsAndReplaces(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2", "b": "v1"}, false)
+	assert.Empty(t, sub.RejectedVersions())
+
+	sub.RejectVersions(map[string]string{"a": "v2"})
+	assert.Equal(t, map[string]string{"a": "v2"}, sub.RejectedVersions())
+
+	sub.RejectVersions(map[string]string{"b": "v1"})
+	assert.Equal(t, map[string]string{"a": "v2", "b": "v1"}, sub.RejectedVersions())
+
+	// The rejected version replaces the earlier entry. This test does not need the
+	// rejected version to match the returned version.
+	sub.RejectVersions(map[string]string{"a": "v3"})
+	assert.Equal(t, map[string]string{"a": "v3", "b": "v1"}, sub.RejectedVersions())
+}
+
+func TestRejectVersionsDropsEntriesThatNoLongerMatch(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v2"}, false)
+	sub.RejectVersions(map[string]string{"a": "v2"})
+	assert.Equal(t, map[string]string{"a": "v2"}, sub.RejectedVersions())
+
+	sub.SetReturnedResources(map[string]string{"a": "v3"})
+	sub.RejectVersions(nil)
+	assert.Empty(t, sub.RejectedVersions())
+}
+
+func TestRejectVersionsSharedBetweenCopies(t *testing.T) {
+	sub := NewDeltaSubscription(nil, nil, map[string]string{"a": "v1"}, false)
+	sub.RejectVersions(map[string]string{"a": "v1"})
+	cp := sub
+	sub.RejectVersions(map[string]string{"a": "v1"})
+	assert.Equal(t, map[string]string{"a": "v1"}, cp.RejectedVersions())
+}

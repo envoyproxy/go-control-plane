@@ -66,6 +66,15 @@ type Subscription interface {
 	IsWildcard() bool
 }
 
+// RejectedVersionsSubscription is a Subscription that knows which resource versions the
+// client rejected.
+type RejectedVersionsSubscription interface {
+	Subscription
+	// RejectedVersions returns, for each name, the version that the client rejected. The
+	// cache must not change the map.
+	RejectedVersions() map[string]string
+}
+
 // ConfigWatcher requests watches for configuration resources by a node, last
 // applied version identifier, and resource names hint. The watch should send
 // the responses when they are ready. The watch can be canceled by the

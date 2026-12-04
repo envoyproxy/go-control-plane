@@ -1,6 +1,9 @@
 package stream
 
-import "strings"
+import (
+	"maps"
+	"strings"
+)
 
 const (
 	explicitWildcard = "*"
@@ -29,6 +32,10 @@ type Subscription struct {
 
 	// returnedResources contains the resources acknowledged by the client and the acknowledged versions.
 	returnedResources map[string]string
+
+	// rejectedVersions contains, for each name, the version that the client rejected
+	// with a NACK. The map is nil until the first rejection.
+	rejectedVersions map[string]string
 }
 
 // newSubscription initializes a subscription state.
@@ -222,4 +229,32 @@ func (s Subscription) ReturnedResources() map[string]string {
 // The cache can use this state to compute resources added/updated/deleted.
 func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) {
 	s.returnedResources = resourceVersions
+}
+
+// RejectVersions records that the client rejected the given versions. The argument maps
+// each resource name to the rejected version. An entry replaces any earlier entry for
+// the same name.
+//
+// Before it records the entries, the method deletes each stored entry whose version is
+// not the returned version of its name. This limits the size of the map. A nil or empty
+// argument still does this cleanup.
+//
+// The method allocates the map on the first rejection. Copies of the subscription made
+// after that share the map.
+func (s *Subscription) RejectVersions(versions map[string]string) {
+	for name, version := range s.rejectedVersions {
+		if returned, ok := s.returnedResources[name]; !ok || returned != version {
+			delete(s.rejectedVersions, name)
+		}
+	}
+	if s.rejectedVersions == nil && len(versions) > 0 {
+		s.rejectedVersions = make(map[string]string, len(versions))
+	}
+	maps.Copy(s.rejectedVersions, versions)
+}
+
+// RejectedVersions returns, for each name, the version that the client rejected. The
+// map can be nil. The caller must not change the map.
+func (s Subscription) RejectedVersions() map[string]string {
+	return s.rejectedVersions
 }
