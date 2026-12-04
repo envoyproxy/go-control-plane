@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
+
 ### Fixed
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
@@ -15,10 +19,6 @@
 - FilterChain resource type for the Filter Chain Discovery Service (FCDS)
 - Locality Endpoint Discovery Service (LEDS) resource type
 - Prefix and glob watches in `LinearCache`, for LEDS
-
-### Added
-
-- `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
 
 ### Changed
 
