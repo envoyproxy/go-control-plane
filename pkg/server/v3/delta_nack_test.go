@@ -403,3 +403,73 @@ func TestDeltaRemovalClearsHeldVersions(t *testing.T) {
 	next := h.nextCall()
 	assert.Empty(t, heldOf(t, next.sub))
 }
+
+// sendParts sends one response with the named resources through the watch, and returns
+// the n responses that the server writes for it. The server splits a recovery resend.
+func (h *nackHarness) sendParts(c nackWatchCall, returned map[string]string, n int, names ...string) []*discovery.DeltaDiscoveryResponse {
+	h.t.Helper()
+	ttl := time.Minute
+	res := make([]types.ResourceWithTTL, 0, len(names))
+	for _, name := range names {
+		res = append(res, types.ResourceWithTTL{Resource: resource.MakeEndpoint(name, 1234), TTL: &ttl})
+	}
+	c.out <- cache.NewTestRawDeltaResponse(c.req, "", res, nil, returned)
+	parts := make([]*discovery.DeltaDiscoveryResponse, 0, n)
+	for range n {
+		parts = append(parts, h.nextResponse())
+	}
+	return parts
+}
+
+func responseNames(resp *discovery.DeltaDiscoveryResponse) []string {
+	names := make([]string, 0, len(resp.GetResources()))
+	for _, r := range resp.GetResources() {
+		names = append(names, r.GetName())
+	}
+	return names
+}
+
+func TestDeltaRecoveryResendIsSplitToFindTheRejectedResource(t *testing.T) {
+	h := newNACKHarness(t)
+	all := map[string]string{"a": "v1", "b": "v1", "c": "v1", "d": "v1"}
+	c := h.settle(h.start("a", "b", "c", "d"), all)
+
+	// The client rejects a heartbeat. The server resends the four names in two parts.
+	h.nack(h.heartbeat(c, all))
+	c = h.nextCall()
+	parts := h.sendParts(c, all, 2, "a", "b", "c", "d")
+	assert.Equal(t, []string{"a", "b"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"c", "d"}, responseNames(parts[1]))
+
+	// The client rejects {a, b} and accepts {c, d}. The server resets only a and b.
+	h.nack(parts[0])
+	h.ack(parts[1])
+	h.nextCall()
+	c = h.nextCall()
+	assert.Equal(t, map[string]string{"a": "", "b": "", "c": "v1", "d": "v1"}, c.sub.ReturnedResources())
+	assert.Empty(t, heldOf(t, c.sub))
+
+	// The resend of {a, b} is split again. The client rejects {a} and accepts {b}.
+	parts = h.sendParts(c, all, 2, "a", "b")
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+	assert.Equal(t, []string{"b"}, responseNames(parts[1]))
+	h.nack(parts[0])
+	h.ack(parts[1])
+
+	// Only a gets no heartbeat. The other names keep their versions.
+	h.nextCall()
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": ""}, heldOf(t, next.sub))
+	assert.Equal(t, all, next.sub.ReturnedResources())
+}
+
+func TestDeltaResendWithOneResourceIsNotSplit(t *testing.T) {
+	h := newNACKHarness(t)
+	all := map[string]string{"a": "v1", "b": "v1"}
+	c := h.settle(h.start("a", "b"), all)
+
+	h.nack(h.heartbeat(c, all))
+	c = h.nextCall()
+	parts := h.sendParts(c, all, 1, "a")
+	assert.Equal(t, []string{"a"}, responseNames(parts[0]))
+}

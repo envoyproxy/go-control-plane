@@ -52,6 +52,12 @@ type pendingResponse struct {
 	held map[string]string
 	// heartbeat is true if the response is a heartbeat.
 	heartbeat bool
+	// part is true if the response is a part of a split recovery resend. The server
+	// tracks every part, also a part without a TTL resource.
+	part bool
+	// names and removed hold the names of the resources and of the removed resources of
+	// a part.
+	names, removed []string
 }
 
 // watch contains the necessary modifiables for receiving resource responses.
@@ -61,6 +67,10 @@ type watch struct {
 	// pending holds the unanswered responses of the type, oldest first. It has at most
 	// maxPending entries. It is nil for a type without TTLs.
 	pending []pendingResponse
+
+	// split is true after a NACK made the cache send resources again. The server splits
+	// the next response with resources in two parts.
+	split bool
 
 	subscription stream.Subscription
 }

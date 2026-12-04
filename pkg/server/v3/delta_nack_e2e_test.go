@@ -60,9 +60,10 @@ type envoyLikeClient struct {
 	// subscribed is the set of names that the client requests. If it is nil, the client
 	// has a wildcard subscription.
 	subscribed map[string]bool
-	// rejectedBodies maps a name to the versions of its body that the client rejected.
-	rejectedBodies map[string]map[string]bool
-	// violations lists the bodies that the server sent again at a rejected version.
+	// rejectedBodies maps a name to the versions of its body that the client rejected, and
+	// to the number of times that it rejected each one.
+	rejectedBodies map[string]map[string]int
+	// violations lists the bodies that the server sent too often at a rejected version.
 	violations []string
 	// delay is the time in nanoseconds that the client waits before it answers.
 	delay atomic.Int64
@@ -152,17 +153,24 @@ func (c *envoyLikeClient) rejectsBody(name, version string) bool {
 	return c.reject[name] && c.versions[name] != version
 }
 
-// recordBody checks a body that the client received, and remembers the version if the
-// client rejects it. The caller must hold c.mu.
+// maxRejectedBodies is the largest number of times that the server can send a body that
+// the client rejects. The first send and the sends of the split resend count. A resend
+// of N names takes at most log2(N) splits, so for 5 names the limit is the first send,
+// 3 splits and 1 more.
+const maxRejectedBodies = 5
+
+// recordBody checks a body that the client received, and counts it if the client
+// rejects it. The caller must hold c.mu.
 func (c *envoyLikeClient) recordBody(name, version string) {
-	if c.rejectedBodies[name][version] {
-		c.violations = append(c.violations, fmt.Sprintf("body of %s sent again at rejected version %.8s", name, version))
+	if !c.rejectsBody(name, version) {
+		return
 	}
-	if c.rejectsBody(name, version) {
-		if c.rejectedBodies[name] == nil {
-			c.rejectedBodies[name] = map[string]bool{}
-		}
-		c.rejectedBodies[name][version] = true
+	if c.rejectedBodies[name] == nil {
+		c.rejectedBodies[name] = map[string]int{}
+	}
+	c.rejectedBodies[name][version]++
+	if n := c.rejectedBodies[name][version]; n > maxRejectedBodies {
+		c.violations = append(c.violations, fmt.Sprintf("body of %s at version %.8s rejected %d times", name, version, n))
 	}
 }
 
@@ -310,7 +318,7 @@ func startE2E(t *testing.T, first *cache.Snapshot, subscribe ...string) (cache.S
 	require.NoError(t, c.SetSnapshot(ctx, e2eNode, first))
 
 	st := startDeltaServer(ctx, t, c)
-	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]bool{}}
+	client := &envoyLikeClient{st: st, versions: map[string]string{}, reject: map[string]bool{}, rejectedBodies: map[string]map[string]int{}}
 	if len(subscribe) > 0 {
 		client.subscribed = map[string]bool{}
 		for _, name := range subscribe {
@@ -594,4 +602,24 @@ func TestDeltaRejectedHeartbeatThenUnansweredRejectedUpdateSendsUpdateOnce(t *te
 	last := client.snapshotEvents()[beat+1]
 	assert.Equal(t, first.versions["a"], last.versions["a"])
 	assert.False(t, last.nacked)
+}
+
+func TestDeltaRejectedResendKeepsHeartbeatsOfOtherResources(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
+	_, client := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl), "a", "b")
+	beat := client.waitEvent(t, 1, isHeartbeatOf("a", "b"))
+
+	// The client rejects updates of a, and then a expires. The client rejects the next
+	// heartbeat, and then it rejects the resend of a.
+	client.setReject("a", true)
+	client.drop("a")
+	rejected := client.waitEvent(t, beat+1, func(e e2eEvent) bool { return e.nacked && e.bodies["a"] })
+
+	// The server finds a, and stops its heartbeats. The heartbeats of b go on.
+	only := client.waitEvent(t, rejected+1, isHeartbeatOf("b"))
+	client.waitEvent(t, only+1, isHeartbeatOf("b"))
+	for _, e := range client.snapshotEvents()[only:] {
+		assert.False(t, e.nacked)
+		assert.NotContains(t, e.versions, "a")
+	}
 }

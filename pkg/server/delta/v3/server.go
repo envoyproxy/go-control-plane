@@ -2,8 +2,8 @@ package delta
 
 import (
 	"context"
-	"errors"
 	"iter"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -113,25 +113,15 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		}
 	}()
 
-	// send sends the response. It returns the sent response, which has the new stream
-	// nonce.
-	send := func(resp cache.DeltaResponse) (*discovery.DeltaDiscoveryResponse, error) {
-		if resp == nil {
-			return nil, errors.New("missing response")
-		}
-
-		response, err := resp.GetDeltaDiscoveryResponse()
-		if err != nil {
-			return nil, err
-		}
-
+	// send sends the response part of resp. It gives the part the next stream nonce.
+	send := func(resp cache.DeltaResponse, part *discovery.DeltaDiscoveryResponse) error {
 		streamNonce++
-		response.Nonce = strconv.FormatInt(streamNonce, 10)
+		part.Nonce = strconv.FormatInt(streamNonce, 10)
 		if s.callbacks != nil {
-			s.callbacks.OnStreamDeltaResponse(str.Context(), streamID, resp.GetDeltaRequest(), response)
+			s.callbacks.OnStreamDeltaResponse(str.Context(), streamID, resp.GetDeltaRequest(), part)
 		}
 
-		return response, str.Send(response)
+		return str.Send(part)
 	}
 
 	// process a single delta response
@@ -141,16 +131,46 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			return status.Errorf(codes.Unavailable, "%s watch failed", typ)
 		}
 
-		response, err := send(resp)
+		response, err := resp.GetDeltaDiscoveryResponse()
 		if err != nil {
 			return err
 		}
 
 		watch := watches.deltaWatches[typ]
 		heartbeat := isHeartbeat(response)
+		parts := []*discovery.DeltaDiscoveryResponse{response}
+		split := false
+		if !heartbeat {
+			// After a heartbeat NACK, the next response with resources is the
+			// recovery resend. The server splits it to find the resource that the
+			// client rejects. Any response that is not a heartbeat ends the wait.
+			if watch.split && len(response.GetResources()) >= 2 {
+				parts = splitResponse(response)
+				split = true
+			}
+			watch.split = false
+		}
+		for _, part := range parts {
+			if err := send(resp, part); err != nil {
+				return err
+			}
+		}
+
 		// Read the held versions before the next line replaces the returned resources.
-		if held := heldVersions(response, watch.subscription); len(held) > 0 {
-			watch.addPending(pendingResponse{nonce: response.GetNonce(), held: held, heartbeat: heartbeat})
+		// The returned resources of resp cover all parts. If the client rejects a part,
+		// the NACK resets only the names of that part.
+		for _, part := range parts {
+			held := heldVersions(part, watch.subscription)
+			if len(held) == 0 && !split {
+				continue
+			}
+			p := pendingResponse{nonce: part.GetNonce(), held: held, heartbeat: heartbeat}
+			if split {
+				p.part = true
+				p.names = slices.Collect(resourceNames(part))
+				p.removed = part.GetRemovedResources()
+			}
+			watch.addPending(p)
 		}
 
 		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
@@ -315,6 +335,10 @@ func (s *server) DeltaStreamHandler(str stream.DeltaStream, typeURL string) erro
 // applyNACK changes the subscription after the client rejected the given response. The
 // unanswered responses that the server sent after it are in w.pending.
 func (w *watch) applyNACK(rejected pendingResponse) {
+	if rejected.part {
+		w.applyPartNACK(rejected)
+		return
+	}
 	if !rejected.heartbeat {
 		// The client rejected the response. The cache does not send an update again
 		// unless its content changes (see #962). The client still holds the versions it
@@ -349,6 +373,35 @@ func (w *watch) applyNACK(rejected pendingResponse) {
 	stop, reset := splitHeartbeatNames(held, w.subscription.HeldVersions())
 	w.subscription.RecordHeldVersions(stop)
 	w.subscription.ResetReturnedVersions(slices.Values(reset))
+	// The cache sends the reset names again. The server splits that resend.
+	w.split = len(reset) > 0
+}
+
+// applyPartNACK changes the subscription after the client rejected a part of a split
+// resend. The later updates decide the names that they send again, and the server skips
+// names that the client no longer tracks.
+//
+// If the part has more than one resource, the server cannot tell which resource the
+// client rejects. It resets the names of the part, and the cache sends them again. The
+// server splits that resend again. If the part has one resource, the client rejects that
+// resource. The server sets its held version to "", so the cache sends no heartbeat and
+// no resend for it until its content changes.
+func (w *watch) applyPartNACK(rejected pendingResponse) {
+	names := make(map[string]string, len(rejected.names)+len(rejected.removed))
+	for _, name := range rejected.names {
+		names[name] = ""
+	}
+	for _, name := range rejected.removed {
+		names[name] = ""
+	}
+	w.dropHeartbeatsOf(names)
+	undecided := withoutSentAgain(w.onlyTracked(names), w.pending)
+	if len(rejected.names) == 1 {
+		w.subscription.RecordHeldVersions(undecided)
+		return
+	}
+	w.subscription.ResetReturnedVersions(maps.Keys(undecided))
+	w.split = len(undecided) > 0
 }
 
 // dropHeartbeatsOf deletes the unanswered heartbeats that have a name in held. If it
@@ -451,6 +504,32 @@ func (w *watch) onlyTracked(held map[string]string) map[string]string {
 		}
 	}
 	return kept
+}
+
+// splitResponse splits a response in two parts. The resources of the response go to the
+// parts in the order of their names. The first part gets the first half, and all removed
+// resources. The function does not change the response.
+func splitResponse(response *discovery.DeltaDiscoveryResponse) []*discovery.DeltaDiscoveryResponse {
+	resources := slices.Clone(response.GetResources())
+	slices.SortFunc(resources, func(a, b *discovery.Resource) int {
+		return strings.Compare(a.GetName(), b.GetName())
+	})
+	middle := len(resources) / 2
+	return []*discovery.DeltaDiscoveryResponse{
+		{
+			SystemVersionInfo: response.GetSystemVersionInfo(),
+			TypeUrl:           response.GetTypeUrl(),
+			ControlPlane:      response.GetControlPlane(),
+			Resources:         resources[:middle],
+			RemovedResources:  response.GetRemovedResources(),
+		},
+		{
+			SystemVersionInfo: response.GetSystemVersionInfo(),
+			TypeUrl:           response.GetTypeUrl(),
+			ControlPlane:      response.GetControlPlane(),
+			Resources:         resources[middle:],
+		},
+	}
 }
 
 // splitHeartbeatNames splits the names of a rejected heartbeat. A name with an entry
