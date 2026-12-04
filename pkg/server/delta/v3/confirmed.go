@@ -1,6 +1,7 @@
 package delta
 
 import (
+	"maps"
 	"slices"
 
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
@@ -32,10 +33,7 @@ func (w *watch) newUpdateEntry(response *discovery.DeltaDiscoveryResponse) (pend
 				p.sent = make(map[string]string)
 			}
 			p.sent[name] = r.GetVersion()
-			// After a reconnect, the client holds the returned version of a name that this
-			// stream did not send yet. If the client rejects the update, it keeps that
-			// version.
-			w.track(name, w.subscription.ReturnedResources()[name])
+			w.trackFirstSend(name)
 		case mayTrack && w.isTrackedName(name):
 			p.forget = append(p.forget, name)
 		}
@@ -60,6 +58,29 @@ func (w *watch) track(name, version string) {
 		w.confirmed = make(map[string]string)
 	}
 	w.confirmed[name] = version
+}
+
+// trackFirstSend starts to track a name that the stream sends with a TTL for the first
+// time. If the client rejects the update, it keeps the version that it held before. After
+// a reconnect, that is the version in initial_resource_versions of the first request.
+// Without one, it is the returned version. An earlier response that the client rejected
+// can have changed the returned version, so the initial version has priority. The
+// function deletes the initial version after it uses it.
+func (w *watch) trackFirstSend(name string) {
+	if _, ok := w.confirmed[name]; ok {
+		return
+	}
+	seed := w.subscription.ReturnedResources()[name]
+	if version, ok := w.initial[name]; ok {
+		seed = version
+		if !w.initialOwned {
+			// The map belongs to the request. The first use copies it.
+			w.initial = maps.Clone(w.initial)
+			w.initialOwned = true
+		}
+		delete(w.initial, name)
+	}
+	w.track(name, seed)
 }
 
 // isTrackedName reports whether the watch tracks the name, or has an unanswered update
@@ -160,8 +181,8 @@ func (w *watch) reject(p pendingResponse) {
 	w.rejectHeartbeat(p)
 }
 
-// isolateUnconfirmed finds the resource that the client rejects in a rejected response with
-// more than one resource. The server cannot tell which resource it is. A name with a
+// isolateUnconfirmed finds the resource that the client rejects in a rejected response
+// with more than one resource. The server cannot tell which resource it is. A name with a
 // confirmed version stays: the client keeps that version, and the cache does not send the
 // rejected content again (see #962). A name without a confirmed version has nothing else
 // to keep, so the cache sends these names again. The server sends them in halves

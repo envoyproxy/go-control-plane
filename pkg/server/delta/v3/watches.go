@@ -107,6 +107,13 @@ type watch struct {
 	probeGroups int
 
 	subscription stream.Subscription
+
+	// initial holds the versions of initial_resource_versions of the first request. The
+	// client holds them until it accepts another version. A name leaves the map when the
+	// watch starts to track it. initialOwned is true after the watch copied the map, so
+	// that it does not change the map of the request.
+	initial      map[string]string
+	initialOwned bool
 }
 
 // addPending tracks a response that the client has not answered. If the watch tracks

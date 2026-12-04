@@ -365,5 +365,29 @@ func TestHasUntracked(t *testing.T) {
 func TestNewServerWithNilLogger(t *testing.T) {
 	s, ok := NewServer(t.Context(), nil, nil, WithLogger(nil)).(*server)
 	require.True(t, ok)
-	assert.NotNil(t, s.opts.Logger, "a nil logger must not make the server panic")
+	require.NotNil(t, s.opts.Logger, "a nil logger must not make the server panic")
+
+	// An answer to a later response logs the earlier one. A nil logger would panic here.
+	w := &watch{subscription: stream.NewDeltaSubscription([]string{"a"}, nil, nil, false)}
+	w.addPending(pendingResponse{nonce: "1", sent: map[string]string{"a": "v1"}})
+	w.addPending(pendingResponse{nonce: "2"})
+	assert.NotPanics(t, func() { w.answer(1, false, s.opts.Logger) })
+	assert.Equal(t, map[string]string{"a": "v1"}, w.confirmed)
+}
+
+func TestTrackFirstSendPrefersInitialVersion(t *testing.T) {
+	initial := map[string]string{"a": "v1", "b": "v1"}
+	w := &watch{initial: initial, subscription: stream.NewDeltaSubscription([]string{"a", "b", "c"}, nil, initial, false)}
+	// A rejected update without a TTL changed the returned version of a.
+	w.subscription.SetReturnedResources(map[string]string{"a": "v2", "b": "v1", "c": "v7"})
+
+	w.trackFirstSend("a")
+	w.trackFirstSend("c")
+	assert.Equal(t, map[string]string{"a": "v1", "c": "v7"}, w.confirmed, "the initial version has priority")
+	assert.Equal(t, map[string]string{"b": "v1"}, w.initial)
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, initial, "the map of the request stays")
+
+	w.confirmed["a"] = "v3"
+	w.trackFirstSend("a")
+	assert.Equal(t, "v3", w.confirmed["a"], "a tracked name keeps its version")
 }

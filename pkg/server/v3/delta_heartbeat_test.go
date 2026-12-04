@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -65,7 +66,10 @@ func startDeltaServer(parent context.Context, tb testing.TB, watcher cache.Cache
 		cancel()
 		select {
 		case err := <-done:
-			assert.NoError(tb, err)
+			// A client that stops its stream can make the server return the context error.
+			if !errors.Is(err, context.Canceled) {
+				assert.NoError(tb, err)
+			}
 		case <-time.After(5 * time.Second):
 			tb.Error("the server did not stop")
 		}

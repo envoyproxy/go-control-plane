@@ -195,9 +195,9 @@ func runRandomSeed(t *testing.T, seed uint64) {
 	client.delay.Store(0)
 	client.settle(t, 8)
 
-	// Invariant 2: the client gets heartbeats for each resource that it holds with a TTL. Under load,
-	// a late recovery can still change what the client holds. The check uses the versions
-	// that the client holds at the time of each poll.
+	// Invariant 2: the client gets heartbeats for each resource that it holds with a TTL.
+	// Under load, a late recovery can still change what the client holds. The check uses
+	// the versions that the client holds at the time of each poll.
 	client.mu.Lock()
 	from := len(client.events)
 	client.mu.Unlock()

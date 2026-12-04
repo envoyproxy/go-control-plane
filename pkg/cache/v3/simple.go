@@ -205,8 +205,11 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 // sends no heartbeat for a resource while the client has not answered an update of it.
 // If Envoy rejects an update, it keeps the version that it had. The cache sends
 // heartbeats for that version, with the TTL of the current resource. It does not send the
-// rejected content again until the content changes. If Envoy had no version, the cache
-// sends no heartbeat for the resource.
+// rejected content again until the content changes. The exception is a resource with a
+// TTL that Envoy had no version of, in a rejected update with more than one resource. The
+// cache sends these resources again in smaller responses to find the resource that Envoy
+// rejects. It stops a resource that Envoy rejects alone. If Envoy had no version, the
+// cache sends no heartbeat for the resource.
 //
 // If Envoy rejects a heartbeat, a resource of the heartbeat expired. The cache sends
 // again the resources whose current content the client accepted before, with their

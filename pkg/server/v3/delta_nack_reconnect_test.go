@@ -58,8 +58,8 @@ func dump(tb testing.TB, c *envoyLikeClient, from int) {
 	}
 }
 
-// After a reconnect, the client holds versions that the new stream has not sent. A rejected
-// update must not stop the heartbeats of the version that the client holds.
+// After a reconnect, the client holds versions that the new stream has not sent. A
+// rejected update must not stop the heartbeats of the version that the client holds.
 func TestDeltaReconnectRejectedUpdateKeepsHeartbeatsOfHeldVersion(t *testing.T) {
 	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
 	c, first := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl), "a", "b")
@@ -79,8 +79,8 @@ func TestDeltaReconnectRejectedUpdateKeepsHeartbeatsOfHeldVersion(t *testing.T) 
 	}
 }
 
-// After a reconnect, a healthy name that expired and shared a rejected resend must get its
-// body again.
+// After a reconnect, a healthy name that expired and shared a rejected resend must get
+// its body again.
 func TestDeltaReconnectSharedRejectedResendSendsHealthyNameAgain(t *testing.T) {
 	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute}
 	c, first := startE2E(t, e2eSnapshot(t, "1", map[string]uint32{"a": 1, "b": 1}, ttl), "a", "b")
