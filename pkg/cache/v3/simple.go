@@ -316,8 +316,8 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 	for id, watch := range info.deltaWatches {
 		typeURL := watch.Request.GetTypeUrl()
 		if typeURL == resource.VirtualHostType {
-			// Envoy does not accept heartbeats for VirtualHost resources. It rejects
-			// them, and the cache would send the resources again.
+			// Envoy is written not to treat VirtualHost resources as heartbeats. The
+			// cache sends none, so a rejected heartbeat cannot cause a resend.
 			continue
 		}
 		if !hasHeartbeatResources(snapshot, typeURL) {

@@ -236,7 +236,7 @@ func TestDeltaACKChangesNothing(t *testing.T) {
 	assert.Equal(t, returned, next.sub.ReturnedResources())
 }
 
-func TestDeltaLateNACKIsIgnored(t *testing.T) {
+func TestDeltaLateNACKSkipsNamesSentAgain(t *testing.T) {
 	h := newNACKHarness(t)
 	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})
 
@@ -245,9 +245,45 @@ func TestDeltaLateNACKIsIgnored(t *testing.T) {
 	h.update(c, latest)
 	h.nack(old)
 
+	// A later response sent a again, so the NACK of the old response records nothing for a.
 	next := h.nextCall()
 	assert.Empty(t, heldOf(t, next.sub))
 	assert.Equal(t, latest, next.sub.ReturnedResources())
+}
+
+func TestDeltaLateNACKRecordsNamesNotSentAgain(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a", "b"), map[string]string{"a": "v1"})
+
+	old := h.update(c, map[string]string{"a": "v2"})
+	latest := map[string]string{"a": "v2", "b": "v1"}
+	h.update(c, latest, "a")
+	h.nack(old)
+
+	// The later response has no TTL for a, so it does not track a. The NACK records a.
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Equal(t, latest, next.sub.ReturnedResources())
+}
+
+func TestDeltaNACKOfHeartbeatAfterUnsubscribeChangesNothing(t *testing.T) {
+	h := newNACKHarness(t)
+	c := h.settle(h.start("a", "b", "x"), map[string]string{"a": "v1", "b": "v1", "x": "v1"})
+
+	// The client rejects a@v2 and holds a@v1.
+	h.nack(h.update(c, map[string]string{"a": "v2", "b": "v1", "x": "v1"}, "b", "x"))
+	c = h.nextCall()
+	hb := h.heartbeat(c, map[string]string{"a": "v2", "b": "v1", "x": "v1"})
+
+	// The client unsubscribes from x while the heartbeat is in flight. Then it rejects
+	// the heartbeat, because x is not a heartbeat for it.
+	h.request(&discovery.DeltaDiscoveryRequest{ResourceNamesUnsubscribe: []string{"x"}})
+	h.nextCall()
+	h.nack(hb)
+
+	next := h.nextCall()
+	assert.Equal(t, map[string]string{"a": "v1"}, heldOf(t, next.sub))
+	assert.Equal(t, map[string]string{"a": "v2", "b": "v1"}, next.sub.ReturnedResources())
 }
 
 func TestDeltaRepeatedNACKRecordsOnce(t *testing.T) {

@@ -1,4 +1,5 @@
-// Package clientversion holds the rules for the version of a resource that a client holds.
+// Package clientversion holds the rules for the version of a resource that a client
+// holds.
 package clientversion
 
 // Of returns the version of the resource name that the client holds. It is the held

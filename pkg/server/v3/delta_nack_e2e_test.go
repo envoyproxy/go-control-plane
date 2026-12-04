@@ -52,6 +52,9 @@ type envoyLikeClient struct {
 	versions map[string]string
 	reject   map[string]bool
 	events   []e2eEvent
+	// earlySubscribe holds names. Before the client rejects a response, it subscribes
+	// to them once, with a request that has no nonce.
+	earlySubscribe []string
 }
 
 func (c *envoyLikeClient) run(ctx context.Context) {
@@ -63,6 +66,18 @@ func (c *envoyLikeClient) run(ctx context.Context) {
 			return
 		}
 		nacked := c.handle(resp)
+		if early := c.takeEarlySubscribe(nacked); len(early) > 0 {
+			subscribe := &discovery.DeltaDiscoveryRequest{
+				Node:                   &core.Node{Id: e2eNode},
+				TypeUrl:                rsrc.EndpointType,
+				ResourceNamesSubscribe: early,
+			}
+			select {
+			case c.st.recv <- subscribe:
+			case <-ctx.Done():
+				return
+			}
+		}
 		req := &discovery.DeltaDiscoveryRequest{
 			Node:          &core.Node{Id: e2eNode},
 			TypeUrl:       rsrc.EndpointType,
@@ -128,6 +143,19 @@ func (c *envoyLikeClient) handle(resp *discovery.DeltaDiscoveryResponse) bool {
 	return event.nacked
 }
 
+// takeEarlySubscribe returns the names for the subscribe request that comes before a
+// rejection, and forgets them.
+func (c *envoyLikeClient) takeEarlySubscribe(nacked bool) []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !nacked {
+		return nil
+	}
+	names := c.earlySubscribe
+	c.earlySubscribe = nil
+	return names
+}
+
 func (c *envoyLikeClient) setReject(name string, reject bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -183,8 +211,8 @@ func e2eSnapshot(t *testing.T, version string, ports map[string]uint32, ttl map[
 }
 
 // startE2E starts a delta server on a heartbeating cache, and a client that has
-// subscribed to all endpoints. It waits until the client has accepted the first response.
-func startE2E(t *testing.T, first *cache.Snapshot) (cache.SnapshotCache, *envoyLikeClient) {
+// subscribed to the endpoints in subscribe, or to all endpoints if there are none. It waits until the client has accepted the first response.
+func startE2E(t *testing.T, first *cache.Snapshot, subscribe ...string) (cache.SnapshotCache, *envoyLikeClient) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(t.Context())
 	c := cache.NewSnapshotCacheWithHeartbeating(ctx, false, cache.IDHash{}, log.NewTestLogger(t), e2eInterval)
@@ -200,7 +228,7 @@ func startE2E(t *testing.T, first *cache.Snapshot) (cache.SnapshotCache, *envoyL
 		wg.Wait()
 	})
 
-	st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType}
+	st.recv <- &discovery.DeltaDiscoveryRequest{Node: &core.Node{Id: e2eNode}, TypeUrl: rsrc.EndpointType, ResourceNamesSubscribe: subscribe}
 	client.waitEvent(t, 0, func(e e2eEvent) bool { return !e.nacked && len(e.bodies) > 0 })
 	return c, client
 }
@@ -361,5 +389,36 @@ func TestDeltaNACKedHeartbeatAfterNACKedUpdateRecoversOthers(t *testing.T) {
 		if e.bodies["a"] {
 			assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
 		}
+	}
+}
+
+func TestDeltaNACKArrivingAfterLaterResponseKeepsHeartbeats(t *testing.T) {
+	ttl := map[string]time.Duration{"a": time.Minute, "b": time.Minute, "c": time.Minute, "d": time.Minute}
+	ports := map[string]uint32{"a": 1, "b": 1, "c": 1, "d": 1}
+	c, client := startE2E(t, e2eSnapshot(t, "1", ports, ttl), "a", "b", "c")
+	first := client.snapshotEvents()[0]
+
+	// Before the client rejects the update of a, it subscribes to d. The server answers
+	// with a response for d, so the NACK is not for the last response.
+	client.setReject("a", true)
+	client.mu.Lock()
+	client.earlySubscribe = []string{"d"}
+	client.mu.Unlock()
+	ports["a"] = 2
+	require.NoError(t, c.SetSnapshot(t.Context(), e2eNode, e2eSnapshot(t, "2", ports, ttl)))
+
+	nack := client.waitEvent(t, 1, func(e e2eEvent) bool { return e.nacked })
+	rejectedVersion := client.snapshotEvents()[nack].versions["a"]
+	client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.bodies["d"] })
+
+	// The heartbeats carry a at the held version, and the client rejects none of them.
+	beat := client.waitEvent(t, nack+1, isHeartbeatOf("a", "b", "c", "d"))
+	client.waitEvent(t, beat+1, isHeartbeatOf("a", "b", "c", "d"))
+	for _, e := range client.snapshotEvents()[nack+1:] {
+		assert.False(t, e.nacked)
+		if e.heartbeat {
+			assert.Equal(t, first.versions["a"], e.versions["a"])
+		}
+		assert.NotEqual(t, rejectedVersion, e.versions["a"], "the client receives a@v2 again")
 	}
 }

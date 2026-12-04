@@ -261,9 +261,9 @@ func (s *Subscription) SetReturnedResources(resourceVersions map[string]string) 
 	s.returnedResources = resourceVersions
 }
 
-// ResetReturnedVersions sets the returned version of each given name to "". The cache then
-// sends the resources again with bodies, or reports them as removed. The method does not
-// change the held versions.
+// ResetReturnedVersions sets the returned version of each given name to "". The cache
+// then sends the resources again with bodies, or reports them as removed. The method does
+// not change the held versions.
 //
 // The method never changes a map that an earlier copy of the subscription holds. If no
 // returned version changes, the method keeps the current map.

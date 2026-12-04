@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestDeltaWatches(t *testing.T) {
@@ -59,4 +60,40 @@ func TestSplitHeartbeatNames(t *testing.T) {
 			assert.ElementsMatch(t, tt.wantReset, reset)
 		})
 	}
+}
+
+func TestWatchPending(t *testing.T) {
+	var w watch
+	assert.Equal(t, -1, w.findPending("1"))
+
+	for i := 1; i <= maxPending+2; i++ {
+		w.addPending(pendingResponse{nonce: strconv.Itoa(i)})
+	}
+	require.Len(t, w.pending, maxPending, "the list drops the oldest entries")
+	assert.Equal(t, "3", w.pending[0].nonce)
+	assert.Equal(t, -1, w.findPending("2"))
+	assert.Equal(t, -1, w.findPending(""), "no nonce answers nothing")
+
+	// An answer drops the response and all earlier ones.
+	i := w.findPending("5")
+	require.Equal(t, 2, i)
+	answered, later := w.answer(i)
+	assert.Equal(t, "5", answered.nonce)
+	require.Len(t, later, maxPending-3)
+	assert.Equal(t, "6", later[0].nonce)
+	assert.Equal(t, -1, w.findPending("4"))
+
+	// The last answer empties the list.
+	_, later = w.answer(len(w.pending) - 1)
+	assert.Empty(t, later)
+	assert.Nil(t, w.pending)
+}
+
+func TestWithoutSentAgain(t *testing.T) {
+	held := map[string]string{"a": "v1", "b": "v1"}
+	later := []pendingResponse{{held: map[string]string{"b": "v2"}}}
+
+	assert.Equal(t, held, withoutSentAgain(held, nil))
+	assert.Equal(t, map[string]string{"a": "v1"}, withoutSentAgain(held, later))
+	assert.Equal(t, map[string]string{"a": "v1", "b": "v1"}, held, "the argument stays")
 }

@@ -1,6 +1,8 @@
 package delta
 
 import (
+	"slices"
+
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
@@ -36,20 +38,65 @@ func (w *watches) Cancel() {
 	close(w.deltaMuxedResponses)
 }
 
+// maxPending is the largest number of unanswered responses that a watch tracks. Envoy
+// answers each response in order, so the normal number is 1.
+const maxPending = 8
+
+// pendingResponse is a response that the client has not answered. The server tracks only
+// responses that have a resource with a TTL.
+type pendingResponse struct {
+	nonce string
+	// held maps the name of each resource with a TTL in the response to the version that
+	// the client holds before the response. This version can differ from the returned
+	// version. The value "" means that the client holds no version.
+	held map[string]string
+	// heartbeat is true if the response is a heartbeat.
+	heartbeat bool
+}
+
 // watch contains the necessary modifiables for receiving resource responses.
 type watch struct {
 	cancel func()
-	nonce  string
 
-	// held maps the name of each resource with a TTL in the last response of the type to
-	// the version that the client holds before that response. This version can differ
-	// from the returned version. The value "" means that the client holds no version.
-	// The server clears it when it handles a NACK of that response.
-	held map[string]string
-	// sentHeartbeat is true if the last response of the type was a heartbeat.
-	sentHeartbeat bool
+	// pending holds the unanswered responses of the type, oldest first. It has at most
+	// maxPending entries. It is nil for a type without TTLs.
+	pending []pendingResponse
 
 	subscription stream.Subscription
+}
+
+// addPending tracks a response that the client has not answered. If the watch tracks
+// maxPending responses, it drops the oldest one.
+func (w *watch) addPending(p pendingResponse) {
+	if len(w.pending) == maxPending {
+		n := copy(w.pending, w.pending[1:])
+		clear(w.pending[n:])
+		w.pending = w.pending[:n]
+	}
+	w.pending = append(w.pending, p)
+}
+
+// findPending returns the index of the unanswered response with the nonce, or -1 if
+// there is none. A request without a nonce answers no response.
+func (w *watch) findPending(nonce string) int {
+	if nonce == "" {
+		return -1
+	}
+	return slices.IndexFunc(w.pending, func(p pendingResponse) bool { return p.nonce == nonce })
+}
+
+// answer drops the response at index i and all earlier responses. It returns the dropped
+// response and the later responses that stay. The later responses share memory with the
+// watch.
+func (w *watch) answer(i int) (answered pendingResponse, later []pendingResponse) {
+	answered = w.pending[i]
+	n := copy(w.pending, w.pending[i+1:])
+	clear(w.pending[n:])
+	w.pending = w.pending[:n]
+	if n == 0 {
+		w.pending = nil
+	}
+	return answered, w.pending
 }
 
 // Cancel calls terminate and cancel.
