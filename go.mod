@@ -1,6 +1,6 @@
 module github.com/envoyproxy/go-control-plane
 
-go 1.26.0
+go 1.26.11
 
 replace (
 	github.com/envoyproxy/go-control-plane/envoy => ./envoy
@@ -8,7 +8,7 @@ replace (
 )
 
 require (
-	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be
+	github.com/envoyproxy/go-control-plane/envoy v1.40.0
 	github.com/envoyproxy/go-control-plane/ratelimit v0.1.0
 	github.com/google/go-cmp v0.7.0
 	github.com/stretchr/testify v1.12.1

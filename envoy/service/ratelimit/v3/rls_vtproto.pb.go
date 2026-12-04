@@ -54,6 +54,11 @@ func (m *RateLimitRequest) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.QuotaMode != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.QuotaMode))
+		i--
+		dAtA[i] = 0x20
+	}
 	if m.HitsAddend != 0 {
 		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.HitsAddend))
 		i--
@@ -341,6 +346,11 @@ func (m *RateLimitResponse) MarshalToSizedBufferVTStrict(dAtA []byte) (int, erro
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.QuotaMode != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.QuotaMode))
+		i--
+		dAtA[i] = 0x40
+	}
 	if m.Quota != nil {
 		size, err := m.Quota.MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -460,6 +470,9 @@ func (m *RateLimitRequest) SizeVT() (n int) {
 	}
 	if m.HitsAddend != 0 {
 		n += 1 + protohelpers.SizeOfVarint(uint64(m.HitsAddend))
+	}
+	if m.QuotaMode != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.QuotaMode))
 	}
 	n += len(m.unknownFields)
 	return n
@@ -604,6 +617,9 @@ func (m *RateLimitResponse) SizeVT() (n int) {
 	if m.Quota != nil {
 		l = m.Quota.SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.QuotaMode != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.QuotaMode))
 	}
 	n += len(m.unknownFields)
 	return n

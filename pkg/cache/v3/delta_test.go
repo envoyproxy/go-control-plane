@@ -87,6 +87,38 @@ func TestSnapshotCacheDeltaWatch(t *testing.T) {
 		}
 		_, err := c.CreateDeltaWatch(req, sub, watches[typ])
 		require.NoError(t, err)
+
+		if len(names[typ]) > 0 {
+			// Resources listed in resource_names_subscribe must be returned again even if the client
+			// already received their current version.
+			select {
+			case out := <-watches[typ]:
+				got := cache.IndexResourcesByName(out.(*cache.RawDeltaResponse).GetRawResources())
+				all := fixture.snapshot().GetResourcesAndTTL(typ)
+				want := make(map[string]types.ResourceWithTTL, len(names[typ]))
+				for _, name := range names[typ] {
+					want[name] = all[name]
+				}
+				assertResourceMapEqual(t, got, want)
+				sub.SetReturnedResources(out.GetNextVersionMap())
+			case <-time.After(time.Second):
+				t.Fatalf("failed to receive response for resubscribed resources of %s", typ)
+			}
+
+			// ACK without subscription changes opens a watch for the next version
+			watches[typ] = make(chan cache.DeltaResponse, 1)
+			ack := &discovery.DeltaDiscoveryRequest{
+				Node: &core.Node{
+					Id: "node",
+				},
+				TypeUrl:       typ,
+				ResponseNonce: "nonce2",
+			}
+			sub.UpdateResourceSubscriptions(nil, nil)
+			_, err = c.CreateDeltaWatch(ack, sub, watches[typ])
+			require.NoError(t, err)
+		}
+		subscriptions[typ] = sub
 	}
 
 	count := c.GetStatusInfo(key).GetNumDeltaWatches()

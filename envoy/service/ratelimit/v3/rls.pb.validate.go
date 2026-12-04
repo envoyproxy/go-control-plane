@@ -96,6 +96,17 @@ func (m *RateLimitRequest) validate(all bool) error {
 
 	// no validation rules for HitsAddend
 
+	if _, ok := QuotaMode_name[int32(m.GetQuotaMode())]; !ok {
+		err := RateLimitRequestValidationError{
+			field:  "QuotaMode",
+			reason: "value must be one of the defined enum values",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if len(errors) > 0 {
 		return RateLimitRequestMultiError(errors)
 	}
@@ -358,6 +369,17 @@ func (m *RateLimitResponse) validate(all bool) error {
 				cause:  err,
 			}
 		}
+	}
+
+	if _, ok := QuotaMode_name[int32(m.GetQuotaMode())]; !ok {
+		err := RateLimitResponseValidationError{
+			field:  "QuotaMode",
+			reason: "value must be one of the defined enum values",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
 	}
 
 	if len(errors) > 0 {
