@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
+
 ### Fixed
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
