@@ -285,7 +285,9 @@ type RawDeltaResponse struct {
 	// bodies. Each resource has only its name, its version and its TTL. The client uses
 	// a heartbeat to reset the TTL timer of each resource. A client such as Envoy treats
 	// a resource as a heartbeat only if its version equals the version that the client
-	// has. Otherwise, the client rejects the response.
+	// has. Otherwise, the client rejects the response. The delta server does not change
+	// the returned resources of the subscription for a heartbeat response that answers
+	// the current watch.
 	Heartbeat bool
 
 	// hasChangeSet is true if updated, removedResources and returnedSnapshot describe the

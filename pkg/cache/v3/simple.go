@@ -56,8 +56,9 @@ type ResourceSnapshot interface {
 
 	// GetVersionMap returns a map of resource name to resource version for all the
 	// resources of the type typeURL. Delta responses and delta heartbeats send these
-	// versions. The map must have an entry for each resource. Otherwise, the delta
-	// response sends the resource with an empty version.
+	// versions. The map must have an entry for each resource. If a resource has no
+	// entry, the delta response sends a version that the cache computes from the
+	// resource, and the cache does not send a heartbeat-recovery resend for it.
 	GetVersionMap(typeURL string) map[string]string
 }
 
