@@ -143,7 +143,11 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 
 func NewDeltaSubscription(subscribed, unsubscribed []string, initialResourceVersions map[string]string, allowLegacyWildcard bool) Subscription {
 	sub := newSubscription(len(subscribed) == 0, allowLegacyWildcard, initialResourceVersions)
-	sub.UpdateResourceSubscriptions(subscribed, unsubscribed)
+	// Subscriptions in the first request of a stream do not force a resend. returnedResources is
+	// seeded from the initial_resource_versions, so it reflects what the client holds right now.
+	// Subscribed resources missing from initial_resource_versions or with an outdated version are
+	// still sent to the client in the response.
+	sub.updateResourceSubscriptions(subscribed, unsubscribed, false)
 	return sub
 }
 
@@ -151,6 +155,10 @@ func NewDeltaSubscription(subscribed, unsubscribed []string, initialResourceVers
 // based on newly subscribed or unsubscribed resources
 // Used in delta subscriptions.
 func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []string) {
+	s.updateResourceSubscriptions(subscribed, unsubscribed, true)
+}
+
+func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []string, resendSubscribed bool) {
 	if len(subscribed) > 0 || len(unsubscribed) > 0 {
 		s.returnedSnapshot = nil
 	}
@@ -177,13 +185,40 @@ func (s *Subscription) UpdateResourceSubscriptions(subscribed, unsubscribed []st
 	for _, resource := range subscribed {
 		if resource == explicitWildcard {
 			s.wildcard = true
+			if resendSubscribed && len(s.returnedResources) > 0 {
+				// Wildcard "*" in resource_names_subscribe covers every resource, so all returned resources
+				// must be returned again.
+				s.ownReturnedResources()
+				for name := range s.returnedResources {
+					s.returnedResources[name] = ""
+				}
+			}
 			continue
 		}
 		if strings.HasSuffix(resource, globSuffix) {
-			s.subscribedPrefixes[strings.TrimSuffix(resource, "*")] = struct{}{}
+			prefix := strings.TrimSuffix(resource, "*")
+			s.subscribedPrefixes[prefix] = struct{}{}
+			if resendSubscribed && len(s.returnedResources) > 0 {
+				// A prefix in resource_names_subscribe covers every resource matching it, so those
+				// returned resources must be returned again.
+				s.ownReturnedResources()
+				for name := range s.returnedResources {
+					if strings.HasPrefix(name, prefix) {
+						s.returnedResources[name] = ""
+					}
+				}
+			}
 			continue
 		}
 		s.subscribedResourceNames[resource] = struct{}{}
+		if _, ok := s.returnedResources[resource]; ok && resendSubscribed {
+			// The XDS protocol states that resources listed in resource_names_subscribe must be returned
+			// even if the server believes the client already has their latest version, as the client
+			// may have dropped them before re-subscribing. See
+			// https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#subscribing-to-resources
+			s.ownReturnedResources()
+			s.returnedResources[resource] = ""
+		}
 	}
 
 	// Then unsubscriptions

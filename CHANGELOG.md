@@ -9,6 +9,7 @@
 
 ### Changed
 
+- `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
 - Delta watches in `SnapshotCache` check only the changed resources for clients that are up to date
 - Do not change a `Snapshot` after you pass it to `SetSnapshot` or after the cache builds its `VersionMap`. To change the configuration, make a new snapshot
 - After `ApplyReturnedResources`, the map from `GetReturnedResources` of earlier responses is not valid
