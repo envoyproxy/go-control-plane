@@ -240,7 +240,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			}
 
 			var err error
-			watch.cancel, err = s.cache.CreateDeltaWatch(req, watch.subscription, watches.deltaMuxedResponses)
+			watch.cancel, err = s.cache.CreateDeltaWatch(str.Context(), req, watch.subscription, watches.deltaMuxedResponses)
 			if err != nil {
 				return err
 			}

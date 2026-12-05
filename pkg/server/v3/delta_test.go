@@ -24,7 +24,7 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/test/resource/v3"
 )
 
-func (config *mockConfigWatcher) CreateDeltaWatch(req *discovery.DeltaDiscoveryRequest, sub cache.Subscription, out chan cache.DeltaResponse) (func(), error) {
+func (config *mockConfigWatcher) CreateDeltaWatch(_ context.Context, req *discovery.DeltaDiscoveryRequest, sub cache.Subscription, out chan cache.DeltaResponse) (func(), error) {
 	config.deltaCounts[req.GetTypeUrl()] = config.deltaCounts[req.GetTypeUrl()] + 1
 
 	// This is duplicated from pkg/cache/v3/delta.go as private there
@@ -709,7 +709,7 @@ type lateDeltaWatcher struct {
 	channels []chan cache.DeltaResponse
 }
 
-func (w *lateDeltaWatcher) CreateDeltaWatch(_ *discovery.DeltaDiscoveryRequest, _ cache.Subscription, out chan cache.DeltaResponse) (func(), error) {
+func (w *lateDeltaWatcher) CreateDeltaWatch(_ context.Context, _ *discovery.DeltaDiscoveryRequest, _ cache.Subscription, out chan cache.DeltaResponse) (func(), error) {
 	w.channels = append(w.channels, out)
 	return func() {}, nil
 }

@@ -131,7 +131,7 @@ func (s *server) process(str stream.Stream, reqCh chan *discovery.DiscoveryReque
 			}
 
 			responder := make(chan cache.Response, 1)
-			cancel, err := s.cache.CreateWatch(req, subscription, responder)
+			cancel, err := s.cache.CreateWatch(sw.stream.Context(), req, subscription, responder)
 			if err != nil {
 				s.opts.Logger.Warnf("[sotw] Watch rejected for type %s and stream %d", typeURL, sw.ID)
 				return err

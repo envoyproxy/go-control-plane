@@ -110,7 +110,7 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 				subscription = stream.NewSotwSubscription(req.GetResourceNames(), s.opts.IsLegacyWildcardActive(typeURL))
 			}
 
-			cancel, err := s.cache.CreateWatch(req, subscription, respChan)
+			cancel, err := s.cache.CreateWatch(sw.stream.Context(), req, subscription, respChan)
 			if err != nil {
 				return err
 			}

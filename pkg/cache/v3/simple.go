@@ -444,7 +444,7 @@ func (cache *snapshotCache) ClearSnapshot(node string) {
 
 // CreateWatch returns a watch for an xDS request.  A nil function may be
 // returned if an error occurs.
-func (cache *snapshotCache) CreateWatch(request *Request, sub Subscription, value chan Response) (func(), error) {
+func (cache *snapshotCache) CreateWatch(ctx context.Context, request *Request, sub Subscription, value chan Response) (func(), error) {
 	nodeID := cache.hash.ID(request.GetNode())
 
 	cache.mu.Lock()
@@ -468,7 +468,7 @@ func (cache *snapshotCache) CreateWatch(request *Request, sub Subscription, valu
 		return cache.cancelWatch(nodeID, watchID)
 	}
 
-	watch := ResponseWatch{Request: request, Response: value, subscription: sub, fullStateResponses: ResourceRequiresFullStateInSotw(request.GetTypeUrl())}
+	watch := ResponseWatch{Request: request, Response: value, done: ctx.Done(), subscription: sub, fullStateResponses: ResourceRequiresFullStateInSotw(request.GetTypeUrl())}
 
 	snapshot, exists := cache.snapshots[nodeID]
 	if !exists {
@@ -486,7 +486,7 @@ func (cache *snapshotCache) CreateWatch(request *Request, sub Subscription, valu
 		return func() {}, fmt.Errorf("failed to create response: %w", err)
 	}
 	if resp != nil {
-		if err := cache.respond(context.Background(), watch, resp); err != nil {
+		if err := cache.respond(ctx, watch, resp); err != nil {
 			cache.log.Errorf("failed to send a response for %s%v to nodeID %q: %s", request.GetTypeUrl(),
 				sub.SubscribedResources(), nodeID, err)
 			return nil, fmt.Errorf("failed to send the response: %w", err)
@@ -670,13 +670,16 @@ func (cache *snapshotCache) respond(ctx context.Context, watch ResponseWatch, re
 	select {
 	case watch.Response <- response:
 		return nil
+	case <-watch.done:
+		// The server no longer reads the channel of this watch.
+		return nil
 	case <-ctx.Done():
 		return context.Canceled
 	}
 }
 
 // CreateDeltaWatch returns a watch for a delta xDS request which implements the Simple SnapshotCache.
-func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscription, value chan DeltaResponse) (func(), error) {
+func (cache *snapshotCache) CreateDeltaWatch(ctx context.Context, request *DeltaRequest, sub Subscription, value chan DeltaResponse) (func(), error) {
 	nodeID := cache.hash.ID(request.GetNode())
 	t := request.GetTypeUrl()
 
@@ -692,7 +695,7 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 	// update last watch request time
 	info.setLastDeltaWatchRequestTime(time.Now())
 
-	watch := DeltaResponseWatch{Request: request, Response: value, subscription: sub}
+	watch := DeltaResponseWatch{Request: request, Response: value, done: ctx.Done(), subscription: sub}
 
 	// find the current cache snapshot for the provided node
 	snapshot, exists := cache.snapshots[nodeID]
@@ -704,7 +707,7 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 
 		resp := createDeltaResponse(snapshot, watch, sub.IsWildcard() && request.ResponseNonce == "")
 		if resp != nil {
-			err := cache.respondDelta(context.Background(), watch, resp)
+			err := cache.respondDelta(ctx, watch, resp)
 			if err != nil {
 				cache.log.Errorf("failed to respond with delta response: %s", err)
 				return func() {}, fmt.Errorf("responding: %w", err)
@@ -818,6 +821,9 @@ func (cache *snapshotCache) respondDelta(ctx context.Context, watch DeltaRespons
 	resp.Ctx = ctx
 	select {
 	case watch.Response <- resp:
+		return nil
+	case <-watch.done:
+		// The server no longer reads the channel of this watch.
 		return nil
 	case <-ctx.Done():
 		return context.Canceled

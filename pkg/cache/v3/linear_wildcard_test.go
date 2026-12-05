@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"context"
 	"fmt"
 	"maps"
 	"math/rand"
@@ -39,7 +40,7 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 			s.dreq.ResponseNonce = "reconnect"
 		}
 		s.delC = make(chan DeltaResponse, 1)
-		_, err := c.CreateDeltaWatch(s.dreq, s.sub, s.delC)
+		_, err := c.CreateDeltaWatch(context.Background(), s.dreq, s.sub, s.delC)
 		if err != nil {
 			panic(err)
 		}
@@ -48,7 +49,7 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 	s.sub = stream.NewSotwSubscription(subscribed, true)
 	s.req = &Request{TypeUrl: c.typeURL, ResourceNames: subscribed, VersionInfo: version}
 	s.sotwC = make(chan Response, 1)
-	_, err := c.CreateWatch(s.req, s.sub, s.sotwC)
+	_, err := c.CreateWatch(context.Background(), s.req, s.sub, s.sotwC)
 	if err != nil {
 		panic(err)
 	}
@@ -77,7 +78,7 @@ func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 				s.sub.SetReturnedResources(resp.GetReturnedResources())
 				s.dreq = &DeltaRequest{TypeUrl: c.typeURL, ResponseNonce: "n"}
 				s.delC = make(chan DeltaResponse, 1)
-				if _, err := c.CreateDeltaWatch(s.dreq, s.sub, s.delC); err != nil {
+				if _, err := c.CreateDeltaWatch(context.Background(), s.dreq, s.sub, s.delC); err != nil {
 					return nil, err
 				}
 			default:
@@ -100,7 +101,7 @@ func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 			updateFromSotwResponse(resp, &s.sub, s.req)
 			s.req = &Request{TypeUrl: c.typeURL, ResourceNames: s.req.GetResourceNames(), VersionInfo: s.req.GetVersionInfo()}
 			s.sotwC = make(chan Response, 1)
-			if _, err := c.CreateWatch(s.req, s.sub, s.sotwC); err != nil {
+			if _, err := c.CreateWatch(context.Background(), s.req, s.sub, s.sotwC); err != nil {
 				return nil, err
 			}
 		default:
@@ -321,7 +322,7 @@ func TestLinearWildcardIncrementalCancelUntracks(t *testing.T) {
 	c := NewLinearCache(resource.EndpointType)
 	sub := stream.NewDeltaSubscription(nil, nil, map[string]string{}, true)
 	w := make(chan DeltaResponse, 1)
-	cancel, err := c.CreateDeltaWatch(&DeltaRequest{TypeUrl: resource.EndpointType, ResponseNonce: "n"}, sub, w)
+	cancel, err := c.CreateDeltaWatch(t.Context(), &DeltaRequest{TypeUrl: resource.EndpointType, ResponseNonce: "n"}, sub, w)
 	require.NoError(t, err)
 	assert.Equal(t, 1, countSynced(c))
 	cancel()
@@ -381,7 +382,7 @@ func TestLinearWildcardNotSyncedWithUnknownResources(t *testing.T) {
 	// Not the initial request and nothing to send, as sotw cannot notify the removal of "ghost".
 	req := &Request{TypeUrl: resource.EndpointType, VersionInfo: "0"}
 	w := make(chan Response, 1)
-	_, err := c.CreateWatch(req, sub, w)
+	_, err := c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	require.Equal(t, 1, c.NumWildcardWatches())
 	assert.Zero(t, countSynced(c))
