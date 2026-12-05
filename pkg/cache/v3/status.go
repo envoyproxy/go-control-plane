@@ -144,6 +144,11 @@ type DeltaResponseWatch struct {
 
 	// Subscription stores the current client subscription state.
 	subscription Subscription
+
+	// returnedSnapshot is the deltaRef value of the snapshot that the client is current
+	// with, or nil if the cache does not know. The cache sets it only while it holds its
+	// lock exclusively.
+	returnedSnapshot any
 }
 
 func (w DeltaResponseWatch) isDelta() bool {
