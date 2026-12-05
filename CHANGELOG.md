@@ -5,7 +5,7 @@
 ### Changed
 
 - **Breaking:** `ConfigWatcher.CreateWatch` and `ConfigWatcher.CreateDeltaWatch` take a `context.Context` as the first parameter. The server cancels this context when it stops reading the response channel of the watch: when the stream ends, and when the stream handler returns with an error. To update a custom `ConfigWatcher`, add the parameter, and do not block on a send to the response channel after the context is done. Code that calls `CreateWatch` or `CreateDeltaWatch` on a cache must pass a context
-- When `SnapshotCache` responds from `CreateWatch` or `CreateDeltaWatch`, the context of the response is the watch context. Before, it was `context.Background()`. `OnStreamResponse` receives this context for sotw responses
+- When `SnapshotCache` responds from `CreateWatch` or `CreateDeltaWatch`, the context of the response has the values of the watch context. Before, it was `context.Background()`. `OnStreamResponse` receives this context for sotw responses
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
 
 ### Fixed

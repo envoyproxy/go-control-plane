@@ -486,7 +486,8 @@ func (cache *snapshotCache) CreateWatch(ctx context.Context, request *Request, s
 		return func() {}, fmt.Errorf("failed to create response: %w", err)
 	}
 	if resp != nil {
-		if err := cache.respond(ctx, watch, resp); err != nil {
+		// Only the watch context can stop this send. A send that it stops is not an error.
+		if err := cache.respond(context.WithoutCancel(ctx), watch, resp); err != nil {
 			cache.log.Errorf("failed to send a response for %s%v to nodeID %q: %s", request.GetTypeUrl(),
 				sub.SubscribedResources(), nodeID, err)
 			return nil, fmt.Errorf("failed to send the response: %w", err)
@@ -662,18 +663,6 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 	}, nil
 }
 
-// sendCanceled returns the error of a send that stopped because its context is done. If the
-// watch context is also done, the server no longer reads the channel, so the dropped response is
-// not an error. This keeps the result the same when ctx and the watch context are the same.
-func sendCanceled(watchDone <-chan struct{}) error {
-	select {
-	case <-watchDone:
-		return nil
-	default:
-		return context.Canceled
-	}
-}
-
 func (cache *snapshotCache) respond(ctx context.Context, watch ResponseWatch, response *RawResponse) error {
 	request := watch.Request
 	cache.log.Debugf("respond %s (requested %v) version %q with version %q and resources %v", request.GetTypeUrl(), request.GetResourceNames(), request.GetVersionInfo(), response.Version, slices.Collect(maps.Keys(response.GetReturnedResources())))
@@ -686,7 +675,7 @@ func (cache *snapshotCache) respond(ctx context.Context, watch ResponseWatch, re
 		// The server no longer reads the channel of this watch.
 		return nil
 	case <-ctx.Done():
-		return sendCanceled(watch.done)
+		return context.Canceled
 	}
 }
 
@@ -719,7 +708,8 @@ func (cache *snapshotCache) CreateDeltaWatch(ctx context.Context, request *Delta
 
 		resp := createDeltaResponse(snapshot, watch, sub.IsWildcard() && request.ResponseNonce == "")
 		if resp != nil {
-			err := cache.respondDelta(ctx, watch, resp)
+			// Only the watch context can stop this send. A send that it stops is not an error.
+			err := cache.respondDelta(context.WithoutCancel(ctx), watch, resp)
 			if err != nil {
 				cache.log.Errorf("failed to respond with delta response: %s", err)
 				return func() {}, fmt.Errorf("responding: %w", err)
@@ -838,7 +828,7 @@ func (cache *snapshotCache) respondDelta(ctx context.Context, watch DeltaRespons
 		// The server no longer reads the channel of this watch.
 		return nil
 	case <-ctx.Done():
-		return sendCanceled(watch.done)
+		return context.Canceled
 	}
 }
 

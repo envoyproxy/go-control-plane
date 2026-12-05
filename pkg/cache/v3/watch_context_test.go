@@ -167,7 +167,7 @@ func TestMuxCachePassesContext(t *testing.T) {
 }
 
 // TestImmediateResponseHasWatchContext checks that a response that CreateWatch or
-// CreateDeltaWatch sends at once has the watch context as its context.
+// CreateDeltaWatch sends at once has the values of the watch context.
 func TestImmediateResponseHasWatchContext(t *testing.T) {
 	c := NewSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
 	require.NoError(t, c.SetSnapshot(t.Context(), "n", clusterSnapshot(t)))
