@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"math/rand"
+	"os"
 	"reflect"
 	"runtime"
 	"slices"
@@ -393,16 +394,33 @@ type diffClient struct {
 	reference *referenceDeltaClient
 }
 
+// differentialSeedsEnv names the environment variable that sets the number of seeds of
+// TestDeltaDifferentialAgainstReference.
+const differentialSeedsEnv = "DELTA_DIFFERENTIAL_SEEDS"
+
+// differentialSeeds returns the number of seeds to run. The default keeps the package
+// below the 30s timeout of make test under -race on CI runners.
+func differentialSeeds(t *testing.T) int64 {
+	t.Helper()
+	if v := os.Getenv(differentialSeedsEnv); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		require.NoError(t, err, differentialSeedsEnv)
+		return n
+	}
+	return 50
+}
+
 // TestDeltaDifferentialAgainstReference sends the same random operations to a SnapshotCache
 // and to a model of the delta logic at commit 450678310. For each client, the sequence of
 // responses and the known versions after each operation must be identical.
+//
+// Set DELTA_DIFFERENTIAL_SEEDS to run more seeds.
 func TestDeltaDifferentialAgainstReference(t *testing.T) {
-	seeds, ops := 200, 300
-	if testing.Short() {
-		seeds = 20
-	}
-	for seed := range int64(seeds) {
+	t.Parallel()
+	const ops = 300
+	for seed := range differentialSeeds(t) {
 		t.Run(fmt.Sprintf("seed=%d", seed), func(t *testing.T) {
+			t.Parallel()
 			runDeltaDifferential(t, seed, ops)
 		})
 	}
