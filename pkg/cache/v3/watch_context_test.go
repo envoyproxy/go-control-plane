@@ -118,8 +118,8 @@ func TestSnapshotCacheOtherWatchStillAnswered(t *testing.T) {
 	require.Len(t, live, 1)
 }
 
-// TestWatchWithoutContextSends checks a watch that a caller built without a done channel. A
-// send on it works as before.
+// TestWatchWithoutContextSends checks that a send on a watch without a done channel works as
+// before.
 func TestWatchWithoutContextSends(t *testing.T) {
 	sotw := make(chan Response, 1)
 	ResponseWatch{Response: sotw}.sendResponse(&RawResponse{})

@@ -486,7 +486,8 @@ func (cache *snapshotCache) CreateWatch(ctx context.Context, request *Request, s
 		return func() {}, fmt.Errorf("failed to create response: %w", err)
 	}
 	if resp != nil {
-		// Only the watch context can stop this send. A send that it stops is not an error.
+		// context.WithoutCancel keeps the values of ctx, but not its cancellation. Only
+		// watch.done can stop this send, and a send that it stops is not an error.
 		if err := cache.respond(context.WithoutCancel(ctx), watch, resp); err != nil {
 			cache.log.Errorf("failed to send a response for %s%v to nodeID %q: %s", request.GetTypeUrl(),
 				sub.SubscribedResources(), nodeID, err)
@@ -708,7 +709,8 @@ func (cache *snapshotCache) CreateDeltaWatch(ctx context.Context, request *Delta
 
 		resp := createDeltaResponse(snapshot, watch, sub.IsWildcard() && request.ResponseNonce == "")
 		if resp != nil {
-			// Only the watch context can stop this send. A send that it stops is not an error.
+			// context.WithoutCancel keeps the values of ctx, but not its cancellation. Only
+			// watch.done can stop this send, and a send that it stops is not an error.
 			err := cache.respondDelta(context.WithoutCancel(ctx), watch, resp)
 			if err != nil {
 				cache.log.Errorf("failed to respond with delta response: %s", err)

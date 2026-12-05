@@ -14,8 +14,8 @@ import (
 
 // process handles a bi-di stream request.
 func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRequest) error {
-	// watchCtx ends when the server stops reading respChan. processADS returns, and cancels
-	// it, before process shuts down the stream and cancels the watches.
+	// watchCtx ends when the server stops reading respChan. processADS cancels it when it
+	// returns, before process shuts down the stream and cancels the watches.
 	watchCtx, cancelWatchCtx := context.WithCancel(sw.stream.Context())
 	defer cancelWatchCtx()
 

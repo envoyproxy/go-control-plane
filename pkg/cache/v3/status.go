@@ -97,8 +97,8 @@ type ResponseWatch struct {
 	// Response is the channel to push responses to.
 	Response chan Response
 
-	// done is the Done channel of the watch context. A send stops when it is closed. A nil
-	// channel never closes.
+	// done is the Done channel of the watch context. A send to Response stops when done
+	// closes. A nil done channel never closes.
 	done <-chan struct{}
 
 	// Subscription stores the current client subscription state.
@@ -149,8 +149,8 @@ type DeltaResponseWatch struct {
 	// Response is the channel to push the delta responses to
 	Response chan DeltaResponse
 
-	// done is the Done channel of the watch context. A send stops when it is closed. A nil
-	// channel never closes.
+	// done is the Done channel of the watch context. A send to Response stops when done
+	// closes. A nil done channel never closes.
 	done <-chan struct{}
 
 	// Subscription stores the current client subscription state.

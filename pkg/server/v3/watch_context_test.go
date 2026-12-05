@@ -61,7 +61,7 @@ func (r *watchContextRecorder) CreateDeltaWatch(ctx context.Context, _ *discover
 	return r.record(ctx), nil
 }
 
-// requireEndedWithStream checks that the server made at least one watch, that each watch context
+// requireEndedWithStream checks that the server created at least one watch, that each watch context
 // is done, and that each one was done before the server canceled its watch.
 func (r *watchContextRecorder) requireEndedWithStream(t *testing.T) {
 	t.Helper()
@@ -89,12 +89,12 @@ func TestDeltaWatchContextEndsWithStream(t *testing.T) {
 	require.NoError(t, s.DeltaAggregatedResources(str))
 
 	rec.requireEndedWithStream(t)
-	// The server ends its own context. The stream context is not done yet.
+	// The server cancels the watch context itself. The stream context is not done.
 	require.NoError(t, str.ctx.Err())
 }
 
-// TestDeltaWatchContextEndsOnCallbackError ends the stream with an error from a callback, not
-// with the end of the stream.
+// TestDeltaWatchContextEndsOnCallbackError makes the stream handler return with a callback
+// error before the stream ends.
 func TestDeltaWatchContextEndsOnCallbackError(t *testing.T) {
 	defer goleak.VerifyNone(t, goleak.IgnoreCurrent())
 	rec := &watchContextRecorder{}
