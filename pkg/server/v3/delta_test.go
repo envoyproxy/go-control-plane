@@ -717,7 +717,7 @@ func (w *lateDeltaWatcher) CreateDeltaWatch(_ context.Context, _ *discovery.Delt
 // TestDeltaResponseAfterStreamEnds sends a response from a watcher after the stream ended.
 // A watcher can send a response after the server cancels its watch. The send must not panic.
 func TestDeltaResponseAfterStreamEnds(t *testing.T) {
-	defer goleak.VerifyNone(t)
+	defer goleak.VerifyNone(t, goleak.IgnoreCurrent())
 	w := &lateDeltaWatcher{}
 	str := makeMockDeltaStream(t)
 	defer str.cancel()

@@ -102,7 +102,11 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 
 	node := &core.Node{}
 
+	// watchCtx ends when the server stops reading the response channel of the watches.
+	watchCtx, cancelWatchCtx := context.WithCancel(str.Context())
+
 	defer func() {
+		cancelWatchCtx()
 		watches.Cancel()
 		if s.callbacks != nil {
 			s.callbacks.OnDeltaStreamClosed(str.Context(), streamID, node)
@@ -240,7 +244,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			}
 
 			var err error
-			watch.cancel, err = s.cache.CreateDeltaWatch(str.Context(), req, watch.subscription, watches.deltaMuxedResponses)
+			watch.cancel, err = s.cache.CreateDeltaWatch(watchCtx, req, watch.subscription, watches.deltaMuxedResponses)
 			if err != nil {
 				return err
 			}

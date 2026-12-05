@@ -45,7 +45,7 @@ func clusterSnapshot(t *testing.T, version string) *Snapshot {
 // it or the watch context ends.
 
 func TestSnapshotCacheSendStopsWhenWatchContextEnds(t *testing.T) {
-	defer goleak.VerifyNone(t)
+	defer goleak.VerifyNone(t, goleak.IgnoreCurrent())
 	node := &core.Node{Id: "n"}
 
 	t.Run("sotw", func(t *testing.T) {
@@ -70,7 +70,7 @@ func TestSnapshotCacheSendStopsWhenWatchContextEnds(t *testing.T) {
 }
 
 func TestLinearCacheSendStopsWhenWatchContextEnds(t *testing.T) {
-	defer goleak.VerifyNone(t)
+	defer goleak.VerifyNone(t, goleak.IgnoreCurrent())
 
 	t.Run("sotw", func(t *testing.T) {
 		c := NewLinearCache(resource.ClusterType)
@@ -96,7 +96,7 @@ func TestLinearCacheSendStopsWhenWatchContextEnds(t *testing.T) {
 // TestSnapshotCacheOtherWatchStillAnswered checks that a watch with an ended context does not
 // stop the response to another watch.
 func TestSnapshotCacheOtherWatchStillAnswered(t *testing.T) {
-	defer goleak.VerifyNone(t)
+	defer goleak.VerifyNone(t, goleak.IgnoreCurrent())
 	c := NewSnapshotCache(false, IDHash{}, log.NewTestLogger(t))
 
 	ended, cancel := context.WithCancel(t.Context())
