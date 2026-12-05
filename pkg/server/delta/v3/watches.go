@@ -28,9 +28,6 @@ func newWatches() watches {
 }
 
 // Cancel all watches.
-//
-// Cancel does not close deltaMuxedResponses. A cache can send a response after the server
-// cancels its watch, and a send on a closed channel panics.
 func (w *watches) Cancel() {
 	for _, watch := range w.deltaWatches {
 		watch.Cancel()
