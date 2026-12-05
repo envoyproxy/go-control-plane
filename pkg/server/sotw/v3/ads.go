@@ -1,6 +1,8 @@
 package sotw
 
 import (
+	"context"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -12,6 +14,11 @@ import (
 
 // process handles a bi-di stream request.
 func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRequest) error {
+	// watchCtx ends when the server stops reading respChan. processADS cancels it when it
+	// returns, before process shuts down the stream and cancels the watches.
+	watchCtx, cancelWatchCtx := context.WithCancel(sw.stream.Context())
+	defer cancelWatchCtx()
+
 	// Create a buffered multiplexed channel the size of the known resource types.
 	respChan := make(chan cache.Response, types.UnknownType)
 
@@ -110,7 +117,7 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 				subscription = stream.NewSotwSubscription(req.GetResourceNames(), s.opts.IsLegacyWildcardActive(typeURL))
 			}
 
-			cancel, err := s.cache.CreateWatch(req, subscription, respChan)
+			cancel, err := s.cache.CreateWatch(watchCtx, req, subscription, respChan)
 			if err != nil {
 				return err
 			}

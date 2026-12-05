@@ -30,7 +30,8 @@ type wcStream struct {
 	delC  chan DeltaResponse
 }
 
-func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[string]string, version string) *wcStream {
+func newWCStream(tb testing.TB, c *LinearCache, delta bool, subscribed []string, initial map[string]string, version string) *wcStream {
+	tb.Helper()
 	s := &wcStream{delta: delta}
 	if delta {
 		s.sub = stream.NewDeltaSubscription(subscribed, nil, initial, true)
@@ -39,7 +40,7 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 			s.dreq.ResponseNonce = "reconnect"
 		}
 		s.delC = make(chan DeltaResponse, 1)
-		_, err := c.CreateDeltaWatch(s.dreq, s.sub, s.delC)
+		_, err := c.CreateDeltaWatch(tb.Context(), s.dreq, s.sub, s.delC)
 		if err != nil {
 			panic(err)
 		}
@@ -48,7 +49,7 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 	s.sub = stream.NewSotwSubscription(subscribed, true)
 	s.req = &Request{TypeUrl: c.typeURL, ResourceNames: subscribed, VersionInfo: version}
 	s.sotwC = make(chan Response, 1)
-	_, err := c.CreateWatch(s.req, s.sub, s.sotwC)
+	_, err := c.CreateWatch(tb.Context(), s.req, s.sub, s.sotwC)
 	if err != nil {
 		panic(err)
 	}
@@ -56,7 +57,8 @@ func newWCStream(c *LinearCache, delta bool, subscribed []string, initial map[st
 }
 
 // pump delivers the available responses and returns a comparable description of each.
-func (s *wcStream) pump(c *LinearCache) ([]string, error) {
+func (s *wcStream) pump(tb testing.TB, c *LinearCache) ([]string, error) {
+	tb.Helper()
 	var out []string
 	for {
 		if s.delta {
@@ -77,7 +79,7 @@ func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 				s.sub.SetReturnedResources(resp.GetReturnedResources())
 				s.dreq = &DeltaRequest{TypeUrl: c.typeURL, ResponseNonce: "n"}
 				s.delC = make(chan DeltaResponse, 1)
-				if _, err := c.CreateDeltaWatch(s.dreq, s.sub, s.delC); err != nil {
+				if _, err := c.CreateDeltaWatch(tb.Context(), s.dreq, s.sub, s.delC); err != nil {
 					return nil, err
 				}
 			default:
@@ -100,7 +102,7 @@ func (s *wcStream) pump(c *LinearCache) ([]string, error) {
 			updateFromSotwResponse(resp, &s.sub, s.req)
 			s.req = &Request{TypeUrl: c.typeURL, ResourceNames: s.req.GetResourceNames(), VersionInfo: s.req.GetVersionInfo()}
 			s.sotwC = make(chan Response, 1)
-			if _, err := c.CreateWatch(s.req, s.sub, s.sotwC); err != nil {
+			if _, err := c.CreateWatch(tb.Context(), s.req, s.sub, s.sotwC); err != nil {
 				return nil, err
 			}
 		default:
@@ -192,14 +194,14 @@ func runWildcardDifferential(t *testing.T, kind wcKind, seed int64) {
 			}
 			return maps.Clone(m)
 		}
-		fs = append(fs, newWCStream(fast, delta, subscribed, clone(initial), version))
-		rs = append(rs, newWCStream(ref, delta, subscribed, clone(initial), version))
+		fs = append(fs, newWCStream(t, fast, delta, subscribed, clone(initial), version))
+		rs = append(rs, newWCStream(t, ref, delta, subscribed, clone(initial), version))
 	}
 	compare := func(step string) {
 		for i := range fs {
-			got, err := fs[i].pump(fast)
+			got, err := fs[i].pump(t, fast)
 			require.NoError(t, err)
-			want, err := rs[i].pump(ref)
+			want, err := rs[i].pump(t, ref)
 			require.NoError(t, err)
 			require.Equal(t, want, got, "seed %d %s: stream %d responses differ", seed, step, i)
 		}
@@ -288,30 +290,30 @@ func TestLinearWildcardIncrementalUnchangedAndStale(t *testing.T) {
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0), "b": mk("b", 0)}, nil))
 
 	// answered first, then synced
-	s := newWCStream(c, true, nil, nil, "")
-	got, err := s.pump(c)
+	s := newWCStream(t, c, true, nil, nil, "")
+	got, err := s.pump(t, c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 	assert.Equal(t, 1, countSynced(c))
 
 	// identical content is not sent and the watch stays synced
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0)}, nil))
-	got, err = s.pump(c)
+	got, err = s.pump(t, c)
 	require.NoError(t, err)
 	assert.Empty(t, got)
 	assert.Equal(t, 1, countSynced(c))
 
 	// only the change and the removal are sent
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"b": mk("b", 1)}, []string{"a"}))
-	got, err = s.pump(c)
+	got, err = s.pump(t, c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 	assert.Contains(t, got[0], "b@")
 	assert.Contains(t, got[0], "[a]")
 
 	// a stale reconnect is answered at once, and synced once it re-arms
-	stale := newWCStream(c, true, nil, map[string]string{"b": "old", "gone": "x"}, "")
-	got, err = stale.pump(c)
+	stale := newWCStream(t, c, true, nil, map[string]string{"b": "old", "gone": "x"}, "")
+	got, err = stale.pump(t, c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 	assert.Equal(t, 2, countSynced(c))
@@ -321,7 +323,7 @@ func TestLinearWildcardIncrementalCancelUntracks(t *testing.T) {
 	c := NewLinearCache(resource.EndpointType)
 	sub := stream.NewDeltaSubscription(nil, nil, map[string]string{}, true)
 	w := make(chan DeltaResponse, 1)
-	cancel, err := c.CreateDeltaWatch(&DeltaRequest{TypeUrl: resource.EndpointType, ResponseNonce: "n"}, sub, w)
+	cancel, err := c.CreateDeltaWatch(t.Context(), &DeltaRequest{TypeUrl: resource.EndpointType, ResponseNonce: "n"}, sub, w)
 	require.NoError(t, err)
 	assert.Equal(t, 1, countSynced(c))
 	cancel()
@@ -349,8 +351,8 @@ func BenchmarkLinearWildcardUpdate(b *testing.B) {
 			require.NoError(b, c.UpdateResources(initial, nil))
 			ss := make([]*wcStream, watches)
 			for i := range ss {
-				ss[i] = newWCStream(c, true, nil, nil, "")
-				_, err := ss[i].pump(c)
+				ss[i] = newWCStream(b, c, true, nil, nil, "")
+				_, err := ss[i].pump(b, c)
 				require.NoError(b, err)
 			}
 			b.ResetTimer()
@@ -363,7 +365,7 @@ func BenchmarkLinearWildcardUpdate(b *testing.B) {
 				require.NoError(b, c.UpdateResources(map[string]types.Resource{strconv.Itoa(i % resources): mk(i%resources, i+1)}, nil))
 				write += time.Since(start)
 				for _, s := range ss {
-					_, err := s.pump(c)
+					_, err := s.pump(b, c)
 					require.NoError(b, err)
 				}
 			}
@@ -381,7 +383,7 @@ func TestLinearWildcardNotSyncedWithUnknownResources(t *testing.T) {
 	// Not the initial request and nothing to send, as sotw cannot notify the removal of "ghost".
 	req := &Request{TypeUrl: resource.EndpointType, VersionInfo: "0"}
 	w := make(chan Response, 1)
-	_, err := c.CreateWatch(req, sub, w)
+	_, err := c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	require.Equal(t, 1, c.NumWildcardWatches())
 	assert.Zero(t, countSynced(c))
@@ -404,8 +406,8 @@ func TestLinearWildcardNotSyncedAfterUpdateError(t *testing.T) {
 		return &endpoint.ClusterLoadAssignment{ClusterName: name, Endpoints: []*endpoint.LocalityLbEndpoints{{Priority: uint32(rev)}}}
 	}
 	require.NoError(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 0), "b": mk("b", 0)}, nil))
-	s := newWCStream(c, true, nil, nil, "")
-	_, err := s.pump(c)
+	s := newWCStream(t, c, true, nil, nil, "")
+	_, err := s.pump(t, c)
 	require.NoError(t, err)
 	require.Equal(t, 1, countSynced(c))
 
@@ -414,7 +416,7 @@ func TestLinearWildcardNotSyncedAfterUpdateError(t *testing.T) {
 	require.Error(t, c.UpdateResources(map[string]types.Resource{"a": mk("a", 1), "b": bad}, nil))
 
 	require.NoError(t, c.UpdateResource("b", mk("b", 1)))
-	got, err := s.pump(c)
+	got, err := s.pump(t, c)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
 	assert.Contains(t, got[0], "a@")

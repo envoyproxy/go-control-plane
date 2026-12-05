@@ -83,7 +83,11 @@ type ConfigWatcher interface {
 	//
 	// Cancel is an optional function to release resources in the producer. If
 	// provided, the consumer may call this function multiple times.
-	CreateWatch(*Request, Subscription, chan Response) (cancel func(), err error)
+	//
+	// The consumer stops reading the channel when the context is done or after it
+	// calls cancel, and it does not close the channel. Do not block on a send to
+	// the channel after either.
+	CreateWatch(context.Context, *Request, Subscription, chan Response) (cancel func(), err error)
 
 	// CreateDeltaWatch returns a new open incremental xDS watch.
 	// This is the entrypoint to propagate configuration changes the
@@ -95,7 +99,11 @@ type ConfigWatcher interface {
 	//
 	// Cancel is an optional function to release resources in the producer. If
 	// provided, the consumer may call this function multiple times.
-	CreateDeltaWatch(*DeltaRequest, Subscription, chan DeltaResponse) (cancel func(), err error)
+	//
+	// The consumer stops reading the channel when the context is done or after it
+	// calls cancel, and it does not close the channel. Do not block on a send to
+	// the channel after either.
+	CreateDeltaWatch(context.Context, *DeltaRequest, Subscription, chan DeltaResponse) (cancel func(), err error)
 }
 
 // ConfigFetcher fetches configuration resources from cache.

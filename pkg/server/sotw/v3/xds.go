@@ -1,6 +1,7 @@
 package sotw
 
 import (
+	"context"
 	"reflect"
 
 	"google.golang.org/grpc/codes"
@@ -52,6 +53,11 @@ func (s *server) process(str stream.Stream, reqCh chan *discovery.DiscoveryReque
 		s.opts.Logger.Debugf("[sotw] Switching to ordered ADS implementation for stream %d", sw.ID)
 		return s.processADS(&sw, reqCh)
 	}
+
+	// watchCtx ends when the server stops reading the response channels of the watches. The
+	// deferred cancel runs before the deferred shutdown, which cancels the watches.
+	watchCtx, cancelWatchCtx := context.WithCancel(str.Context())
+	defer cancelWatchCtx()
 
 	// do an initial recompute so we can load the first 2 channels:
 	// <-reqCh
@@ -131,7 +137,7 @@ func (s *server) process(str stream.Stream, reqCh chan *discovery.DiscoveryReque
 			}
 
 			responder := make(chan cache.Response, 1)
-			cancel, err := s.cache.CreateWatch(req, subscription, responder)
+			cancel, err := s.cache.CreateWatch(watchCtx, req, subscription, responder)
 			if err != nil {
 				s.opts.Logger.Warnf("[sotw] Watch rejected for type %s and stream %d", typeURL, sw.ID)
 				return err
