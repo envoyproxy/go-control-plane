@@ -20,8 +20,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/anypb"
 
 	cluster "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
+	listener "github.com/envoyproxy/go-control-plane/envoy/config/listener/v3"
 	route "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
@@ -66,6 +68,28 @@ func makeInlineScopedRouteConfig(scopedRouteName, routeConfigName string) *route
 	scopedRoute := resource.MakeScopedRouteConfig(scopedRouteName, "", []string{"1.2.3.4"})
 	scopedRoute.RouteConfiguration = resource.MakeRouteConfig(routeConfigName, clusterName)
 	return scopedRoute
+}
+
+// makeInlineScopedRouteListener returns a listener whose HTTP connection manager inlines a
+// scoped route list, where the scoped route carries its route configuration inline rather
+// than naming an RDS resource.
+func makeInlineScopedRouteListener(t *testing.T, listenerName, routeConfigName string) *listener.Listener {
+	t.Helper()
+
+	l := resource.MakeScopedRouteHTTPListenerForRoute(resource.Xds, listenerName, 80, "")
+	filter := l.GetFilterChains()[0].GetFilters()[0]
+	manager := rsrc.GetHTTPConnectionManager(filter)
+	require.NotNil(t, manager)
+
+	scopedRoutes := manager.GetScopedRoutes().GetScopedRouteConfigurationsList().GetScopedRouteConfigurations()
+	require.Len(t, scopedRoutes, 1)
+	scopedRoutes[0].RouteConfiguration = resource.MakeRouteConfig(routeConfigName, clusterName)
+
+	typedConfig, err := anypb.New(manager)
+	require.NoError(t, err)
+	filter.ConfigType = &listener.Filter_TypedConfig{TypedConfig: typedConfig}
+
+	return l
 }
 
 func TestValidate(t *testing.T) {
@@ -196,6 +220,10 @@ func TestGetResourceReferences(t *testing.T) {
 		{
 			in:  resource.MakeScopedRouteHTTPListenerForRoute(resource.Xds, listenerName, 80, routeName),
 			out: map[rsrc.Type]map[string]bool{rsrc.RouteType: {routeName: true}},
+		},
+		{
+			in:  makeInlineScopedRouteListener(t, listenerName, routeName),
+			out: map[rsrc.Type]map[string]bool{},
 		},
 		{
 			in:  resource.MakeRouteHTTPListener(resource.Ads, listenerName, 80, routeName),

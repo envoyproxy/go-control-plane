@@ -276,8 +276,12 @@ func getListenerReferencesFromChain(chain *listener.FilterChain, routes map[stri
 			routes[name] = true
 		}
 
+		// A scoped route carrying its RouteConfiguration inline does not reference
+		// any RDS resource.
 		for _, s := range config.GetScopedRoutes().GetScopedRouteConfigurationsList().GetScopedRouteConfigurations() {
-			routes[s.GetRouteConfigurationName()] = true
+			if name := s.GetRouteConfigurationName(); name != "" {
+				routes[name] = true
+			}
 		}
 	}
 }
