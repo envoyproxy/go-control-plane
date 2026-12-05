@@ -83,8 +83,8 @@ integration.ads.delta: $(BINDIR)/test $(BINDIR)/upstream
 #--------------------------------------
 #-- benchmarks
 #--------------------------------------
-# BENCH selects benchmarks, COUNT sets the runs, and PKG sets the packages. PROFILE=1 writes
-# CPU and memory profiles. See CONTRIBUTING.md.
+# BENCH selects the benchmarks, COUNT sets the number of runs, and PKG sets the packages.
+# PROFILE=1 also writes CPU and memory profiles. See CONTRIBUTING.md.
 .PHONY: benchmark benchmark-compare
 
 benchmark:

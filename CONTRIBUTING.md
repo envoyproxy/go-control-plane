@@ -76,13 +76,14 @@ following guidelines for all code, APIs, and documentation:
 If your change can affect performance, compare the benchmarks of your branch with `main`. Run
 both on the same machine. Results from different machines are not comparable.
 
-```
+```sh
 make benchmark-compare
 ```
 
 This command runs the benchmarks of `main` and of your working tree in turns, and prints a
-[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat) comparison. To compare with a
-different commit, set `BASE`, for example `BASE=v0.14.0`.
+[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat) comparison. The command uses
+your local `main` branch, so update it first. To compare with a different commit, set `BASE`, for
+example `BASE=origin/main` or `BASE=v0.14.0`.
 
 To run the benchmarks of your working tree only, use `make benchmark`.
 
@@ -97,8 +98,8 @@ Both commands write their results to the `bench` directory. These variables chan
 
 For example, to profile one benchmark:
 
-```
-make benchmark BENCH=SnapshotCache PKG=./pkg/cache/v3/ PROFILE=1
+```sh
+make benchmark BENCH=LinearWildcardUpdate PKG=./pkg/cache/v3/ PROFILE=1
 go tool pprof bench/cpu.out
 ```
 

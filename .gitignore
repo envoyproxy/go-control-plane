@@ -19,5 +19,5 @@ examples/dyplomat/dyplomat
 
 .tools/
 
-# benchmark results and profiles (make benchmark)
+# Results and profiles of make benchmark and make benchmark-compare
 /bench/

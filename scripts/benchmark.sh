@@ -9,8 +9,8 @@
 #   BENCH      benchmark regular expression (default: .)
 #   COUNT      number of runs of each benchmark (default: 10)
 #   PKG        packages to benchmark (default: ./pkg/...)
-#   PROFILE    if 1, "run" also writes CPU and memory profiles. PKG must name one package.
-#   BENCHSTAT  path to the benchstat binary, for "compare"
+#   PROFILE    if 1, "run" also writes CPU and memory profiles (PKG must name one package)
+#   BENCHSTAT  path to the benchstat binary that "compare" uses
 set -euo pipefail
 
 ROOT=$(git rev-parse --show-toplevel)
@@ -21,8 +21,8 @@ PKG="${PKG:-./pkg/...}"
 PROFILE="${PROFILE:-0}"
 BENCHSTAT="${BENCHSTAT:-benchstat}"
 
-# label prints a file name part for the working tree: the branch and the short commit, with
-# "-dirty" if the working tree has changes.
+# label prints the part of a file name that identifies the working tree: the branch and the
+# short commit, with "-dirty" if the working tree has changes.
 label() {
 	local branch sha
 	branch=$(git -C "${ROOT}" rev-parse --abbrev-ref HEAD | tr '/' '-')
