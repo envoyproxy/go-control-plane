@@ -141,6 +141,17 @@ func TestScopedRouteListenerWithInlineScopedRouteAndNoRouteIsInconsistent(t *tes
 	require.Error(t, snap.Consistent())
 }
 
+func TestScopedRouteListenerWithInlineScopedRouteAndInlineRouteConfigurationIsConsistent(t *testing.T) {
+	snap, err := cache.NewSnapshot(fixture.version, map[rsrc.Type][]types.Resource{
+		rsrc.ListenerType: {
+			makeInlineScopedRouteListener(t, "listener0", "inlineRoute0"),
+		},
+	})
+
+	require.NoError(t, err)
+	require.NoError(t, snap.Consistent())
+}
+
 func TestScopedRouteWithInlineRouteConfigurationIsConsistent(t *testing.T) {
 	snap, err := cache.NewSnapshot(fixture.version, map[rsrc.Type][]types.Resource{
 		rsrc.ListenerType: {
