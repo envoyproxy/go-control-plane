@@ -154,10 +154,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		for {
 			select {
 			// We watch the multiplexed channel for incoming responses.
-			case resp, more := <-watches.deltaMuxedResponses:
-				if !more {
-					break
-				}
+			case resp := <-watches.deltaMuxedResponses:
 				if err := process(resp); err != nil {
 					return err
 				}
@@ -178,12 +175,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		case <-s.ctx.Done():
 			return nil
 		// We watch the multiplexed channel for incoming responses.
-		case resp, more := <-watches.deltaMuxedResponses:
-			// input stream ended or errored out
-			if !more {
-				break
-			}
-
+		case resp := <-watches.deltaMuxedResponses:
 			if err := process(resp); err != nil {
 				return err
 			}

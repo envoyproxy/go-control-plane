@@ -700,3 +700,38 @@ func TestDeltaMultipleStreams(t *testing.T) {
 		require.Error(t, err)
 	})
 }
+
+// lateDeltaWatcher is a cache.Cache that keeps the response channel of each delta
+// watch, so that a test can send on it after the watch is canceled.
+type lateDeltaWatcher struct {
+	cache.Cache
+
+	channels []chan cache.DeltaResponse
+}
+
+func (w *lateDeltaWatcher) CreateDeltaWatch(_ *discovery.DeltaDiscoveryRequest, _ cache.Subscription, out chan cache.DeltaResponse) (func(), error) {
+	w.channels = append(w.channels, out)
+	return func() {}, nil
+}
+
+// TestDeltaResponseAfterStreamEnds sends a response from a watcher after the stream ended.
+// A watcher can send a response after the server cancels its watch. The send must not panic.
+func TestDeltaResponseAfterStreamEnds(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	w := &lateDeltaWatcher{}
+	str := makeMockDeltaStream(t)
+	defer str.cancel()
+	str.recv <- &discovery.DeltaDiscoveryRequest{Node: node, TypeUrl: rsrc.ClusterType}
+	close(str.recv)
+
+	s := server.NewServer(context.Background(), w, server.CallbackFuncs{})
+	require.NoError(t, s.DeltaAggregatedResources(str))
+	require.Len(t, w.channels, 1)
+
+	assert.NotPanics(t, func() {
+		select {
+		case w.channels[0] <- &cache.RawDeltaResponse{}:
+		default:
+		}
+	})
+}

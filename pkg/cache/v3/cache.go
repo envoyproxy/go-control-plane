@@ -95,6 +95,9 @@ type ConfigWatcher interface {
 	//
 	// Cancel is an optional function to release resources in the producer. If
 	// provided, the consumer may call this function multiple times.
+	//
+	// After the consumer cancels the watch, it can stop reading the channel. The
+	// consumer does not close the channel. Do not block on a send after the cancel.
 	CreateDeltaWatch(*DeltaRequest, Subscription, chan DeltaResponse) (cancel func(), err error)
 }
 

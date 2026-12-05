@@ -11,6 +11,7 @@
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
+- The delta server no longer closes the response channel of its watches when a stream ends. Before, a cache that sent a response after the server canceled its watch could panic with a send on a closed channel
 
 ## [0.15.0] - 2026-12-02
 
