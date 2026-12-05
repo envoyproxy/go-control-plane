@@ -22,6 +22,7 @@
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The delta server now applies a queued response first, and then applies a subscription change that arrives after it. A custom `ConfigWatcher` can deliver a response after the server cancels its watch. That response no longer brings back names that the client unsubscribed from, unless the response sends them
+- `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
 
 ## [0.15.0] - 2026-12-02
 
