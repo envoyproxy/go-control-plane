@@ -78,7 +78,7 @@ func (c *diffTTLClient) drain() {
 
 // changeOutsideAResponse cancels the watch, as the server does before it changes the
 // subscription, calls change, and creates the watch for the request that follows. If the
-// cache answers that watch, the client acknowledges the answer, so that the cache holds
+// cache answers that watch, the client sends an ACK for the answer, so that the cache holds
 // an open watch at the end.
 func (c *diffTTLClient) changeOutsideAResponse(change func(sub *stream.Subscription)) {
 	c.t.Helper()
@@ -112,13 +112,13 @@ func TestDeltaChangeOfReturnedVersionsOutsideAResponseIsNotSkippedByDiff(t *test
 	t.Parallel()
 	ttl := new(time.Minute)
 	tests := map[string]func(sub *stream.Subscription){
-		// The server resets the names that the client rejected as expired after it
-		// rejected a heartbeat (rejectHeartbeat), and the names that it sends alone after a
-		// rejected update (isolateUnconfirmed).
+		// The server resets the expired names after the client rejects a heartbeat
+		// (rejectHeartbeat), and the names that the server sends alone after a rejected
+		// update (isolateUnconfirmed).
 		"reset after a rejected heartbeat": func(sub *stream.Subscription) {
 			sub.ResetReturnedVersions(slices.Values([]string{"b"}))
 		},
-		// The client subscribes again to a name that it holds (the resend of #1593).
+		// The client subscribes again to a name that it holds.
 		"resubscribe resend": func(sub *stream.Subscription) {
 			sub.UpdateResourceSubscriptions([]string{"b"}, nil)
 		},

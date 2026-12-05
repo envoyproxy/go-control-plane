@@ -55,8 +55,9 @@ func waitWatches(t *testing.T, w *recordingWatcher, n int) {
 
 // TestHeartbeatKeepsReturnedSnapshot checks that an accepted heartbeat does not change the
 // returned snapshot of the subscription. A heartbeat changes no returned version, so the
-// snapshot still describes them. The server must not clear it, which costs the next update
-// a full comparison. It must not move it either, because the heartbeat has no snapshot.
+// snapshot still describes the returned versions. If the server clears the snapshot, the
+// next update needs a full comparison. The server must not replace the snapshot either,
+// because the heartbeat has no snapshot.
 func TestHeartbeatKeepsReturnedSnapshot(t *testing.T) {
 	s, w := startTTLStream(t)
 	atFirstAck := w.snapshotRecords()[1].snapshot

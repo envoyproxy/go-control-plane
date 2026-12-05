@@ -8,9 +8,9 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/log"
 )
 
-// Envoy answers each delta response one time, in order, with an ACK or a NACK. The watch
-// uses this to know the version of each tracked name that the client holds (the
-// confirmed version):
+// Envoy answers each delta response one time, in order, with an ACK or a NACK. From these
+// answers, the watch knows the version of each tracked name that the client holds. This
+// version is the confirmed version:
 //   - An ACK sets the confirmed version of each name in the response to the sent version.
 //     It deletes the confirmed version of each removed name.
 //   - A NACK changes no confirmed version, because Envoy applies nothing of a rejected
@@ -19,8 +19,8 @@ import (
 
 // newUpdateEntry returns the pending entry for a response that is not a heartbeat. It
 // starts to track each name that the response sends with a TTL. The second result is
-// false if the response has no name that the watch tracks, so the client answer decides
-// nothing.
+// false if the response has no name that the watch tracks. In that case, the answer of
+// the client changes nothing.
 func (w *watch) newUpdateEntry(response *discovery.DeltaDiscoveryResponse) (pendingResponse, bool) {
 	// A watch without tracked names pays nothing for a response without TTLs.
 	mayTrack := len(w.confirmed) > 0 || len(w.pending) > 0
@@ -48,8 +48,9 @@ func (w *watch) newUpdateEntry(response *discovery.DeltaDiscoveryResponse) (pend
 	return p, len(p.sent) > 0 || len(p.forget) > 0
 }
 
-// track starts to track the name. The client holds the given version, "" if the server
-// does not know one. If the watch tracks the name, the function changes nothing.
+// track starts to track the name. The version argument is the version that the client
+// holds, or "" if the server does not know it. If the watch already tracks the name,
+// track changes nothing.
 func (w *watch) track(name, version string) {
 	if _, ok := w.confirmed[name]; ok {
 		return
@@ -61,11 +62,14 @@ func (w *watch) track(name, version string) {
 }
 
 // trackFirstSend starts to track a name that the stream sends with a TTL for the first
-// time. If the client rejects the update, it keeps the version that it held before. After
-// a reconnect, that is the version in initial_resource_versions of the first request.
-// Without one, it is the returned version. An earlier response that the client rejected
-// can have changed the returned version, so the initial version has priority. The
-// function deletes the initial version after it uses it.
+// time. If the client rejects the update, the client keeps the version that it held
+// before. That version is:
+//   - after a reconnect, the version in initial_resource_versions of the first request;
+//   - otherwise, the returned version.
+//
+// The initial version has priority, because an earlier response that the client rejected
+// can have changed the returned version. trackFirstSend deletes the initial version after
+// it uses that version.
 func (w *watch) trackFirstSend(name string) {
 	if _, ok := w.confirmed[name]; ok {
 		return
@@ -108,7 +112,7 @@ func (w *watch) isTrackedName(name string) bool {
 
 // answer applies the answer of the client to the response at index i of w.pending. The
 // server treats each earlier response as accepted, because Envoy answers each response.
-// It drops these responses from the list.
+// answer drops these responses from w.pending.
 func (w *watch) answer(i int, nack bool, logger log.Logger) {
 	older, answered := w.pending[:i], w.pending[i]
 	w.pending = w.pending[i+1:]
@@ -192,13 +196,16 @@ func (w *watch) reject(p pendingResponse) {
 	w.rejectHeartbeat(p)
 }
 
-// isolateUnconfirmed finds the resource that the client rejects in a rejected response
-// with more than one resource. The server cannot tell which resource it is. A name with a
-// confirmed version stays: the client keeps that version, and the cache does not send the
-// rejected content again (see #962). A name without a confirmed version has nothing else
-// to keep, so the cache sends these names again. The server sends them in halves
-// (splitUpdate). The answer to a response with one resource decides the name. An ACK
-// confirms it. A NACK stops it until its content changes.
+// isolateUnconfirmed starts the search for the resource that the client rejects in a
+// rejected response with more than one resource. The server cannot tell which resource
+// the client rejects.
+//   - A name with a confirmed version stays. The client keeps that version, and the
+//     cache does not send the rejected content again (see #962).
+//   - A name without a confirmed version has no version to keep. The cache sends these
+//     names again, and the server splits them in halves (splitUpdate).
+//
+// The answer to a response with one resource decides the name. An ACK confirms the name.
+// A NACK stops the name until its content changes.
 func (w *watch) isolateUnconfirmed(p pendingResponse) {
 	inFlight := w.inFlight()
 	var names []string
@@ -229,18 +236,20 @@ func (w *watch) isolateUnconfirmed(p pendingResponse) {
 }
 
 // rejectHeartbeat applies a NACK of a heartbeat. The heartbeat has only confirmed
-// versions. So the client rejected it because it expired a name, or because it no longer
-// requests a name.
+// versions. The client rejects such a heartbeat because a name expired, or because the
+// client no longer requests a name.
+//   - A name whose returned version is the confirmed version is reset. The cache sends
+//     the current content of the name again. The client accepted this content before, or
+//     the content is newer.
+//   - A name with another returned version has a rejected update, and the client can
+//     hold the confirmed version. The server tests these names in smaller heartbeats.
 //
-// A name whose returned version is the confirmed version is reset. The cache sends its
-// current content again. The client accepted this content before, or the content is
-// newer. A name with another returned version has a rejected update, and the client can
-// hold the confirmed version. The server tests these names in smaller heartbeats. The
-// name of a heartbeat with one name expired, and the client rejects its current content.
-// The server stops its heartbeats until the content changes.
+// If the heartbeat has one name, that name expired. The server sends the current content
+// of the name in a response of its own. If the client rejected that content alone
+// before, the server stops the heartbeats of the name until the content changes.
 func (w *watch) rejectHeartbeat(p pendingResponse) {
-	// If the client no longer requests a name of the heartbeat, it can have rejected the
-	// heartbeat for that name, so the server changes nothing. The next heartbeat omits
+	// If the client no longer requests a name of the heartbeat, the client can have
+	// rejected the heartbeat for that name, so the server changes nothing. The next heartbeat omits
 	// the name.
 	if hasUntracked(w.subscription, p.sent) {
 		return
@@ -251,7 +260,7 @@ func (w *watch) rejectHeartbeat(p pendingResponse) {
 	var reset, probe []string
 	for name, version := range p.sent {
 		// After a reconnect, the client holds names that this stream did not send. The
-		// heartbeat carried the version that it holds.
+		// heartbeat carried the version that the client holds.
 		w.track(name, version)
 		if _, ok := inFlight[name]; ok {
 			// The answer to the later update decides this name.
@@ -266,7 +275,7 @@ func (w *watch) rejectHeartbeat(p pendingResponse) {
 	}
 
 	if len(p.sent) == 1 && len(reset)+len(probe) == 1 {
-		// The client rejects the name alone, so it expired.
+		// The client rejected a heartbeat with only this name, so the name expired.
 		name := append(reset, probe...)[0]
 		if own := w.own[name]; own != "" && own == returned[name] {
 			// The client rejected the content of this name alone. The held version
@@ -275,7 +284,8 @@ func (w *watch) rejectHeartbeat(p pendingResponse) {
 			delete(w.probe, name)
 		} else {
 			// The name can be a companion of a rejected resource. The server sends
-			// its content again, in a response of its own. The answer decides.
+			// the content of the name again, in a response of its own. The answer
+			// of the client decides the name.
 			if w.solo == nil {
 				w.solo = make(map[string]struct{})
 			}

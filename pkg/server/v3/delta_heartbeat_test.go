@@ -128,7 +128,7 @@ func TestDeltaHeartbeatThroughServer(t *testing.T) {
 		}
 	}
 
-	// The client acks. The server opens a watch, and the cache sends a heartbeat.
+	// The client sends an ACK. The server opens a watch, and the cache sends a heartbeat.
 	ack(first)
 	heartbeat := receive()
 	require.Len(t, heartbeat.GetResources(), 1)
@@ -139,8 +139,8 @@ func TestDeltaHeartbeatThroughServer(t *testing.T) {
 	assert.Equal(t, ttl, got.GetTtl().AsDuration())
 	assert.Empty(t, heartbeat.GetRemovedResources())
 
-	// The client acks the heartbeat. It still has the same versions, so it gets another
-	// heartbeat.
+	// The client sends an ACK for the heartbeat. The client still has the same versions,
+	// so the client gets another heartbeat.
 	ack(heartbeat)
 	again := receive()
 	require.Len(t, again.GetResources(), 1)

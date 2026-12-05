@@ -30,8 +30,8 @@ type cachedResource struct {
 	version                    string
 }
 
-// errHeartbeatResource is the error that a heartbeat resource returns when code asks it
-// for its bytes.
+// errHeartbeatResource is the error that getMarshaledResource returns for a heartbeat
+// resource.
 var errHeartbeatResource = errors.New("heartbeat resource has no marshaled bytes")
 
 func newCachedResource(name string, res types.Resource, cacheVersion string) *cachedResource {
@@ -81,8 +81,8 @@ func newCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersi
 
 // newMarshaledCachedResourceWithTTL creates a cachedResource with a fixed delta version.
 // The version is the version in the version map of the snapshot. If marshaled is nil,
-// the resource marshals res on the first call that needs the bytes. Otherwise, it
-// uses marshaled and does not marshal res again.
+// the resource marshals res on the first call that needs the bytes. Otherwise, the
+// resource uses marshaled and does not marshal res again.
 func newMarshaledCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion string, marshaled []byte, version string) *cachedResource {
 	c := &cachedResource{
 		name:         name,
@@ -103,9 +103,10 @@ func newMarshaledCachedResourceWithTTL(name string, res types.ResourceWithTTL, c
 	return c
 }
 
-// newHeartbeatCachedResource creates a cachedResource for a heartbeat response. It has
-// a name, a version and a TTL. Use it only for heartbeats. It does not allocate
-// closures. If code asks it for its bytes, getMarshaledResource returns an error.
+// newHeartbeatCachedResource creates a cachedResource for a heartbeat response. The
+// resource has a name, a version and a TTL. Use it only for heartbeats. The function
+// does not allocate closures. For this resource, getMarshaledResource returns
+// errHeartbeatResource.
 func newHeartbeatCachedResource(name string, res types.ResourceWithTTL, cacheVersion, version string) *cachedResource {
 	return &cachedResource{
 		name:         name,
@@ -127,8 +128,8 @@ func (c *cachedResource) getMarshaledResource() ([]byte, error) {
 }
 
 // getResourceVersion returns the delta version of the resource. If the resource has a
-// fixed version, it returns that version. Otherwise, it computes the version with
-// resourceVersion on the first call.
+// fixed version, getResourceVersion returns that version. Otherwise, it computes the
+// version on the first call.
 func (c *cachedResource) getResourceVersion() (string, error) {
 	if c.computeResourceVersionFunc == nil {
 		return c.version, nil

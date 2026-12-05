@@ -521,7 +521,7 @@ func (s *Snapshot) GetVersionMap(typeURL string) map[string]string {
 }
 
 // resourceVersion returns the content hash of r and the marshaled bytes of r. A delta
-// version is this hash with the TTL of the resource, see deltaVersion. Snapshots use
+// version is this hash with the TTL of the resource (see deltaVersion). Snapshots use
 // this function for all content hashes.
 func resourceVersion(r types.Resource) (version string, marshaled []byte, err error) {
 	marshaled, err = MarshalResource(r)
@@ -691,10 +691,11 @@ func (s *Snapshot) buildVersionMapFromParent(prev *Snapshot) {
 }
 
 // ttlNamesFromParent returns the ttlNames index of a snapshot that WithChanges made from
-// prev. It returns nil, which means no index, if prev has none. The result shares the
-// slices of prev for the types that the changes do not touch, and for the changed type
-// when no resource with a TTL is added, updated or removed. It costs O(m) in that case,
-// and O(t) otherwise, where t is the number of names with a TTL in the changed type.
+// prev. If prev has no index, the function returns nil, which means no index. The result
+// shares the slices of prev for the types that the changes do not touch. The result also
+// shares the slice of the changed type if the changes add, update or remove no resource
+// with a TTL. The cost is O(m+t), where m is the number of changed names and t is the
+// number of names with a TTL in the changed type.
 func ttlNamesFromParent(prev *Snapshot, changes *snapshotChanges) map[string][]string {
 	if prev.ttlNames == nil {
 		return nil

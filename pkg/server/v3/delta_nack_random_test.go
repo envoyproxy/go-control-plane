@@ -34,11 +34,12 @@ func randomSeeds(t *testing.T) int {
 
 // TestDeltaNACKRandom drives the delta server and the Envoy-like client with a random
 // sequence of snapshot changes, rejections, TTL expiries, requests without a nonce and
-// slow answers. It checks two invariants:
+// slow answers. It checks three invariants:
 //  1. The server never sends a body again at a version that the client rejected.
-//  2. After the input stops, the client gets heartbeats for each resource that it holds,
-//     and after all names change and the client accepts, it holds every name at the
+//  2. After the input stops, the client gets heartbeats for each resource that it holds.
+//     After all names change and the client accepts, the client holds every name at the
 //     current version and gets heartbeats for all of them.
+//  3. The client holds each name that it requests and never rejected.
 //
 // Set DELTA_NACK_RANDOM_SEEDS to run more seeds.
 func TestDeltaNACKRandom(t *testing.T) {
@@ -191,7 +192,8 @@ func runRandomSeed(t *testing.T, seed uint64) {
 	client.delay.Store(0)
 	client.settle(t, 8)
 
-	// Invariant 2: the client gets heartbeats for each resource that it holds with a TTL.
+	// Invariant 2, first part: the client gets heartbeats for each resource that it holds
+	// with a TTL.
 	// Under load, a late recovery can still change what the client holds. The check uses
 	// the versions that the client holds at the time of each poll.
 	client.mu.Lock()
@@ -229,8 +231,8 @@ func runRandomSeed(t *testing.T, seed uint64) {
 		return true
 	}, 15*time.Second, e2eInterval, "the client requests a healthy name and does not hold it")
 
-	// Invariant 2: after every name changes and the client accepts, the client holds all
-	// names at the current version and gets heartbeats for all of them.
+	// Invariant 2, second part: after every name changes and the client accepts, the
+	// client holds all names at the current version and gets heartbeats for all of them.
 	step("accept all")
 	for _, name := range randomNames {
 		client.setReject(name, false)

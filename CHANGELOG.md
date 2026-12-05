@@ -9,15 +9,15 @@
 - After a delta client rejects an update, heartbeats refresh the version that the client still holds. After a delta client rejects a heartbeat, the cache sends again the resources whose content the client accepted before, and sends heartbeats in smaller groups to find the resource that the client rejects
 - `cache.HeldVersionsSubscription` is an optional interface of a subscription that knows the versions that a client holds after it rejected an update
 - `stream.Subscription` has the methods `RecordHeldVersions`, `ClearHeldVersions`, `HeldVersions` and `ResetReturnedVersions`
-- A type that wraps a subscription must also implement `HeldVersions`. Otherwise, heartbeats do not see the versions that a client kept after a NACK
+- A type that wraps a subscription must also implement `HeldVersions`. Otherwise, heartbeats do not see the versions that a client holds after a NACK
 - `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
 - `cache.DeltaSubscription`, `(*stream.Subscription).ApplyReturnedResources` and `(*cache.RawDeltaResponse).ReturnedResourcesChanges` let a server update the returned resources of a delta subscription in place. The cost depends on the number of changed resources, not on the number of resources that the client has
 
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
-- Delta responses include the TTL of each resource that has one. Before, the snapshot cache did not send TTLs to delta clients. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is less than half of the shortest TTL. If a delta client rejects a heartbeat, for example after a TTL expired, the cache sends again the resources whose content the client accepted before
-- The delta version of a `Snapshot` resource with a TTL includes the TTL, so a change of the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time. Treat versions as opaque
+- Delta responses include the TTL of each resource that has one. Before, the snapshot cache did not send TTLs to delta clients. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is less than half of the shortest TTL. If a delta client rejects a heartbeat, for example after a TTL expires, the cache sends again the resources whose content the client accepted before
+- The delta version of a `Snapshot` resource with a TTL includes the TTL, so a change of only the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time. Treat versions as opaque
 - For a custom `ResourceSnapshot`, delta responses send the versions from its `GetVersionMap` instead of a content hash. After the upgrade, delta clients receive each resource one more time
 - After a delta client rejects an update with more than one resource, the delta server sends again, in smaller responses, the resources with a TTL that the client has no version of. Before, the server sent no rejected resource again until its content changed
 - Heartbeats go to delta clients without a check of the `xds.config.supports-resource-ttl` client feature

@@ -111,7 +111,7 @@ func TestDeltaResponseHasTTL(t *testing.T) {
 	assert.Equal(t, versions["with-ttl"], got["with-ttl"].GetVersion())
 	assert.Equal(t, versions["without-ttl"], got["without-ttl"].GetVersion())
 
-	// A resource without TTL has its plain content hash as version.
+	// A resource without a TTL has its content hash as its version.
 	assert.Equal(t, contentHash(t, without.Resource), got["without-ttl"].GetVersion())
 	assert.Equal(t, contentHash(t, withTTL.Resource)+"+ttl=5000000000", got["with-ttl"].GetVersion())
 }
@@ -362,7 +362,7 @@ func TestDeltaVersionsOfCustomSnapshot(t *testing.T) {
 	assert.NotNil(t, got["a"].GetResource())
 	assert.Equal(t, time.Second, got["a"].GetTtl().AsDuration())
 
-	// So does the heartbeat.
+	// The heartbeat also sends the versions of GetVersionMap.
 	out := make(chan DeltaResponse, 1)
 	_, err := c.CreateDeltaWatch(deltaRequest("nonce"), sub, out)
 	require.NoError(t, err)
@@ -443,7 +443,7 @@ func TestHeartbeatIndexedSubscriptionDelta(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, out)
 	// The client has b at the current version, but the subscription excludes it. The
-	// subscription shares the map with the watch, so this does not trigger a response.
+	// subscription shares the map with the watch, so the change does not trigger a response.
 	sub.ReturnedResources()["b"] = snap.GetVersionMap(resource.EndpointType)["b"]
 
 	c.mu.Lock()

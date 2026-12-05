@@ -359,12 +359,12 @@ func (s *Subscription) ownReturnedResources() {
 }
 
 // resetReturned sets the returned version of name to "" and sets the returned snapshot
-// to nil. A name that already has the version "" changes nothing, and copies nothing.
-// The cache then compares the version of the name again, so the next response has the
-// name if the snapshot still has it, or reports it as removed. It must be the only way
-// that a change other than a response sets a returned version to "", because the
-// snapshot that the cache recorded for an earlier response does not describe the name any
-// more.
+// to nil. If the returned version of name is already "", resetReturned changes nothing
+// and copies nothing. The cache then compares the version of the name again. The next
+// response has the name if the snapshot still has it, or reports the name as removed.
+// A change other than a response must set a returned version to "" only through
+// resetReturned, because the snapshot that the cache recorded for an earlier response
+// does not describe the name any more.
 func (s *Subscription) resetReturned(name string) {
 	if version, ok := s.returnedResources[name]; ok && version == "" {
 		return

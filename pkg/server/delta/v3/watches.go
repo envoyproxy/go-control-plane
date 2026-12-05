@@ -55,10 +55,11 @@ type pendingResponse struct {
 	// resources without a TTL and the removed resources, if the watch tracks them.
 	forget []string
 	// single is true if the response has one resource and no removed resource. If the
-	// client rejects it, the client rejects the content of that resource.
+	// client rejects the response, the client rejects the content of that resource.
 	single bool
 	// solo is true if the server sent the response to test one name that the client can
-	// have lost. If the client rejects it, the server stops the name.
+	// have lost. If the client rejects the response, the server stops the heartbeats of
+	// the name.
 	solo bool
 }
 
@@ -72,16 +73,16 @@ type watch struct {
 
 	// confirmed maps each tracked name to the version that the client holds. A tracked
 	// name is a name that the server sent with a TTL. The value "" means that the client
-	// holds no version that the server knows. Only the answers of the client change it. It
-	// is nil for a type without TTLs.
+	// holds no version that the server knows. Only the answers of the client change the
+	// map. The map is nil for a type without TTLs.
 	confirmed map[string]string
 
 	// rejected maps a tracked name to the version of the last update that the client
 	// rejected. The answer to a later update of the name deletes the entry.
 	rejected map[string]string
 	// own maps a tracked name to the version of the last update that the client rejected
-	// in a response with this resource only. The client rejects this content for sure. A
-	// resource of a larger response can be only a companion of the resource that the
+	// in a response with this resource only. The client certainly rejects this content. In
+	// a larger response, a resource can be only a companion of the resource that the
 	// client rejects.
 	own map[string]string
 
@@ -97,13 +98,13 @@ type watch struct {
 	// isolateGroups is the number of the last isolate group.
 	isolateGroups int
 
-	// probe holds the names that a rejected heartbeat has. The client can hold them, but
-	// the server does not know which of them it rejects. The server sends them in smaller
-	// heartbeats. The value is the number of the group of the name. The names of a group
-	// were in one rejected heartbeat. The next heartbeat splits each group in halves. It is
-	// nil if there are no such names.
+	// probe holds the names of a rejected heartbeat. The client can hold these names, but
+	// the server does not know which of them the client rejects. The server sends these
+	// names in smaller heartbeats. The value is the number of the group of the name. The
+	// names of a group were in one rejected heartbeat. The next heartbeat splits each group
+	// in halves. probe is nil if there are no such names.
 	probe map[string]int
-	// probeGroups is the number of the last group.
+	// probeGroups is the number of the last probe group.
 	probeGroups int
 
 	// request is the request that the server passed to the latest CreateDeltaWatch call.
@@ -117,7 +118,7 @@ type watch struct {
 	// initial holds the versions of initial_resource_versions of the first request. The
 	// client holds them until it accepts another version. A name leaves the map when the
 	// watch starts to track it. initialOwned is true after the watch copied the map, so
-	// that it does not change the map of the request.
+	// that the watch does not change the map of the request.
 	initial      map[string]string
 	initialOwned bool
 }

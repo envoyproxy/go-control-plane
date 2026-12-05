@@ -151,8 +151,8 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		heartbeat := isHeartbeat(response)
 		parts := []*discovery.DeltaDiscoveryResponse{response}
 		if heartbeat {
-			// The client can hold the probe names, but it rejected a heartbeat. The
-			// server sends these names in smaller heartbeats.
+			// The client rejected a heartbeat with the probe names, but the client can
+			// still hold them. The server sends these names in smaller heartbeats.
 			if len(watch.probe) > 0 {
 				if probed := splitHeartbeat(response, watch.probe); probed != nil {
 					parts = probed
@@ -192,7 +192,8 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			}
 		}
 		if !heartbeat && (len(watch.solo) > 0 || len(watch.isolate) > 0) {
-			// The names were sent, or the response removes them.
+			// The response sends or removes these names. The answer to this response
+			// decides them.
 			for name := range resourceNames(response) {
 				delete(watch.solo, name)
 				delete(watch.isolate, name)
@@ -205,9 +206,10 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 
 		raw, isRaw := resp.(*cache.RawDeltaResponse)
 		answersWatch := isRaw && raw.GetDeltaRequest() == watch.request
-		// A heartbeat of the cache does not change what the client holds. Its map is the
-		// map of the subscription, so the subscription keeps the map and its returned
-		// snapshot. The returned versions still match that snapshot.
+		// A heartbeat of the cache does not change what the client holds. The returned
+		// resources of the heartbeat are the map of the subscription, so the subscription
+		// keeps the map and its returned snapshot. The returned versions still match that
+		// snapshot.
 		if !answersWatch || !raw.Heartbeat {
 			applied := false
 			if answersWatch {
@@ -217,11 +219,11 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				}
 			}
 			if !applied {
-				// This can be a response of a canceled watch, which the cache made before the
-				// subscription changed. GetReturnedResources applies the changes of the response to
-				// the current map of the subscription. This is the state of the client after it
-				// receives the response. The result holds a name that the client unsubscribed
-				// from only if this response sends that name.
+				// The response can be from a canceled watch, which the cache made before the
+				// subscription changed. GetReturnedResources applies the changes of the response
+				// to the current map of the subscription. The result is the state of the client
+				// after the client receives the response. The result holds a name that the
+				// client unsubscribed from only if this response sends that name.
 				watch.subscription.SetReturnedResources(resp.GetReturnedResources())
 			}
 		}
@@ -336,8 +338,9 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				}
 				watch = watches.deltaWatches[typeURL]
 
-				// The changes to the subscription happen after Cancel and processAll. The
-				// answer can reset returned versions, which clears the returned snapshot.
+				// Apply the answer and the subscription changes after Cancel and
+				// processAll. The answer can reset returned versions, and a reset clears
+				// the returned snapshot.
 				if answered := watch.findPending(req.GetResponseNonce()); answered >= 0 {
 					watch.answer(answered, req.GetErrorDetail() != nil, s.opts.Logger)
 				}
@@ -421,12 +424,15 @@ func hasUntracked(sub stream.Subscription, names map[string]string) bool {
 	return false
 }
 
-// splitUpdate splits an update that has names to test. Each resource with a name in solo
-// goes in a response of its own. The resources of an isolate group go in halves, sorted by
-// name, or alone if a group has one resource. The other resources and the removed
-// resources stay together in the first part, if there are any. The second result tells for
-// each part if it is a solo part. The function returns the response and nil if it has no
-// name to test.
+// splitUpdate splits an update that has names to test into parts:
+//   - The other resources and the removed resources go together in the first part, if
+//     there are any.
+//   - Each resource with a name in solo goes in a part of its own.
+//   - The resources of each isolate group go in two halves, sorted by name. A group with
+//     one resource goes in one part.
+//
+// The second result reports, for each part, whether the part is a solo part. If the
+// response has no name to test, splitUpdate returns the response and nil.
 func splitUpdate(response *discovery.DeltaDiscoveryResponse, solo map[string]struct{}, isolate map[string]int) ([]*discovery.DeltaDiscoveryResponse, []bool) {
 	var rest, alone []*discovery.Resource
 	groups := map[int][]*discovery.Resource{}
@@ -478,10 +484,10 @@ func splitUpdate(response *discovery.DeltaDiscoveryResponse, solo map[string]str
 	return parts, flags
 }
 
-// splitHeartbeat splits a heartbeat that has names of probe. The first part has the other
+// splitHeartbeat splits a heartbeat that has probe names. The first part has the other
 // names, if there are any. The probe names follow: each group of the probe set that is in
-// the heartbeat goes in halves, sorted by name. The function returns nil if the heartbeat
-// has no probe name.
+// the heartbeat goes in halves, sorted by name. splitHeartbeat returns nil if the
+// heartbeat has no probe name.
 func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string]int) []*discovery.DeltaDiscoveryResponse {
 	var others []*discovery.Resource
 	groups := map[int][]*discovery.Resource{}
@@ -527,7 +533,7 @@ func splitHeartbeat(response *discovery.DeltaDiscoveryResponse, probe map[string
 	return parts
 }
 
-// isHeartbeat returns whether the response has at least one resource, and no resource
+// isHeartbeat reports whether the response has at least one resource, and no resource
 // has a body or aliases.
 func isHeartbeat(response *discovery.DeltaDiscoveryResponse) bool {
 	resources := response.GetResources()

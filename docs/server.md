@@ -121,7 +121,7 @@ if raw, ok := resp.(*cache.RawDeltaResponse); ok && raw.GetDeltaRequest() == req
 sub.SetReturnedResources(resp.GetReturnedResources())
 ```
 
-A heartbeat (`RawDeltaResponse.Heartbeat`) does not change what the client holds. If it answers the current watch, leave the subscription as it is. Then the returned snapshot stays valid, and the next update does not need a full comparison.
+A heartbeat (`RawDeltaResponse.Heartbeat`) does not change what the client holds. If the heartbeat answers the current watch, do not change the subscription. The returned snapshot then stays valid, and the next update does not need a full comparison.
 
 Do not apply a response in place if it is for an earlier watch. For example, a response can still be in the channel after you cancel its watch and open a new one. For such a response, use `SetReturnedResources`.
 

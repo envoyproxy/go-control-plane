@@ -58,7 +58,7 @@ type ResourceSnapshot interface {
 	// resources of the type typeURL. Delta responses and delta heartbeats send these
 	// versions. The map must have an entry for each resource. If a resource has no
 	// entry, the delta response sends a version that the cache computes from the
-	// resource, and the cache does not send a heartbeat-recovery resend for it.
+	// resource. After a rejected heartbeat, the cache does not send that resource again.
 	GetVersionMap(typeURL string) map[string]string
 }
 
@@ -198,7 +198,7 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 
 // NewSnapshotCacheWithHeartbeating makes a snapshot cache that sends heartbeats for
 // resources with a TTL to open sotw and delta watches. A watch gets a heartbeat only
-// after the client acknowledges the previous response.
+// after the client answers the previous response.
 //
 // Use a heartbeat interval that is less than half of the shortest TTL. A longer interval
 // can let a TTL expire between heartbeats. If a TTL expires, the client removes the
@@ -209,26 +209,34 @@ func newSnapshotCache(ads bool, hash NodeHash, logger log.Logger, opts ...Snapsh
 // Use this cache only with clients that support TTLs. A client that rejects every
 // heartbeat makes the cache send every resource with a TTL again at each interval.
 //
-// The delta server knows the version of each TTL resource that the client holds, because
-// the client answers each response in order. A heartbeat carries that version. The cache
-// sends no heartbeat for a resource while the client has not answered an update of it.
-// If Envoy rejects an update, it keeps the version that it had. The cache sends
-// heartbeats for that version, with the TTL of the current resource. It does not send the
-// rejected content again until the content changes. The exception is a resource with a
-// TTL that Envoy had no version of, in a rejected update with more than one resource. The
-// cache sends these resources again in smaller responses to find the resource that Envoy
-// rejects. It stops a resource that Envoy rejects alone. If Envoy had no version, the
-// cache sends no heartbeat for the resource.
+// The delta server knows the version of each resource with a TTL that the client holds,
+// because the client answers each response in order. A heartbeat carries that version.
+// The cache sends no heartbeat for a resource that has an update that the client has not
+// answered.
 //
-// If Envoy rejects a heartbeat, a resource of the heartbeat expired. The cache sends
-// again the resources whose current content the client accepted before, with their
-// bodies. For the other resources, it sends heartbeats in smaller groups to find the
-// resource that Envoy rejects. It sends that resource again with its body, alone. If Envoy
-// rejects it, the cache stops the heartbeats for that resource only. Envoy then removes
-// that resource when its TTL expires.
+// If Envoy rejects an update, Envoy keeps the version that it had. Then:
+//   - The cache sends heartbeats for the held version, with the TTL of the current
+//     resource.
+//   - The cache does not send the rejected content again until the content changes.
+//   - The cache sends no heartbeat for a resource that Envoy had no version of.
 //
-// Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for them, so
-// Envoy removes them when the TTL expires.
+// The second rule has one exception. In a rejected update with more than one resource,
+// the cache sends again each resource with a TTL that Envoy had no version of. The cache
+// sends these resources in smaller responses to find the resource that Envoy rejects. If
+// Envoy rejects a resource that the cache sends alone, the cache does not send that
+// resource again.
+//
+// If Envoy rejects a heartbeat, a resource of the heartbeat expired. Then:
+//   - The cache sends again, with their bodies, the resources whose current content the
+//     client accepted before.
+//   - For the other resources, the cache sends heartbeats in smaller groups to find the
+//     resource that Envoy rejects. The cache then sends that resource again, alone and
+//     with its body.
+//   - If Envoy rejects that resource, the cache stops the heartbeats for that resource
+//     only. Envoy then removes the resource when its TTL expires.
+//
+// Do not set TTLs on VirtualHost resources. The cache sends no heartbeats for these
+// resources, so Envoy removes them when the TTL expires.
 //
 // ADS flag forces a delay in responding to streaming requests until all
 // resources are explicitly named in the request. This avoids the problem of a
@@ -325,7 +333,7 @@ func (cache *snapshotCache) sendHeartbeats(ctx context.Context, node string) {
 // A heartbeat carries the version that the client holds.
 //
 // If a watch has no such resource, it gets no heartbeat. After this function sends a
-// heartbeat, it deletes the watch. The client acks the heartbeat, and the server then
+// heartbeat, it deletes the watch. The client answers the heartbeat, and the server then
 // creates a new watch.
 func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statusInfo, snapshot ResourceSnapshot) {
 	if len(info.deltaWatches) == 0 {
@@ -339,8 +347,8 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 	for id, watch := range info.deltaWatches {
 		typeURL := watch.Request.GetTypeUrl()
 		if typeURL == resource.VirtualHostType {
-			// Envoy is written not to treat VirtualHost resources as heartbeats. The
-			// cache sends none, so a rejected heartbeat cannot cause a resend.
+			// Envoy does not treat VirtualHost resources as heartbeats. The cache sends
+			// no heartbeats for them, so a rejected heartbeat cannot cause a resend.
 			continue
 		}
 		if !hasHeartbeatResources(snapshot, typeURL) {
@@ -387,7 +395,7 @@ func (cache *snapshotCache) sendDeltaHeartbeats(ctx context.Context, info *statu
 
 // ttlNames returns the names of the resources of the type typeURL that have a TTL. The
 // second result is false if the snapshot has no such index. Only a *Snapshot that has a
-// version map has it.
+// version map has the index.
 func ttlNames(snapshot ResourceSnapshot, typeURL string) ([]string, bool) {
 	s, ok := snapshot.(*Snapshot)
 	// A struct copy shares the VersionMap and the index of the original, so only the
@@ -399,8 +407,8 @@ func ttlNames(snapshot ResourceSnapshot, typeURL string) ([]string, bool) {
 }
 
 // hasHeartbeatResources reports whether the snapshot can have a resource of the type
-// typeURL with a TTL. If the snapshot has a TTL index, it does not scan the resources.
-// If the snapshot has no index, it returns true.
+// typeURL with a TTL. If the snapshot has a TTL index, the function reads the index and
+// does not scan the resources. If the snapshot has no index, the function returns true.
 func hasHeartbeatResources(snapshot ResourceSnapshot, typeURL string) bool {
 	if names, ok := ttlNames(snapshot, typeURL); ok {
 		return len(names) > 0

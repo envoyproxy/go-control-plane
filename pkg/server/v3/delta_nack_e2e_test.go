@@ -55,7 +55,7 @@ type envoyLikeClient struct {
 	versions map[string]string
 	reject   map[string]bool
 	events   []e2eEvent
-	// early is sent once, before the client rejects a response.
+	// early is sent one time, before the client rejects a response.
 	early *earlyRequest
 	// subscribed is the set of names that the client requests. If it is nil, the client
 	// has a wildcard subscription.
@@ -603,7 +603,7 @@ func TestDeltaHeartbeatBetweenRejectedUpdateAndItsNACKOmitsTheName(t *testing.T)
 	rejectedVersion := client.snapshotEvents()[nack].versions["a"]
 
 	// The server does not know if the client holds a@v1 or a@v2 before it gets the answer.
-	// So the heartbeat has no a. The client accepts it.
+	// For this reason, the heartbeat has no a. The client accepts the heartbeat.
 	between := client.waitEvent(t, nack+1, func(e e2eEvent) bool { return e.heartbeat })
 	assert.False(t, client.snapshotEvents()[between].nacked)
 	assert.NotContains(t, client.snapshotEvents()[between].versions, "a")
