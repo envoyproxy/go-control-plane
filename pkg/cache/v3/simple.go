@@ -662,6 +662,18 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 	}, nil
 }
 
+// sendCanceled returns the error of a send that stopped because its context is done. If the
+// watch context is also done, the server no longer reads the channel, so the dropped response is
+// not an error. This keeps the result the same when ctx and the watch context are the same.
+func sendCanceled(watchDone <-chan struct{}) error {
+	select {
+	case <-watchDone:
+		return nil
+	default:
+		return context.Canceled
+	}
+}
+
 func (cache *snapshotCache) respond(ctx context.Context, watch ResponseWatch, response *RawResponse) error {
 	request := watch.Request
 	cache.log.Debugf("respond %s (requested %v) version %q with version %q and resources %v", request.GetTypeUrl(), request.GetResourceNames(), request.GetVersionInfo(), response.Version, slices.Collect(maps.Keys(response.GetReturnedResources())))
@@ -674,7 +686,7 @@ func (cache *snapshotCache) respond(ctx context.Context, watch ResponseWatch, re
 		// The server no longer reads the channel of this watch.
 		return nil
 	case <-ctx.Done():
-		return context.Canceled
+		return sendCanceled(watch.done)
 	}
 }
 
@@ -826,7 +838,7 @@ func (cache *snapshotCache) respondDelta(ctx context.Context, watch DeltaRespons
 		// The server no longer reads the channel of this watch.
 		return nil
 	case <-ctx.Done():
-		return context.Canceled
+		return sendCanceled(watch.done)
 	}
 }
 

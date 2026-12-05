@@ -724,7 +724,7 @@ func TestDeltaResponseAfterStreamEnds(t *testing.T) {
 	str.recv <- &discovery.DeltaDiscoveryRequest{Node: node, TypeUrl: rsrc.ClusterType}
 	close(str.recv)
 
-	s := server.NewServer(context.Background(), w, server.CallbackFuncs{})
+	s := server.NewServer(t.Context(), w, server.CallbackFuncs{})
 	require.NoError(t, s.DeltaAggregatedResources(str))
 	require.Len(t, w.channels, 1)
 

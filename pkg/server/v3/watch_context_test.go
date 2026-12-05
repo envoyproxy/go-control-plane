@@ -19,26 +19,37 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/server/v3"
 )
 
-// watchContextRecorder is a cache.Cache that records the context of each watch, and whether the
-// context was done when the server called the cancel function of the watch.
+// watchContextRecorder is a cache.Cache that records the Done channel of the context of each
+// watch, and whether the context was done when the server called the cancel function of the
+// watch.
 type watchContextRecorder struct {
 	cache.Cache
 
 	mu             sync.Mutex
-	contexts       []context.Context
+	dones          []<-chan struct{}
 	doneAtCancel   []bool
 	cancelObserved int
 }
 
+func isClosed(done <-chan struct{}) bool {
+	select {
+	case <-done:
+		return true
+	default:
+		return false
+	}
+}
+
 func (r *watchContextRecorder) record(ctx context.Context) func() {
+	done := ctx.Done()
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.contexts = append(r.contexts, ctx)
+	r.dones = append(r.dones, done)
 	return func() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		r.cancelObserved++
-		r.doneAtCancel = append(r.doneAtCancel, ctx.Err() != nil)
+		r.doneAtCancel = append(r.doneAtCancel, isClosed(done))
 	}
 }
 
@@ -56,9 +67,9 @@ func (r *watchContextRecorder) requireEndedWithStream(t *testing.T) {
 	t.Helper()
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	require.NotEmpty(t, r.contexts)
-	for i, ctx := range r.contexts {
-		require.Error(t, ctx.Err(), "context of watch %d", i)
+	require.NotEmpty(t, r.dones)
+	for i, done := range r.dones {
+		require.True(t, isClosed(done), "context of watch %d is not done", i)
 	}
 	require.NotZero(t, r.cancelObserved)
 	for i, done := range r.doneAtCancel {
