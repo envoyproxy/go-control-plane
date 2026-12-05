@@ -91,6 +91,11 @@ func serve(tb testing.TB, w cache.ConfigWatcher, s *testStream) {
 	srv := NewServer(s.ctx, w, nil)
 	go func() { done <- srv.DeltaStreamHandler(s, resource.ClusterType) }()
 	tb.Cleanup(func() {
+		// The server closes its response channel when the stream ends. Stop a watcher that sends
+		// from its own goroutines first.
+		if st, ok := w.(interface{ stopForwarding() }); ok {
+			st.stopForwarding()
+		}
 		s.cancel()
 		select {
 		case err := <-done:
@@ -434,6 +439,9 @@ type forwardingWatcher struct {
 
 	mu    sync.Mutex
 	calls int
+	// sendMu makes the check of stopped and the send to the server one step.
+	sendMu  sync.Mutex
+	stopped bool
 	// known holds a copy of the returned resources of the subscription for each call.
 	known []map[string]string
 }
@@ -459,6 +467,11 @@ func (f *forwardingWatcher) CreateDeltaWatch(req *cache.DeltaRequest, sub cache.
 					return
 				}
 			}
+			f.sendMu.Lock()
+			defer f.sendMu.Unlock()
+			if f.stopped {
+				return
+			}
 			select {
 			case ch <- resp:
 			case <-f.stream.ctx.Done():
@@ -467,6 +480,14 @@ func (f *forwardingWatcher) CreateDeltaWatch(req *cache.DeltaRequest, sub cache.
 		}
 	}()
 	return cancel, err
+}
+
+// stopForwarding stops all sends to the server. Call it before the stream ends, while the
+// server still reads its response channel, so that a send in progress can complete.
+func (f *forwardingWatcher) stopForwarding() {
+	f.sendMu.Lock()
+	defer f.sendMu.Unlock()
+	f.stopped = true
 }
 
 // knownAt returns the returned resources that the subscription had at call n, counted from 1.
