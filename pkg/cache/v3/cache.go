@@ -19,6 +19,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"sync"
 	"sync/atomic"
 
 	"google.golang.org/protobuf/proto"
@@ -64,6 +66,51 @@ type Subscription interface {
 	// This considers subtleties related to the current migration of wildcard definitions within the protocol.
 	// More details on the behavior of wildcard are present at https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol#how-the-client-specifies-what-resources-to-return
 	IsWildcard() bool
+}
+
+// HeldVersionsSubscription is a Subscription that knows the version of a resource that the
+// client holds, if it differs from the returned version.
+//
+// The map can be nil. An entry replaces the returned version of the name in a heartbeat.
+// The value is the version that the client holds. The value "" means that the client
+// holds no version that a heartbeat can refresh now, so the cache sends no heartbeat for
+// the name. The cache uses the map only for heartbeats. A type that wraps a subscription
+// must also implement HeldVersions. Otherwise, the cache does not see the held versions.
+type HeldVersionsSubscription interface {
+	Subscription
+	// HeldVersions returns, for each name, the version that the client holds. The cache
+	// must not change the map.
+	HeldVersions() map[string]string
+}
+
+// heldVersionsOf returns the held versions of sub, or nil if sub does not implement
+// HeldVersionsSubscription.
+func heldVersionsOf(sub Subscription) map[string]string {
+	if h, ok := sub.(HeldVersionsSubscription); ok {
+		return h.HeldVersions()
+	}
+	return nil
+}
+
+// DeltaSubscription is a Subscription that records which snapshot its returned
+// resources match. With this information, the cache can compare only the
+// resources that changed, not every resource. A Subscription that does not
+// implement DeltaSubscription gets the same responses, but the cache compares
+// every resource.
+//
+// The cache never changes a DeltaSubscription.
+type DeltaSubscription interface {
+	Subscription
+
+	// ReturnedSnapshot returns an opaque value that identifies the snapshot
+	// that ReturnedResources matches, or nil if it is unknown. Values are
+	// compared with ==. Any change to the returned resources or to the
+	// subscription (names, prefixes or wildcard), other than through a
+	// response, must set it to nil. If it does not, the cache can skip updates
+	// for the client. The value must be comparable. The cache treats a value
+	// that is not of its own type as nil. Use a subscription with one cache
+	// only, as with a snapshot.
+	ReturnedSnapshot() any
 }
 
 // ConfigWatcher requests watches for configuration resources by a node, last
@@ -168,11 +215,14 @@ type DeltaResponse interface {
 	// GetNextVersionMap provides the version map of the internal cache.
 	// The version map consists of updated version mappings after this response is applied.
 	//
+	// For a RawDeltaResponse, see its GetReturnedResources for when the result is valid.
+	//
 	// Deprecated: use GetReturnedResources instead
 	GetNextVersionMap() map[string]string
 
 	// GetReturnedResources provides the version map of the internal cache.
 	// The version map consists of updated version mappings after this response is applied.
+	// For a RawDeltaResponse, see its GetReturnedResources for when the result is valid.
 	GetReturnedResources() map[string]string
 
 	// GetContext returns the context provided during response creation.
@@ -230,6 +280,34 @@ type RawDeltaResponse struct {
 	// It allows the cache to know what the client knows. The server will transparently forward this
 	// across requests, and the cache is responsible for its interpretation.
 	returnedResources map[string]string
+
+	// Heartbeat is true for a heartbeat response. A heartbeat response has no resource
+	// bodies. Each resource has only its name, its version and its TTL. The client uses
+	// a heartbeat to reset the TTL timer of each resource. A client such as Envoy treats
+	// a resource as a heartbeat only if its version equals the version that the client
+	// has. Otherwise, the client rejects the response. The delta server does not change
+	// the returned resources of the subscription for a heartbeat response that answers
+	// the current watch.
+	Heartbeat bool
+
+	// hasChangeSet is true if updated, removedResources and returnedSnapshot describe the
+	// changes that this response makes to the returned resources of the client.
+	hasChangeSet bool
+
+	// updated holds the version of each resource that this response sends, by name.
+	updated map[string]string
+
+	// returnedSnapshot identifies the snapshot that the returned resources match after
+	// this response. It is nil if it is unknown.
+	returnedSnapshot any
+
+	// baseReturned is the map of the subscription, not a copy. GetReturnedResources
+	// builds the result from it on the first call, and then clears it.
+	baseReturned map[string]string
+
+	// buildReturned makes the first call of GetReturnedResources build returnedResources
+	// from baseReturned one time.
+	buildReturned sync.Once
 
 	// Context provided at the time of response creation. This allows associating additional
 	// information with a generated response.
@@ -363,22 +441,29 @@ func (r *RawDeltaResponse) GetDeltaDiscoveryResponse() (*discovery.DeltaDiscover
 
 	marshaledResources := make([]*discovery.Resource, 0, len(r.resources))
 	for _, resource := range r.resources {
-		marshaledResource, err := resource.getMarshaledResource()
-		if err != nil {
-			return nil, fmt.Errorf("processing %s: %w", resource.name, err)
-		}
 		version, err := resource.getResourceVersion()
 		if err != nil {
 			return nil, fmt.Errorf("processing version of %s: %w", resource.name, err)
 		}
-		marshaledResources = append(marshaledResources, &discovery.Resource{
-			Name: resource.name,
-			Resource: &anypb.Any{
+		res := &discovery.Resource{
+			Name:    resource.name,
+			Version: version,
+		}
+		if resource.ttl != nil {
+			res.Ttl = durationpb.New(*resource.ttl)
+		}
+		// A heartbeat carries only the name, the version and the TTL.
+		if !r.Heartbeat {
+			marshaledResource, err := resource.getMarshaledResource()
+			if err != nil {
+				return nil, fmt.Errorf("processing %s: %w", resource.name, err)
+			}
+			res.Resource = &anypb.Any{
 				TypeUrl: r.GetDeltaRequest().GetTypeUrl(),
 				Value:   marshaledResource,
-			},
-			Version: version,
-		})
+			}
+		}
+		marshaledResources = append(marshaledResources, res)
 	}
 
 	marshaledResponse = &discovery.DeltaDiscoveryResponse{
@@ -440,6 +525,7 @@ func (r *RawDeltaResponse) GetResponseVersion() string {
 }
 
 // GetNextVersionMap returns the version map which consists of updated version mappings after this response is applied.
+// See GetReturnedResources for when the result is valid.
 //
 // Deprecated: use GetReturnedResources instead.
 func (r *RawDeltaResponse) GetNextVersionMap() map[string]string {
@@ -447,8 +533,52 @@ func (r *RawDeltaResponse) GetNextVersionMap() map[string]string {
 }
 
 // GetReturnedResources returns the version map which consists of updated version mappings after this response is applied.
+// Each call returns the same map. The caller must not change it.
+//
+// If the returned snapshot of the subscription is a value that the cache made, the first call
+// builds the map from the map of the subscription. The result depends on the subscription at
+// that time:
+//   - If the subscription did not change after the cache made this response, the result is
+//     the map after this response.
+//   - If the subscription changed, the result applies the changes of this response to the
+//     changed map. For example, a name that the client unsubscribed from is not in the
+//     result, unless this response sends that name.
+//
+// Call this method only on the goroutine that owns the subscription. After the first call,
+// the result does not change.
 func (r *RawDeltaResponse) GetReturnedResources() map[string]string {
+	r.buildReturned.Do(func() {
+		if r.baseReturned == nil {
+			return
+		}
+		r.returnedResources = applyReturnedChanges(r.baseReturned, r.removedResources, r.updated)
+		// Do not keep the map of the subscription alive.
+		r.baseReturned = nil
+	})
 	return r.returnedResources
+}
+
+// applyReturnedChanges returns a new map that holds known without the names in removed,
+// and with the versions in updated. It does not change its arguments. ApplyReturnedResources
+// of stream.Subscription follows the same rule, in the same order.
+func applyReturnedChanges(known map[string]string, removed []string, updated map[string]string) map[string]string {
+	returned := make(map[string]string, len(known)+len(updated))
+	maps.Copy(returned, known)
+	for _, name := range removed {
+		delete(returned, name)
+	}
+	maps.Copy(returned, updated)
+	return returned
+}
+
+// ReturnedResourcesChanges returns the changes that this response makes to the returned
+// resources of the client, and the returned snapshot. ok is false if the response does not have
+// this information. If ok is false, use GetReturnedResources. The caller must not change updated or removed.
+//
+// updated and removed can be empty. snapshot can be nil. To record the response, call
+// ApplyReturnedResources on the subscription with these values.
+func (r *RawDeltaResponse) ReturnedResourcesChanges() (updated map[string]string, removed []string, snapshot any, ok bool) {
+	return r.updated, r.removedResources, r.returnedSnapshot, r.hasChangeSet
 }
 
 func (r *RawDeltaResponse) GetContext() context.Context {

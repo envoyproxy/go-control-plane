@@ -2,14 +2,39 @@
 
 ## [Unreleased]
 
+### Added
+
+- `NewSnapshotCacheWithHeartbeating` sends heartbeats to delta watches, except for VirtualHost resources
+- `RawDeltaResponse.Heartbeat` makes a delta response omit the resource bodies
+- After a delta client rejects an update, heartbeats refresh the version that the client still holds. After a delta client rejects a heartbeat, the cache sends again the resources whose content the client accepted before, and sends heartbeats in smaller groups to find the resource that the client rejects
+- `cache.HeldVersionsSubscription` is an optional interface of a subscription that knows the versions that a client holds after it rejected an update
+- `stream.Subscription` has the methods `RecordHeldVersions`, `ClearHeldVersions`, `HeldVersions` and `ResetReturnedVersions`
+- A type that wraps a subscription must also implement `HeldVersions`. Otherwise, heartbeats do not see the versions that a client holds after a NACK
+- `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
+- `cache.DeltaSubscription`, `(*stream.Subscription).ApplyReturnedResources` and `(*cache.RawDeltaResponse).ReturnedResourcesChanges` let a server update the returned resources of a delta subscription in place. The cost depends on the number of changed resources, not on the number of resources that the client has
+
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
+- Delta responses include the TTL of each resource that has one. Before, the snapshot cache did not send TTLs to delta clients. Envoy removes a resource when its TTL expires and the resource gets no update or heartbeat. If you set TTLs for delta clients, use `NewSnapshotCacheWithHeartbeating` with an interval that is less than half of the shortest TTL. If a delta client rejects a heartbeat, for example after a TTL expires, the cache sends again the resources whose content the client accepted before
+- The delta version of a `Snapshot` resource with a TTL includes the TTL, so a change of only the TTL sends an update. After the upgrade, delta clients receive each resource with a TTL one more time. Treat versions as opaque
+- For a custom `ResourceSnapshot`, delta responses send the versions from its `GetVersionMap` instead of a content hash. After the upgrade, delta clients receive each resource one more time
+- After a delta client rejects an update with more than one resource, the delta server sends again, in smaller responses, the resources with a TTL that the client has no version of. Before, the server sent no rejected resource again until its content changed
+- Heartbeats go to delta clients without a check of the `xds.config.supports-resource-ttl` client feature
+- `NewTestRawDeltaResponse` includes the TTL in the version of a resource that has a TTL
+- `OnStreamDeltaResponse` and custom servers that read `DeltaResponse` can receive heartbeat responses, in which the resources have no body
+- Delta watches in `SnapshotCache` check only the changed resources for clients that are up to date
+- Do not change a `Snapshot` after you pass it to `SetSnapshot` or after the cache builds its `VersionMap`. To change the configuration, make a new snapshot
+- After `ApplyReturnedResources`, the map from `GetReturnedResources` of earlier responses is not valid
+- A type that embeds `stream.Subscription` now has the promoted method `ReturnedSnapshot`. If the type changes the returned resources without the `Subscription` methods, it must override `ReturnedSnapshot` or call `SetReturnedResources`
+- `RawDeltaResponse` now holds a `sync.Once`. Do not copy a `RawDeltaResponse` by value. Use a pointer
+- Two `Snapshot` values with the same resources are no longer equal with `reflect.DeepEqual` after the cache or `ConstructVersionMap` uses them, because each holds its own delta state
 
 ### Fixed
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
+- The delta server now applies a queued response first, and then applies a subscription change that arrives after it. A custom `ConfigWatcher` can deliver a response after the server cancels its watch. That response no longer brings back names that the client unsubscribed from, unless the response sends them
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
 
 ## [0.15.0] - 2026-12-02
