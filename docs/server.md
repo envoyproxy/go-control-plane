@@ -104,6 +104,27 @@ func (cb *Callbacks) OnFetchRequest(_ context.Context, req *discovery.DiscoveryR
 func (cb *Callbacks) OnFetchResponse(*discovery.DiscoveryRequest, *discovery.DiscoveryResponse) {}
 ```
 
+## Custom delta servers
+
+The delta server of this module applies each response to the subscription in place. If you write your own delta server, or a server that wraps a `ConfigWatcher`, do the same to keep the cost of updates low:
+
+1. Give the cache a subscription that implements `cache.DeltaSubscription`. `*stream.Subscription` implements it.
+2. Apply each response to the subscription, as in this example. `req` is the pointer that you passed to `CreateDeltaWatch` for the current watch.
+
+```go
+if raw, ok := resp.(*cache.RawDeltaResponse); ok && raw.GetDeltaRequest() == req {
+    if updated, removed, snapshot, ok := raw.ReturnedResourcesChanges(); ok {
+        sub.ApplyReturnedResources(updated, removed, snapshot)
+        return
+    }
+}
+sub.SetReturnedResources(resp.GetReturnedResources())
+```
+
+Do not apply a response in place if it is for an earlier watch. For example, a response can still be in the channel after you cancel its watch and open a new one. For such a response, use `SetReturnedResources`.
+
+If your subscription type embeds `stream.Subscription` and changes the returned resources or the subscribed names without the `Subscription` methods, override `ReturnedSnapshot` or call `SetReturnedResources`. If you do not, the cache can skip updates for the client.
+
 ## Info
 
 The internal go-control-plane gRPC server implementations take care of managing watches with the [Config Watcher](https://github.com/envoyproxy/go-control-plane/blob/main/pkg/cache/v3/cache.go#L45) when new xDS clients register themselves.
