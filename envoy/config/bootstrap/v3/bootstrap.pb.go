@@ -857,7 +857,7 @@ func (*Bootstrap_RuntimeStatsEvictionInterval) isBootstrap_StatsEviction() {}
 
 // Administration interface :ref:`operations documentation
 // <operations_admin_interface>`.
-// [#next-free-field: 8]
+// [#next-free-field: 9]
 type Admin struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Configuration for :ref:`access logs <arch_overview_access_logs>`
@@ -898,9 +898,27 @@ type Admin struct {
 	//   - exact: /ready
 	//   - prefix: /healthcheck
 	//
-	AllowPaths    []*v35.StringMatcher `protobuf:"bytes,7,rep,name=allow_paths,json=allowPaths,proto3" json:"allow_paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AllowPaths []*v35.StringMatcher `protobuf:"bytes,7,rep,name=allow_paths,json=allowPaths,proto3" json:"allow_paths,omitempty"`
+	// Soft limit on the size of the read and write buffers of each admin connection. If not specified
+	// or 0, there is no limit.
+	//
+	// When set and the ``envoy.reloadable_features.admin_filter_yield_between_chunks`` runtime guard
+	// is enabled, admin responses produced in multiple chunks (for example ``/stats``) are flow
+	// controlled: the next chunk is produced only after the client has drained the response
+	// buffered so far below half of this limit, so a slow client does not make Envoy buffer the
+	// whole response. Envoy may still buffer up to about this limit plus one chunk. Responses
+	// produced in a single chunk, such as ``/ready``, are buffered whole as before. For HTTP/2 admin
+	// connections, the initial stream window is set to this limit clamped to between 65535 bytes and
+	// 16 MiB, and the per-stream buffers are bounded by that window.
+	//
+	// This limit does not bound admin request bodies, which are still buffered whole.
+	//
+	// Admin connections have no write buffer high watermark timeout or idle timeout, so a stalled
+	// client that never drains its response stays paused, with its buffered data held in memory,
+	// until the connection is closed.
+	PerConnectionBufferLimitBytes *wrapperspb.UInt32Value `protobuf:"bytes,8,opt,name=per_connection_buffer_limit_bytes,json=perConnectionBufferLimitBytes,proto3" json:"per_connection_buffer_limit_bytes,omitempty"`
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *Admin) Reset() {
@@ -979,6 +997,13 @@ func (x *Admin) GetIgnoreGlobalConnLimit() bool {
 func (x *Admin) GetAllowPaths() []*v35.StringMatcher {
 	if x != nil {
 		return x.AllowPaths
+	}
+	return nil
+}
+
+func (x *Admin) GetPerConnectionBufferLimitBytes() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.PerConnectionBufferLimitBytes
 	}
 	return nil
 }
@@ -2676,7 +2701,7 @@ const file_envoy_config_bootstrap_v3_bootstrap_proto_rawDesc = "" +
 	"#envoy.config.bootstrap.v2.BootstrapB\r\n" +
 	"\vstats_flushB\x10\n" +
 	"\x0estats_evictionJ\x04\b\n" +
-	"\x10\vJ\x04\b\v\x10\fR\aruntime\"\xd0\x03\n" +
+	"\x10\vJ\x04\b\v\x10\fR\aruntime\"\xb8\x04\n" +
 	"\x05Admin\x12C\n" +
 	"\n" +
 	"access_log\x18\x05 \x03(\v2$.envoy.config.accesslog.v3.AccessLogR\taccessLog\x123\n" +
@@ -2686,7 +2711,8 @@ const file_envoy_config_bootstrap_v3_bootstrap_proto_rawDesc = "" +
 	"\x0esocket_options\x18\x04 \x03(\v2\".envoy.config.core.v3.SocketOptionR\rsocketOptions\x127\n" +
 	"\x18ignore_global_conn_limit\x18\x06 \x01(\bR\x15ignoreGlobalConnLimit\x12E\n" +
 	"\vallow_paths\x18\a \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\n" +
-	"allowPaths:&\x9aň\x1e!\n" +
+	"allowPaths\x12f\n" +
+	"!per_connection_buffer_limit_bytes\x18\b \x01(\v2\x1c.google.protobuf.UInt32ValueR\x1dperConnectionBufferLimitBytes:&\x9aň\x1e!\n" +
 	"\x1fenvoy.config.bootstrap.v2.Admin\"\xf5\x05\n" +
 	"\x0eClusterManager\x12,\n" +
 	"\x12local_cluster_name\x18\x01 \x01(\tR\x10localClusterName\x12g\n" +
@@ -2841,10 +2867,10 @@ var file_envoy_config_bootstrap_v3_bootstrap_proto_goTypes = []any{
 	(*v3.Address)(nil),                               // 42: envoy.config.core.v3.Address
 	(*v3.SocketOption)(nil),                          // 43: envoy.config.core.v3.SocketOption
 	(*v35.StringMatcher)(nil),                        // 44: envoy.type.matcher.v3.StringMatcher
-	(*v3.BindConfig)(nil),                            // 45: envoy.config.core.v3.BindConfig
-	(*v36.Percent)(nil),                              // 46: envoy.type.v3.Percent
-	(*structpb.Struct)(nil),                          // 47: google.protobuf.Struct
-	(*wrapperspb.UInt32Value)(nil),                   // 48: google.protobuf.UInt32Value
+	(*wrapperspb.UInt32Value)(nil),                   // 45: google.protobuf.UInt32Value
+	(*v3.BindConfig)(nil),                            // 46: envoy.config.core.v3.BindConfig
+	(*v36.Percent)(nil),                              // 47: envoy.type.v3.Percent
+	(*structpb.Struct)(nil),                          // 48: google.protobuf.Struct
 	(*v37.Listener)(nil),                             // 49: envoy.config.listener.v3.Listener
 	(*v38.Cluster)(nil),                              // 50: envoy.config.cluster.v3.Cluster
 	(*v39.Secret)(nil),                               // 51: envoy.extensions.transport_sockets.tls.v3.Secret
@@ -2888,51 +2914,52 @@ var file_envoy_config_bootstrap_v3_bootstrap_proto_depIdxs = []int32{
 	42, // 34: envoy.config.bootstrap.v3.Admin.address:type_name -> envoy.config.core.v3.Address
 	43, // 35: envoy.config.bootstrap.v3.Admin.socket_options:type_name -> envoy.config.core.v3.SocketOption
 	44, // 36: envoy.config.bootstrap.v3.Admin.allow_paths:type_name -> envoy.type.matcher.v3.StringMatcher
-	24, // 37: envoy.config.bootstrap.v3.ClusterManager.outlier_detection:type_name -> envoy.config.bootstrap.v3.ClusterManager.OutlierDetection
-	45, // 38: envoy.config.bootstrap.v3.ClusterManager.upstream_bind_config:type_name -> envoy.config.core.v3.BindConfig
-	30, // 39: envoy.config.bootstrap.v3.ClusterManager.load_stats_config:type_name -> envoy.config.core.v3.ApiConfigSource
-	41, // 40: envoy.config.bootstrap.v3.ClusterManager.async_client_upstream_log:type_name -> envoy.config.accesslog.v3.AccessLog
-	7,  // 41: envoy.config.bootstrap.v3.Watchdogs.main_thread_watchdog:type_name -> envoy.config.bootstrap.v3.Watchdog
-	7,  // 42: envoy.config.bootstrap.v3.Watchdogs.worker_watchdog:type_name -> envoy.config.bootstrap.v3.Watchdog
-	25, // 43: envoy.config.bootstrap.v3.Watchdog.actions:type_name -> envoy.config.bootstrap.v3.Watchdog.WatchdogAction
-	33, // 44: envoy.config.bootstrap.v3.Watchdog.miss_timeout:type_name -> google.protobuf.Duration
-	33, // 45: envoy.config.bootstrap.v3.Watchdog.megamiss_timeout:type_name -> google.protobuf.Duration
-	33, // 46: envoy.config.bootstrap.v3.Watchdog.kill_timeout:type_name -> google.protobuf.Duration
-	33, // 47: envoy.config.bootstrap.v3.Watchdog.max_kill_timeout_jitter:type_name -> google.protobuf.Duration
-	33, // 48: envoy.config.bootstrap.v3.Watchdog.multikill_timeout:type_name -> google.protobuf.Duration
-	46, // 49: envoy.config.bootstrap.v3.Watchdog.multikill_threshold:type_name -> envoy.type.v3.Percent
-	39, // 50: envoy.config.bootstrap.v3.FatalAction.config:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	47, // 51: envoy.config.bootstrap.v3.Runtime.base:type_name -> google.protobuf.Struct
-	47, // 52: envoy.config.bootstrap.v3.RuntimeLayer.static_layer:type_name -> google.protobuf.Struct
-	26, // 53: envoy.config.bootstrap.v3.RuntimeLayer.disk_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.DiskLayer
-	27, // 54: envoy.config.bootstrap.v3.RuntimeLayer.admin_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.AdminLayer
-	28, // 55: envoy.config.bootstrap.v3.RuntimeLayer.rtds_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.RtdsLayer
-	10, // 56: envoy.config.bootstrap.v3.LayeredRuntime.layers:type_name -> envoy.config.bootstrap.v3.RuntimeLayer
-	39, // 57: envoy.config.bootstrap.v3.LayeredRuntime.extensible_runtime:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	1,  // 58: envoy.config.bootstrap.v3.CustomInlineHeader.inline_header_type:type_name -> envoy.config.bootstrap.v3.CustomInlineHeader.InlineHeaderType
-	33, // 59: envoy.config.bootstrap.v3.MemoryAllocatorManager.memory_release_interval:type_name -> google.protobuf.Duration
-	37, // 60: envoy.config.bootstrap.v3.MemoryAllocatorManager.soft_memory_limit_bytes:type_name -> google.protobuf.UInt64Value
-	48, // 61: envoy.config.bootstrap.v3.MemoryAllocatorManager.max_per_cpu_cache_size_bytes:type_name -> google.protobuf.UInt32Value
-	2,  // 62: envoy.config.bootstrap.v3.ApiListenerManager.threading_model:type_name -> envoy.config.bootstrap.v3.ApiListenerManager.ThreadingModel
-	49, // 63: envoy.config.bootstrap.v3.Bootstrap.StaticResources.listeners:type_name -> envoy.config.listener.v3.Listener
-	50, // 64: envoy.config.bootstrap.v3.Bootstrap.StaticResources.clusters:type_name -> envoy.config.cluster.v3.Cluster
-	51, // 65: envoy.config.bootstrap.v3.Bootstrap.StaticResources.secrets:type_name -> envoy.extensions.transport_sockets.tls.v3.Secret
-	40, // 66: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.lds_config:type_name -> envoy.config.core.v3.ConfigSource
-	40, // 67: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.cds_config:type_name -> envoy.config.core.v3.ConfigSource
-	30, // 68: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.ads_config:type_name -> envoy.config.core.v3.ApiConfigSource
-	23, // 69: envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.log_format:type_name -> envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.LogFormat
-	33, // 70: envoy.config.bootstrap.v3.Bootstrap.GrpcAsyncClientManagerConfig.max_cached_entry_idle_duration:type_name -> google.protobuf.Duration
-	39, // 71: envoy.config.bootstrap.v3.Bootstrap.CertificateProviderInstancesEntry.value:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	47, // 72: envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.LogFormat.json_format:type_name -> google.protobuf.Struct
-	52, // 73: envoy.config.bootstrap.v3.ClusterManager.OutlierDetection.event_service:type_name -> envoy.config.core.v3.EventServiceConfig
-	39, // 74: envoy.config.bootstrap.v3.Watchdog.WatchdogAction.config:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	0,  // 75: envoy.config.bootstrap.v3.Watchdog.WatchdogAction.event:type_name -> envoy.config.bootstrap.v3.Watchdog.WatchdogAction.WatchdogEvent
-	40, // 76: envoy.config.bootstrap.v3.RuntimeLayer.RtdsLayer.rtds_config:type_name -> envoy.config.core.v3.ConfigSource
-	77, // [77:77] is the sub-list for method output_type
-	77, // [77:77] is the sub-list for method input_type
-	77, // [77:77] is the sub-list for extension type_name
-	77, // [77:77] is the sub-list for extension extendee
-	0,  // [0:77] is the sub-list for field type_name
+	45, // 37: envoy.config.bootstrap.v3.Admin.per_connection_buffer_limit_bytes:type_name -> google.protobuf.UInt32Value
+	24, // 38: envoy.config.bootstrap.v3.ClusterManager.outlier_detection:type_name -> envoy.config.bootstrap.v3.ClusterManager.OutlierDetection
+	46, // 39: envoy.config.bootstrap.v3.ClusterManager.upstream_bind_config:type_name -> envoy.config.core.v3.BindConfig
+	30, // 40: envoy.config.bootstrap.v3.ClusterManager.load_stats_config:type_name -> envoy.config.core.v3.ApiConfigSource
+	41, // 41: envoy.config.bootstrap.v3.ClusterManager.async_client_upstream_log:type_name -> envoy.config.accesslog.v3.AccessLog
+	7,  // 42: envoy.config.bootstrap.v3.Watchdogs.main_thread_watchdog:type_name -> envoy.config.bootstrap.v3.Watchdog
+	7,  // 43: envoy.config.bootstrap.v3.Watchdogs.worker_watchdog:type_name -> envoy.config.bootstrap.v3.Watchdog
+	25, // 44: envoy.config.bootstrap.v3.Watchdog.actions:type_name -> envoy.config.bootstrap.v3.Watchdog.WatchdogAction
+	33, // 45: envoy.config.bootstrap.v3.Watchdog.miss_timeout:type_name -> google.protobuf.Duration
+	33, // 46: envoy.config.bootstrap.v3.Watchdog.megamiss_timeout:type_name -> google.protobuf.Duration
+	33, // 47: envoy.config.bootstrap.v3.Watchdog.kill_timeout:type_name -> google.protobuf.Duration
+	33, // 48: envoy.config.bootstrap.v3.Watchdog.max_kill_timeout_jitter:type_name -> google.protobuf.Duration
+	33, // 49: envoy.config.bootstrap.v3.Watchdog.multikill_timeout:type_name -> google.protobuf.Duration
+	47, // 50: envoy.config.bootstrap.v3.Watchdog.multikill_threshold:type_name -> envoy.type.v3.Percent
+	39, // 51: envoy.config.bootstrap.v3.FatalAction.config:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	48, // 52: envoy.config.bootstrap.v3.Runtime.base:type_name -> google.protobuf.Struct
+	48, // 53: envoy.config.bootstrap.v3.RuntimeLayer.static_layer:type_name -> google.protobuf.Struct
+	26, // 54: envoy.config.bootstrap.v3.RuntimeLayer.disk_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.DiskLayer
+	27, // 55: envoy.config.bootstrap.v3.RuntimeLayer.admin_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.AdminLayer
+	28, // 56: envoy.config.bootstrap.v3.RuntimeLayer.rtds_layer:type_name -> envoy.config.bootstrap.v3.RuntimeLayer.RtdsLayer
+	10, // 57: envoy.config.bootstrap.v3.LayeredRuntime.layers:type_name -> envoy.config.bootstrap.v3.RuntimeLayer
+	39, // 58: envoy.config.bootstrap.v3.LayeredRuntime.extensible_runtime:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	1,  // 59: envoy.config.bootstrap.v3.CustomInlineHeader.inline_header_type:type_name -> envoy.config.bootstrap.v3.CustomInlineHeader.InlineHeaderType
+	33, // 60: envoy.config.bootstrap.v3.MemoryAllocatorManager.memory_release_interval:type_name -> google.protobuf.Duration
+	37, // 61: envoy.config.bootstrap.v3.MemoryAllocatorManager.soft_memory_limit_bytes:type_name -> google.protobuf.UInt64Value
+	45, // 62: envoy.config.bootstrap.v3.MemoryAllocatorManager.max_per_cpu_cache_size_bytes:type_name -> google.protobuf.UInt32Value
+	2,  // 63: envoy.config.bootstrap.v3.ApiListenerManager.threading_model:type_name -> envoy.config.bootstrap.v3.ApiListenerManager.ThreadingModel
+	49, // 64: envoy.config.bootstrap.v3.Bootstrap.StaticResources.listeners:type_name -> envoy.config.listener.v3.Listener
+	50, // 65: envoy.config.bootstrap.v3.Bootstrap.StaticResources.clusters:type_name -> envoy.config.cluster.v3.Cluster
+	51, // 66: envoy.config.bootstrap.v3.Bootstrap.StaticResources.secrets:type_name -> envoy.extensions.transport_sockets.tls.v3.Secret
+	40, // 67: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.lds_config:type_name -> envoy.config.core.v3.ConfigSource
+	40, // 68: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.cds_config:type_name -> envoy.config.core.v3.ConfigSource
+	30, // 69: envoy.config.bootstrap.v3.Bootstrap.DynamicResources.ads_config:type_name -> envoy.config.core.v3.ApiConfigSource
+	23, // 70: envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.log_format:type_name -> envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.LogFormat
+	33, // 71: envoy.config.bootstrap.v3.Bootstrap.GrpcAsyncClientManagerConfig.max_cached_entry_idle_duration:type_name -> google.protobuf.Duration
+	39, // 72: envoy.config.bootstrap.v3.Bootstrap.CertificateProviderInstancesEntry.value:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	48, // 73: envoy.config.bootstrap.v3.Bootstrap.ApplicationLogConfig.LogFormat.json_format:type_name -> google.protobuf.Struct
+	52, // 74: envoy.config.bootstrap.v3.ClusterManager.OutlierDetection.event_service:type_name -> envoy.config.core.v3.EventServiceConfig
+	39, // 75: envoy.config.bootstrap.v3.Watchdog.WatchdogAction.config:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	0,  // 76: envoy.config.bootstrap.v3.Watchdog.WatchdogAction.event:type_name -> envoy.config.bootstrap.v3.Watchdog.WatchdogAction.WatchdogEvent
+	40, // 77: envoy.config.bootstrap.v3.RuntimeLayer.RtdsLayer.rtds_config:type_name -> envoy.config.core.v3.ConfigSource
+	78, // [78:78] is the sub-list for method output_type
+	78, // [78:78] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_envoy_config_bootstrap_v3_bootstrap_proto_init() }
