@@ -13,6 +13,12 @@ import (
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
+	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
+)
+
+var (
+	_ DeltaSubscription = stream.Subscription{}
+	_ DeltaSubscription = &stream.Subscription{}
 )
 
 const (
