@@ -358,13 +358,15 @@ type TlsParameters struct {
 	//
 	// .. code-block:: none
 	//
+	//   X25519MLKEM768
 	//   X25519
 	//   P-256
 	//
-	// In builds using :ref:`BoringSSL FIPS <arch_overview_ssl_fips>`, the default curve is:
+	// In builds using :ref:`BoringSSL FIPS <arch_overview_ssl_fips>`, the default curves are:
 	//
 	// .. code-block:: none
 	//
+	//   X25519MLKEM768
 	//   P-256
 	EcdhCurves []string `protobuf:"bytes,4,rep,name=ecdh_curves,json=ecdhCurves,proto3" json:"ecdh_curves,omitempty"`
 	// If specified, the TLS connection will only support the specified signature algorithms.
