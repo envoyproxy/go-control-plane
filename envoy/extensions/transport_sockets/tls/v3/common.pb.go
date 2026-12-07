@@ -405,10 +405,14 @@ type TlsParameters struct {
 	//   ed25519
 	//   rsa_pkcs1_sha1
 	//   ecdsa_sha1
+	//
+	// QUIC (HTTP/3) listeners do not apply this setting yet.
 	SignatureAlgorithms []string `protobuf:"bytes,5,rep,name=signature_algorithms,json=signatureAlgorithms,proto3" json:"signature_algorithms,omitempty"`
 	// Compliance policies configure various aspects of the TLS based on the given policy.
 	// The policies are applied last during configuration and may override the other TLS
 	// parameters, or any previous policy.
+	//
+	// QUIC (HTTP/3) listeners do not apply a policy's server signature algorithm restrictions yet.
 	CompliancePolicies []TlsParameters_CompliancePolicy `protobuf:"varint,6,rep,packed,name=compliance_policies,json=compliancePolicies,proto3,enum=envoy.extensions.transport_sockets.tls.v3.TlsParameters_CompliancePolicy" json:"compliance_policies,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
