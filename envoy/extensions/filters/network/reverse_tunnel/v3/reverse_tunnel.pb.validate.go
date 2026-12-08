@@ -535,6 +535,8 @@ func (m *ReverseTunnel) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for SkipDetailedStats
+
 	if len(errors) > 0 {
 		return ReverseTunnelMultiError(errors)
 	}

@@ -36,7 +36,8 @@ type UpstreamReverseConnectionSocketInterface struct {
 	// Defaults to 3 if unset. Must be at least 1.
 	PingFailureThreshold *wrapperspb.UInt32Value `protobuf:"bytes,2,opt,name=ping_failure_threshold,json=pingFailureThreshold,proto3" json:"ping_failure_threshold,omitempty"`
 	// Enable detailed per-node and per-cluster statistics.
-	// When enabled, emits hidden statistics for individual nodes and clusters.
+	// When enabled, emits hidden statistics for individual nodes and clusters, except for tunnels
+	// accepted by a ``reverse_tunnel`` network filter with ``skip_detailed_stats`` set.
 	// Defaults to false.
 	EnableDetailedStats bool `protobuf:"varint,3,opt,name=enable_detailed_stats,json=enableDetailedStats,proto3" json:"enable_detailed_stats,omitempty"`
 	// Optional configuration for a tunnel reporting extension. When provided,

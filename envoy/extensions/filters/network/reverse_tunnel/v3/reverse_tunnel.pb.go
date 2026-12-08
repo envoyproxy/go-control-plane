@@ -241,7 +241,7 @@ func (x *HttpHandshakeConfig) GetUseHttpUpgrade() bool {
 // Configuration for the reverse tunnel network filter.
 // This filter handles reverse tunnel connection acceptance and rejection by processing
 // HTTP requests where required identification values are provided via HTTP headers.
-// [#next-free-field: 13]
+// [#next-free-field: 14]
 type ReverseTunnel struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Ping interval for health checks on established reverse tunnel connections.
@@ -322,8 +322,18 @@ type ReverseTunnel struct {
 	// limits, and ``handshake_timeout`` still apply.
 	// [#extension-category: envoy.reverse_tunnel.responder_handshake]
 	CustomHandshake *v3.TypedExtensionConfig `protobuf:"bytes,12,opt,name=custom_handshake,json=customHandshake,proto3" json:"custom_handshake,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// When true, tunnels this filter accepts create no per-node, per-cluster or per-tenant gauges,
+	// the per-worker node and cluster gauges included, even when ``enable_detailed_stats`` is set on
+	// the ``UpstreamReverseConnectionSocketInterface`` bootstrap extension. The per-worker
+	// ``total_nodes`` and ``total_clusters`` gauges still count them. The reachable-node entries on
+	// admin ``/clusters`` then leave out a node whose tunnels all arrive through this filter, and a
+	// node that also connects through a filter without this option reports only those tunnels.
+	// Useful when high-churn ephemeral nodes share an acceptor with long-lived clusters that require
+	// detailed per-cluster stats.
+	// Defaults to ``false``.
+	SkipDetailedStats bool `protobuf:"varint,13,opt,name=skip_detailed_stats,json=skipDetailedStats,proto3" json:"skip_detailed_stats,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ReverseTunnel) Reset() {
@@ -441,6 +451,13 @@ func (x *ReverseTunnel) GetCustomHandshake() *v3.TypedExtensionConfig {
 	return nil
 }
 
+func (x *ReverseTunnel) GetSkipDetailedStats() bool {
+	if x != nil {
+		return x.SkipDetailedStats
+	}
+	return false
+}
+
 var File_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_proto protoreflect.FileDescriptor
 
 const file_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_proto_rawDesc = "" +
@@ -457,7 +474,7 @@ const file_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_pro
 	"\frequest_path\x18\x01 \x01(\tB\r\xfaB\n" +
 	"r\b\x10\x01\x18\xff\x01\xd0\x01\x01R\vrequestPath\x12T\n" +
 	"\x0erequest_method\x18\x02 \x01(\x0e2#.envoy.config.core.v3.RequestMethodB\b\xfaB\x05\x82\x01\x02\x10\x01R\rrequestMethod\x12(\n" +
-	"\x10use_http_upgrade\x18\x03 \x01(\bR\x0euseHttpUpgrade\"\xee\x06\n" +
+	"\x10use_http_upgrade\x18\x03 \x01(\bR\x0euseHttpUpgrade\"\x9e\a\n" +
 	"\rReverseTunnel\x12Q\n" +
 	"\rping_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x11\xfaB\x0e\xaa\x01\v\"\x03\b\xac\x022\x04\x10\xc0\x84=R\fpingInterval\x12A\n" +
 	"\x16auto_close_connections\x18\x02 \x01(\bB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\x14autoCloseConnections\x120\n" +
@@ -475,7 +492,8 @@ const file_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_pro
 	"\x17enable_connection_limit\x18\t \x01(\bR\x15enableConnectionLimit\x12U\n" +
 	"\x11handshake_timeout\x18\v \x01(\v2\x19.google.protobuf.DurationB\r\xfaB\n" +
 	"\xaa\x01\a\"\x03\b\xac\x02*\x00R\x10handshakeTimeout\x12U\n" +
-	"\x10custom_handshake\x18\f \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fcustomHandshakeB\xcc\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
+	"\x10custom_handshake\x18\f \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fcustomHandshake\x12.\n" +
+	"\x13skip_detailed_stats\x18\r \x01(\bR\x11skipDetailedStatsB\xcc\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"@io.envoyproxy.envoy.extensions.filters.network.reverse_tunnel.v3B\x12ReverseTunnelProtoP\x01Zjgithub.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/reverse_tunnel/v3;reverse_tunnelv3b\x06proto3"
 
 var (
