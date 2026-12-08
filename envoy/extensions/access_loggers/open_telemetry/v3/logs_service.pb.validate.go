@@ -398,6 +398,8 @@ func (m *OpenTelemetryAccessLogConfig) validate(all bool) error {
 
 	}
 
+	// no validation rules for MaxFormattedValueLength
+
 	if len(errors) > 0 {
 		return OpenTelemetryAccessLogConfigMultiError(errors)
 	}

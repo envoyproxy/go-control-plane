@@ -34,7 +34,7 @@ const (
 // populate `opentelemetry.proto.collector.v1.logs.ExportLogsServiceRequest.resource_logs <https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/collector/logs/v1/logs_service.proto>`_.
 // In addition, the request start time is set in the dedicated field.
 // [#extension: envoy.access_loggers.open_telemetry]
-// [#next-free-field: 16]
+// [#next-free-field: 17]
 type OpenTelemetryAccessLogConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// [#comment:TODO(itamarkam): add 'filter_state_objects_to_log' to logs.]
@@ -104,9 +104,28 @@ type OpenTelemetryAccessLogConfig struct {
 	// Additional filter state objects to log as attributes.
 	FilterStateObjectsToLog []string `protobuf:"bytes,13,rep,name=filter_state_objects_to_log,json=filterStateObjectsToLog,proto3" json:"filter_state_objects_to_log,omitempty"`
 	// Custom tags to include as log attributes.
-	CustomTags    []*v32.CustomTag `protobuf:"bytes,14,rep,name=custom_tags,json=customTags,proto3" json:"custom_tags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CustomTags []*v32.CustomTag `protobuf:"bytes,14,rep,name=custom_tags,json=customTags,proto3" json:"custom_tags,omitempty"`
+	// Optional maximum length in bytes for each formatted ``string_value`` produced by the ``body``
+	// and ``attributes`` access log templates. The limit applies independently to every string leaf,
+	// including entries nested in ``kvlist_value`` and ``array_value``; values exceeding it are
+	// truncated at a valid UTF-8 codepoint boundary. This bounds the size of individual values but
+	// not of a whole ``LogRecord`` or export batch: multiple formatted values on one record still add
+	// up, and :ref:`buffer_size_bytes
+	// <envoy_v3_api_field_extensions.access_loggers.open_telemetry.v3.OpenTelemetryAccessLogConfig.buffer_size_bytes>`
+	// is only a soft flush threshold.
+	//
+	// Values from :ref:`filter_state_objects_to_log
+	// <envoy_v3_api_field_extensions.access_loggers.open_telemetry.v3.OpenTelemetryAccessLogConfig.filter_state_objects_to_log>`,
+	// :ref:`custom_tags
+	// <envoy_v3_api_field_extensions.access_loggers.open_telemetry.v3.OpenTelemetryAccessLogConfig.custom_tags>`
+	// and :ref:`resource_attributes
+	// <envoy_v3_api_field_extensions.access_loggers.open_telemetry.v3.OpenTelemetryAccessLogConfig.resource_attributes>`
+	// are not truncated or UTF-8 sanitized by this setting.
+	//
+	// Defaults to 0, which disables truncation.
+	MaxFormattedValueLength uint32 `protobuf:"varint,16,opt,name=max_formatted_value_length,json=maxFormattedValueLength,proto3" json:"max_formatted_value_length,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *OpenTelemetryAccessLogConfig) Reset() {
@@ -245,11 +264,18 @@ func (x *OpenTelemetryAccessLogConfig) GetCustomTags() []*v32.CustomTag {
 	return nil
 }
 
+func (x *OpenTelemetryAccessLogConfig) GetMaxFormattedValueLength() uint32 {
+	if x != nil {
+		return x.MaxFormattedValueLength
+	}
+	return 0
+}
+
 var File_envoy_extensions_access_loggers_open_telemetry_v3_logs_service_proto protoreflect.FileDescriptor
 
 const file_envoy_extensions_access_loggers_open_telemetry_v3_logs_service_proto_rawDesc = "" +
 	"\n" +
-	"Denvoy/extensions/access_loggers/open_telemetry/v3/logs_service.proto\x121envoy.extensions.access_loggers.open_telemetry.v3\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a'envoy/config/core/v3/http_service.proto\x1a1envoy/extensions/access_loggers/grpc/v3/als.proto\x1a&envoy/type/tracing/v3/custom_tag.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a*opentelemetry/proto/common/v1/common.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\"\xbb\b\n" +
+	"Denvoy/extensions/access_loggers/open_telemetry/v3/logs_service.proto\x121envoy.extensions.access_loggers.open_telemetry.v3\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a'envoy/config/core/v3/http_service.proto\x1a1envoy/extensions/access_loggers/grpc/v3/als.proto\x1a&envoy/type/tracing/v3/custom_tag.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a*opentelemetry/proto/common/v1/common.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\"\xf8\b\n" +
 	"\x1cOpenTelemetryAccessLogConfig\x12t\n" +
 	"\rcommon_config\x18\x01 \x01(\v2B.envoy.extensions.access_loggers.grpc.v3.CommonGrpcAccessLogConfigB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\fcommonConfig\x12D\n" +
 	"\fhttp_service\x18\b \x01(\v2!.envoy.config.core.v3.HttpServiceR\vhttpService\x12D\n" +
@@ -272,7 +298,8 @@ const file_envoy_extensions_access_loggers_open_telemetry_v3_logs_service_proto_
 	"\x11buffer_size_bytes\x18\f \x01(\v2\x1c.google.protobuf.UInt32ValueR\x0fbufferSizeBytes\x12<\n" +
 	"\x1bfilter_state_objects_to_log\x18\r \x03(\tR\x17filterStateObjectsToLog\x12A\n" +
 	"\vcustom_tags\x18\x0e \x03(\v2 .envoy.type.tracing.v3.CustomTagR\n" +
-	"customTagsB\xc8\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
+	"customTags\x12;\n" +
+	"\x1amax_formatted_value_length\x18\x10 \x01(\rR\x17maxFormattedValueLengthB\xc8\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"?io.envoyproxy.envoy.extensions.access_loggers.open_telemetry.v3B\x10LogsServiceProtoP\x01Zigithub.com/envoyproxy/go-control-plane/envoy/extensions/access_loggers/open_telemetry/v3;open_telemetryv3b\x06proto3"
 
 var (
