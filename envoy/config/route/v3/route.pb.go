@@ -8,6 +8,7 @@ package routev3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
+	_ "github.com/cncf/xds/go/xds/annotations/v3"
 	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -338,9 +339,22 @@ func (x *RouteConfiguration) GetRouteSpecifiers() []*v3.TypedExtensionConfig {
 type Vhds struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Configuration source specifier for VHDS.
-	ConfigSource  *v3.ConfigSource `protobuf:"bytes,1,opt,name=config_source,json=configSource,proto3" json:"config_source,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ConfigSource *v3.ConfigSource `protobuf:"bytes,1,opt,name=config_source,json=configSource,proto3" json:"config_source,omitempty"`
+	// If ``true`` (default), initial VHDS warming blocks listener and route configuration
+	// initialization until the initial VHDS update completes or fails. If ``false``, listener and
+	// route configuration initialization completes immediately upon starting the VHDS subscription
+	// while the initial VHDS request remains in flight; requests arriving before the initial VHDS
+	// update completes are routed against the route configuration's existing virtual hosts (or
+	// trigger per-domain on-demand VHDS discovery when the :ref:`on-demand HTTP filter
+	// <envoy_v3_api_msg_extensions.filters.http.on_demand.v3.OnDemand>` is configured).
+	//
+	// When set to ``false``, :ref:`config_source.initial_fetch_timeout
+	// <envoy_v3_api_field_config.core.v3.ConfigSource.initial_fetch_timeout>` no longer affects
+	// initialization, though its timer still runs and on expiry logs a warning and increments the
+	// ``init_fetch_timeout`` stat.
+	WaitForWarmOnInit *wrapperspb.BoolValue `protobuf:"bytes,2,opt,name=wait_for_warm_on_init,json=waitForWarmOnInit,proto3" json:"wait_for_warm_on_init,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Vhds) Reset() {
@@ -380,11 +394,18 @@ func (x *Vhds) GetConfigSource() *v3.ConfigSource {
 	return nil
 }
 
+func (x *Vhds) GetWaitForWarmOnInit() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.WaitForWarmOnInit
+	}
+	return nil
+}
+
 var File_envoy_config_route_v3_route_proto protoreflect.FileDescriptor
 
 const file_envoy_config_route_v3_route_proto_rawDesc = "" +
 	"\n" +
-	"!envoy/config/route/v3/route.proto\x12\x15envoy.config.route.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a,envoy/config/route/v3/route_components.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\x90\r\n" +
+	"!envoy/config/route/v3/route.proto\x12\x15envoy.config.route.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a,envoy/config/route/v3/route_components.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\x90\r\n" +
 	"\x12RouteConfiguration\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12G\n" +
 	"\rvirtual_hosts\x18\x02 \x03(\v2\".envoy.config.route.v3.VirtualHostR\fvirtualHosts\x12/\n" +
@@ -412,9 +433,10 @@ const file_envoy_config_route_v3_route_proto_rawDesc = "" +
 	"\x19TypedPerFilterConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12*\n" +
 	"\x05value\x18\x02 \x01(\v2\x14.google.protobuf.AnyR\x05value:\x028\x01:&\x9aň\x1e!\n" +
-	"\x1fenvoy.api.v2.RouteConfiguration\"s\n" +
+	"\x1fenvoy.api.v2.RouteConfiguration\"\xcb\x01\n" +
 	"\x04Vhds\x12Q\n" +
-	"\rconfig_source\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\x8a\x01\x02\x10\x01R\fconfigSource:\x18\x9aň\x1e\x13\n" +
+	"\rconfig_source\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\x8a\x01\x02\x10\x01R\fconfigSource\x12V\n" +
+	"\x15wait_for_warm_on_init\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x11waitForWarmOnInit:\x18\x9aň\x1e\x13\n" +
 	"\x11envoy.api.v2.VhdsB\x81\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"#io.envoyproxy.envoy.config.route.v3B\n" +
 	"RouteProtoP\x01ZDgithub.com/envoyproxy/go-control-plane/envoy/config/route/v3;routev3b\x06proto3"
@@ -460,12 +482,13 @@ var file_envoy_config_route_v3_route_proto_depIdxs = []int32{
 	9,  // 9: envoy.config.route.v3.RouteConfiguration.metadata:type_name -> envoy.config.core.v3.Metadata
 	10, // 10: envoy.config.route.v3.RouteConfiguration.route_specifiers:type_name -> envoy.config.core.v3.TypedExtensionConfig
 	11, // 11: envoy.config.route.v3.Vhds.config_source:type_name -> envoy.config.core.v3.ConfigSource
-	12, // 12: envoy.config.route.v3.RouteConfiguration.TypedPerFilterConfigEntry.value:type_name -> google.protobuf.Any
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	5,  // 12: envoy.config.route.v3.Vhds.wait_for_warm_on_init:type_name -> google.protobuf.BoolValue
+	12, // 13: envoy.config.route.v3.RouteConfiguration.TypedPerFilterConfigEntry.value:type_name -> google.protobuf.Any
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_envoy_config_route_v3_route_proto_init() }
