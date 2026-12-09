@@ -8,8 +8,9 @@ package faultv3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	v32 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
-	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/common/fault/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/common/fault/v3"
 	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -28,7 +29,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// [#next-free-field: 8]
+// [#next-free-field: 9]
 type FaultAbort struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to ErrorType:
@@ -70,9 +71,17 @@ type FaultAbort struct {
 	//     aborts requested by the client through ``x-envoy-fault-abort-request`` or
 	//     ``x-envoy-fault-abort-grpc-request`` are counted and recorded in
 	//     ``dry_run_abort`` dynamic metadata but not applied.
-	DryRun        bool `protobuf:"varint,7,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DryRun bool `protobuf:"varint,7,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
+	// Specifies a list of HTTP headers that should be added to the response when the request is
+	// aborted. For requests with a ``Content-Type`` header equal to ``application/grpc`` or starting
+	// with ``application/grpc+``, the ``Content-Type`` header is always set to ``application/grpc``
+	// after these headers are evaluated.
+	// A ``grpc-status`` response header cannot be configured together with :ref:`grpc_status
+	// <envoy_v3_api_field_extensions.filters.http.fault.v3.FaultAbort.grpc_status>`.
+	// Configurations that specify both are rejected.
+	ResponseHeadersToAdd []*v31.HeaderValueOption `protobuf:"bytes,8,rep,name=response_headers_to_add,json=responseHeadersToAdd,proto3" json:"response_headers_to_add,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *FaultAbort) Reset() {
@@ -160,6 +169,13 @@ func (x *FaultAbort) GetDryRun() bool {
 	return false
 }
 
+func (x *FaultAbort) GetResponseHeadersToAdd() []*v31.HeaderValueOption {
+	if x != nil {
+		return x.ResponseHeadersToAdd
+	}
+	return nil
+}
+
 type isFaultAbort_ErrorType interface {
 	isFaultAbort_ErrorType()
 }
@@ -190,7 +206,7 @@ type HTTPFault struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// If specified, the filter will inject delays based on the values in the
 	// object.
-	Delay *v31.FaultDelay `protobuf:"bytes,1,opt,name=delay,proto3" json:"delay,omitempty"`
+	Delay *v32.FaultDelay `protobuf:"bytes,1,opt,name=delay,proto3" json:"delay,omitempty"`
 	// If specified, the filter will abort requests based on the values in
 	// the object. At least ``abort`` or ``delay`` must be specified.
 	Abort *FaultAbort `protobuf:"bytes,2,opt,name=abort,proto3" json:"abort,omitempty"`
@@ -207,7 +223,7 @@ type HTTPFault struct {
 	// headers in the filter config. A match will happen if all the headers in the
 	// config are present in the request with the same values (or based on
 	// presence if the ``value`` field is not in the config).
-	Headers []*v32.HeaderMatcher `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty"`
+	Headers []*v33.HeaderMatcher `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty"`
 	// Faults are injected for the specified list of downstream hosts. If this
 	// setting is not set, faults are injected for all downstream nodes.
 	// Downstream node name is taken from :ref:`the HTTP
@@ -235,7 +251,7 @@ type HTTPFault struct {
 	// .. attention::
 	//  This is a per-stream limit versus a connection level limit. This means that concurrent streams
 	//  will each get an independent limit.
-	ResponseRateLimit *v31.FaultRateLimit `protobuf:"bytes,7,opt,name=response_rate_limit,json=responseRateLimit,proto3" json:"response_rate_limit,omitempty"`
+	ResponseRateLimit *v32.FaultRateLimit `protobuf:"bytes,7,opt,name=response_rate_limit,json=responseRateLimit,proto3" json:"response_rate_limit,omitempty"`
 	// The runtime key to override the :ref:`default <config_http_filters_fault_injection_runtime>`
 	// runtime. The default is: fault.http.delay.fixed_delay_percent
 	DelayPercentRuntime string `protobuf:"bytes,8,opt,name=delay_percent_runtime,json=delayPercentRuntime,proto3" json:"delay_percent_runtime,omitempty"`
@@ -305,7 +321,7 @@ func (*HTTPFault) Descriptor() ([]byte, []int) {
 	return file_envoy_extensions_filters_http_fault_v3_fault_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *HTTPFault) GetDelay() *v31.FaultDelay {
+func (x *HTTPFault) GetDelay() *v32.FaultDelay {
 	if x != nil {
 		return x.Delay
 	}
@@ -326,7 +342,7 @@ func (x *HTTPFault) GetUpstreamCluster() string {
 	return ""
 }
 
-func (x *HTTPFault) GetHeaders() []*v32.HeaderMatcher {
+func (x *HTTPFault) GetHeaders() []*v33.HeaderMatcher {
 	if x != nil {
 		return x.Headers
 	}
@@ -347,7 +363,7 @@ func (x *HTTPFault) GetMaxActiveFaults() *wrapperspb.UInt32Value {
 	return nil
 }
 
-func (x *HTTPFault) GetResponseRateLimit() *v31.FaultRateLimit {
+func (x *HTTPFault) GetResponseRateLimit() *v32.FaultRateLimit {
 	if x != nil {
 		return x.ResponseRateLimit
 	}
@@ -460,7 +476,7 @@ var File_envoy_extensions_filters_http_fault_v3_fault_proto protoreflect.FileDes
 
 const file_envoy_extensions_filters_http_fault_v3_fault_proto_rawDesc = "" +
 	"\n" +
-	"2envoy/extensions/filters/http/fault/v3/fault.proto\x12&envoy.extensions.filters.http.fault.v3\x1a,envoy/config/route/v3/route_components.proto\x1a4envoy/extensions/filters/common/fault/v3/fault.proto\x1a\x1benvoy/type/v3/percent.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xe2\x03\n" +
+	"2envoy/extensions/filters/http/fault/v3/fault.proto\x12&envoy.extensions.filters.http.fault.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a,envoy/config/route/v3/route_components.proto\x1a4envoy/extensions/filters/common/fault/v3/fault.proto\x1a\x1benvoy/type/v3/percent.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xcc\x04\n" +
 	"\n" +
 	"FaultAbort\x12.\n" +
 	"\vhttp_status\x18\x02 \x01(\rB\v\xfaB\b*\x06\x10\xd8\x04(\xc8\x01H\x00R\n" +
@@ -472,7 +488,9 @@ const file_envoy_extensions_filters_http_fault_v3_fault_proto_rawDesc = "" +
 	"percentage\x18\x03 \x01(\v2 .envoy.type.v3.FractionalPercentR\n" +
 	"percentage\x12#\n" +
 	"\rresponse_body\x18\x06 \x01(\tR\fresponseBody\x12\x17\n" +
-	"\adry_run\x18\a \x01(\bR\x06dryRun\x1aN\n" +
+	"\adry_run\x18\a \x01(\bR\x06dryRun\x12h\n" +
+	"\x17response_headers_to_add\x18\b \x03(\v2'.envoy.config.core.v3.HeaderValueOptionB\b\xfaB\x05\x92\x01\x02\x10\n" +
+	"R\x14responseHeadersToAdd\x1aN\n" +
 	"\vHeaderAbort:?\x9aň\x1e:\n" +
 	"8envoy.config.filter.http.fault.v2.FaultAbort.HeaderAbort:3\x9aň\x1e.\n" +
 	",envoy.config.filter.http.fault.v2.FaultAbortB\x11\n" +
@@ -518,26 +536,28 @@ var file_envoy_extensions_filters_http_fault_v3_fault_proto_goTypes = []any{
 	(*HTTPFault)(nil),              // 1: envoy.extensions.filters.http.fault.v3.HTTPFault
 	(*FaultAbort_HeaderAbort)(nil), // 2: envoy.extensions.filters.http.fault.v3.FaultAbort.HeaderAbort
 	(*v3.FractionalPercent)(nil),   // 3: envoy.type.v3.FractionalPercent
-	(*v31.FaultDelay)(nil),         // 4: envoy.extensions.filters.common.fault.v3.FaultDelay
-	(*v32.HeaderMatcher)(nil),      // 5: envoy.config.route.v3.HeaderMatcher
-	(*wrapperspb.UInt32Value)(nil), // 6: google.protobuf.UInt32Value
-	(*v31.FaultRateLimit)(nil),     // 7: envoy.extensions.filters.common.fault.v3.FaultRateLimit
-	(*structpb.Struct)(nil),        // 8: google.protobuf.Struct
+	(*v31.HeaderValueOption)(nil),  // 4: envoy.config.core.v3.HeaderValueOption
+	(*v32.FaultDelay)(nil),         // 5: envoy.extensions.filters.common.fault.v3.FaultDelay
+	(*v33.HeaderMatcher)(nil),      // 6: envoy.config.route.v3.HeaderMatcher
+	(*wrapperspb.UInt32Value)(nil), // 7: google.protobuf.UInt32Value
+	(*v32.FaultRateLimit)(nil),     // 8: envoy.extensions.filters.common.fault.v3.FaultRateLimit
+	(*structpb.Struct)(nil),        // 9: google.protobuf.Struct
 }
 var file_envoy_extensions_filters_http_fault_v3_fault_proto_depIdxs = []int32{
 	2, // 0: envoy.extensions.filters.http.fault.v3.FaultAbort.header_abort:type_name -> envoy.extensions.filters.http.fault.v3.FaultAbort.HeaderAbort
 	3, // 1: envoy.extensions.filters.http.fault.v3.FaultAbort.percentage:type_name -> envoy.type.v3.FractionalPercent
-	4, // 2: envoy.extensions.filters.http.fault.v3.HTTPFault.delay:type_name -> envoy.extensions.filters.common.fault.v3.FaultDelay
-	0, // 3: envoy.extensions.filters.http.fault.v3.HTTPFault.abort:type_name -> envoy.extensions.filters.http.fault.v3.FaultAbort
-	5, // 4: envoy.extensions.filters.http.fault.v3.HTTPFault.headers:type_name -> envoy.config.route.v3.HeaderMatcher
-	6, // 5: envoy.extensions.filters.http.fault.v3.HTTPFault.max_active_faults:type_name -> google.protobuf.UInt32Value
-	7, // 6: envoy.extensions.filters.http.fault.v3.HTTPFault.response_rate_limit:type_name -> envoy.extensions.filters.common.fault.v3.FaultRateLimit
-	8, // 7: envoy.extensions.filters.http.fault.v3.HTTPFault.filter_metadata:type_name -> google.protobuf.Struct
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	4, // 2: envoy.extensions.filters.http.fault.v3.FaultAbort.response_headers_to_add:type_name -> envoy.config.core.v3.HeaderValueOption
+	5, // 3: envoy.extensions.filters.http.fault.v3.HTTPFault.delay:type_name -> envoy.extensions.filters.common.fault.v3.FaultDelay
+	0, // 4: envoy.extensions.filters.http.fault.v3.HTTPFault.abort:type_name -> envoy.extensions.filters.http.fault.v3.FaultAbort
+	6, // 5: envoy.extensions.filters.http.fault.v3.HTTPFault.headers:type_name -> envoy.config.route.v3.HeaderMatcher
+	7, // 6: envoy.extensions.filters.http.fault.v3.HTTPFault.max_active_faults:type_name -> google.protobuf.UInt32Value
+	8, // 7: envoy.extensions.filters.http.fault.v3.HTTPFault.response_rate_limit:type_name -> envoy.extensions.filters.common.fault.v3.FaultRateLimit
+	9, // 8: envoy.extensions.filters.http.fault.v3.HTTPFault.filter_metadata:type_name -> google.protobuf.Struct
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_filters_http_fault_v3_fault_proto_init() }
