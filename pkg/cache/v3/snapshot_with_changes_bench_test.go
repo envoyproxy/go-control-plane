@@ -78,7 +78,7 @@ func BenchmarkSnapshotCacheUpdate(b *testing.B) {
 		{
 			name: "with-changes",
 			next: func(current *Snapshot, _ []types.Resource, version string, _ []int, changed []types.Resource) (*Snapshot, error) {
-				return current.WithChanges(resource.ClusterType, version, changed, nil)
+				return current.WithChanges(map[resource.Type]ChangeSet{resource.ClusterType: {Version: version, Resources: changed}})
 			},
 		},
 	}

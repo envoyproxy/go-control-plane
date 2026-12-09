@@ -4,7 +4,7 @@
 
 ### Added
 
-- `Snapshot.WithChanges` and `Snapshot.WithChangesWithTTLs` derive a snapshot that differs from its parent in one resource type. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
+- `Snapshot.WithChanges` derives a snapshot that differs from its parent in one or more resource types. It takes a `ChangeSet` for each type that changes. When you set the derived snapshot on a node whose current snapshot is its parent, the cache marshals and hashes only the changed resources for delta xDS
 
 ### Changed
 

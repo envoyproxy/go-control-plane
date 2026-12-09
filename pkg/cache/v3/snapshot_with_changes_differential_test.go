@@ -175,6 +175,7 @@ func TestSetSnapshotWithChangesMatchesRebuiltSnapshots(t *testing.T) {
 				require.NoError(t, rebuilt.SetSnapshot(context.Background(), node, scratch()))
 				rewatch()
 				compare(-1)
+				fromParentSeveralTypes := 0
 
 				for step := range steps {
 					// Some clients do not receive every snapshot, so the cache must respond to older versions.
@@ -183,48 +184,74 @@ func TestSetSnapshotWithChangesMatchesRebuiltSnapshots(t *testing.T) {
 						compare(step)
 					}
 
-					typ := typeURLs[rng.Intn(2)]
-					var update []types.Resource
-					var del []string
-					seen := map[string]bool{}
-					for range rng.Intn(4) {
-						name := fmt.Sprintf("r%02d", rng.Intn(names+10))
-						if seen[name] {
-							continue
+					// One or two types change in one call.
+					changedTypes := typeURLs
+					if rng.Intn(2) == 0 {
+						changedTypes = []string{typeURLs[rng.Intn(2)]}
+					}
+					changes := map[resource.Type]ChangeSet{}
+					for _, typ := range changedTypes {
+						var update []types.Resource
+						var del []string
+						seen := map[string]bool{}
+						for range rng.Intn(4) {
+							name := fmt.Sprintf("r%02d", rng.Intn(names+10))
+							if seen[name] {
+								continue
+							}
+							seen[name] = true
+							// The same generation gives byte-identical content.
+							update = append(update, newResource(typ, name, rng.Intn(3)))
 						}
-						seen[name] = true
-						// The same generation gives byte-identical content.
-						update = append(update, newResource(typ, name, rng.Intn(3)))
-					}
-					for range rng.Intn(3) {
-						if name := fmt.Sprintf("r%02d", rng.Intn(names+10)); !seen[name] {
-							del = append(del, name)
+						for range rng.Intn(3) {
+							if name := fmt.Sprintf("r%02d", rng.Intn(names+10)); !seen[name] {
+								del = append(del, name)
+							}
 						}
-					}
-					versions[typ] = strconv.Itoa(step + 1)
-					for _, r := range update {
-						state[typ][GetResourceName(r)] = r
-					}
-					for _, name := range del {
-						delete(state[typ], name)
+						versions[typ] = strconv.Itoa(step + 1)
+						for _, r := range update {
+							state[typ][GetResourceName(r)] = r
+						}
+						for _, name := range del {
+							delete(state[typ], name)
+						}
+						changes[typ] = ChangeSet{Version: versions[typ], Resources: update, Delete: del}
 					}
 
+					// Each step sets cur on the node. So the cache builds the VersionMap of a derived
+					// snapshot from its parent when the parent has a VersionMap.
+					parent := cur
+					wantFromParent := false
 					switch mode := rng.Intn(10); {
 					case mode < 7:
-						next, err := cur.WithChanges(typ, versions[typ], update, del)
+						next, err := cur.WithChanges(changes)
 						require.NoError(t, err)
 						cur = next
+						wantFromParent = parent.VersionMap != nil
 					case mode < 8:
 						// Set only the second derived snapshot. The first derived snapshot is not set.
-						mid, err := cur.WithChanges(typ, "mid", update, del)
+						midChanges := map[resource.Type]ChangeSet{}
+						versionOnly := map[resource.Type]ChangeSet{}
+						for typ, change := range changes {
+							change.Version = "mid"
+							midChanges[typ] = change
+							versionOnly[typ] = ChangeSet{Version: versions[typ]}
+						}
+						mid, err := cur.WithChanges(midChanges)
 						require.NoError(t, err)
-						next, err := mid.WithChanges(typ, versions[typ], nil, nil)
+						next, err := mid.WithChanges(versionOnly)
 						require.NoError(t, err)
 						cur = next
 					default:
 						cur = scratch()
 					}
 					require.NoError(t, derived.SetSnapshot(context.Background(), node, cur))
+					if wantFromParent {
+						require.True(t, versionMapFromParent(cur, parent), "seed %d step %d: the VersionMap comes from the parent", seed, step)
+						if len(changes) > 1 {
+							fromParentSeveralTypes++
+						}
+					}
 					require.NoError(t, rebuilt.SetSnapshot(context.Background(), node, scratch()))
 					compare(step)
 
@@ -233,6 +260,7 @@ func TestSetSnapshotWithChangesMatchesRebuiltSnapshots(t *testing.T) {
 						require.True(t, reflect.DeepEqual(freshVersionMap(t, cur), cur.VersionMap), "seed %d step %d", seed, step)
 					}
 				}
+				require.Positive(t, fromParentSeveralTypes, "seed %d: no derived snapshot of several types took the parent path", seed)
 			}
 		})
 	}
