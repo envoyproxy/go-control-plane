@@ -4,7 +4,7 @@
 
 ### Added
 
-- An unknown type in `NewSnapshot` or `NewSnapshotWithTTLs` gives an error that matches `ErrUnknownType` with `errors.Is`. `Snapshot.Consistent` on a nil snapshot returns `ErrNilSnapshot`, and `LinearCache.UpdateResource` with a nil resource returns `ErrNilResource`. The error texts do not change
+- `ErrUnknownType`, `ErrNilSnapshot`, and `ErrNilResource` errors, which `NewSnapshot`, `NewSnapshotWithTTLs`, `Snapshot.Consistent`, and `LinearCache.UpdateResource` return for invalid input
 
 ### Changed
 
