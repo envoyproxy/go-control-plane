@@ -51,8 +51,6 @@ if err := snapshot.Consistent(); err != nil {
 
 > *NOTE*: Clusters and Listeners are requested without name references, so Envoy will accept the snapshot list of clusters as-is even if it does not match all references found in xDS.
 
-For a type that is not a known resource type, `NewSnapshot` and `NewSnapshotWithTTLs` return an error that matches `ErrUnknownType` with `errors.Is`. `Consistent` returns `ErrNilSnapshot` for a nil snapshot.
-
 Setting a snapshot is as simple as:
 ```go
 // Add the snapshot to the cache
