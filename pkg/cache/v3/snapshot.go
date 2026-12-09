@@ -47,6 +47,18 @@ type Snapshot struct {
 
 var _ ResourceSnapshot = &Snapshot{}
 
+// NewSnapshot, NewSnapshotWithTTLs, Snapshot.Consistent, and LinearCache.UpdateResource
+// return these errors, or errors that wrap them, for invalid input. Use errors.Is to
+// match them.
+var (
+	// ErrNilSnapshot means that a Snapshot is nil.
+	ErrNilSnapshot = errors.New("nil snapshot")
+	// ErrUnknownType means that a type URL is not a known resource type.
+	ErrUnknownType = errors.New("unknown resource type")
+	// ErrNilResource means that a resource is nil.
+	ErrNilResource = errors.New("nil resource")
+)
+
 // NewSnapshot creates a snapshot from response types and a version.
 // The resources map is keyed off the type URL of a resource, followed by the slice of resource objects.
 func NewSnapshot(version string, resources map[resource.Type][]types.Resource) (*Snapshot, error) {
@@ -55,7 +67,7 @@ func NewSnapshot(version string, resources map[resource.Type][]types.Resource) (
 	for typ, resource := range resources {
 		index := GetResponseType(typ)
 		if index == types.UnknownType {
-			return nil, errors.New("unknown resource type: " + typ)
+			return nil, fmt.Errorf("%w: %s", ErrUnknownType, typ)
 		}
 
 		out.Resources[index] = NewResources(version, resource)
@@ -72,7 +84,7 @@ func NewSnapshotWithTTLs(version string, resources map[resource.Type][]types.Res
 	for typ, resource := range resources {
 		index := GetResponseType(typ)
 		if index == types.UnknownType {
-			return nil, errors.New("unknown resource type: " + typ)
+			return nil, fmt.Errorf("%w: %s", ErrUnknownType, typ)
 		}
 
 		out.Resources[index] = NewResourcesWithTTL(version, resource)
@@ -92,7 +104,7 @@ func NewSnapshotWithTTLs(version string, resources map[resource.Type][]types.Res
 // all references found in xDS.
 func (s *Snapshot) Consistent() error {
 	if s == nil {
-		return errors.New("nil snapshot")
+		return ErrNilSnapshot
 	}
 
 	referencedResources := GetAllResourceReferences(s.Resources)

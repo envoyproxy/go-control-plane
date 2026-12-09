@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- An unknown type in `NewSnapshot` or `NewSnapshotWithTTLs` gives an error that matches `ErrUnknownType` with `errors.Is`. `Snapshot.Consistent` on a nil snapshot returns `ErrNilSnapshot`, and `LinearCache.UpdateResource` with a nil resource returns `ErrNilResource`. The error texts do not change
+
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
