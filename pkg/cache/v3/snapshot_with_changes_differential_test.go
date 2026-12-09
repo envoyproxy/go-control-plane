@@ -200,7 +200,7 @@ func TestSetSnapshotWithChangesMatchesRebuiltSnapshots(t *testing.T) {
 								continue
 							}
 							seen[name] = true
-							// The same generation gives byte-identical content.
+							// One generation always builds byte-identical content.
 							update = append(update, newResource(typ, name, rng.Intn(3)))
 						}
 						for range rng.Intn(3) {
@@ -247,7 +247,7 @@ func TestSetSnapshotWithChangesMatchesRebuiltSnapshots(t *testing.T) {
 					}
 					require.NoError(t, derived.SetSnapshot(context.Background(), node, cur))
 					if wantFromParent {
-						require.True(t, versionMapFromParent(cur, parent), "seed %d step %d: the VersionMap comes from the parent", seed, step)
+						require.True(t, builtFromParent(cur, parent), "seed %d step %d: the VersionMap comes from the parent", seed, step)
 						if len(changes) > 1 {
 							fromParentSeveralTypes++
 						}

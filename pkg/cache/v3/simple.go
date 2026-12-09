@@ -296,10 +296,10 @@ func (cache *snapshotCache) SetSnapshot(ctx context.Context, node string, snapsh
 			next.keepMarshaled = true
 		}
 		// If WithChanges derived next from prev, build the VersionMap of next from the
-		// VersionMap of prev. With the reuse option, any other snapshot can inherit the
-		// versions of unchanged objects from prev.
-		next.buildVersionMapFromParent(prev)
-		if cache.reuseUnchangedResources {
+		// VersionMap of prev. With the reuse option, a snapshot that this build does not
+		// cover inherits the versions of unchanged objects from prev.
+		built := next.buildVersionMapFromParent(prev)
+		if cache.reuseUnchangedResources && !built {
 			next.inheritVersions(prev)
 		}
 	}
@@ -743,7 +743,12 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 	resources := snapshot.GetResourcesAndTTL(typeURL)
 	versionMap := snapshot.GetVersionMap(typeURL)
 	subscribed := watch.subscription.SubscribedResources()
-	s, _ := snapshot.(*Snapshot)
+	// marshaled holds the encoded bytes of the resources of the type, by name. It is nil
+	// when the snapshot is not a *Snapshot or does not own its VersionMap.
+	var marshaled map[string][]byte
+	if s, ok := snapshot.(*Snapshot); ok && s != nil {
+		marshaled = s.marshaledOfType(typeURL)
+	}
 
 	var resourcesToReturn []*cachedResource
 	var deletedResources []string
@@ -763,10 +768,8 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 			return
 		}
 		cached := newCachedResourceWithTTL(name, res, version)
-		if s != nil {
-			if marshaled := s.getMarshaledResource(typeURL, name); marshaled != nil {
-				cached = newMarshaledCachedResourceWithTTL(name, res, version, marshaled, resVersion)
-			}
+		if b := marshaled[name]; b != nil {
+			cached = newMarshaledCachedResourceWithTTL(name, res, version, b, resVersion)
 		}
 		resourcesToReturn = append(resourcesToReturn, cached)
 		returnedResources[name] = resVersion
