@@ -177,6 +177,11 @@ func (m *ReverseTunnel) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.MaxConnectionsPerNode != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.MaxConnectionsPerNode))
+		i--
+		dAtA[i] = 0x70
+	}
 	if m.SkipDetailedStats {
 		i--
 		if m.SkipDetailedStats {
@@ -435,6 +440,9 @@ func (m *ReverseTunnel) SizeVT() (n int) {
 	}
 	if m.SkipDetailedStats {
 		n += 2
+	}
+	if m.MaxConnectionsPerNode != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.MaxConnectionsPerNode))
 	}
 	n += len(m.unknownFields)
 	return n

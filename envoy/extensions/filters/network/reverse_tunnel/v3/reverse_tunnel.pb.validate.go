@@ -475,6 +475,8 @@ func (m *ReverseTunnel) validate(all bool) error {
 
 	// no validation rules for EnableConnectionLimit
 
+	// no validation rules for MaxConnectionsPerNode
+
 	if d := m.GetHandshakeTimeout(); d != nil {
 		dur, err := d.AsDuration(), d.CheckValid()
 		if err != nil {

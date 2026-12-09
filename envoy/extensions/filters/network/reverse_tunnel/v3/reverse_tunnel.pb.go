@@ -241,7 +241,7 @@ func (x *HttpHandshakeConfig) GetUseHttpUpgrade() bool {
 // Configuration for the reverse tunnel network filter.
 // This filter handles reverse tunnel connection acceptance and rejection by processing
 // HTTP requests where required identification values are provided via HTTP headers.
-// [#next-free-field: 14]
+// [#next-free-field: 15]
 type ReverseTunnel struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Ping interval for health checks on established reverse tunnel connections.
@@ -304,12 +304,33 @@ type ReverseTunnel struct {
 	// See :ref:`JwtHandshakeValidator
 	// <envoy_v3_api_msg_extensions.filters.common.jwks.v3.JwtHandshakeValidator>`.
 	JwtValidator *v31.JwtHandshakeValidator `protobuf:"bytes,10,opt,name=jwt_validator,json=jwtValidator,proto3" json:"jwt_validator,omitempty"`
-	// Enforces the per-node concurrent connection cap (``max_connections_per_node``, configured on
-	// the ``UpstreamReverseConnectionSocketInterface`` bootstrap extension) for tunnels accepted by
-	// this filter. The cap is checked on the accepting worker but the connection is counted on the
-	// worker it is finally rebalanced to, so it is best-effort unless ``skip_rebalancing`` is ``true``.
+	// Enforces the per-node concurrent connection cap for tunnels accepted by this filter: this
+	// filter's :ref:`max_connections_per_node
+	// <envoy_v3_api_field_extensions.filters.network.reverse_tunnel.v3.ReverseTunnel.max_connections_per_node>`
+	// when non-zero, otherwise :ref:`max_connections_per_node
+	// <envoy_v3_api_field_extensions.bootstrap.reverse_tunnel.upstream_socket_interface.v3.UpstreamReverseConnectionSocketInterface.max_connections_per_node>`
+	// on the bootstrap extension. A handshake over the cap is answered with ``429`` and live tunnels
+	// stay up. The cap is approximate: a tunnel counts only once its acceptance response is flushed,
+	// so concurrent handshakes for one node on one worker can all pass it, and with rebalancing it is
+	// checked on the accepting worker while the tunnel is counted on the worker it is rebalanced to.
 	// Default: false.
 	EnableConnectionLimit bool `protobuf:"varint,9,opt,name=enable_connection_limit,json=enableConnectionLimit,proto3" json:"enable_connection_limit,omitempty"`
+	// The per-node concurrent connection cap this filter enforces on each worker thread when
+	// ``enable_connection_limit`` is ``true``, in place of :ref:`max_connections_per_node
+	// <envoy_v3_api_field_extensions.bootstrap.reverse_tunnel.upstream_socket_interface.v3.UpstreamReverseConnectionSocketInterface.max_connections_per_node>`
+	// on the bootstrap extension, so a filter delivered by LDS or ECDS can set its own cap. Because
+	// each worker enforces the cap against its own count, the ceiling is roughly this value
+	// multiplied by the number of workers. ``0`` (the default) uses the bootstrap cap. A non-zero
+	// value without ``enable_connection_limit`` is rejected at load. An Envoy that supports
+	// ``enable_connection_limit`` but not this field ignores it in dynamic configuration by default,
+	// so it enforces the bootstrap cap instead, or rejects the filter when that cap is ``0``; an
+	// older Envoy ignores both fields and applies no cap.
+	//
+	// .. note::
+	//   This changes only the threshold this filter chain admits against. The count of a node's
+	//   live tunnels (per tenant with tenant isolation) is shared by every filter chain on the
+	//   worker, so chains with different caps do not get separate budgets.
+	MaxConnectionsPerNode uint32 `protobuf:"varint,14,opt,name=max_connections_per_node,json=maxConnectionsPerNode,proto3" json:"max_connections_per_node,omitempty"`
 	// Maximum time to receive a complete handshake request. If not specified, defaults to ``10s``.
 	// On expiry the connection is closed and ``handshake.timeout`` is incremented.
 	HandshakeTimeout *durationpb.Duration `protobuf:"bytes,11,opt,name=handshake_timeout,json=handshakeTimeout,proto3" json:"handshake_timeout,omitempty"`
@@ -437,6 +458,13 @@ func (x *ReverseTunnel) GetEnableConnectionLimit() bool {
 	return false
 }
 
+func (x *ReverseTunnel) GetMaxConnectionsPerNode() uint32 {
+	if x != nil {
+		return x.MaxConnectionsPerNode
+	}
+	return 0
+}
+
 func (x *ReverseTunnel) GetHandshakeTimeout() *durationpb.Duration {
 	if x != nil {
 		return x.HandshakeTimeout
@@ -474,7 +502,7 @@ const file_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_pro
 	"\frequest_path\x18\x01 \x01(\tB\r\xfaB\n" +
 	"r\b\x10\x01\x18\xff\x01\xd0\x01\x01R\vrequestPath\x12T\n" +
 	"\x0erequest_method\x18\x02 \x01(\x0e2#.envoy.config.core.v3.RequestMethodB\b\xfaB\x05\x82\x01\x02\x10\x01R\rrequestMethod\x12(\n" +
-	"\x10use_http_upgrade\x18\x03 \x01(\bR\x0euseHttpUpgrade\"\x9e\a\n" +
+	"\x10use_http_upgrade\x18\x03 \x01(\bR\x0euseHttpUpgrade\"\xd7\a\n" +
 	"\rReverseTunnel\x12Q\n" +
 	"\rping_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x11\xfaB\x0e\xaa\x01\v\"\x03\b\xac\x022\x04\x10\xc0\x84=R\fpingInterval\x12A\n" +
 	"\x16auto_close_connections\x18\x02 \x01(\bB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\x14autoCloseConnections\x120\n" +
@@ -489,7 +517,8 @@ const file_envoy_extensions_filters_network_reverse_tunnel_v3_reverse_tunnel_pro
 	"\x10skip_rebalancing\x18\b \x01(\bR\x0fskipRebalancing\x12c\n" +
 	"\rjwt_validator\x18\n" +
 	" \x01(\v2>.envoy.extensions.filters.common.jwks.v3.JwtHandshakeValidatorR\fjwtValidator\x126\n" +
-	"\x17enable_connection_limit\x18\t \x01(\bR\x15enableConnectionLimit\x12U\n" +
+	"\x17enable_connection_limit\x18\t \x01(\bR\x15enableConnectionLimit\x127\n" +
+	"\x18max_connections_per_node\x18\x0e \x01(\rR\x15maxConnectionsPerNode\x12U\n" +
 	"\x11handshake_timeout\x18\v \x01(\v2\x19.google.protobuf.DurationB\r\xfaB\n" +
 	"\xaa\x01\a\"\x03\b\xac\x02*\x00R\x10handshakeTimeout\x12U\n" +
 	"\x10custom_handshake\x18\f \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fcustomHandshake\x12.\n" +
