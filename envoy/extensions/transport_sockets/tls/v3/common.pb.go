@@ -582,9 +582,16 @@ type PrivateKeyProvider_TypedConfig struct {
 
 func (*PrivateKeyProvider_TypedConfig) isPrivateKeyProvider_ConfigType() {}
 
-// [#next-free-field: 10]
+// [#next-free-field: 11]
 type TlsCertificate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name of the certificate in the certificate statistics of the :ref:`listener
+	// <config_listener_stats_certs>` or :ref:`cluster <config_cluster_manager_cluster_stats_certs>`,
+	// ``ssl.certificate.<name>.*``. If set, it takes precedence over the name of the SDS secret that
+	// delivers the certificate. If empty, the name of the SDS secret is used, or for a certificate that
+	// is configured inline, a name generated from a hash of its certificate chain or ``pkcs12`` data.
+	// Certificates that have the same name share their statistics.
+	Name string `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
 	// The TLS certificate chain.
 	//
 	// If ``certificate_chain`` is a filesystem path, a watch will be added to the
@@ -692,6 +699,13 @@ func (x *TlsCertificate) ProtoReflect() protoreflect.Message {
 // Deprecated: Use TlsCertificate.ProtoReflect.Descriptor instead.
 func (*TlsCertificate) Descriptor() ([]byte, []int) {
 	return file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *TlsCertificate) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
 }
 
 func (x *TlsCertificate) GetCertificateChain() *v3.DataSource {
@@ -973,9 +987,19 @@ func (x *SubjectAltNameMatcher) GetOid() string {
 	return ""
 }
 
-// [#next-free-field: 19]
+// [#next-free-field: 20]
 type CertificateValidationContext struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name of the ``trusted_ca`` certificates in the certificate statistics of the
+	// :ref:`listener <config_listener_stats_certs>` or :ref:`cluster
+	// <config_cluster_manager_cluster_stats_certs>`, ``ssl.certificate.<name>.*``. If set, it takes
+	// precedence over the name of the SDS secret that delivers the validation context. If empty, the
+	// name of the SDS secret is used, or for a validation context that is configured inline, a name
+	// generated from a hash of its ``trusted_ca`` data. In a :ref:`combined validation context
+	// <envoy_v3_api_msg_extensions.transport_sockets.tls.v3.CommonTlsContext.CombinedCertificateValidationContext>`,
+	// a name set in the validation context delivered by SDS takes precedence over one set in the
+	// default validation context.
+	Name string `protobuf:"bytes,19,opt,name=name,proto3" json:"name,omitempty"`
 	// TLS certificate data containing certificate authority certificates to use in verifying
 	// a presented peer certificate (e.g. server certificate for clusters or client certificate
 	// for listeners). If not specified and a peer certificate is presented it will not be
@@ -1217,6 +1241,13 @@ func (*CertificateValidationContext) Descriptor() ([]byte, []int) {
 	return file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDescGZIP(), []int{6}
 }
 
+func (x *CertificateValidationContext) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 func (x *CertificateValidationContext) GetTrustedCa() *v3.DataSource {
 	if x != nil {
 		return x.TrustedCa
@@ -1395,8 +1426,10 @@ const file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDesc = "" +
 	"\ftyped_config\x18\x03 \x01(\v2\x14.google.protobuf.AnyB\x06\xb8\xb7\x8b\xa4\x02\x01H\x00R\vtypedConfig\x12\x1a\n" +
 	"\bfallback\x18\x04 \x01(\bR\bfallback:+\x9aň\x1e&\n" +
 	"$envoy.api.v2.auth.PrivateKeyProviderB\r\n" +
-	"\vconfig_typeJ\x04\b\x02\x10\x03R\x06config\"\xa1\x06\n" +
-	"\x0eTlsCertificate\x12M\n" +
+	"\vconfig_typeJ\x04\b\x02\x10\x03R\x06config\"\xb5\x06\n" +
+	"\x0eTlsCertificate\x12\x12\n" +
+	"\x04name\x18\n" +
+	" \x01(\tR\x04name\x12M\n" +
 	"\x11certificate_chain\x18\x01 \x01(\v2 .envoy.config.core.v3.DataSourceR\x10certificateChain\x12I\n" +
 	"\vprivate_key\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceB\x06\xb8\xb7\x8b\xa4\x02\x01R\n" +
 	"privateKey\x12@\n" +
@@ -1429,8 +1462,9 @@ const file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDesc = "" +
 	"\n" +
 	"IP_ADDRESS\x10\x04\x12\x0e\n" +
 	"\n" +
-	"OTHER_NAME\x10\x05\"\xe0\r\n" +
-	"\x1cCertificateValidationContext\x12W\n" +
+	"OTHER_NAME\x10\x05\"\xf4\r\n" +
+	"\x1cCertificateValidationContext\x12\x12\n" +
+	"\x04name\x18\x13 \x01(\tR\x04name\x12W\n" +
 	"\n" +
 	"trusted_ca\x18\x01 \x01(\v2 .envoy.config.core.v3.DataSourceB\x16\xf2\x98\xfe\x8f\x05\x10\x12\x0eca_cert_sourceR\ttrustedCa\x12\xad\x01\n" +
 	" ca_certificate_provider_instance\x18\r \x01(\v2L.envoy.extensions.transport_sockets.tls.v3.CertificateProviderPluginInstanceB\x16\xf2\x98\xfe\x8f\x05\x10\x12\x0eca_cert_sourceR\x1dcaCertificateProviderInstance\x12\x83\x01\n" +

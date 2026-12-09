@@ -360,6 +360,8 @@ func (m *CertificateDetails) validate(all bool) error {
 
 	// no validation rules for Path
 
+	// no validation rules for Name
+
 	// no validation rules for SerialNumber
 
 	for idx, item := range m.GetSubjectAltNames() {

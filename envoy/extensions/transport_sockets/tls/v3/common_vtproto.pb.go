@@ -223,6 +223,13 @@ func (m *TlsCertificate) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) 
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.Name) > 0 {
+		i -= len(m.Name)
+		copy(dAtA[i:], m.Name)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.Name)))
+		i--
+		dAtA[i] = 0x52
+	}
 	if m.TlsParams != nil {
 		size, err := m.TlsParams.MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -636,6 +643,15 @@ func (m *CertificateValidationContext) MarshalToSizedBufferVTStrict(dAtA []byte)
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.Name) > 0 {
+		i -= len(m.Name)
+		copy(dAtA[i:], m.Name)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.Name)))
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0x9a
+	}
 	if m.SuppressClientCaList {
 		i--
 		if m.SuppressClientCaList {
@@ -1023,6 +1039,10 @@ func (m *TlsCertificate) SizeVT() (n int) {
 		l = m.TlsParams.SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
+	l = len(m.Name)
+	if l > 0 {
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
 	n += len(m.unknownFields)
 	return n
 }
@@ -1207,6 +1227,10 @@ func (m *CertificateValidationContext) SizeVT() (n int) {
 	}
 	if m.SuppressClientCaList {
 		n += 3
+	}
+	l = len(m.Name)
+	if l > 0 {
+		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n

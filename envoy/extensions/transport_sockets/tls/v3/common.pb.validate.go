@@ -352,6 +352,8 @@ func (m *TlsCertificate) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for Name
+
 	if all {
 		switch v := interface{}(m.GetCertificateChain()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1152,6 +1154,8 @@ func (m *CertificateValidationContext) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for Name
 
 	if all {
 		switch v := interface{}(m.GetTrustedCa()).(type) {

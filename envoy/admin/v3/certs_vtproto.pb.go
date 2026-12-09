@@ -205,6 +205,13 @@ func (m *CertificateDetails) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.Name) > 0 {
+		i -= len(m.Name)
+		copy(dAtA[i:], m.Name)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.Name)))
+		i--
+		dAtA[i] = 0x42
+	}
 	if m.OcspDetails != nil {
 		size, err := m.OcspDetails.MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -454,6 +461,10 @@ func (m *CertificateDetails) SizeVT() (n int) {
 	}
 	if m.OcspDetails != nil {
 		l = m.OcspDetails.SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	l = len(m.Name)
+	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

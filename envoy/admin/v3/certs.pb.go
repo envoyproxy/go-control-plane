@@ -125,11 +125,20 @@ func (x *Certificate) GetCertChain() []*CertificateDetails {
 	return nil
 }
 
-// [#next-free-field: 8]
+// [#next-free-field: 9]
 type CertificateDetails struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path of the certificate.
 	Path string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	// Name of the certificate in the certificate statistics, ``ssl.certificate.<name>.*``: the
+	// :ref:`name <envoy_v3_api_field_extensions.transport_sockets.tls.v3.TlsCertificate.name>` of a
+	// TLS certificate, or of the :ref:`validation context
+	// <envoy_v3_api_field_extensions.transport_sockets.tls.v3.CertificateValidationContext.name>` of a
+	// CA certificate, if configured, or else the name of the SDS secret or a generated name. The
+	// :ref:`SPIFFE validator <envoy_v3_api_msg_extensions.transport_sockets.tls.v3.SPIFFECertValidatorConfig>`
+	// appends ``_<index>`` to the name for each of its CA certificates. Empty if the certificate has
+	// no statistics.
+	Name string `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
 	// Certificate Serial Number.
 	SerialNumber string `protobuf:"bytes,2,opt,name=serial_number,json=serialNumber,proto3" json:"serial_number,omitempty"`
 	// List of Subject Alternate names.
@@ -179,6 +188,13 @@ func (*CertificateDetails) Descriptor() ([]byte, []int) {
 func (x *CertificateDetails) GetPath() string {
 	if x != nil {
 		return x.Path
+	}
+	return ""
+}
+
+func (x *CertificateDetails) GetName() string {
+	if x != nil {
+		return x.Name
 	}
 	return ""
 }
@@ -391,9 +407,10 @@ const file_envoy_admin_v3_certs_proto_rawDesc = "" +
 	"\aca_cert\x18\x01 \x03(\v2\".envoy.admin.v3.CertificateDetailsR\x06caCert\x12A\n" +
 	"\n" +
 	"cert_chain\x18\x02 \x03(\v2\".envoy.admin.v3.CertificateDetailsR\tcertChain:&\x9aň\x1e!\n" +
-	"\x1fenvoy.admin.v2alpha.Certificate\"\xdc\x04\n" +
+	"\x1fenvoy.admin.v2alpha.Certificate\"\xf0\x04\n" +
 	"\x12CertificateDetails\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12#\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
+	"\x04name\x18\b \x01(\tR\x04name\x12#\n" +
 	"\rserial_number\x18\x02 \x01(\tR\fserialNumber\x12P\n" +
 	"\x11subject_alt_names\x18\x03 \x03(\v2$.envoy.admin.v3.SubjectAlternateNameR\x0fsubjectAltNames\x122\n" +
 	"\x15days_until_expiration\x18\x04 \x01(\x04R\x13daysUntilExpiration\x129\n" +
