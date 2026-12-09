@@ -196,6 +196,8 @@ func TestSnapshotGetters(t *testing.T) {
 	}
 	require.ErrorIs(t, nilsnap.Consistent(), cache.ErrNilSnapshot)
 	require.EqualError(t, nilsnap.Consistent(), "nil snapshot")
+	require.ErrorIs(t, nilsnap.ConstructVersionMap(), cache.ErrNilSnapshot)
+	require.EqualError(t, nilsnap.ConstructVersionMap(), "nil snapshot")
 	if out := nilsnap.GetVersion(rsrc.EndpointType); out != "" {
 		t.Errorf("got non-empty version for nil snapshot: %#v", out)
 	}

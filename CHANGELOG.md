@@ -4,7 +4,7 @@
 
 ### Added
 
-- `ErrUnknownType`, `ErrNilSnapshot`, and `ErrNilResource` errors, which `NewSnapshot`, `NewSnapshotWithTTLs`, `Snapshot.Consistent`, and `LinearCache.UpdateResource` return for invalid input
+- `ErrUnknownType`, `ErrNilSnapshot`, and `ErrNilResource` errors, which `NewSnapshot`, `NewSnapshotWithTTLs`, `Snapshot.Consistent`, `Snapshot.ConstructVersionMap`, and `LinearCache.UpdateResource` return for invalid input
 
 ### Changed
 

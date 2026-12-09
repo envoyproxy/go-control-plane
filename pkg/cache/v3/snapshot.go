@@ -47,9 +47,9 @@ type Snapshot struct {
 
 var _ ResourceSnapshot = &Snapshot{}
 
-// NewSnapshot, NewSnapshotWithTTLs, Snapshot.Consistent, and LinearCache.UpdateResource
-// return these errors, or errors that wrap them, for invalid input. Use errors.Is to
-// match them.
+// NewSnapshot, NewSnapshotWithTTLs, Snapshot.Consistent, Snapshot.ConstructVersionMap, and
+// LinearCache.UpdateResource return these errors, or errors that wrap them, for invalid
+// input. Use errors.Is to match them.
 var (
 	// ErrNilSnapshot means that a Snapshot is nil.
 	ErrNilSnapshot = errors.New("nil snapshot")
@@ -190,7 +190,7 @@ func (s *Snapshot) GetVersionMap(typeURL string) map[string]string {
 // ConstructVersionMap will construct a version map based on the current state of a snapshot.
 func (s *Snapshot) ConstructVersionMap() error {
 	if s == nil {
-		return errors.New("missing snapshot")
+		return ErrNilSnapshot
 	}
 
 	// The snapshot resources never change, so no need to ever rebuild.
