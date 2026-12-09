@@ -8,7 +8,8 @@ package process_ratelimitv3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -24,11 +25,17 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Filters for rate limiting the access log emission using global token buckets per process and shared across all listeners.
+// Filters for rate limiting the access log emission using token buckets.
 type ProcessRateLimitFilter struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The dynamic config for the token bucket.
+	// The dynamic config for the token bucket. The token bucket is global per process and shared
+	// across all listeners.
+	// Only one of ``dynamic_config`` or ``token_bucket`` can be set.
 	DynamicConfig *DynamicTokenBucket `protobuf:"bytes,1,opt,name=dynamic_config,json=dynamicConfig,proto3" json:"dynamic_config,omitempty"`
+	// The inline token bucket configuration. The token bucket is not shared across listeners.
+	// Each access log has its own rate limit.
+	// Only one of ``dynamic_config`` or ``token_bucket`` can be set.
+	TokenBucket   *v3.TokenBucket `protobuf:"bytes,2,opt,name=token_bucket,json=tokenBucket,proto3" json:"token_bucket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -70,13 +77,20 @@ func (x *ProcessRateLimitFilter) GetDynamicConfig() *DynamicTokenBucket {
 	return nil
 }
 
+func (x *ProcessRateLimitFilter) GetTokenBucket() *v3.TokenBucket {
+	if x != nil {
+		return x.TokenBucket
+	}
+	return nil
+}
+
 type DynamicTokenBucket struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// the key used to find the token bucket in the singleton map.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The configuration source for the :ref:`token_bucket <envoy_v3_api_msg_type.v3.TokenBucket>`.
 	// It should stay the same through the process lifetime.
-	ConfigSource  *v3.ConfigSource `protobuf:"bytes,2,opt,name=config_source,json=configSource,proto3" json:"config_source,omitempty"`
+	ConfigSource  *v31.ConfigSource `protobuf:"bytes,2,opt,name=config_source,json=configSource,proto3" json:"config_source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -118,7 +132,7 @@ func (x *DynamicTokenBucket) GetResourceName() string {
 	return ""
 }
 
-func (x *DynamicTokenBucket) GetConfigSource() *v3.ConfigSource {
+func (x *DynamicTokenBucket) GetConfigSource() *v31.ConfigSource {
 	if x != nil {
 		return x.ConfigSource
 	}
@@ -129,9 +143,10 @@ var File_envoy_extensions_access_loggers_filters_process_ratelimit_v3_process_ra
 
 const file_envoy_extensions_access_loggers_filters_process_ratelimit_v3_process_ratelimit_proto_rawDesc = "" +
 	"\n" +
-	"Tenvoy/extensions/access_loggers/filters/process_ratelimit/v3/process_ratelimit.proto\x12<envoy.extensions.access_loggers.filters.process_ratelimit.v3\x1a(envoy/config/core/v3/config_source.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\x91\x01\n" +
+	"Tenvoy/extensions/access_loggers/filters/process_ratelimit/v3/process_ratelimit.proto\x12<envoy.extensions.access_loggers.filters.process_ratelimit.v3\x1a(envoy/config/core/v3/config_source.proto\x1a envoy/type/v3/token_bucket.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xd0\x01\n" +
 	"\x16ProcessRateLimitFilter\x12w\n" +
-	"\x0edynamic_config\x18\x01 \x01(\v2P.envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucketR\rdynamicConfig\"\x95\x01\n" +
+	"\x0edynamic_config\x18\x01 \x01(\v2P.envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucketR\rdynamicConfig\x12=\n" +
+	"\ftoken_bucket\x18\x02 \x01(\v2\x1a.envoy.type.v3.TokenBucketR\vtokenBucket\"\x95\x01\n" +
 	"\x12DynamicTokenBucket\x12,\n" +
 	"\rresource_name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\fresourceName\x12Q\n" +
 	"\rconfig_source\x18\x02 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\x8a\x01\x02\x10\x01R\fconfigSourceB\xe6\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
@@ -153,16 +168,18 @@ var file_envoy_extensions_access_loggers_filters_process_ratelimit_v3_process_ra
 var file_envoy_extensions_access_loggers_filters_process_ratelimit_v3_process_ratelimit_proto_goTypes = []any{
 	(*ProcessRateLimitFilter)(nil), // 0: envoy.extensions.access_loggers.filters.process_ratelimit.v3.ProcessRateLimitFilter
 	(*DynamicTokenBucket)(nil),     // 1: envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucket
-	(*v3.ConfigSource)(nil),        // 2: envoy.config.core.v3.ConfigSource
+	(*v3.TokenBucket)(nil),         // 2: envoy.type.v3.TokenBucket
+	(*v31.ConfigSource)(nil),       // 3: envoy.config.core.v3.ConfigSource
 }
 var file_envoy_extensions_access_loggers_filters_process_ratelimit_v3_process_ratelimit_proto_depIdxs = []int32{
 	1, // 0: envoy.extensions.access_loggers.filters.process_ratelimit.v3.ProcessRateLimitFilter.dynamic_config:type_name -> envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucket
-	2, // 1: envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucket.config_source:type_name -> envoy.config.core.v3.ConfigSource
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	2, // 1: envoy.extensions.access_loggers.filters.process_ratelimit.v3.ProcessRateLimitFilter.token_bucket:type_name -> envoy.type.v3.TokenBucket
+	3, // 2: envoy.extensions.access_loggers.filters.process_ratelimit.v3.DynamicTokenBucket.config_source:type_name -> envoy.config.core.v3.ConfigSource
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() {
