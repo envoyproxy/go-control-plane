@@ -8,7 +8,6 @@ package faultv3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	_ "github.com/cncf/xds/go/xds/annotations/v3"
 	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -178,7 +177,7 @@ var File_envoy_extensions_filters_network_fault_v3_fault_proto protoreflect.File
 
 const file_envoy_extensions_filters_network_fault_v3_fault_proto_rawDesc = "" +
 	"\n" +
-	"5envoy/extensions/filters/network/fault/v3/fault.proto\x12)envoy.extensions.filters.network.fault.v3\x1a\x1benvoy/type/v3/percent.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"g\n" +
+	"5envoy/extensions/filters/network/fault/v3/fault.proto\x12)envoy.extensions.filters.network.fault.v3\x1a\x1benvoy/type/v3/percent.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"g\n" +
 	"\n" +
 	"FaultAbort\x12@\n" +
 	"\n" +
@@ -190,7 +189,7 @@ const file_envoy_extensions_filters_network_fault_v3_fault_proto_rawDesc = "" +
 	"\vstat_prefix\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\n" +
 	"statPrefix\x122\n" +
 	"\x15abort_percent_runtime\x18\x03 \x01(\tR\x13abortPercentRuntime\x12@\n" +
-	"\x0ffilter_metadata\x18\x04 \x01(\v2\x17.google.protobuf.StructR\x0efilterMetadataB\xb1\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
+	"\x0ffilter_metadata\x18\x04 \x01(\v2\x17.google.protobuf.StructR\x0efilterMetadataB\xa9\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"7io.envoyproxy.envoy.extensions.filters.network.fault.v3B\n" +
 	"FaultProtoP\x01ZXgithub.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/fault/v3;faultv3b\x06proto3"
 
