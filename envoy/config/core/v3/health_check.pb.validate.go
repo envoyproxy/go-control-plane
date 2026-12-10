@@ -1347,6 +1347,33 @@ func (m *HealthCheck_HttpHealthCheck) validate(all bool) error {
 
 	}
 
+	for idx, item := range m.GetResponseHeadersToMetadata() {
+		_, _ = idx, item
+
+		if utf8.RuneCountInString(item) < 1 {
+			err := HealthCheck_HttpHealthCheckValidationError{
+				field:  fmt.Sprintf("ResponseHeadersToMetadata[%v]", idx),
+				reason: "value length must be at least 1 runes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if !_HealthCheck_HttpHealthCheck_ResponseHeadersToMetadata_Pattern.MatchString(item) {
+			err := HealthCheck_HttpHealthCheckValidationError{
+				field:  fmt.Sprintf("ResponseHeadersToMetadata[%v]", idx),
+				reason: "value does not match regex pattern \"^[^\\x00\\n\\r]*$\"",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
 	for idx, item := range m.GetExpectedStatuses() {
 		_, _ = idx, item
 
@@ -1565,6 +1592,8 @@ var _HealthCheck_HttpHealthCheck_Host_Pattern = regexp.MustCompile("^[^\x00-\b\n
 var _HealthCheck_HttpHealthCheck_Path_Pattern = regexp.MustCompile("^[^\x00-\b\n-\x1f\x7f]*$")
 
 var _HealthCheck_HttpHealthCheck_RequestHeadersToRemove_Pattern = regexp.MustCompile("^[^\x00\n\r]*$")
+
+var _HealthCheck_HttpHealthCheck_ResponseHeadersToMetadata_Pattern = regexp.MustCompile("^[^\x00\n\r]*$")
 
 var _HealthCheck_HttpHealthCheck_Method_NotInLookup = map[RequestMethod]struct{}{
 	6: {},

@@ -642,7 +642,7 @@ func (*HealthCheck_Payload_Text) isHealthCheck_Payload_Payload() {}
 
 func (*HealthCheck_Payload_Binary) isHealthCheck_Payload_Payload() {}
 
-// [#next-free-field: 16]
+// [#next-free-field: 17]
 type HealthCheck_HttpHealthCheck struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The value of the host header in the HTTP health check request. If
@@ -677,6 +677,18 @@ type HealthCheck_HttpHealthCheck struct {
 	// Specifies a list of HTTP headers that should be removed from each request that is sent to the
 	// health checked cluster.
 	RequestHeadersToRemove []string `protobuf:"bytes,8,rep,name=request_headers_to_remove,json=requestHeadersToRemove,proto3" json:"request_headers_to_remove,omitempty"`
+	// Specifies a list of HTTP response headers whose values are attached to the host after each
+	// complete health check response, and reported to the management server by HDS as string
+	// entries of :ref:`health_metadata
+	// <envoy_v3_api_field_service.health.v3.EndpointHealth.health_metadata>` keyed by the
+	// lower-cased header name. A header missing from the response has no entry, and the values of
+	// a header that appears more than once are joined with ``,``. The entries are replaced on
+	// every complete response, whatever its status, and removed when the health check fails
+	// without a complete response, such as on a connection failure or a timeout.
+	//
+	// The ``http_status_code`` name is reserved for the response status code that HDS reports
+	// and is rejected.
+	ResponseHeadersToMetadata []string `protobuf:"bytes,16,rep,name=response_headers_to_metadata,json=responseHeadersToMetadata,proto3" json:"response_headers_to_metadata,omitempty"`
 	// Specifies a list of HTTP response statuses considered healthy. If provided, replaces default
 	// 200-only policy - 200 must be included explicitly as needed. Ranges follow half-open
 	// semantics of :ref:`Int64Range <envoy_v3_api_msg_type.v3.Int64Range>`. The start and end of each
@@ -799,6 +811,13 @@ func (x *HealthCheck_HttpHealthCheck) GetRequestHeadersToAdd() []*HeaderValueOpt
 func (x *HealthCheck_HttpHealthCheck) GetRequestHeadersToRemove() []string {
 	if x != nil {
 		return x.RequestHeadersToRemove
+	}
+	return nil
+}
+
+func (x *HealthCheck_HttpHealthCheck) GetResponseHeadersToMetadata() []string {
+	if x != nil {
+		return x.ResponseHeadersToMetadata
 	}
 	return nil
 }
@@ -1181,7 +1200,7 @@ const file_envoy_config_core_v3_health_check_proto_rawDesc = "" +
 	"'envoy/config/core/v3/health_check.proto\x12\x14envoy.config.core.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a/envoy/config/core/v3/event_service_config.proto\x1a$envoy/config/core/v3/extension.proto\x1a)envoy/config/core/v3/proxy_protocol.proto\x1a\"envoy/type/matcher/v3/string.proto\x1a\x18envoy/type/v3/http.proto\x1a\x19envoy/type/v3/range.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"`\n" +
 	"\x0fHealthStatusSet\x12M\n" +
 	"\bstatuses\x18\x01 \x03(\x0e2\".envoy.config.core.v3.HealthStatusB\r\xfaB\n" +
-	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\bstatuses\"\xcc \n" +
+	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\bstatuses\"\xa1!\n" +
 	"\vHealthCheck\x12\x12\n" +
 	"\x04name\x18\x1b \x01(\tR\x04name\x12?\n" +
 	"\atimeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\n" +
@@ -1216,7 +1235,7 @@ const file_envoy_config_core_v3_health_check_proto_rawDesc = "" +
 	"\x04text\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01H\x00R\x04text\x12\x18\n" +
 	"\x06binary\x18\x02 \x01(\fH\x00R\x06binary:,\x9aň\x1e'\n" +
 	"%envoy.api.v2.core.HealthCheck.PayloadB\x0e\n" +
-	"\apayload\x12\x03\xf8B\x01\x1a\xf2\a\n" +
+	"\apayload\x12\x03\xf8B\x01\x1a\xc7\b\n" +
 	"\x0fHttpHealthCheck\x12\x1c\n" +
 	"\x04host\x18\x01 \x01(\tB\b\xfaB\x05r\x03\xc0\x01\x02R\x04host\x12\x1e\n" +
 	"\x04path\x18\x02 \x01(\tB\n" +
@@ -1226,7 +1245,9 @@ const file_envoy_config_core_v3_health_check_proto_rawDesc = "" +
 	"\x14response_buffer_size\x18\x0e \x01(\v2\x1c.google.protobuf.UInt64ValueB\a\xfaB\x042\x02(\x00R\x12responseBufferSize\x12g\n" +
 	"\x16request_headers_to_add\x18\x06 \x03(\v2'.envoy.config.core.v3.HeaderValueOptionB\t\xfaB\x06\x92\x01\x03\x10\xe8\aR\x13requestHeadersToAdd\x12K\n" +
 	"\x19request_headers_to_remove\x18\b \x03(\tB\x10\xfaB\r\x92\x01\n" +
-	"\"\br\x06\xc8\x01\x00\xc0\x01\x01R\x16requestHeadersToRemove\x12F\n" +
+	"\"\br\x06\xc8\x01\x00\xc0\x01\x01R\x16requestHeadersToRemove\x12S\n" +
+	"\x1cresponse_headers_to_metadata\x18\x10 \x03(\tB\x12\xfaB\x0f\x92\x01\f\"\n" +
+	"r\b\x10\x01\xc8\x01\x00\xc0\x01\x01R\x19responseHeadersToMetadata\x12F\n" +
 	"\x11expected_statuses\x18\t \x03(\v2\x19.envoy.type.v3.Int64RangeR\x10expectedStatuses\x12H\n" +
 	"\x12retriable_statuses\x18\f \x03(\v2\x19.envoy.type.v3.Int64RangeR\x11retriableStatuses\x12T\n" +
 	"\x11codec_client_type\x18\n" +

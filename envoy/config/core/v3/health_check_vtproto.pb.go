@@ -183,6 +183,17 @@ func (m *HealthCheck_HttpHealthCheck) MarshalToSizedBufferVTStrict(dAtA []byte) 
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.ResponseHeadersToMetadata) > 0 {
+		for iNdEx := len(m.ResponseHeadersToMetadata) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.ResponseHeadersToMetadata[iNdEx])
+			copy(dAtA[i:], m.ResponseHeadersToMetadata[iNdEx])
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.ResponseHeadersToMetadata[iNdEx])))
+			i--
+			dAtA[i] = 0x1
+			i--
+			dAtA[i] = 0x82
+		}
+	}
 	if m.UseAlpnProtocol {
 		i--
 		if m.UseAlpnProtocol {
@@ -1139,6 +1150,12 @@ func (m *HealthCheck_HttpHealthCheck) SizeVT() (n int) {
 	}
 	if m.UseAlpnProtocol {
 		n += 2
+	}
+	if len(m.ResponseHeadersToMetadata) > 0 {
+		for _, s := range m.ResponseHeadersToMetadata {
+			l = len(s)
+			n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
+		}
 	}
 	n += len(m.unknownFields)
 	return n
