@@ -451,9 +451,11 @@ func (x *Mcp) GetMaxSupportedProtocolVersion() *wrapperspb.StringValue {
 type ParserConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of rules for classification and extraction.
-	// Rules are evaluated in order; the first match wins.
+	// Methods are matched by exact name. If several entries name the same method, the first
+	// non-empty ``group`` is used and the last non-empty ``extraction_rules`` are used.
 	// If no rule matches, extraction defaults are used and group falls back to built-in classification.
-	// Built-in groups: lifecycle, tool, resource, prompt, notification, logging, sampling, completion, unknown.
+	// Built-in groups: lifecycle, discovery, subscription, task, tool, resource, prompt,
+	// notification, logging, sampling, completion, unknown.
 	Methods []*ParserConfig_MethodConfig `protobuf:"bytes,1,rep,name=methods,proto3" json:"methods,omitempty"`
 	// The dynamic metadata key where the group name will be stored.
 	// If empty, group classification is disabled.
@@ -778,8 +780,10 @@ type ParserConfig_MethodConfig struct {
 	// This will be emitted to dynamic metadata under the key specified by group_metadata_key.
 	// If empty, the built-in group classification is used.
 	Group string `protobuf:"bytes,2,opt,name=group,proto3" json:"group,omitempty"`
-	// Attributes to extract for this method.
-	// If empty, only default attributes (jsonrpc, method) are extracted.
+	// Attributes to extract for this method. If set, they replace the built-in rules for the
+	// method. If empty, the built-in rules for the method (if any) are used.
+	// ``jsonrpc``, ``method``, ``id`` and ``params._meta`` are always extracted when present in
+	// the parsed part of the request.
 	ExtractionRules []*ParserConfig_AttributeExtractionRule `protobuf:"bytes,3,rep,name=extraction_rules,json=extractionRules,proto3" json:"extraction_rules,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
