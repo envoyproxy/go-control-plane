@@ -208,6 +208,16 @@ func (m *RequestParsingLimits) MarshalToSizedBufferVTStrict(dAtA []byte) (int, e
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.MaxInMemoryBytes != nil {
+		size, err := (*wrapperspb.UInt32Value)(m.MaxInMemoryBytes).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x12
+	}
 	if m.InlineStringThresholdBytes != nil {
 		size, err := (*wrapperspb.UInt32Value)(m.InlineStringThresholdBytes).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -638,6 +648,10 @@ func (m *RequestParsingLimits) SizeVT() (n int) {
 	_ = l
 	if m.InlineStringThresholdBytes != nil {
 		l = (*wrapperspb.UInt32Value)(m.InlineStringThresholdBytes).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.MaxInMemoryBytes != nil {
+		l = (*wrapperspb.UInt32Value)(m.MaxInMemoryBytes).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

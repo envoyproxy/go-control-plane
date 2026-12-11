@@ -328,8 +328,21 @@ type RequestParsingLimits struct {
 	// <envoy_v3_api_msg_extensions.http.ai_filters.schema_validation.v3.SchemaValidation>`
 	// requires ``model`` inline, so it rejects an offloaded one with a 400.
 	InlineStringThresholdBytes *wrapperspb.UInt32Value `protobuf:"bytes,1,opt,name=inline_string_threshold_bytes,json=inlineStringThresholdBytes,proto3" json:"inline_string_threshold_bytes,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Maximum size, in bytes, of a request body held in memory before offloading
+	// to the configured :ref:`external buffer
+	// <envoy_v3_api_field_extensions.filters.http.ai_protocol_manager.v3.AiProtocolManager.external_buffer_config>`.
+	//
+	// When unset, defaults to the stream's decoder buffer limit. When set to a
+	// non-zero value, the effective spill threshold is capped at the stream's
+	// decoder buffer limit (when one is configured), and ingest back-pressure is
+	// capped at twice this value (or the stream's decoder buffer limit,
+	// whichever is smaller) so worker memory stays bounded without stalling on
+	// every chunk. When set to ``0``, non-empty request payloads offload from the
+	// first byte and ingest back-pressure continues to use the stream's decoder
+	// buffer limit.
+	MaxInMemoryBytes *wrapperspb.UInt32Value `protobuf:"bytes,2,opt,name=max_in_memory_bytes,json=maxInMemoryBytes,proto3" json:"max_in_memory_bytes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RequestParsingLimits) Reset() {
@@ -365,6 +378,13 @@ func (*RequestParsingLimits) Descriptor() ([]byte, []int) {
 func (x *RequestParsingLimits) GetInlineStringThresholdBytes() *wrapperspb.UInt32Value {
 	if x != nil {
 		return x.InlineStringThresholdBytes
+	}
+	return nil
+}
+
+func (x *RequestParsingLimits) GetMaxInMemoryBytes() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.MaxInMemoryBytes
 	}
 	return nil
 }
@@ -840,9 +860,10 @@ const file_envoy_extensions_filters_http_ai_protocol_manager_v3_ai_protocol_mana
 	"\x13BodyReserialization\x12\n" +
 	"\n" +
 	"\x06ALWAYS\x10\x00\x12\v\n" +
-	"\aDISABLE\x10\x01\"\x84\x01\n" +
+	"\aDISABLE\x10\x01\"\xd1\x01\n" +
 	"\x14RequestParsingLimits\x12l\n" +
-	"\x1dinline_string_threshold_bytes\x18\x01 \x01(\v2\x1c.google.protobuf.UInt32ValueB\v\xfaB\b*\x06\x18\x80\x80@(@R\x1ainlineStringThresholdBytes\"\x7f\n" +
+	"\x1dinline_string_threshold_bytes\x18\x01 \x01(\v2\x1c.google.protobuf.UInt32ValueB\v\xfaB\b*\x06\x18\x80\x80@(@R\x1ainlineStringThresholdBytes\x12K\n" +
+	"\x13max_in_memory_bytes\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueR\x10maxInMemoryBytes\"\x7f\n" +
 	"\x10ResponseHandling\x12k\n" +
 	"\vtoken_usage\x18\x01 \x01(\v2J.envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionR\n" +
 	"tokenUsage\"\x96\x04\n" +
@@ -909,24 +930,25 @@ var file_envoy_extensions_filters_http_ai_protocol_manager_v3_ai_protocol_manage
 	4,  // 4: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestHandling.limits:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.RequestParsingLimits
 	0,  // 5: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestHandling.reserialize_body:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.RequestHandling.BodyReserialization
 	12, // 6: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestParsingLimits.inline_string_threshold_bytes:type_name -> google.protobuf.UInt32Value
-	6,  // 7: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponseHandling.token_usage:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction
-	13, // 8: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.default_llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
-	7,  // 9: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.limits:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits
-	1,  // 10: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.usage_signal:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.UsageSignal
-	12, // 11: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_sse_event_size:type_name -> google.protobuf.UInt32Value
-	12, // 12: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_json_body_size:type_name -> google.protobuf.UInt32Value
-	12, // 13: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_parsed_sse_events:type_name -> google.protobuf.UInt32Value
-	9,  // 14: envoy.extensions.filters.http.ai_protocol_manager.v3.AiProtocolManagerPerRoute.request:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute
-	10, // 15: envoy.extensions.filters.http.ai_protocol_manager.v3.AiProtocolManagerPerRoute.response:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute
-	13, // 16: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute.llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
-	14, // 17: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute.binding:type_name -> envoy.type.ai.v3.LLMBinding
-	13, // 18: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute.llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
-	14, // 19: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute.binding:type_name -> envoy.type.ai.v3.LLMBinding
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	12, // 7: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestParsingLimits.max_in_memory_bytes:type_name -> google.protobuf.UInt32Value
+	6,  // 8: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponseHandling.token_usage:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction
+	13, // 9: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.default_llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
+	7,  // 10: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.limits:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits
+	1,  // 11: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.usage_signal:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtraction.UsageSignal
+	12, // 12: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_sse_event_size:type_name -> google.protobuf.UInt32Value
+	12, // 13: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_json_body_size:type_name -> google.protobuf.UInt32Value
+	12, // 14: envoy.extensions.filters.http.ai_protocol_manager.v3.TokenUsageExtractionLimits.max_parsed_sse_events:type_name -> google.protobuf.UInt32Value
+	9,  // 15: envoy.extensions.filters.http.ai_protocol_manager.v3.AiProtocolManagerPerRoute.request:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute
+	10, // 16: envoy.extensions.filters.http.ai_protocol_manager.v3.AiProtocolManagerPerRoute.response:type_name -> envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute
+	13, // 17: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute.llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
+	14, // 18: envoy.extensions.filters.http.ai_protocol_manager.v3.RequestPerRoute.binding:type_name -> envoy.type.ai.v3.LLMBinding
+	13, // 19: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute.llm_protocol:type_name -> envoy.type.ai.v3.LLMProtocol
+	14, // 20: envoy.extensions.filters.http.ai_protocol_manager.v3.ResponsePerRoute.binding:type_name -> envoy.type.ai.v3.LLMBinding
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() {
