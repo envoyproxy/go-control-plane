@@ -12,6 +12,7 @@
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
+- The snapshot cache no longer sends a resource twice in a sotw response for a wildcard watch that also lists resource names
 
 ## [0.15.0] - 2026-12-02
 
