@@ -165,6 +165,13 @@ func (m *CommandLineOptions) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.FileBufferMaxSize != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.FileBufferMaxSize))
+		i--
+		dAtA[i] = 0x2
+		i--
+		dAtA[i] = 0xe0
+	}
 	if m.LogStacktraceSingleEntry {
 		i--
 		if m.LogStacktraceSingleEntry {
@@ -719,6 +726,9 @@ func (m *CommandLineOptions) SizeVT() (n int) {
 	}
 	if m.LogStacktraceSingleEntry {
 		n += 3
+	}
+	if m.FileBufferMaxSize != 0 {
+		n += 2 + protohelpers.SizeOfVarint(uint64(m.FileBufferMaxSize))
 	}
 	n += len(m.unknownFields)
 	return n

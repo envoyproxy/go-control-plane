@@ -356,6 +356,8 @@ func (m *CommandLineOptions) validate(all bool) error {
 
 	// no validation rules for FileFlushMinSize
 
+	// no validation rules for FileBufferMaxSize
+
 	if all {
 		switch v := interface{}(m.GetDrainTime()).(type) {
 		case interface{ ValidateAll() error }:
