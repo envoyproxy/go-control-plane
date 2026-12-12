@@ -93,6 +93,13 @@ func (m *DatadogConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.ServiceNameOverrideTag) > 0 {
+		i -= len(m.ServiceNameOverrideTag)
+		copy(dAtA[i:], m.ServiceNameOverrideTag)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.ServiceNameOverrideTag)))
+		i--
+		dAtA[i] = 0x2a
+	}
 	if m.RemoteConfig != nil {
 		size, err := m.RemoteConfig.MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -161,6 +168,10 @@ func (m *DatadogConfig) SizeVT() (n int) {
 	}
 	if m.RemoteConfig != nil {
 		l = m.RemoteConfig.SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	l = len(m.ServiceNameOverrideTag)
+	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

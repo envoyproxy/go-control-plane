@@ -73,6 +73,7 @@ func (x *DatadogRemoteConfig) GetPollingInterval() *durationpb.Duration {
 
 // Configuration for the Datadog tracer.
 // [#extension: envoy.tracers.datadog]
+// [#next-free-field: 6]
 type DatadogConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The cluster to use for submitting traces to the Datadog agent.
@@ -87,9 +88,17 @@ type DatadogConfig struct {
 	// This feature can drastically increase the number of connections to the Datadog Agent.
 	// Each tracer regularly polls for configuration updates, and the number of tracers is the product
 	// of the number of listeners and worker threads.
-	RemoteConfig  *DatadogRemoteConfig `protobuf:"bytes,4,opt,name=remote_config,json=remoteConfig,proto3" json:"remote_config,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RemoteConfig *DatadogRemoteConfig `protobuf:"bytes,4,opt,name=remote_config,json=remoteConfig,proto3" json:"remote_config,omitempty"`
+	// Optional name of a span tag whose value, when set, overrides the span's Datadog service name.
+	// The tag is typically set via :ref:`custom_tags
+	// <envoy_v3_api_field_extensions.filters.network.http_connection_manager.v3.HttpConnectionManager.Tracing.custom_tags>`
+	// on the HTTP connection manager or a route, and is still recorded on the span. For example,
+	// setting this to ``service.name`` lets a route set its own service name with a ``service.name``
+	// custom tag. If empty (the default), no tag overrides the service name and
+	// :ref:`service_name <envoy_v3_api_field_config.trace.v3.DatadogConfig.service_name>` is used.
+	ServiceNameOverrideTag string `protobuf:"bytes,5,opt,name=service_name_override_tag,json=serviceNameOverrideTag,proto3" json:"service_name_override_tag,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *DatadogConfig) Reset() {
@@ -150,18 +159,26 @@ func (x *DatadogConfig) GetRemoteConfig() *DatadogRemoteConfig {
 	return nil
 }
 
+func (x *DatadogConfig) GetServiceNameOverrideTag() string {
+	if x != nil {
+		return x.ServiceNameOverrideTag
+	}
+	return ""
+}
+
 var File_envoy_config_trace_v3_datadog_proto protoreflect.FileDescriptor
 
 const file_envoy_config_trace_v3_datadog_proto_rawDesc = "" +
 	"\n" +
 	"#envoy/config/trace/v3/datadog.proto\x12\x15envoy.config.trace.v3\x1a\x1egoogle/protobuf/duration.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"[\n" +
 	"\x13DatadogRemoteConfig\x12D\n" +
-	"\x10polling_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x0fpollingInterval\"\x9d\x02\n" +
+	"\x10polling_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x0fpollingInterval\"\xd8\x02\n" +
 	"\rDatadogConfig\x124\n" +
 	"\x11collector_cluster\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x10collectorCluster\x12*\n" +
 	"\fservice_name\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\vserviceName\x12-\n" +
 	"\x12collector_hostname\x18\x03 \x01(\tR\x11collectorHostname\x12O\n" +
-	"\rremote_config\x18\x04 \x01(\v2*.envoy.config.trace.v3.DatadogRemoteConfigR\fremoteConfig:*\x9aň\x1e%\n" +
+	"\rremote_config\x18\x04 \x01(\v2*.envoy.config.trace.v3.DatadogRemoteConfigR\fremoteConfig\x129\n" +
+	"\x19service_name_override_tag\x18\x05 \x01(\tR\x16serviceNameOverrideTag:*\x9aň\x1e%\n" +
 	"#envoy.config.trace.v2.DatadogConfigB\xb3\x01\xf2\x98\xfe\x8f\x05*\x12(envoy.extensions.tracers.datadog.v4alpha\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"#io.envoyproxy.envoy.config.trace.v3B\fDatadogProtoP\x01ZDgithub.com/envoyproxy/go-control-plane/envoy/config/trace/v3;tracev3b\x06proto3"
 

@@ -242,6 +242,8 @@ func (m *DatadogConfig) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for ServiceNameOverrideTag
+
 	if len(errors) > 0 {
 		return DatadogConfigMultiError(errors)
 	}
