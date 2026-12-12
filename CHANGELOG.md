@@ -5,6 +5,7 @@
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
+- sotw streams that watch a single type URL no longer use `reflect.Select`, which reduces allocations for each response
 
 ### Fixed
 
