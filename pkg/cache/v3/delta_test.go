@@ -40,7 +40,7 @@ func TestSnapshotCacheDeltaWatch(t *testing.T) {
 	for _, typ := range testTypes {
 		watches[typ] = make(chan cache.DeltaResponse, 1)
 		subscriptions[typ] = stream.NewDeltaSubscription(nil, nil, nil, true)
-		_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+		_, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 			Node: &core.Node{
 				Id: "node",
 			},
@@ -85,7 +85,7 @@ func TestSnapshotCacheDeltaWatch(t *testing.T) {
 			req.ResourceNamesSubscribe = names[typ]
 			req.ResourceNamesUnsubscribe = []string{"*"}
 		}
-		_, err := c.CreateDeltaWatch(req, sub, watches[typ])
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, watches[typ])
 		require.NoError(t, err)
 
 		if len(names[typ]) > 0 {
@@ -115,7 +115,7 @@ func TestSnapshotCacheDeltaWatch(t *testing.T) {
 				ResponseNonce: "nonce2",
 			}
 			sub.UpdateResourceSubscriptions(nil, nil)
-			_, err = c.CreateDeltaWatch(ack, sub, watches[typ])
+			_, err = c.CreateDeltaWatch(t.Context(), ack, sub, watches[typ])
 			require.NoError(t, err)
 		}
 		subscriptions[typ] = sub
@@ -156,7 +156,7 @@ func TestDeltaRemoveResources(t *testing.T) {
 		subscriptions[typ] = &sub
 		// We don't specify any resource name subscriptions here because we want to make sure we test wildcard
 		// functionality. This means we should receive all resources back without requesting a subscription by name.
-		_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+		_, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 			Node: &core.Node{
 				Id: "node",
 			},
@@ -185,7 +185,7 @@ func TestDeltaRemoveResources(t *testing.T) {
 	// test the removal of certain resources from a partial snapshot
 	for _, typ := range testTypes {
 		watches[typ] = make(chan cache.DeltaResponse, 1)
-		_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+		_, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 			Node: &core.Node{
 				Id: "node",
 			},
@@ -236,7 +236,7 @@ func TestConcurrentSetDeltaWatch(t *testing.T) {
 					err = c.SetSnapshot(context.Background(), key, snap)
 					require.NoErrorf(t, err, "snapshot failed")
 				} else {
-					cancel, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+					cancel, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 						Node: &core.Node{
 							Id: id,
 						},
@@ -260,7 +260,7 @@ func TestSnapshotDeltaCacheWatchTimeout(t *testing.T) {
 	// Create a non-buffered channel that will block sends.
 	watchCh := make(chan cache.DeltaResponse)
 	sub := stream.NewDeltaSubscription(names[rsrc.EndpointType], nil, nil, true)
-	_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+	_, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 		Node: &core.Node{
 			Id: key,
 		},
@@ -303,7 +303,7 @@ func TestSnapshotCacheDeltaWatchCancel(t *testing.T) {
 	c := cache.NewSnapshotCache(true, group{}, log.NewTestLogger(t))
 	for _, typ := range testTypes {
 		responses := make(chan cache.DeltaResponse, 1)
-		cancel, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+		cancel, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 			Node: &core.Node{
 				Id: key,
 			},

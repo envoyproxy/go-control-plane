@@ -8,11 +8,11 @@ import (
 )
 
 func TestDeltaWatches(t *testing.T) {
-	t.Run("watches response channels are properly closed when the watches are canceled", func(t *testing.T) {
+	t.Run("Cancel calls the cancel function of each watch", func(t *testing.T) {
 		watches := newWatches()
 
 		cancelCount := 0
-		// create a few watches, and ensure that the cancel function are called and the channels are closed
+		// Create a few watches, and check that Cancel calls each cancel function.
 		for i := range 5 {
 			newWatch := watch{}
 			if i%2 == 0 {

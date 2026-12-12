@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **Breaking:** `ConfigWatcher.CreateWatch` and `ConfigWatcher.CreateDeltaWatch` take a `context.Context` as the first parameter. The server cancels this context when it stops reading the response channel of the watch: when the stream ends, and when the stream handler returns with an error. To update a custom `ConfigWatcher`, add the parameter, and do not block on a send to the response channel after the context is done. Code that calls `CreateWatch` or `CreateDeltaWatch` on a cache must pass a context
+- When `SnapshotCache` responds from `CreateWatch` or `CreateDeltaWatch`, the context of the response has the values of the watch context. Before, it was `context.Background()`. `OnStreamResponse` receives this context for sotw responses
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
 
 ### Fixed
@@ -12,6 +14,8 @@
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
+- The delta server no longer closes the response channel of its watches when a stream ends. Before, a cache that sent a response after the server canceled its watch could panic with a send on a closed channel
+- `SnapshotCache` and `LinearCache` no longer block on a send to the response channel of a watch after the watch context is done. Before, a send after the end of a stream could block forever and keep its goroutine
 
 ## [0.15.0] - 2026-12-02
 
