@@ -162,7 +162,7 @@ func (ApiConfigSource_ApiType) EnumDescriptor() ([]byte, []int) {
 
 // API configuration source. This identifies the API type and cluster that Envoy
 // will use to fetch an xDS API.
-// [#next-free-field: 10]
+// [#next-free-field: 11]
 type ApiConfigSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// API type (gRPC, REST, delta gRPC)
@@ -200,8 +200,28 @@ type ApiConfigSource struct {
 	// the client, and a NACK will be sent.
 	// [#extension-category: envoy.config.validators]
 	ConfigValidators []*TypedExtensionConfig `protobuf:"bytes,9,rep,name=config_validators,json=configValidators,proto3" json:"config_validators,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// For state-of-the-world gRPC APIs, keep each accepted resource's serialized bytes and decoded
+	// copy, and when the next response of the same type carries the same bytes, reuse the decoded
+	// copy instead of unpacking and validating the resource again. This lowers main thread time for
+	// control planes that re-send unchanged resources on every update. It costs the memory that
+	// holds the serialized bytes and decoded copy of every resource, and one extra copy of each
+	// changed resource. Only the previous accepted response of a type counts, so a resource left out
+	// of a response (for example by an EDS or RDS response that carries a subset) is decoded again
+	// when it returns. A resource is unchanged only if its bytes are identical, so this helps only a
+	// control plane that serializes deterministically (for example, map fields in a fixed order).
+	// Listeners are never reused. Delta gRPC APIs ignore this field, and so does the legacy gRPC mux
+	// used when the ``envoy.reloadable_features.unified_mux`` runtime flag is off.
+	//
+	// A reused resource is not validated again: a runtime change that would now reject the same
+	// bytes (for example a deprecation override) takes effect when the resource changes, and a
+	// reused resource does not log deprecated-field warnings or count toward the deprecated feature
+	// and work-in-progress counters again. For an ADS config, the value is fixed at startup and
+	// applies to every type on the stream, and the ``control_plane.resource_reuse_hit`` and
+	// ``control_plane.resource_reuse_miss`` counters sum every type. These counters show how many
+	// decodes were reused.
+	ReuseUnchangedResources bool `protobuf:"varint,10,opt,name=reuse_unchanged_resources,json=reuseUnchangedResources,proto3" json:"reuse_unchanged_resources,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ApiConfigSource) Reset() {
@@ -295,6 +315,13 @@ func (x *ApiConfigSource) GetConfigValidators() []*TypedExtensionConfig {
 		return x.ConfigValidators
 	}
 	return nil
+}
+
+func (x *ApiConfigSource) GetReuseUnchangedResources() bool {
+	if x != nil {
+		return x.ReuseUnchangedResources
+	}
+	return false
 }
 
 // Aggregated Discovery Service (ADS) options. This is currently empty, but when
@@ -838,7 +865,7 @@ var File_envoy_config_core_v3_config_source_proto protoreflect.FileDescriptor
 
 const file_envoy_config_core_v3_config_source_proto_rawDesc = "" +
 	"\n" +
-	"(envoy/config/core/v3/config_source.proto\x12\x14envoy.config.core.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1bxds/core/v3/authority.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xf4\x06\n" +
+	"(envoy/config/core/v3/config_source.proto\x12\x14envoy.config.core.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1bxds/core/v3/authority.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xb0\a\n" +
 	"\x0fApiConfigSource\x12R\n" +
 	"\bapi_type\x18\x01 \x01(\x0e2-.envoy.config.core.v3.ApiConfigSource.ApiTypeB\b\xfaB\x05\x82\x01\x02\x10\x01R\aapiType\x12^\n" +
 	"\x15transport_api_version\x18\b \x01(\x0e2 .envoy.config.core.v3.ApiVersionB\b\xfaB\x05\x82\x01\x02\x10\x01R\x13transportApiVersion\x12#\n" +
@@ -848,7 +875,9 @@ const file_envoy_config_core_v3_config_source_proto_rawDesc = "" +
 	"\x0frequest_timeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\b\xfaB\x05\xaa\x01\x02*\x00R\x0erequestTimeout\x12W\n" +
 	"\x13rate_limit_settings\x18\x06 \x01(\v2'.envoy.config.core.v3.RateLimitSettingsR\x11rateLimitSettings\x12A\n" +
 	"\x1eset_node_on_first_message_only\x18\a \x01(\bR\x19setNodeOnFirstMessageOnly\x12W\n" +
-	"\x11config_validators\x18\t \x03(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x10configValidators\"\x92\x01\n" +
+	"\x11config_validators\x18\t \x03(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x10configValidators\x12:\n" +
+	"\x19reuse_unchanged_resources\x18\n" +
+	" \x01(\bR\x17reuseUnchangedResources\"\x92\x01\n" +
 	"\aApiType\x123\n" +
 	"%DEPRECATED_AND_UNAVAILABLE_DO_NOT_USE\x10\x00\x1a\b\xa8\xf7\xb4\x8b\x02\x01\b\x01\x12\b\n" +
 	"\x04REST\x10\x01\x12\b\n" +

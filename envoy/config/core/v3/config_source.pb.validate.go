@@ -238,6 +238,8 @@ func (m *ApiConfigSource) validate(all bool) error {
 
 	}
 
+	// no validation rules for ReuseUnchangedResources
+
 	if len(errors) > 0 {
 		return ApiConfigSourceMultiError(errors)
 	}
