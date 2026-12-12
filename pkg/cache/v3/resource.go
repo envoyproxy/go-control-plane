@@ -137,7 +137,7 @@ func GetResourceNames(resources []types.ResourceWithTTL) []string {
 func getCachedResourceNames(resources []*cachedResource) []string {
 	out := make([]string, len(resources))
 	for i, r := range resources {
-		out[i] = GetResourceName(r.resource)
+		out[i] = r.name
 	}
 	return out
 }

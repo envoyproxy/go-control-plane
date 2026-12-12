@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `NewSnapshotFromResources` builds a snapshot from resources already indexed by name, with a version for each type, so resources need no `GetName` method
+
 ### Changed
 
+- The snapshot cache serves resource types that go-control-plane does not know. `NewSnapshot` and `NewSnapshotWithTTLs` accept any non-empty type URL instead of returning an error for an unknown one
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
 
 ### Fixed

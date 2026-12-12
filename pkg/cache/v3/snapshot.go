@@ -17,6 +17,7 @@ package cache
 import (
 	"errors"
 	"fmt"
+	"iter"
 
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
@@ -27,6 +28,11 @@ import (
 // from the snapshot may be delivered to the proxy in arbitrary order.
 type Snapshot struct {
 	Resources [types.UnknownType]Resources
+
+	// customResources holds the resources of every type URL that has no slot in
+	// Resources, such as a control plane's own resource types. The snapshot cache
+	// serves them like the built-in types; Consistent does not check them.
+	customResources map[resource.Type]Resources
 
 	// VersionMap holds the current hash map of all resources in the snapshot.
 	// This field should remain nil until it is used, at which point should be
@@ -49,16 +55,16 @@ var _ ResourceSnapshot = &Snapshot{}
 
 // NewSnapshot creates a snapshot from response types and a version.
 // The resources map is keyed off the type URL of a resource, followed by the slice of resource objects.
+// A type URL that go-control-plane does not know is served like the built-in types.
+// Resources are indexed by GetResourceName, so a resource of such a type needs a
+// GetName method; use NewSnapshotFromResources to name resources explicitly.
 func NewSnapshot(version string, resources map[resource.Type][]types.Resource) (*Snapshot, error) {
 	out := Snapshot{}
 
 	for typ, resource := range resources {
-		index := GetResponseType(typ)
-		if index == types.UnknownType {
-			return nil, errors.New("unknown resource type: " + typ)
+		if err := out.setResources(typ, NewResources(version, resource)); err != nil {
+			return nil, err
 		}
-
-		out.Resources[index] = NewResources(version, resource)
 	}
 
 	return &out, nil
@@ -66,19 +72,78 @@ func NewSnapshot(version string, resources map[resource.Type][]types.Resource) (
 
 // NewSnapshotWithTTLs creates a snapshot of ResourceWithTTLs.
 // The resources map is keyed off the type URL of a resource, followed by the slice of resource objects.
+// Type URLs and resource names are handled as in NewSnapshot.
 func NewSnapshotWithTTLs(version string, resources map[resource.Type][]types.ResourceWithTTL) (*Snapshot, error) {
 	out := Snapshot{}
 
 	for typ, resource := range resources {
-		index := GetResponseType(typ)
-		if index == types.UnknownType {
-			return nil, errors.New("unknown resource type: " + typ)
+		if err := out.setResources(typ, NewResourcesWithTTL(version, resource)); err != nil {
+			return nil, err
 		}
-
-		out.Resources[index] = NewResourcesWithTTL(version, resource)
 	}
 
 	return &out, nil
+}
+
+// NewSnapshotFromResources creates a snapshot from resources that are already
+// indexed by name, keyed by type URL. Each type keeps its own version, and the
+// keys of its Items are the resource names, so resources need no GetName method.
+// Any type URL is accepted, including ones go-control-plane does not know.
+// The snapshot keeps the given Items maps; they must not be modified afterwards.
+func NewSnapshotFromResources(resources map[resource.Type]Resources) (*Snapshot, error) {
+	out := Snapshot{}
+
+	for typ, r := range resources {
+		if err := out.setResources(typ, r); err != nil {
+			return nil, err
+		}
+	}
+
+	return &out, nil
+}
+
+// setResources stores r as the resources of typeURL, in the slot of a built-in
+// type or among the custom resources.
+func (s *Snapshot) setResources(typeURL resource.Type, r Resources) error {
+	if typeURL == "" {
+		return errors.New("empty resource type")
+	}
+	if index := GetResponseType(typeURL); index != types.UnknownType {
+		s.Resources[index] = r
+		return nil
+	}
+	if s.customResources == nil {
+		s.customResources = make(map[resource.Type]Resources)
+	}
+	s.customResources[typeURL] = r
+	return nil
+}
+
+// getResources returns the resources of typeURL, built-in or custom.
+func (s *Snapshot) getResources(typeURL resource.Type) Resources {
+	if index := GetResponseType(typeURL); index != types.UnknownType {
+		return s.Resources[index]
+	}
+	return s.customResources[typeURL]
+}
+
+// allResources yields the resources of every type in the snapshot: each slot of
+// a built-in type, then each custom type.
+func (s *Snapshot) allResources() iter.Seq2[resource.Type, Resources] {
+	return func(yield func(resource.Type, Resources) bool) {
+		for i, r := range s.Resources {
+			// Every index of Resources is a known type, so the lookup can't fail.
+			typeURL, _ := GetResponseTypeURL(types.ResponseType(i))
+			if !yield(typeURL, r) {
+				return
+			}
+		}
+		for typeURL, r := range s.customResources {
+			if !yield(typeURL, r) {
+				return
+			}
+		}
+	}
 }
 
 // Consistent check verifies that the dependent resources are exactly listed in the
@@ -151,11 +216,7 @@ func (s *Snapshot) GetResourcesAndTTL(typeURL resource.Type) map[string]types.Re
 	if s == nil {
 		return nil
 	}
-	typ := GetResponseType(typeURL)
-	if typ == types.UnknownType {
-		return nil
-	}
-	return s.Resources[typ].Items
+	return s.getResources(typeURL).Items
 }
 
 // GetVersion returns the version for a resource type.
@@ -163,11 +224,7 @@ func (s *Snapshot) GetVersion(typeURL resource.Type) string {
 	if s == nil {
 		return ""
 	}
-	typ := GetResponseType(typeURL)
-	if typ == types.UnknownType {
-		return ""
-	}
-	return s.Resources[typ].Version
+	return s.getResources(typeURL).Version
 }
 
 // GetVersionMap will return the internal version map of the currently applied snapshot.
@@ -189,11 +246,7 @@ func (s *Snapshot) ConstructVersionMap() error {
 	versionMap := make(map[string]map[string]string)
 	marshaled := make(map[string]map[string][]byte)
 
-	for i, resources := range s.Resources {
-		typeURL, err := GetResponseTypeURL(types.ResponseType(i))
-		if err != nil {
-			return err
-		}
+	for typeURL, resources := range s.allResources() {
 		versions := make(map[string]string, len(resources.Items))
 		versionMap[typeURL] = versions
 		inherited := s.inheritedVersions[typeURL]
@@ -240,10 +293,8 @@ func (s *Snapshot) inheritVersions(prev *Snapshot) {
 		return
 	}
 
-	for i, resources := range s.Resources {
-		// Every index of Resources is a known type, so the lookup can't fail.
-		typeURL, _ := GetResponseTypeURL(types.ResponseType(i))
-		prevItems := prev.Resources[i].Items
+	for typeURL, resources := range s.allResources() {
+		prevItems := prev.getResources(typeURL).Items
 		prevVersions := prev.VersionMap[typeURL]
 		if len(prevItems) == 0 || len(prevVersions) == 0 {
 			continue

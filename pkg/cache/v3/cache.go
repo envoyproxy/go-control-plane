@@ -324,7 +324,7 @@ func (r *RawResponse) GetDiscoveryResponse() (*discovery.DiscoveryResponse, erro
 	for _, resource := range r.resources {
 		marshaledResource, err := r.marshalTTLResource(resource)
 		if err != nil {
-			return nil, fmt.Errorf("processing %s: %w", GetResourceName(resource.resource), err)
+			return nil, fmt.Errorf("processing %s: %w", resource.name, err)
 		}
 		marshaledResources = append(marshaledResources, marshaledResource)
 	}
@@ -474,7 +474,7 @@ func (r *RawResponse) marshalTTLResource(resource *cachedResource) (*anypb.Any, 
 	}
 
 	wrappedResource := &discovery.Resource{
-		Name: GetResourceName(resource.resource),
+		Name: resource.name,
 		Ttl:  durationpb.New(*resource.ttl),
 	}
 
