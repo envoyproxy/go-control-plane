@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ErrUnknownType`, `ErrNilSnapshot`, and `ErrNilResource` errors, which `NewSnapshot`, `NewSnapshotWithTTLs`, `Snapshot.Consistent`, `Snapshot.ConstructVersionMap`, and `LinearCache.UpdateResource` return for invalid input
+
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
