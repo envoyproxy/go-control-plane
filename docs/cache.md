@@ -63,3 +63,32 @@ if err := cache.SetSnapshot("envoy-node-id", snapshot); err != nil {
 This will trigger all open watches internal to the caching [config watchers](https://github.com/envoyproxy/go-control-plane/blob/main/pkg/cache/v3/cache.go#L45) and anything listening for changes will received updates and responses from the new snapshot.
 
 *Note*: that a node ID must be provided along with the snapshot object. Internally a mapping of the two is kept so each node can receive the latest version of its configuration.
+
+## Update part of a snapshot
+
+To change some resources of one or more types, use `WithChanges`. It returns a new snapshot and does not change `snap`. When you set the new snapshot on a node whose current snapshot is `snap`, the cache reuses the hashes of the unchanged resources. This lowers the cost of delta xDS.
+
+```go
+next, err := snap.WithChanges(map[resource.Type]cache.ChangeSet{
+    resource.ClusterType:  {Version: "v2", Resources: []types.Resource{cluster}},
+    resource.EndpointType: {Version: "v2", Resources: []types.Resource{assignment}},
+    resource.RouteType:    {Version: "v2", Resources: []types.Resource{route}, Delete: []string{"old-route"}},
+})
+if err != nil {
+    return err
+}
+if err := snapshotCache.SetSnapshot(ctx, "envoy-node-id", next); err != nil {
+    return err
+}
+```
+
+Each `ChangeSet` holds the new `Version` of its type, the `Resources` to add or replace, and the names to `Delete`. Put resources that have a time-to-live (TTL) in `ResourcesWithTTL`. A type that is not in the map keeps its resources and its version.
+
+For invalid input, `WithChanges` returns an error. The `WithChanges` doc comment lists each case.
+
+Follow these rules:
+
+- Give each changed type a new `Version`. Without one, a state-of-the-world client does not get the change when you set the snapshot.
+- If you add or update an EDS Cluster, also give `resource.EndpointType` a new `Version`. Otherwise Envoy can keep the Cluster warming until `initial_fetch_timeout` ends. A `ChangeSet` that holds only a `Version` is enough. This rule helps only a state-of-the-world client, and only with `ads` set to true in `NewSnapshotCache` and with `sotw.WithOrderedADS`. For a delta client, the cache cannot send an unchanged ClusterLoadAssignment again.
+- Do not change a resource after you add it to a snapshot. Do not write to the `Items` maps of `snap` or `next`, because the two snapshots share these maps. The cache cannot detect these changes, so delta clients do not get them.
+- With `ads` set to true, the cache sends Clusters before Listeners and Routes. To delete a Cluster that a Listener or a Route names, first set a snapshot that removes the name. Then set a snapshot that deletes the Cluster. Delete a ClusterLoadAssignment in the same snapshot as its Cluster.
