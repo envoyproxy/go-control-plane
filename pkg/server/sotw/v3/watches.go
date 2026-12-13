@@ -3,6 +3,7 @@ package sotw
 import (
 	"context"
 	"reflect"
+	"sync"
 
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
@@ -76,4 +77,55 @@ func (w *watch) close() {
 	if w.cancel != nil {
 		w.cancel()
 	}
+}
+
+// adsResponses routes the responses of an ordered ADS stream.
+//
+// The cache writes responses while holding its locks, and the stream loop needs those locks to
+// create or cancel watches, so a write must never block waiting for the stream loop.
+//   - Built-in types share one channel: the number of outstanding responses is bounded by the number of types,
+//     and a single FIFO channel keeps the cache's response ordering.
+//   - Custom types have no such bound, so each watch gets its own channel. A watch is answered at most once,
+//     so a buffer of one guarantees the cache never blocks. A goroutine then hands the response over to the loop.
+type adsResponses struct {
+	// shared is the channel of the built-in types.
+	shared chan cache.Response
+	// custom receives the responses forwarded from the per-watch channels of custom types.
+	// It is only written by forwarder goroutines, which hold no cache lock, so blocking on it is safe.
+	custom chan cache.Response
+	// done is closed when the stream ends, to release forwarder goroutines.
+	done chan struct{}
+}
+
+func newADSResponses() *adsResponses {
+	return &adsResponses{
+		shared: make(chan cache.Response, int(types.UnknownType)),
+		custom: make(chan cache.Response),
+		done:   make(chan struct{}),
+	}
+}
+
+// channel returns the channel the cache must write the responses of a new watch on typeURL to,
+// and a release function to call when the watch is canceled or replaced.
+func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
+	if cache.GetResponseType(typeURL) != types.UnknownType {
+		return r.shared, func() {}
+	}
+
+	ch := make(chan cache.Response, 1)
+	stop := make(chan struct{})
+	var once sync.Once
+	go func() {
+		select {
+		case resp := <-ch:
+			select {
+			case r.custom <- resp:
+			case <-stop:
+			case <-r.done:
+			}
+		case <-stop:
+		case <-r.done:
+		}
+	}()
+	return ch, func() { once.Do(func() { close(stop) }) }
 }
