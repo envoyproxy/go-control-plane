@@ -1,6 +1,8 @@
 package delta
 
 import (
+	"sync"
+
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
@@ -10,8 +12,16 @@ import (
 type watches struct {
 	deltaWatches map[string]watch
 
-	// Opaque resources share a muxed channel
+	// Built-in resource types share a muxed channel. It is bounded by the number of built-in types,
+	// and preserves the cache's response ordering which ADS relies on.
 	deltaMuxedResponses chan cache.DeltaResponse
+
+	// Responses of custom resource types, forwarded from their dedicated per-watch channels.
+	// It is only written by forwarder goroutines, which hold no cache lock, so blocking on it is safe.
+	customResponses chan cache.DeltaResponse
+
+	// done is closed when the stream ends, to release forwarder goroutines.
+	done chan struct{}
 }
 
 // newWatches creates and initializes watches.
@@ -24,7 +34,40 @@ func newWatches() watches {
 	return watches{
 		deltaWatches:        make(map[string]watch, int(types.UnknownType)),
 		deltaMuxedResponses: make(chan cache.DeltaResponse, int(types.UnknownType)*2),
+		customResponses:     make(chan cache.DeltaResponse),
+		done:                make(chan struct{}),
 	}
+}
+
+// responseChannel returns the channel the cache must write the responses of a new watch on typeURL to,
+// and a release function to call when the watch is canceled or replaced.
+//
+// The cache writes responses while holding its locks, and the stream loop needs those locks to
+// create or cancel watches, so a write must never block waiting for the stream loop.
+//   - Built-in types share the muxed channel: the number of outstanding responses is bounded by the number of types.
+//   - Custom types have no such bound, so each watch gets its own channel. A watch is answered at most once,
+//     so a buffer of one guarantees the cache never blocks. A goroutine then hands the response over to the loop.
+func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, func()) {
+	if cache.GetResponseType(typeURL) != types.UnknownType {
+		return w.deltaMuxedResponses, func() {}
+	}
+
+	ch := make(chan cache.DeltaResponse, 1)
+	stop := make(chan struct{})
+	var once sync.Once
+	go func() {
+		select {
+		case resp := <-ch:
+			select {
+			case w.customResponses <- resp:
+			case <-stop:
+			case <-w.done:
+			}
+		case <-stop:
+		case <-w.done:
+		}
+	}()
+	return ch, func() { once.Do(func() { close(stop) }) }
 }
 
 // Cancel all watches.
@@ -34,6 +77,7 @@ func (w *watches) Cancel() {
 	}
 
 	close(w.deltaMuxedResponses)
+	close(w.done)
 }
 
 // watch contains the necessary modifiables for receiving resource responses.
