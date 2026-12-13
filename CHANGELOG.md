@@ -12,6 +12,7 @@
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
+- The delta server and the ordered ADS SotW server no longer deadlock when a snapshot has more custom resource types than the stream response buffer ([#875](https://github.com/envoyproxy/go-control-plane/issues/875))
 
 ## [0.15.0] - 2026-12-02
 
