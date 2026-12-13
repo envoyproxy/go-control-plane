@@ -95,8 +95,7 @@ func (s *fakeDeltaStream) Recv() (*discovery.DeltaDiscoveryRequest, error) {
 func TestDeltaManyCustomTypesDoNotDeadlock(t *testing.T) {
 	const numTypes = 100
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	w := &lockedWatcher{watches: map[string]watchEntry{}}
 	srv := delta.NewServer(ctx, w, nil)
@@ -215,8 +214,7 @@ func TestDeltaSnapshotCacheManyCustomTypes(t *testing.T) {
 
 	for _, ads := range []bool{false, true} {
 		t.Run(fmt.Sprintf("ads=%t", ads), func(t *testing.T) {
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
+			ctx := t.Context()
 
 			sc := cache.NewSnapshotCache(ads, cache.IDHash{}, log.LoggerFuncs{})
 			srv := delta.NewServer(ctx, sc, nil)

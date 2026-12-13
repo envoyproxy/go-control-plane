@@ -49,9 +49,8 @@ func (s *fakeStream) Recv() (*discovery.DiscoveryRequest, error) {
 // customSnapshot is a ResourceSnapshot with one resource for each of an arbitrary number of
 // custom (non built-in) types, like the snapshots of control planes with their own resource types.
 type customSnapshot struct {
-	version  string
-	res      map[string]map[string]types.ResourceWithTTL
-	versions map[string]map[string]string
+	version string
+	res     map[string]map[string]types.ResourceWithTTL
 }
 
 func newCustomSnapshot(version string, typeURLs []string) *customSnapshot {
@@ -90,8 +89,7 @@ func TestSotwADSManyCustomTypes(t *testing.T) {
 		nodeID   = "node"
 	)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	sc := cache.NewSnapshotCache(true, cache.IDHash{}, log.LoggerFuncs{})
 	srv := sotw.NewServer(ctx, sc, nil, sotw.WithOrderedADS())
