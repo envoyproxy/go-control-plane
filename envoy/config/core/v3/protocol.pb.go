@@ -775,7 +775,7 @@ func (x *HttpProtocolOptions) GetMaxRequestsPerConnection() *wrapperspb.UInt32Va
 	return nil
 }
 
-// [#next-free-field: 12]
+// [#next-free-field: 13]
 type Http1ProtocolOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Handle HTTP requests with absolute URLs in the requests. These requests
@@ -858,8 +858,32 @@ type Http1ProtocolOptions struct {
 	//   ``h2c`` upgrades are always removed for backwards compatibility, regardless of the
 	//   value in this setting.
 	IgnoreHttp_11Upgrade []*v31.StringMatcher `protobuf:"bytes,11,rep,name=ignore_http_11_upgrade,json=ignoreHttp11Upgrade,proto3" json:"ignore_http_11_upgrade,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Rejects a message whose header section or trailers use obsolete line folding, which is a field
+	// line that starts with a space or a horizontal tab and continues the value of the line before
+	// it. See `RFC 9112, sec. 5.2 <https://www.rfc-editor.org/rfc/rfc9112.html#section-5.2>`_.
+	//
+	// Set in the HTTP connection manager's ``http_protocol_options``, it applies to downstream
+	// requests: a request with a folded header gets a ``400`` response with the
+	// ``http1.obsolete_line_folding`` :ref:`response code detail
+	// <config_http_conn_man_details_per_codec>`, and the connection is closed.
+	//
+	// Set in a cluster's HTTP/1 protocol options, it applies to upstream responses, including those
+	// of HTTP health checks on the cluster: a response with a folded header fails as a protocol
+	// error, which closes the upstream connection, counts toward outlier detection and fails a health
+	// check.
+	// A retry policy whose ``retry_on`` includes ``reset``, ``5xx`` or ``gateway-error`` may retry
+	// the request first, and otherwise the router answers the client with a ``502``.
+	//
+	// A folded trailer arrives after the headers were forwarded, so it ends the stream: a request
+	// gets a ``400`` if no response has started, and a response is reset. This holds even when
+	// ``enable_trailers`` is false, since the parser still reads the trailers it then drops.
+	//
+	// If unset, this is false, and Envoy joins the folded lines into one field value. Either way the
+	// HTTP/1 codec's ``obsolete_line_folding`` :ref:`counter <config_http_conn_man_stats_per_codec>`
+	// counts each message in which the parser finds folding.
+	RejectObsoleteLineFolding *wrapperspb.BoolValue `protobuf:"bytes,12,opt,name=reject_obsolete_line_folding,json=rejectObsoleteLineFolding,proto3" json:"reject_obsolete_line_folding,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *Http1ProtocolOptions) Reset() {
@@ -966,6 +990,13 @@ func (x *Http1ProtocolOptions) GetAllowCustomMethods() bool {
 func (x *Http1ProtocolOptions) GetIgnoreHttp_11Upgrade() []*v31.StringMatcher {
 	if x != nil {
 		return x.IgnoreHttp_11Upgrade
+	}
+	return nil
+}
+
+func (x *Http1ProtocolOptions) GetRejectObsoleteLineFolding() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.RejectObsoleteLineFolding
 	}
 	return nil
 }
@@ -2146,7 +2177,8 @@ const file_envoy_config_core_v3_protocol_proto_rawDesc = "" +
 	"\x05ALLOW\x10\x00\x12\x12\n" +
 	"\x0eREJECT_REQUEST\x10\x01\x12\x0f\n" +
 	"\vDROP_HEADER\x10\x02:,\x9aň\x1e'\n" +
-	"%envoy.api.v2.core.HttpProtocolOptions\"\xf1\t\n" +
+	"%envoy.api.v2.core.HttpProtocolOptions\"\xce\n" +
+	"\n" +
 	"\x14Http1ProtocolOptions\x12H\n" +
 	"\x12allow_absolute_url\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x10allowAbsoluteUrl\x12$\n" +
 	"\x0eaccept_http_10\x18\x02 \x01(\bR\facceptHttp10\x126\n" +
@@ -2159,7 +2191,8 @@ const file_envoy_config_core_v3_protocol_proto_rawDesc = "" +
 	"\x10use_balsa_parser\x18\t \x01(\v2\x1a.google.protobuf.BoolValueB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\x0euseBalsaParser\x12:\n" +
 	"\x14allow_custom_methods\x18\n" +
 	" \x01(\bB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x12allowCustomMethods\x12Y\n" +
-	"\x16ignore_http_11_upgrade\x18\v \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\x13ignoreHttp11Upgrade\x1a\x9f\x03\n" +
+	"\x16ignore_http_11_upgrade\x18\v \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\x13ignoreHttp11Upgrade\x12[\n" +
+	"\x1creject_obsolete_line_folding\x18\f \x01(\v2\x1a.google.protobuf.BoolValueR\x19rejectObsoleteLineFolding\x1a\x9f\x03\n" +
 	"\x0fHeaderKeyFormat\x12x\n" +
 	"\x11proper_case_words\x18\x01 \x01(\v2J.envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.ProperCaseWordsH\x00R\x0fproperCaseWords\x12[\n" +
 	"\x12stateful_formatter\x18\b \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigH\x00R\x11statefulFormatter\x1a`\n" +
@@ -2297,45 +2330,46 @@ var file_envoy_config_core_v3_protocol_proto_depIdxs = []int32{
 	23, // 26: envoy.config.core.v3.Http1ProtocolOptions.override_stream_error_on_invalid_http_message:type_name -> google.protobuf.BoolValue
 	23, // 27: envoy.config.core.v3.Http1ProtocolOptions.use_balsa_parser:type_name -> google.protobuf.BoolValue
 	25, // 28: envoy.config.core.v3.Http1ProtocolOptions.ignore_http_11_upgrade:type_name -> envoy.type.matcher.v3.StringMatcher
-	19, // 29: envoy.config.core.v3.KeepaliveSettings.interval:type_name -> google.protobuf.Duration
-	19, // 30: envoy.config.core.v3.KeepaliveSettings.timeout:type_name -> google.protobuf.Duration
-	24, // 31: envoy.config.core.v3.KeepaliveSettings.interval_jitter:type_name -> envoy.type.v3.Percent
-	19, // 32: envoy.config.core.v3.KeepaliveSettings.connection_idle_interval:type_name -> google.protobuf.Duration
-	20, // 33: envoy.config.core.v3.Http2ProtocolOptions.hpack_table_size:type_name -> google.protobuf.UInt32Value
-	20, // 34: envoy.config.core.v3.Http2ProtocolOptions.max_concurrent_streams:type_name -> google.protobuf.UInt32Value
-	20, // 35: envoy.config.core.v3.Http2ProtocolOptions.initial_stream_window_size:type_name -> google.protobuf.UInt32Value
-	20, // 36: envoy.config.core.v3.Http2ProtocolOptions.initial_connection_window_size:type_name -> google.protobuf.UInt32Value
-	20, // 37: envoy.config.core.v3.Http2ProtocolOptions.max_outbound_frames:type_name -> google.protobuf.UInt32Value
-	20, // 38: envoy.config.core.v3.Http2ProtocolOptions.max_outbound_control_frames:type_name -> google.protobuf.UInt32Value
-	20, // 39: envoy.config.core.v3.Http2ProtocolOptions.max_consecutive_inbound_frames_with_empty_payload:type_name -> google.protobuf.UInt32Value
-	20, // 40: envoy.config.core.v3.Http2ProtocolOptions.max_inbound_priority_frames_per_stream:type_name -> google.protobuf.UInt32Value
-	20, // 41: envoy.config.core.v3.Http2ProtocolOptions.max_inbound_window_update_frames_per_data_frame_sent:type_name -> google.protobuf.UInt32Value
-	23, // 42: envoy.config.core.v3.Http2ProtocolOptions.override_stream_error_on_invalid_http_message:type_name -> google.protobuf.BoolValue
-	18, // 43: envoy.config.core.v3.Http2ProtocolOptions.custom_settings_parameters:type_name -> envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter
-	8,  // 44: envoy.config.core.v3.Http2ProtocolOptions.connection_keepalive:type_name -> envoy.config.core.v3.KeepaliveSettings
-	23, // 45: envoy.config.core.v3.Http2ProtocolOptions.use_oghttp2_codec:type_name -> google.protobuf.BoolValue
-	21, // 46: envoy.config.core.v3.Http2ProtocolOptions.max_metadata_size:type_name -> google.protobuf.UInt64Value
-	23, // 47: envoy.config.core.v3.Http2ProtocolOptions.enable_huffman_encoding:type_name -> google.protobuf.BoolValue
-	20, // 48: envoy.config.core.v3.Http2ProtocolOptions.max_header_field_size_kb:type_name -> google.protobuf.UInt32Value
-	23, // 49: envoy.config.core.v3.Http2ProtocolOptions.disallow_obs_text:type_name -> google.protobuf.BoolValue
-	21, // 50: envoy.config.core.v3.Http2ProtocolOptions.stream_reset_burst:type_name -> google.protobuf.UInt64Value
-	21, // 51: envoy.config.core.v3.Http2ProtocolOptions.stream_reset_rate:type_name -> google.protobuf.UInt64Value
-	9,  // 52: envoy.config.core.v3.GrpcProtocolOptions.http2_protocol_options:type_name -> envoy.config.core.v3.Http2ProtocolOptions
-	3,  // 53: envoy.config.core.v3.Http3ProtocolOptions.quic_protocol_options:type_name -> envoy.config.core.v3.QuicProtocolOptions
-	23, // 54: envoy.config.core.v3.Http3ProtocolOptions.override_stream_error_on_invalid_http_message:type_name -> google.protobuf.BoolValue
-	23, // 55: envoy.config.core.v3.Http3ProtocolOptions.disallow_obs_text:type_name -> google.protobuf.BoolValue
-	14, // 56: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.migrate_idle_connections:type_name -> envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.MigrateIdleConnectionSettings
-	19, // 57: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.max_time_on_non_default_network:type_name -> google.protobuf.Duration
-	19, // 58: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.MigrateIdleConnectionSettings.max_idle_time_before_migration:type_name -> google.protobuf.Duration
-	17, // 59: envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.proper_case_words:type_name -> envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.ProperCaseWords
-	22, // 60: envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.stateful_formatter:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	20, // 61: envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter.identifier:type_name -> google.protobuf.UInt32Value
-	20, // 62: envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter.value:type_name -> google.protobuf.UInt32Value
-	63, // [63:63] is the sub-list for method output_type
-	63, // [63:63] is the sub-list for method input_type
-	63, // [63:63] is the sub-list for extension type_name
-	63, // [63:63] is the sub-list for extension extendee
-	0,  // [0:63] is the sub-list for field type_name
+	23, // 29: envoy.config.core.v3.Http1ProtocolOptions.reject_obsolete_line_folding:type_name -> google.protobuf.BoolValue
+	19, // 30: envoy.config.core.v3.KeepaliveSettings.interval:type_name -> google.protobuf.Duration
+	19, // 31: envoy.config.core.v3.KeepaliveSettings.timeout:type_name -> google.protobuf.Duration
+	24, // 32: envoy.config.core.v3.KeepaliveSettings.interval_jitter:type_name -> envoy.type.v3.Percent
+	19, // 33: envoy.config.core.v3.KeepaliveSettings.connection_idle_interval:type_name -> google.protobuf.Duration
+	20, // 34: envoy.config.core.v3.Http2ProtocolOptions.hpack_table_size:type_name -> google.protobuf.UInt32Value
+	20, // 35: envoy.config.core.v3.Http2ProtocolOptions.max_concurrent_streams:type_name -> google.protobuf.UInt32Value
+	20, // 36: envoy.config.core.v3.Http2ProtocolOptions.initial_stream_window_size:type_name -> google.protobuf.UInt32Value
+	20, // 37: envoy.config.core.v3.Http2ProtocolOptions.initial_connection_window_size:type_name -> google.protobuf.UInt32Value
+	20, // 38: envoy.config.core.v3.Http2ProtocolOptions.max_outbound_frames:type_name -> google.protobuf.UInt32Value
+	20, // 39: envoy.config.core.v3.Http2ProtocolOptions.max_outbound_control_frames:type_name -> google.protobuf.UInt32Value
+	20, // 40: envoy.config.core.v3.Http2ProtocolOptions.max_consecutive_inbound_frames_with_empty_payload:type_name -> google.protobuf.UInt32Value
+	20, // 41: envoy.config.core.v3.Http2ProtocolOptions.max_inbound_priority_frames_per_stream:type_name -> google.protobuf.UInt32Value
+	20, // 42: envoy.config.core.v3.Http2ProtocolOptions.max_inbound_window_update_frames_per_data_frame_sent:type_name -> google.protobuf.UInt32Value
+	23, // 43: envoy.config.core.v3.Http2ProtocolOptions.override_stream_error_on_invalid_http_message:type_name -> google.protobuf.BoolValue
+	18, // 44: envoy.config.core.v3.Http2ProtocolOptions.custom_settings_parameters:type_name -> envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter
+	8,  // 45: envoy.config.core.v3.Http2ProtocolOptions.connection_keepalive:type_name -> envoy.config.core.v3.KeepaliveSettings
+	23, // 46: envoy.config.core.v3.Http2ProtocolOptions.use_oghttp2_codec:type_name -> google.protobuf.BoolValue
+	21, // 47: envoy.config.core.v3.Http2ProtocolOptions.max_metadata_size:type_name -> google.protobuf.UInt64Value
+	23, // 48: envoy.config.core.v3.Http2ProtocolOptions.enable_huffman_encoding:type_name -> google.protobuf.BoolValue
+	20, // 49: envoy.config.core.v3.Http2ProtocolOptions.max_header_field_size_kb:type_name -> google.protobuf.UInt32Value
+	23, // 50: envoy.config.core.v3.Http2ProtocolOptions.disallow_obs_text:type_name -> google.protobuf.BoolValue
+	21, // 51: envoy.config.core.v3.Http2ProtocolOptions.stream_reset_burst:type_name -> google.protobuf.UInt64Value
+	21, // 52: envoy.config.core.v3.Http2ProtocolOptions.stream_reset_rate:type_name -> google.protobuf.UInt64Value
+	9,  // 53: envoy.config.core.v3.GrpcProtocolOptions.http2_protocol_options:type_name -> envoy.config.core.v3.Http2ProtocolOptions
+	3,  // 54: envoy.config.core.v3.Http3ProtocolOptions.quic_protocol_options:type_name -> envoy.config.core.v3.QuicProtocolOptions
+	23, // 55: envoy.config.core.v3.Http3ProtocolOptions.override_stream_error_on_invalid_http_message:type_name -> google.protobuf.BoolValue
+	23, // 56: envoy.config.core.v3.Http3ProtocolOptions.disallow_obs_text:type_name -> google.protobuf.BoolValue
+	14, // 57: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.migrate_idle_connections:type_name -> envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.MigrateIdleConnectionSettings
+	19, // 58: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.max_time_on_non_default_network:type_name -> google.protobuf.Duration
+	19, // 59: envoy.config.core.v3.QuicProtocolOptions.ConnectionMigrationSettings.MigrateIdleConnectionSettings.max_idle_time_before_migration:type_name -> google.protobuf.Duration
+	17, // 60: envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.proper_case_words:type_name -> envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.ProperCaseWords
+	22, // 61: envoy.config.core.v3.Http1ProtocolOptions.HeaderKeyFormat.stateful_formatter:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	20, // 62: envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter.identifier:type_name -> google.protobuf.UInt32Value
+	20, // 63: envoy.config.core.v3.Http2ProtocolOptions.SettingsParameter.value:type_name -> google.protobuf.UInt32Value
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_envoy_config_core_v3_protocol_proto_init() }
