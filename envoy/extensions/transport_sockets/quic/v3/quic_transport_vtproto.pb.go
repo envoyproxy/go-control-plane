@@ -51,6 +51,26 @@ func (m *QuicDownstreamTransport) MarshalToSizedBufferVTStrict(dAtA []byte) (int
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.EnableJa4Fingerprinting != nil {
+		size, err := (*wrapperspb.BoolValue)(m.EnableJa4Fingerprinting).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if m.EnableJa3Fingerprinting != nil {
+		size, err := (*wrapperspb.BoolValue)(m.EnableJa3Fingerprinting).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x22
+	}
 	if m.EnableResumption != nil {
 		size, err := (*wrapperspb.BoolValue)(m.EnableResumption).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -173,6 +193,14 @@ func (m *QuicDownstreamTransport) SizeVT() (n int) {
 	}
 	if m.EnableResumption != nil {
 		l = (*wrapperspb.BoolValue)(m.EnableResumption).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.EnableJa3Fingerprinting != nil {
+		l = (*wrapperspb.BoolValue)(m.EnableJa3Fingerprinting).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.EnableJa4Fingerprinting != nil {
+		l = (*wrapperspb.BoolValue)(m.EnableJa4Fingerprinting).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

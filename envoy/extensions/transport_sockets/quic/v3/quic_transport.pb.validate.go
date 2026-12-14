@@ -156,6 +156,64 @@ func (m *QuicDownstreamTransport) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetEnableJa3Fingerprinting()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, QuicDownstreamTransportValidationError{
+					field:  "EnableJa3Fingerprinting",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, QuicDownstreamTransportValidationError{
+					field:  "EnableJa3Fingerprinting",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetEnableJa3Fingerprinting()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return QuicDownstreamTransportValidationError{
+				field:  "EnableJa3Fingerprinting",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetEnableJa4Fingerprinting()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, QuicDownstreamTransportValidationError{
+					field:  "EnableJa4Fingerprinting",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, QuicDownstreamTransportValidationError{
+					field:  "EnableJa4Fingerprinting",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetEnableJa4Fingerprinting()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return QuicDownstreamTransportValidationError{
+				field:  "EnableJa4Fingerprinting",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
 		return QuicDownstreamTransportMultiError(errors)
 	}

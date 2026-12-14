@@ -26,6 +26,7 @@ const (
 )
 
 // Configuration for Downstream QUIC transport socket. This provides Google's implementation of Google QUIC and IETF QUIC to Envoy.
+// [#next-free-field: 6]
 type QuicDownstreamTransport struct {
 	state                protoimpl.MessageState   `protogen:"open.v1"`
 	DownstreamTlsContext *v3.DownstreamTlsContext `protobuf:"bytes,1,opt,name=downstream_tls_context,json=downstreamTlsContext,proto3" json:"downstream_tls_context,omitempty"`
@@ -48,8 +49,27 @@ type QuicDownstreamTransport struct {
 	// <envoy_v3_api_field_extensions.transport_sockets.tls.v3.DownstreamTlsContext.disable_stateless_session_resumption>`
 	// to be false, because that field controls the underlying TLS session tickets.
 	EnableResumption *wrapperspb.BoolValue `protobuf:"bytes,3,opt,name=enable_resumption,json=enableResumption,proto3" json:"enable_resumption,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// If true, the `JA3 <https://github.com/salesforce/ja3>`__ fingerprint hash of the client is
+	// computed from the TLS ClientHello of the QUIC handshake, as the
+	// :ref:`TLS inspector <config_listener_filters_tls_inspector>` does for TCP connections, and made
+	// available as ``%TLS_JA3_FINGERPRINT%`` and to HTTP filters. The ClientHello is only seen after
+	// the filter chain is selected and the connection is created, so the fingerprint cannot be used
+	// to select a filter chain, and listener filters and the network filters' ``onNewConnection()``
+	// callbacks run before it is available.
+	// Defaults to false.
+	EnableJa3Fingerprinting *wrapperspb.BoolValue `protobuf:"bytes,4,opt,name=enable_ja3_fingerprinting,json=enableJa3Fingerprinting,proto3" json:"enable_ja3_fingerprinting,omitempty"`
+	// If true, the `JA4 <https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/JA4.md>`__
+	// fingerprint of the client is computed from the TLS ClientHello of the QUIC handshake, as the
+	// :ref:`TLS inspector <config_listener_filters_tls_inspector>` does for TCP connections, and made
+	// available as ``%TLS_JA4_FINGERPRINT%`` and to HTTP filters. The fingerprint starts with ``q``,
+	// which identifies QUIC as the transport. The ClientHello is only seen after the filter chain is
+	// selected and the connection is created, so the fingerprint cannot be used to select a filter
+	// chain, and listener filters and the network filters' ``onNewConnection()`` callbacks run before
+	// it is available.
+	// Defaults to false.
+	EnableJa4Fingerprinting *wrapperspb.BoolValue `protobuf:"bytes,5,opt,name=enable_ja4_fingerprinting,json=enableJa4Fingerprinting,proto3" json:"enable_ja4_fingerprinting,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *QuicDownstreamTransport) Reset() {
@@ -103,6 +123,20 @@ func (x *QuicDownstreamTransport) GetEnableResumption() *wrapperspb.BoolValue {
 	return nil
 }
 
+func (x *QuicDownstreamTransport) GetEnableJa3Fingerprinting() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.EnableJa3Fingerprinting
+	}
+	return nil
+}
+
+func (x *QuicDownstreamTransport) GetEnableJa4Fingerprinting() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.EnableJa4Fingerprinting
+	}
+	return nil
+}
+
 // Configuration for Upstream QUIC transport socket. This provides Google's implementation of Google QUIC and IETF QUIC to Envoy.
 type QuicUpstreamTransport struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
@@ -152,11 +186,13 @@ var File_envoy_extensions_transport_sockets_quic_v3_quic_transport_proto protore
 
 const file_envoy_extensions_transport_sockets_quic_v3_quic_transport_proto_rawDesc = "" +
 	"\n" +
-	"?envoy/extensions/transport_sockets/quic/v3/quic_transport.proto\x12*envoy.extensions.transport_sockets.quic.v3\x1a3envoy/extensions/transport_sockets/tls/v3/tls.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xab\x02\n" +
+	"?envoy/extensions/transport_sockets/quic/v3/quic_transport.proto\x12*envoy.extensions.transport_sockets.quic.v3\x1a3envoy/extensions/transport_sockets/tls/v3/tls.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xdb\x03\n" +
 	"\x17QuicDownstreamTransport\x12\x7f\n" +
 	"\x16downstream_tls_context\x18\x01 \x01(\v2?.envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContextB\b\xfaB\x05\x8a\x01\x02\x10\x01R\x14downstreamTlsContext\x12F\n" +
 	"\x11enable_early_data\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\x0fenableEarlyData\x12G\n" +
-	"\x11enable_resumption\x18\x03 \x01(\v2\x1a.google.protobuf.BoolValueR\x10enableResumption\"\x92\x01\n" +
+	"\x11enable_resumption\x18\x03 \x01(\v2\x1a.google.protobuf.BoolValueR\x10enableResumption\x12V\n" +
+	"\x19enable_ja3_fingerprinting\x18\x04 \x01(\v2\x1a.google.protobuf.BoolValueR\x17enableJa3Fingerprinting\x12V\n" +
+	"\x19enable_ja4_fingerprinting\x18\x05 \x01(\v2\x1a.google.protobuf.BoolValueR\x17enableJa4Fingerprinting\"\x92\x01\n" +
 	"\x15QuicUpstreamTransport\x12y\n" +
 	"\x14upstream_tls_context\x18\x01 \x01(\v2=.envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContextB\b\xfaB\x05\x8a\x01\x02\x10\x01R\x12upstreamTlsContextB\xb2\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"8io.envoyproxy.envoy.extensions.transport_sockets.quic.v3B\x12QuicTransportProtoP\x01ZXgithub.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/quic/v3;quicv3b\x06proto3"
@@ -185,12 +221,14 @@ var file_envoy_extensions_transport_sockets_quic_v3_quic_transport_proto_depIdxs
 	2, // 0: envoy.extensions.transport_sockets.quic.v3.QuicDownstreamTransport.downstream_tls_context:type_name -> envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
 	3, // 1: envoy.extensions.transport_sockets.quic.v3.QuicDownstreamTransport.enable_early_data:type_name -> google.protobuf.BoolValue
 	3, // 2: envoy.extensions.transport_sockets.quic.v3.QuicDownstreamTransport.enable_resumption:type_name -> google.protobuf.BoolValue
-	4, // 3: envoy.extensions.transport_sockets.quic.v3.QuicUpstreamTransport.upstream_tls_context:type_name -> envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	3, // 3: envoy.extensions.transport_sockets.quic.v3.QuicDownstreamTransport.enable_ja3_fingerprinting:type_name -> google.protobuf.BoolValue
+	3, // 4: envoy.extensions.transport_sockets.quic.v3.QuicDownstreamTransport.enable_ja4_fingerprinting:type_name -> google.protobuf.BoolValue
+	4, // 5: envoy.extensions.transport_sockets.quic.v3.QuicUpstreamTransport.upstream_tls_context:type_name -> envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_transport_sockets_quic_v3_quic_transport_proto_init() }
