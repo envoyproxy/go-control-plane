@@ -10,12 +10,22 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
 )
 
+// Layout of watches.cases: ctx.Done, then reqCh, then one case per watch.
+const (
+	ctxDoneCase    = 0 // <- ctx.Done
+	reqChCase      = 1 // <- reqCh
+	firstWatchCase = 2 // <- per type watches, from here on
+)
+
 // watches for all xDS resource types.
 type watches struct {
 	responders map[string]*watch
 
 	// cases is a dynamic select case for the watched channels.
 	cases []reflect.SelectCase
+
+	// stale is true when cases no longer reflects responders.
+	stale bool
 }
 
 // newWatches creates and initializes watches.
@@ -23,6 +33,7 @@ func newWatches() watches {
 	return watches{
 		responders: make(map[string]*watch, int(types.UnknownType)),
 		cases:      make([]reflect.SelectCase, 0),
+		stale:      true,
 	}
 }
 
@@ -30,6 +41,7 @@ func newWatches() watches {
 // Watches are sorted by typeURL.
 func (w *watches) addWatch(typeURL string, watch *watch) {
 	w.responders[typeURL] = watch
+	w.stale = true
 }
 
 // close all open watches.
@@ -41,8 +53,10 @@ func (w *watches) close() {
 
 // recomputeWatches rebuilds the known list of dynamic channels if needed.
 func (w *watches) recompute(ctx context.Context, req <-chan *discovery.DiscoveryRequest) {
+	w.stale = false
 	w.cases = w.cases[:0] // Clear the existing cases while retaining capacity.
 
+	// The append order must match ctxDoneCase, reqChCase and firstWatchCase.
 	w.cases = append(w.cases,
 		reflect.SelectCase{
 			Dir:  reflect.SelectRecv,
