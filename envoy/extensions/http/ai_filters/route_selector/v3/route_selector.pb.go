@@ -24,9 +24,20 @@ const (
 )
 
 type RouteSelector struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Typed dynamic metadata namespace containing :ref:`RouteQuotaStatus
+	// <envoy_v3_api_msg_data.ai.v3.RouteQuotaStatus>` verdicts (for example, written by a downstream
+	// rate limit response consumer or ``ext_proc``). Defaults to ``envoy.ai.route_quota``. Must be
+	// distinct from :ref:`selected_route_metadata_namespace
+	// <envoy_v3_api_field_extensions.http.ai_filters.route_selector.v3.RouteSelector.selected_route_metadata_namespace>`.
+	QuotaMetadataNamespace string `protobuf:"bytes,1,opt,name=quota_metadata_namespace,json=quotaMetadataNamespace,proto3" json:"quota_metadata_namespace,omitempty"`
+	// Typed dynamic metadata namespace where the :ref:`SelectedRoute
+	// <envoy_v3_api_msg_data.ai.v3.SelectedRoute>` chosen for the attempt is published. Defaults to
+	// ``envoy.ai.selected_route``. Must be distinct from :ref:`quota_metadata_namespace
+	// <envoy_v3_api_field_extensions.http.ai_filters.route_selector.v3.RouteSelector.quota_metadata_namespace>`.
+	SelectedRouteMetadataNamespace string `protobuf:"bytes,2,opt,name=selected_route_metadata_namespace,json=selectedRouteMetadataNamespace,proto3" json:"selected_route_metadata_namespace,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *RouteSelector) Reset() {
@@ -59,12 +70,28 @@ func (*RouteSelector) Descriptor() ([]byte, []int) {
 	return file_envoy_extensions_http_ai_filters_route_selector_v3_route_selector_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *RouteSelector) GetQuotaMetadataNamespace() string {
+	if x != nil {
+		return x.QuotaMetadataNamespace
+	}
+	return ""
+}
+
+func (x *RouteSelector) GetSelectedRouteMetadataNamespace() string {
+	if x != nil {
+		return x.SelectedRouteMetadataNamespace
+	}
+	return ""
+}
+
 var File_envoy_extensions_http_ai_filters_route_selector_v3_route_selector_proto protoreflect.FileDescriptor
 
 const file_envoy_extensions_http_ai_filters_route_selector_v3_route_selector_proto_rawDesc = "" +
 	"\n" +
-	"Genvoy/extensions/http/ai_filters/route_selector/v3/route_selector.proto\x122envoy.extensions.http.ai_filters.route_selector.v3\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\"\x0f\n" +
-	"\rRouteSelectorB\xd4\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
+	"Genvoy/extensions/http/ai_filters/route_selector/v3/route_selector.proto\x122envoy.extensions.http.ai_filters.route_selector.v3\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\"\x94\x01\n" +
+	"\rRouteSelector\x128\n" +
+	"\x18quota_metadata_namespace\x18\x01 \x01(\tR\x16quotaMetadataNamespace\x12I\n" +
+	"!selected_route_metadata_namespace\x18\x02 \x01(\tR\x1eselectedRouteMetadataNamespaceB\xd4\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
 	"@io.envoyproxy.envoy.extensions.http.ai_filters.route_selector.v3B\x12RouteSelectorProtoP\x01Zjgithub.com/envoyproxy/go-control-plane/envoy/extensions/http/ai_filters/route_selector/v3;route_selectorv3b\x06proto3"
 
 var (

@@ -323,9 +323,13 @@ type ModelRouter struct {
 	// Configured concrete models associated with providers.
 	Models []*Model `protobuf:"bytes,2,rep,name=models,proto3" json:"models,omitempty"`
 	// Routing rules mapping incoming requested model names to candidate targets.
-	Routes        []*RoutingEntry `protobuf:"bytes,3,rep,name=routes,proto3" json:"routes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Routes []*RoutingEntry `protobuf:"bytes,3,rep,name=routes,proto3" json:"routes,omitempty"`
+	// Typed dynamic metadata namespace where sanitized :ref:`ModelRouting
+	// <envoy_v3_api_msg_data.ai.v3.ModelRouting>` candidates are published. Defaults to
+	// ``envoy.ai.routing``.
+	MetadataNamespace string `protobuf:"bytes,4,opt,name=metadata_namespace,json=metadataNamespace,proto3" json:"metadata_namespace,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ModelRouter) Reset() {
@@ -379,6 +383,13 @@ func (x *ModelRouter) GetRoutes() []*RoutingEntry {
 	return nil
 }
 
+func (x *ModelRouter) GetMetadataNamespace() string {
+	if x != nil {
+		return x.MetadataNamespace
+	}
+	return ""
+}
+
 var File_envoy_extensions_http_ai_filters_model_router_v3_model_router_proto protoreflect.FileDescriptor
 
 const file_envoy_extensions_http_ai_filters_model_router_v3_model_router_proto_rawDesc = "" +
@@ -398,11 +409,12 @@ const file_envoy_extensions_http_ai_filters_model_router_v3_model_router_proto_r
 	"\x05model\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x05model\"\xa5\x01\n" +
 	"\fRoutingEntry\x120\n" +
 	"\x0frequested_model\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x0erequestedModel\x12c\n" +
-	"\atargets\x18\x02 \x03(\v2?.envoy.extensions.http.ai_filters.model_router.v3.RoutingTargetB\b\xfaB\x05\x92\x01\x02\b\x01R\atargets\"\x90\x02\n" +
+	"\atargets\x18\x02 \x03(\v2?.envoy.extensions.http.ai_filters.model_router.v3.RoutingTargetB\b\xfaB\x05\x92\x01\x02\b\x01R\atargets\"\xbf\x02\n" +
 	"\vModelRouter\x12X\n" +
 	"\tproviders\x18\x01 \x03(\v2:.envoy.extensions.http.ai_filters.model_router.v3.ProviderR\tproviders\x12O\n" +
 	"\x06models\x18\x02 \x03(\v27.envoy.extensions.http.ai_filters.model_router.v3.ModelR\x06models\x12V\n" +
-	"\x06routes\x18\x03 \x03(\v2>.envoy.extensions.http.ai_filters.model_router.v3.RoutingEntryR\x06routesB\xcc\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
+	"\x06routes\x18\x03 \x03(\v2>.envoy.extensions.http.ai_filters.model_router.v3.RoutingEntryR\x06routes\x12-\n" +
+	"\x12metadata_namespace\x18\x04 \x01(\tR\x11metadataNamespaceB\xcc\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
 	">io.envoyproxy.envoy.extensions.http.ai_filters.model_router.v3B\x10ModelRouterProtoP\x01Zfgithub.com/envoyproxy/go-control-plane/envoy/extensions/http/ai_filters/model_router/v3;model_routerv3b\x06proto3"
 
 var (

@@ -292,6 +292,13 @@ func (m *ModelRouter) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.MetadataNamespace) > 0 {
+		i -= len(m.MetadataNamespace)
+		copy(dAtA[i:], m.MetadataNamespace)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.MetadataNamespace)))
+		i--
+		dAtA[i] = 0x22
+	}
 	if len(m.Routes) > 0 {
 		for iNdEx := len(m.Routes) - 1; iNdEx >= 0; iNdEx-- {
 			size, err := m.Routes[iNdEx].MarshalToSizedBufferVTStrict(dAtA[:i])
@@ -451,6 +458,10 @@ func (m *ModelRouter) SizeVT() (n int) {
 			l = e.SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
+	}
+	l = len(m.MetadataNamespace)
+	if l > 0 {
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n

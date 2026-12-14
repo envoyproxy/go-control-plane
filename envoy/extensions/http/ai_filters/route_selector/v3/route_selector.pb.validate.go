@@ -58,6 +58,10 @@ func (m *RouteSelector) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for QuotaMetadataNamespace
+
+	// no validation rules for SelectedRouteMetadataNamespace
+
 	if len(errors) > 0 {
 		return RouteSelectorMultiError(errors)
 	}

@@ -8,6 +8,7 @@
 package route_selectorv3
 
 import (
+	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -48,6 +49,20 @@ func (m *RouteSelector) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.SelectedRouteMetadataNamespace) > 0 {
+		i -= len(m.SelectedRouteMetadataNamespace)
+		copy(dAtA[i:], m.SelectedRouteMetadataNamespace)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.SelectedRouteMetadataNamespace)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.QuotaMetadataNamespace) > 0 {
+		i -= len(m.QuotaMetadataNamespace)
+		copy(dAtA[i:], m.QuotaMetadataNamespace)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.QuotaMetadataNamespace)))
+		i--
+		dAtA[i] = 0xa
+	}
 	return len(dAtA) - i, nil
 }
 
@@ -57,6 +72,14 @@ func (m *RouteSelector) SizeVT() (n int) {
 	}
 	var l int
 	_ = l
+	l = len(m.QuotaMetadataNamespace)
+	if l > 0 {
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	l = len(m.SelectedRouteMetadataNamespace)
+	if l > 0 {
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
 	n += len(m.unknownFields)
 	return n
 }

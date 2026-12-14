@@ -751,6 +751,8 @@ func (m *ModelRouter) validate(all bool) error {
 
 	}
 
+	// no validation rules for MetadataNamespace
+
 	if len(errors) > 0 {
 		return ModelRouterMultiError(errors)
 	}
