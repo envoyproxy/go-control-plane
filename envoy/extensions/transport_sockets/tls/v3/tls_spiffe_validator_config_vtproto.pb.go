@@ -119,6 +119,16 @@ func (m *SPIFFECertValidatorConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (i
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.AllowOptionalClientCertificate {
+		i--
+		if m.AllowOptionalClientCertificate {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x18
+	}
 	if m.TrustBundles != nil {
 		if vtmsg, ok := interface{}(m.TrustBundles).(interface {
 			MarshalToSizedBufferVTStrict([]byte) (int, error)
@@ -205,6 +215,9 @@ func (m *SPIFFECertValidatorConfig) SizeVT() (n int) {
 			l = proto.Size(m.TrustBundles)
 		}
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.AllowOptionalClientCertificate {
+		n += 2
 	}
 	n += len(m.unknownFields)
 	return n

@@ -132,6 +132,8 @@ func (m *SPIFFECertValidatorConfig) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for AllowOptionalClientCertificate
+
 	if len(errors) > 0 {
 		return SPIFFECertValidatorConfigMultiError(errors)
 	}

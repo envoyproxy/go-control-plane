@@ -67,9 +67,15 @@ type SPIFFECertValidatorConfig struct {
 	// take precedence. Currently assumes file will be a SPIFFE Trust Bundle Map.
 	// If DataSource is a file, dynamic file watching will be enabled,
 	// and updates to the specified file will trigger a refresh of the trust_bundles.
-	TrustBundles  *v3.DataSource `protobuf:"bytes,2,opt,name=trust_bundles,json=trustBundles,proto3" json:"trust_bundles,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TrustBundles *v3.DataSource `protobuf:"bytes,2,opt,name=trust_bundles,json=trustBundles,proto3" json:"trust_bundles,omitempty"`
+	// Allow optional downstream client certificates. Defaults to false, preserving the requirement
+	// for a client certificate even when
+	// :ref:`require_client_certificate <envoy_v3_api_field_extensions.transport_sockets.tls.v3.DownstreamTlsContext.require_client_certificate>`
+	// is false or unset. When true, that field controls whether a client certificate is required.
+	// Presented certificates are always validated. Upstream certificate validation is unaffected.
+	AllowOptionalClientCertificate bool `protobuf:"varint,3,opt,name=allow_optional_client_certificate,json=allowOptionalClientCertificate,proto3" json:"allow_optional_client_certificate,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *SPIFFECertValidatorConfig) Reset() {
@@ -114,6 +120,13 @@ func (x *SPIFFECertValidatorConfig) GetTrustBundles() *v3.DataSource {
 		return x.TrustBundles
 	}
 	return nil
+}
+
+func (x *SPIFFECertValidatorConfig) GetAllowOptionalClientCertificate() bool {
+	if x != nil {
+		return x.AllowOptionalClientCertificate
+	}
+	return false
 }
 
 type SPIFFECertValidatorConfig_TrustDomain struct {
@@ -186,10 +199,11 @@ var File_envoy_extensions_transport_sockets_tls_v3_tls_spiffe_validator_config_p
 
 const file_envoy_extensions_transport_sockets_tls_v3_tls_spiffe_validator_config_proto_rawDesc = "" +
 	"\n" +
-	"Kenvoy/extensions/transport_sockets/tls/v3/tls_spiffe_validator_config.proto\x12)envoy.extensions.transport_sockets.tls.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\x89\x03\n" +
+	"Kenvoy/extensions/transport_sockets/tls/v3/tls_spiffe_validator_config.proto\x12)envoy.extensions.transport_sockets.tls.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xd4\x03\n" +
 	"\x19SPIFFECertValidatorConfig\x12\x7f\n" +
 	"\rtrust_domains\x18\x01 \x03(\v2P.envoy.extensions.transport_sockets.tls.v3.SPIFFECertValidatorConfig.TrustDomainB\b\xfaB\x05\x92\x01\x02\b\x01R\ftrustDomains\x12E\n" +
-	"\rtrust_bundles\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceR\ftrustBundles\x1a\xa3\x01\n" +
+	"\rtrust_bundles\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceR\ftrustBundles\x12I\n" +
+	"!allow_optional_client_certificate\x18\x03 \x01(\bR\x1eallowOptionalClientCertificate\x1a\xa3\x01\n" +
 	"\vTrustDomain\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x04name\x12C\n" +
 	"\ftrust_bundle\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceR\vtrustBundle\x122\n" +
