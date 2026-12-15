@@ -2520,6 +2520,8 @@ func (m *Cluster_EdsClusterConfig) validate(all bool) error {
 
 	// no validation rules for ServiceName
 
+	// no validation rules for GracefulHostRemoval
+
 	if len(errors) > 0 {
 		return Cluster_EdsClusterConfigMultiError(errors)
 	}

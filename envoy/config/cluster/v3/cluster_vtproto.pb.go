@@ -231,6 +231,16 @@ func (m *Cluster_EdsClusterConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (in
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.GracefulHostRemoval {
+		i--
+		if m.GracefulHostRemoval {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x18
+	}
 	if len(m.ServiceName) > 0 {
 		i -= len(m.ServiceName)
 		copy(dAtA[i:], m.ServiceName)
@@ -2740,6 +2750,9 @@ func (m *Cluster_EdsClusterConfig) SizeVT() (n int) {
 	l = len(m.ServiceName)
 	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.GracefulHostRemoval {
+		n += 2
 	}
 	n += len(m.unknownFields)
 	return n
