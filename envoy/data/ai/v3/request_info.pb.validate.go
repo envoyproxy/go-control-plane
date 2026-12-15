@@ -211,6 +211,8 @@ func (m *RequestInfo) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for OutputType
+
 	if len(errors) > 0 {
 		return RequestInfoMultiError(errors)
 	}

@@ -30,7 +30,7 @@ const (
 // client-declared and unverified, apart from “estimated_input_tokens“, which Envoy computes.
 // A value the client sent that Envoy cannot use, such as one of the wrong type, out of range,
 // or a string over 256 bytes, is ignored.
-// [#next-free-field: 8]
+// [#next-free-field: 9]
 type RequestInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The route's declared wire API. When unspecified, only ``model`` and ``stream`` are read.
@@ -50,8 +50,12 @@ type RequestInfo struct {
 	// is configured: ``ceil(tokens_per_byte * request payload bytes)``. A size heuristic, not a
 	// tokenizer result, and independent of the wire API.
 	EstimatedInputTokens *wrapperspb.UInt64Value `protobuf:"bytes,7,opt,name=estimated_input_tokens,json=estimatedInputTokens,proto3" json:"estimated_input_tokens,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The requested output type, normalized to OpenTelemetry GenAI semantic convention values
+	// (``text``, ``json``, ``image``, ``speech``). Empty when the request does not explicitly
+	// declare an output format or modality, or when the declared value is unrecognized or unusable.
+	OutputType    string `protobuf:"bytes,8,opt,name=output_type,json=outputType,proto3" json:"output_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RequestInfo) Reset() {
@@ -133,11 +137,18 @@ func (x *RequestInfo) GetEstimatedInputTokens() *wrapperspb.UInt64Value {
 	return nil
 }
 
+func (x *RequestInfo) GetOutputType() string {
+	if x != nil {
+		return x.OutputType
+	}
+	return ""
+}
+
 var File_envoy_data_ai_v3_request_info_proto protoreflect.FileDescriptor
 
 const file_envoy_data_ai_v3_request_info_proto_rawDesc = "" +
 	"\n" +
-	"#envoy/data/ai/v3/request_info.proto\x12\x10envoy.data.ai.v3\x1a#envoy/type/ai/v3/llm_protocol.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\"\xc2\x03\n" +
+	"#envoy/data/ai/v3/request_info.proto\x12\x10envoy.data.ai.v3\x1a#envoy/type/ai/v3/llm_protocol.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\"\xe3\x03\n" +
 	"\vRequestInfo\x12K\n" +
 	"\x12input_llm_protocol\x18\x01 \x01(\x0e2\x1d.envoy.type.ai.v3.LLMProtocolR\x10inputLlmProtocol\x12\x14\n" +
 	"\x05model\x18\x02 \x01(\tR\x05model\x122\n" +
@@ -146,7 +157,9 @@ const file_envoy_data_ai_v3_request_info_proto_rawDesc = "" +
 	"\rmessage_count\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueR\fmessageCount\x12;\n" +
 	"\n" +
 	"tool_count\x18\x06 \x01(\v2\x1c.google.protobuf.UInt32ValueR\ttoolCount\x12R\n" +
-	"\x16estimated_input_tokens\x18\a \x01(\v2\x1c.google.protobuf.UInt64ValueR\x14estimatedInputTokensB\x82\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
+	"\x16estimated_input_tokens\x18\a \x01(\v2\x1c.google.protobuf.UInt64ValueR\x14estimatedInputTokens\x12\x1f\n" +
+	"\voutput_type\x18\b \x01(\tR\n" +
+	"outputTypeB\x82\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
 	"\x1eio.envoyproxy.envoy.data.ai.v3B\x10RequestInfoProtoP\x01Z<github.com/envoyproxy/go-control-plane/envoy/data/ai/v3;aiv3b\x06proto3"
 
 var (

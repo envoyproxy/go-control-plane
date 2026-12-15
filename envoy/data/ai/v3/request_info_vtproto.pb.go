@@ -50,6 +50,13 @@ func (m *RequestInfo) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if len(m.OutputType) > 0 {
+		i -= len(m.OutputType)
+		copy(dAtA[i:], m.OutputType)
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.OutputType)))
+		i--
+		dAtA[i] = 0x42
+	}
 	if m.EstimatedInputTokens != nil {
 		size, err := (*wrapperspb.UInt64Value)(m.EstimatedInputTokens).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -146,6 +153,10 @@ func (m *RequestInfo) SizeVT() (n int) {
 	}
 	if m.EstimatedInputTokens != nil {
 		l = (*wrapperspb.UInt64Value)(m.EstimatedInputTokens).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	l = len(m.OutputType)
+	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
