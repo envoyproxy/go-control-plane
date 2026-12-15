@@ -224,12 +224,21 @@ func (x *AiProtocolManager) GetExternalBufferConfig() *v3.TypedExtensionConfig {
 	return nil
 }
 
-// Request-side processing configuration. A route that carries a
-// :ref:`per-route request declaration
+// Request-side processing configuration. The filter only holds unframed HTTP
+// JSON requests (“application/json“ or a “+json“ suffix, excluding gRPC,
+// gRPC-Web, Connect streaming, upgrades, and CONNECT); non-JSON, full-duplex,
+// and tunnel requests pass through untouched on every route. Because AI filters
+// (including :ref:`schema validation
+// <envoy_v3_api_msg_extensions.http.ai_filters.schema_validation.v3.SchemaValidation>`)
+// only run on unframed JSON requests, deployments relying on them for
+// fail-closed enforcement must enforce “Content-Type“ at the route or
+// upstream. A route whose :ref:`per-route request declaration
 // <envoy_v3_api_field_extensions.filters.http.ai_protocol_manager.v3.AiProtocolManagerPerRoute.request>`
-// has its payload held, offloaded, and parsed strictly: a body that is not
+// names a wire API parses JSON payloads strictly: a body that is not
 // well-formed JSON is rejected with a 400 rather than forwarded for the
-// upstream to interpret differently.
+// upstream to interpret differently. An unnamed “request {}“
+// (“LLM_PROTOCOL_UNSPECIFIED“) with no API in filter state acts as
+// best-effort.
 type RequestHandling struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Attempt best-effort JSON parsing on routes without a per-route
@@ -243,13 +252,14 @@ type RequestHandling struct {
 	// A body that parses runs the :ref:`AI filters
 	// <envoy_v3_api_field_extensions.filters.http.ai_protocol_manager.v3.AiProtocolManager.filters>`
 	// with no API declared, and one of them may reject the request. The response runs them only
-	// if one of them detected the request's API.
+	// if one of them detected the request's API and at least one filter handles responses.
 	//
-	// Only requests that can be held to end of stream are taken: the request must
-	// carry a JSON content type (``application/json`` or a ``+json`` suffix) and
-	// must not be gRPC or Connect streaming, an upgrade, or a CONNECT. Holding a
-	// full-duplex request would stall it, since the client may not finish the
-	// request until it sees a response the held upstream cannot produce.
+	// As on all routes, only unframed HTTP JSON requests are held: the request
+	// must carry an unframed JSON content type (``application/json`` or a
+	// ``+json`` suffix, excluding gRPC, gRPC-Web, and Connect streaming) and must
+	// not be an upgrade or a CONNECT. Holding a full-duplex request would stall
+	// it, since the client may not finish the request until it sees a response
+	// the held upstream cannot produce.
 	ParseUnconfiguredRoutes bool `protobuf:"varint,1,opt,name=parse_unconfigured_routes,json=parseUnconfiguredRoutes,proto3" json:"parse_unconfigured_routes,omitempty"`
 	// Request-path parsing limits. Defaults apply when unset.
 	Limits *RequestParsingLimits `protobuf:"bytes,2,opt,name=limits,proto3" json:"limits,omitempty"`
@@ -647,10 +657,13 @@ func (x *TokenUsageExtractionLimits) GetMaxParsedSseEvents() *wrapperspb.UInt32V
 // then auto-detection.
 type AiProtocolManagerPerRoute struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Request-side route configuration. Its presence hands the request payload
-	// to the filter to hold and validate (when :ref:`request_handling
+	// Request-side route configuration. Its presence opts the route's unframed
+	// HTTP JSON payloads into request inspection (when :ref:`request_handling
 	// <envoy_v3_api_field_extensions.filters.http.ai_protocol_manager.v3.AiProtocolManager.request_handling>`
-	// is enabled).
+	// is enabled): strictly when ``llm_protocol`` (or the
+	// ``envoy.ai.llm_protocol.request`` filter state) names a wire API, and
+	// best-effort otherwise. Non-JSON, full-duplex, and tunnel requests pass
+	// through untouched.
 	Request *RequestPerRoute `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
 	// Optional response-side route configuration. When absent, response
 	// processing inherits ``request.llm_protocol`` when available, then the
@@ -708,9 +721,11 @@ func (x *AiProtocolManagerPerRoute) GetResponse() *ResponsePerRoute {
 type RequestPerRoute struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The wire API a request payload on this route follows.
-	// ``LLM_PROTOCOL_UNSPECIFIED`` declares the endpoint without naming its
-	// API. The ``envoy.ai.llm_protocol.request`` filter state object, when it
-	// names one, takes precedence.
+	// ``LLM_PROTOCOL_UNSPECIFIED`` enables best-effort JSON parsing on this route
+	// without enforcing a strict wire contract (non-JSON payloads pass through and
+	// malformed JSON is forwarded unchanged), unless the
+	// ``envoy.ai.llm_protocol.request`` filter state object names an API. The
+	// filter state object always takes precedence when it names an API.
 	//
 	// The :ref:`schema validation AI filter
 	// <envoy_v3_api_msg_extensions.http.ai_filters.schema_validation.v3.SchemaValidation>`
