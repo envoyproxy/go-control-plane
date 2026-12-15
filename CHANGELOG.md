@@ -9,6 +9,7 @@
 ### Fixed
 
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
+- Ordered ADS sends `FilterChain` resources after `Listener` resources and before `ExtensionConfig` and `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration
 - `LinearCache.NumCacheWatches` no longer goes below zero when the server cancels a watch that already got a response
