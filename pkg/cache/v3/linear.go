@@ -490,7 +490,7 @@ func (cache *LinearCache) notifyAll(modified []string) (err error) {
 // UpdateResource updates a resource in the collection.
 func (cache *LinearCache) UpdateResource(name string, res types.Resource) error {
 	if res == nil {
-		return errors.New("nil resource")
+		return ErrNilResource
 	}
 	cache.mu.Lock()
 	defer cache.mu.Unlock()

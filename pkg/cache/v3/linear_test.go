@@ -251,7 +251,10 @@ func TestLinearInitialResources(t *testing.T) {
 func TestLinearCornerCases(t *testing.T) {
 	c := NewLinearCache(testType)
 	err := c.UpdateResource("a", nil)
-	require.Errorf(t, err, "expected error on nil resource")
+	require.ErrorIs(t, err, ErrNilResource)
+	require.NotErrorIs(t, err, ErrNilSnapshot)
+	require.NotErrorIs(t, err, ErrUnknownType)
+	require.EqualError(t, err, "nil resource")
 	// create an incorrect type URL request
 	req := &Request{TypeUrl: "test"}
 	w := make(chan Response, 1)

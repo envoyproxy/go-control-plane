@@ -194,6 +194,10 @@ func TestSnapshotGetters(t *testing.T) {
 	if out := nilsnap.Consistent(); out == nil {
 		t.Errorf("nil snapshot should be inconsistent")
 	}
+	require.ErrorIs(t, nilsnap.Consistent(), cache.ErrNilSnapshot)
+	require.EqualError(t, nilsnap.Consistent(), "nil snapshot")
+	require.ErrorIs(t, nilsnap.ConstructVersionMap(), cache.ErrNilSnapshot)
+	require.EqualError(t, nilsnap.ConstructVersionMap(), "nil snapshot")
 	if out := nilsnap.GetVersion(rsrc.EndpointType); out != "" {
 		t.Errorf("got non-empty version for nil snapshot: %#v", out)
 	}
@@ -213,6 +217,18 @@ func TestNewSnapshotBadType(t *testing.T) {
 	})
 
 	// Should receive an error from an unknown type
-	require.Error(t, err)
+	require.ErrorIs(t, err, cache.ErrUnknownType)
+	require.EqualError(t, err, "unknown resource type: random.type")
+	assert.Nil(t, snap)
+}
+
+func TestNewSnapshotWithTTLsBadType(t *testing.T) {
+	snap, err := cache.NewSnapshotWithTTLs(fixture.version, map[rsrc.Type][]types.ResourceWithTTL{
+		"random.type": nil,
+	})
+
+	// Should receive an error from an unknown type
+	require.ErrorIs(t, err, cache.ErrUnknownType)
+	require.EqualError(t, err, "unknown resource type: random.type")
 	assert.Nil(t, snap)
 }
