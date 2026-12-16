@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Snapshot.WithChanges` and `ChangeSet` derive a snapshot from its parent with changes to one or more resource types. On a node whose current snapshot is the parent, the cache marshals and hashes only the changed resources for delta xDS
+
 ### Changed
 
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
