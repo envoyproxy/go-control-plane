@@ -12,6 +12,8 @@ import (
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -32,6 +34,7 @@ const (
 //
 // Similar to the regular SDS, the certificate is configured using the outer common TLS context,
 // e.g. by setting the FIPS compliance policy on the loaded certificate.
+// [#next-free-field: 7]
 type Config struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Defines the configuration source of the secrets.
@@ -46,8 +49,74 @@ type Config struct {
 	// requests). The parent resource initializes immediately without waiting for the fetch to
 	// complete.
 	PrefetchSecretNames []string `protobuf:"bytes,3,rep,name=prefetch_secret_names,json=prefetchSecretNames,proto3" json:"prefetch_secret_names,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Maximum number of active (loaded) secrets cached in memory. When unset, the cache is unbounded.
+	// If set, the number of unique ``prefetch_secret_names`` must not exceed this value.
+	//
+	// When the active cache reaches this limit and a newly fetched secret finishes loading, an
+	// existing active secret is evicted to make room. Eviction is fair across tenants: it takes
+	// secrets from the tenants that hold the most, and it prefers secrets that handshakes have not
+	// selected recently. A secret shared by several tenants is reassigned to a tenant holding fewer
+	// secrets instead of being evicted, which increments ``cert_ownership_transferred``. See
+	// :ref:`on-demand certificates <config_secret_on_demand>` for the algorithm.
+	//
+	// Connections supply their tenant ID as a string filter state object named
+	// ``envoy.tls.certificate_selectors.on_demand_secret.tenant_id``, for example one created with
+	// the ``envoy.string`` factory (see :ref:`well known filter state <well_known_filter_state>`).
+	// Upstream selectors need the object shared from the downstream connection. Connections without
+	// it share a single default tenant.
+	//
+	// Prefetched secrets count toward this limit and can be evicted for capacity like any other
+	// secret, unlike ``idle_timeout``, which exempts them.
+	//
+	// Stats note: ``on_demand_secret.cert_active`` tracks all cached entries (both loaded and
+	// in-flight pending, so it can reach up to ``max_active_secrets + max_pending_secrets``; ready
+	// secrets equal ``cert_active - cert_pending``). Bounded eviction also exports
+	// ``cert_evicted``, ``cert_idle_expired``, ``cert_ownership_transferred``,
+	// ``cert_pending_rejected``, and ``cert_pending``.
+	MaxActiveSecrets *wrapperspb.UInt32Value `protobuf:"bytes,4,opt,name=max_active_secrets,json=maxActiveSecrets,proto3" json:"max_active_secrets,omitempty"`
+	// Maximum number of in-flight (pending) secret subscriptions waiting for an initial SDS response.
+	// When unset, pending subscriptions are unbounded.
+	//
+	// When this limit is reached, new on-demand secret fetches are rejected (failing the requesting
+	// handshake and incrementing ``cert_pending_rejected``) while duplicate handshakes for an
+	// already-pending secret continue to coalesce. Abandoned non-prefetched pending subscriptions
+	// (all waiting handshakes disconnected) are periodically reclaimed after a 5-second grace period
+	// (the cooldown prevents fast-disconnecting clients from bypassing ``max_pending_secrets`` and
+	// amplifying SDS load). For full fail-fast release of unresolvable secrets, pair this setting
+	// with Delta SDS ``removed_resources`` responses.
+	//
+	// Once tenant IDs are in use (see ``max_active_secrets``), admission applies per-tenant dynamic
+	// thresholds (Choudhury & Hahne, alpha=1). A tenant with fetches already pending is admitted only
+	// while its pending count is below the remaining headroom, which is ``max_pending_secrets`` minus
+	// all pending fetches. A tenant with none pending is admitted whenever any headroom remains. A
+	// single flooding tenant therefore stops at ``ceil(max_pending_secrets / 2)``, and lower when
+	// other tenants also have fetches pending. Until the first tenant ID is seen, unattributed
+	// traffic may use the whole limit.
+	//
+	// Prefetch fetches are never rejected, count toward the pending total while warming, and are
+	// never reclaimed as abandoned.
+	MaxPendingSecrets *wrapperspb.UInt32Value `protobuf:"bytes,5,opt,name=max_pending_secrets,json=maxPendingSecrets,proto3" json:"max_pending_secrets,omitempty"`
+	// Maximum idle duration for loaded secrets. When unset, loaded secrets do not expire due to
+	// inactivity and remain cached until evicted for capacity or removed by the SDS server.
+	//
+	// When set, a loaded secret that no handshake selects for at least this duration is removed:
+	// its SDS subscription is cancelled and its TLS context is dropped from all workers
+	// (connections already using that context keep it until they close), freeing its active slot
+	// and per-tenant fair share. The next handshake for that name fetches the secret on demand.
+	//
+	// Idleness is sampled periodically (4 sweeps per ``idle_timeout``) via lock-free hit marks
+	// rather than per-handshake timestamps, so an unused secret expires between 1x and 1.25x
+	// ``idle_timeout`` after its last use. Removals are paced across main-thread event-loop ticks
+	// to bound per-tick work after large bursts. Secrets listed in ``prefetch_secret_names`` are
+	// exempt from idle expiration. Expired secrets increment ``on_demand_secret.cert_idle_expired``.
+	//
+	// It is recommended to also set ``max_active_secrets``. Each sweep scans every cached secret on
+	// the main thread, and without ``max_active_secrets`` nothing caps the number of cached secrets,
+	// so the cost of a sweep grows with the number of distinct secret names that handshakes request
+	// within ``idle_timeout``.
+	IdleTimeout   *durationpb.Duration `protobuf:"bytes,6,opt,name=idle_timeout,json=idleTimeout,proto3" json:"idle_timeout,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Config) Reset() {
@@ -101,15 +170,40 @@ func (x *Config) GetPrefetchSecretNames() []string {
 	return nil
 }
 
+func (x *Config) GetMaxActiveSecrets() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.MaxActiveSecrets
+	}
+	return nil
+}
+
+func (x *Config) GetMaxPendingSecrets() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.MaxPendingSecrets
+	}
+	return nil
+}
+
+func (x *Config) GetIdleTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.IdleTimeout
+	}
+	return nil
+}
+
 var File_envoy_extensions_transport_sockets_tls_cert_selectors_on_demand_secret_v3_config_proto protoreflect.FileDescriptor
 
 const file_envoy_extensions_transport_sockets_tls_cert_selectors_on_demand_secret_v3_config_proto_rawDesc = "" +
 	"\n" +
-	"Venvoy/extensions/transport_sockets/tls/cert_selectors/on_demand_secret/v3/config.proto\x12Ienvoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xf4\x01\n" +
+	"Venvoy/extensions/transport_sockets/tls/cert_selectors/on_demand_secret/v3/config.proto\x12Ienvoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xea\x03\n" +
 	"\x06Config\x12Q\n" +
 	"\rconfig_source\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\x8a\x01\x02\x10\x01R\fconfigSource\x12c\n" +
 	"\x12certificate_mapper\x18\x02 \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigB\b\xfaB\x05\x8a\x01\x02\x10\x01R\x11certificateMapper\x122\n" +
-	"\x15prefetch_secret_names\x18\x03 \x03(\tR\x13prefetchSecretNamesB\xf6\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
+	"\x15prefetch_secret_names\x18\x03 \x03(\tR\x13prefetchSecretNames\x12S\n" +
+	"\x12max_active_secrets\x18\x04 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x10maxActiveSecrets\x12U\n" +
+	"\x13max_pending_secrets\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x11maxPendingSecrets\x12H\n" +
+	"\fidle_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\n" +
+	"\xfaB\a\xaa\x01\x042\x02\b\x01R\vidleTimeoutB\xf6\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"Wio.envoyproxy.envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3B\vConfigProtoP\x01Z\x83\x01github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/cert_selectors/on_demand_secret/v3;on_demand_secretv3b\x06proto3"
 
 var (
@@ -129,15 +223,20 @@ var file_envoy_extensions_transport_sockets_tls_cert_selectors_on_demand_secret_
 	(*Config)(nil),                  // 0: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config
 	(*v3.ConfigSource)(nil),         // 1: envoy.config.core.v3.ConfigSource
 	(*v3.TypedExtensionConfig)(nil), // 2: envoy.config.core.v3.TypedExtensionConfig
+	(*wrapperspb.UInt32Value)(nil),  // 3: google.protobuf.UInt32Value
+	(*durationpb.Duration)(nil),     // 4: google.protobuf.Duration
 }
 var file_envoy_extensions_transport_sockets_tls_cert_selectors_on_demand_secret_v3_config_proto_depIdxs = []int32{
 	1, // 0: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config.config_source:type_name -> envoy.config.core.v3.ConfigSource
 	2, // 1: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config.certificate_mapper:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config.max_active_secrets:type_name -> google.protobuf.UInt32Value
+	3, // 3: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config.max_pending_secrets:type_name -> google.protobuf.UInt32Value
+	4, // 4: envoy.extensions.transport_sockets.tls.cert_selectors.on_demand_secret.v3.Config.idle_timeout:type_name -> google.protobuf.Duration
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() {

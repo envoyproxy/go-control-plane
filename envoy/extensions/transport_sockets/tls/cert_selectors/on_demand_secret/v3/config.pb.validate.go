@@ -137,6 +137,66 @@ func (m *Config) validate(all bool) error {
 		}
 	}
 
+	if wrapper := m.GetMaxActiveSecrets(); wrapper != nil {
+
+		if wrapper.GetValue() <= 0 {
+			err := ConfigValidationError{
+				field:  "MaxActiveSecrets",
+				reason: "value must be greater than 0",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if wrapper := m.GetMaxPendingSecrets(); wrapper != nil {
+
+		if wrapper.GetValue() <= 0 {
+			err := ConfigValidationError{
+				field:  "MaxPendingSecrets",
+				reason: "value must be greater than 0",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if d := m.GetIdleTimeout(); d != nil {
+		dur, err := d.AsDuration(), d.CheckValid()
+		if err != nil {
+			err = ConfigValidationError{
+				field:  "IdleTimeout",
+				reason: "value is not a valid duration",
+				cause:  err,
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		} else {
+
+			gte := time.Duration(1*time.Second + 0*time.Nanosecond)
+
+			if dur < gte {
+				err := ConfigValidationError{
+					field:  "IdleTimeout",
+					reason: "value must be greater than or equal to 1s",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+	}
+
 	if len(errors) > 0 {
 		return ConfigMultiError(errors)
 	}
