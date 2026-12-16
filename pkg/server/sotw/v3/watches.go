@@ -114,8 +114,10 @@ func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
 
 	ch := make(chan cache.Response, 1)
 	stop := make(chan struct{})
+	exited := make(chan struct{})
 	var once sync.Once
 	go func() {
+		defer close(exited)
 		select {
 		case resp := <-ch:
 			select {
@@ -127,5 +129,12 @@ func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
 		case <-r.done:
 		}
 	}()
-	return ch, func() { once.Do(func() { close(stop) }) }
+	// release must only be called by the stream loop, the only reader of custom. As the loop is
+	// then not receiving, the forwarder cannot complete a send and exits through stop. Waiting for it
+	// guarantees that a response of a replaced watch is never delivered after release returns, even
+	// when stop and the send were both ready.
+	return ch, func() {
+		once.Do(func() { close(stop) })
+		<-exited
+	}
 }

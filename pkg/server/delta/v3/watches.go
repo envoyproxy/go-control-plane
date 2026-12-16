@@ -54,8 +54,10 @@ func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, fun
 
 	ch := make(chan cache.DeltaResponse, 1)
 	stop := make(chan struct{})
+	exited := make(chan struct{})
 	var once sync.Once
 	go func() {
+		defer close(exited)
 		select {
 		case resp := <-ch:
 			select {
@@ -67,7 +69,14 @@ func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, fun
 		case <-w.done:
 		}
 	}()
-	return ch, func() { once.Do(func() { close(stop) }) }
+	// release must only be called by the stream loop, the only reader of customResponses. As the loop is
+	// then not receiving, the forwarder cannot complete a send and exits through stop. Waiting for it
+	// guarantees that a response of a replaced watch is never delivered after release returns, even
+	// when stop and the send were both ready.
+	return ch, func() {
+		once.Do(func() { close(stop) })
+		<-exited
+	}
 }
 
 // Cancel all watches.
