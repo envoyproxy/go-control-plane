@@ -27,7 +27,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// [#next-free-field: 10]
+// What the filter does with a stream whose script raises an error it does not catch. In every
+// case the error is logged and counted in the “errors“ statistic.
+type Lua_FailurePolicy int32
+
+const (
+	// The filter chain continues as though the script had returned at the point it raised.
+	Lua_FAIL_OPEN Lua_FailurePolicy = 0
+	// The stream is failed with a locally generated ``503 Service Unavailable``, whose
+	// response code details are ``lua_script_error``. If the response has already started
+	// downstream, the stream is reset instead. Only the first error fails a stream: an error
+	// raised by ``envoy_on_response`` while it handles that ``503`` is logged and counted, and
+	// the ``503`` is sent regardless.
+	Lua_FAIL_CLOSED Lua_FailurePolicy = 1
+)
+
+// Enum value maps for Lua_FailurePolicy.
+var (
+	Lua_FailurePolicy_name = map[int32]string{
+		0: "FAIL_OPEN",
+		1: "FAIL_CLOSED",
+	}
+	Lua_FailurePolicy_value = map[string]int32{
+		"FAIL_OPEN":   0,
+		"FAIL_CLOSED": 1,
+	}
+)
+
+func (x Lua_FailurePolicy) Enum() *Lua_FailurePolicy {
+	p := new(Lua_FailurePolicy)
+	*p = x
+	return p
+}
+
+func (x Lua_FailurePolicy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Lua_FailurePolicy) Descriptor() protoreflect.EnumDescriptor {
+	return file_envoy_extensions_filters_http_lua_v3_lua_proto_enumTypes[0].Descriptor()
+}
+
+func (Lua_FailurePolicy) Type() protoreflect.EnumType {
+	return &file_envoy_extensions_filters_http_lua_v3_lua_proto_enumTypes[0]
+}
+
+func (x Lua_FailurePolicy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Lua_FailurePolicy.Descriptor instead.
+func (Lua_FailurePolicy) EnumDescriptor() ([]byte, []int) {
+	return file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// [#next-free-field: 11]
 type Lua struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Lua code that Envoy will execute. This can be a very small script that
@@ -152,7 +206,14 @@ type Lua struct {
 	// A shared VM lives for as long as at least one configuration using it is alive. Once the last
 	// one is drained the VM is torn down, and the next configuration asking for that id and script
 	// builds a fresh one.
-	SharedVmId    string `protobuf:"bytes,9,opt,name=shared_vm_id,json=sharedVmId,proto3" json:"shared_vm_id,omitempty"`
+	SharedVmId string `protobuf:"bytes,9,opt,name=shared_vm_id,json=sharedVmId,proto3" json:"shared_vm_id,omitempty"`
+	// What to do with a stream when a script raises an error it does not catch, whether in
+	// ``envoy_on_request`` or ``envoy_on_response``. Defaults to
+	// :ref:`FAIL_OPEN <envoy_v3_api_enum_value_extensions.filters.http.lua.v3.Lua.FailurePolicy.FAIL_OPEN>`.
+	// A script making an admission decision, such as an authorization check, should set
+	// :ref:`FAIL_CLOSED <envoy_v3_api_enum_value_extensions.filters.http.lua.v3.Lua.FailurePolicy.FAIL_CLOSED>`
+	// so that a bug in the script denies the request rather than letting it through.
+	FailurePolicy Lua_FailurePolicy `protobuf:"varint,10,opt,name=failure_policy,json=failurePolicy,proto3,enum=envoy.extensions.filters.http.lua.v3.Lua_FailurePolicy" json:"failure_policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -249,6 +310,13 @@ func (x *Lua) GetSharedVmId() string {
 		return x.SharedVmId
 	}
 	return ""
+}
+
+func (x *Lua) GetFailurePolicy() Lua_FailurePolicy {
+	if x != nil {
+		return x.FailurePolicy
+	}
+	return Lua_FAIL_OPEN
 }
 
 // [#next-free-field: 8]
@@ -430,7 +498,7 @@ var File_envoy_extensions_filters_http_lua_v3_lua_proto protoreflect.FileDescrip
 
 const file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDesc = "" +
 	"\n" +
-	".envoy/extensions/filters/http/lua/v3/lua.proto\x12$envoy.extensions.filters.http.lua.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xa5\x05\n" +
+	".envoy/extensions/filters/http/lua/v3/lua.proto\x12$envoy.extensions.filters.http.lua.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xc0\x06\n" +
 	"\x03Lua\x12,\n" +
 	"\vinline_code\x18\x01 \x01(\tB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\n" +
 	"inlineCode\x12]\n" +
@@ -443,10 +511,15 @@ const file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDesc = "" +
 	"\rpackage_paths\x18\a \x03(\tB\f\xfaB\t\x92\x01\x06\"\x04r\x02\x10\x01R\fpackagePaths\x123\n" +
 	"\x0epackage_cpaths\x18\b \x03(\tB\f\xfaB\t\x92\x01\x06\"\x04r\x02\x10\x01R\rpackageCpaths\x12 \n" +
 	"\fshared_vm_id\x18\t \x01(\tR\n" +
-	"sharedVmId\x1a`\n" +
+	"sharedVmId\x12h\n" +
+	"\x0efailure_policy\x18\n" +
+	" \x01(\x0e27.envoy.extensions.filters.http.lua.v3.Lua.FailurePolicyB\b\xfaB\x05\x82\x01\x02\x10\x01R\rfailurePolicy\x1a`\n" +
 	"\x10SourceCodesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x126\n" +
-	"\x05value\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceR\x05value:\x028\x01:*\x9aň\x1e%\n" +
+	"\x05value\x18\x02 \x01(\v2 .envoy.config.core.v3.DataSourceR\x05value:\x028\x01\"/\n" +
+	"\rFailurePolicy\x12\r\n" +
+	"\tFAIL_OPEN\x10\x00\x12\x0f\n" +
+	"\vFAIL_CLOSED\x10\x01:*\x9aň\x1e%\n" +
 	"#envoy.config.filter.http.lua.v2.Lua\"\xee\x02\n" +
 	"\vLuaPerRoute\x12%\n" +
 	"\bdisabled\x18\x01 \x01(\bB\a\xfaB\x04j\x02\b\x01H\x00R\bdisabled\x12\x1d\n" +
@@ -474,28 +547,31 @@ func file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDescGZIP() []byte {
 	return file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDescData
 }
 
+var file_envoy_extensions_filters_http_lua_v3_lua_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_envoy_extensions_filters_http_lua_v3_lua_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_envoy_extensions_filters_http_lua_v3_lua_proto_goTypes = []any{
-	(*Lua)(nil),                  // 0: envoy.extensions.filters.http.lua.v3.Lua
-	(*LuaPerRoute)(nil),          // 1: envoy.extensions.filters.http.lua.v3.LuaPerRoute
-	nil,                          // 2: envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry
-	(*v3.DataSource)(nil),        // 3: envoy.config.core.v3.DataSource
-	(*wrapperspb.BoolValue)(nil), // 4: google.protobuf.BoolValue
-	(*structpb.Struct)(nil),      // 5: google.protobuf.Struct
+	(Lua_FailurePolicy)(0),       // 0: envoy.extensions.filters.http.lua.v3.Lua.FailurePolicy
+	(*Lua)(nil),                  // 1: envoy.extensions.filters.http.lua.v3.Lua
+	(*LuaPerRoute)(nil),          // 2: envoy.extensions.filters.http.lua.v3.LuaPerRoute
+	nil,                          // 3: envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry
+	(*v3.DataSource)(nil),        // 4: envoy.config.core.v3.DataSource
+	(*wrapperspb.BoolValue)(nil), // 5: google.protobuf.BoolValue
+	(*structpb.Struct)(nil),      // 6: google.protobuf.Struct
 }
 var file_envoy_extensions_filters_http_lua_v3_lua_proto_depIdxs = []int32{
-	2, // 0: envoy.extensions.filters.http.lua.v3.Lua.source_codes:type_name -> envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry
-	3, // 1: envoy.extensions.filters.http.lua.v3.Lua.default_source_code:type_name -> envoy.config.core.v3.DataSource
-	4, // 2: envoy.extensions.filters.http.lua.v3.Lua.clear_route_cache:type_name -> google.protobuf.BoolValue
-	5, // 3: envoy.extensions.filters.http.lua.v3.Lua.filter_context:type_name -> google.protobuf.Struct
-	3, // 4: envoy.extensions.filters.http.lua.v3.LuaPerRoute.source_code:type_name -> envoy.config.core.v3.DataSource
-	5, // 5: envoy.extensions.filters.http.lua.v3.LuaPerRoute.filter_context:type_name -> google.protobuf.Struct
-	3, // 6: envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry.value:type_name -> envoy.config.core.v3.DataSource
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	3, // 0: envoy.extensions.filters.http.lua.v3.Lua.source_codes:type_name -> envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry
+	4, // 1: envoy.extensions.filters.http.lua.v3.Lua.default_source_code:type_name -> envoy.config.core.v3.DataSource
+	5, // 2: envoy.extensions.filters.http.lua.v3.Lua.clear_route_cache:type_name -> google.protobuf.BoolValue
+	6, // 3: envoy.extensions.filters.http.lua.v3.Lua.filter_context:type_name -> google.protobuf.Struct
+	0, // 4: envoy.extensions.filters.http.lua.v3.Lua.failure_policy:type_name -> envoy.extensions.filters.http.lua.v3.Lua.FailurePolicy
+	4, // 5: envoy.extensions.filters.http.lua.v3.LuaPerRoute.source_code:type_name -> envoy.config.core.v3.DataSource
+	6, // 6: envoy.extensions.filters.http.lua.v3.LuaPerRoute.filter_context:type_name -> google.protobuf.Struct
+	4, // 7: envoy.extensions.filters.http.lua.v3.Lua.SourceCodesEntry.value:type_name -> envoy.config.core.v3.DataSource
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_filters_http_lua_v3_lua_proto_init() }
@@ -513,13 +589,14 @@ func file_envoy_extensions_filters_http_lua_v3_lua_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDesc), len(file_envoy_extensions_filters_http_lua_v3_lua_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_envoy_extensions_filters_http_lua_v3_lua_proto_goTypes,
 		DependencyIndexes: file_envoy_extensions_filters_http_lua_v3_lua_proto_depIdxs,
+		EnumInfos:         file_envoy_extensions_filters_http_lua_v3_lua_proto_enumTypes,
 		MessageInfos:      file_envoy_extensions_filters_http_lua_v3_lua_proto_msgTypes,
 	}.Build()
 	File_envoy_extensions_filters_http_lua_v3_lua_proto = out.File

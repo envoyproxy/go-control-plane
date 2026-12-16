@@ -228,6 +228,17 @@ func (m *Lua) validate(all bool) error {
 
 	// no validation rules for SharedVmId
 
+	if _, ok := Lua_FailurePolicy_name[int32(m.GetFailurePolicy())]; !ok {
+		err := LuaValidationError{
+			field:  "FailurePolicy",
+			reason: "value must be one of the defined enum values",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if len(errors) > 0 {
 		return LuaMultiError(errors)
 	}

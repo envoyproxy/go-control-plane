@@ -52,6 +52,11 @@ func (m *Lua) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.FailurePolicy != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.FailurePolicy))
+		i--
+		dAtA[i] = 0x50
+	}
 	if len(m.SharedVmId) > 0 {
 		i -= len(m.SharedVmId)
 		copy(dAtA[i:], m.SharedVmId)
@@ -391,6 +396,9 @@ func (m *Lua) SizeVT() (n int) {
 	l = len(m.SharedVmId)
 	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.FailurePolicy != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.FailurePolicy))
 	}
 	n += len(m.unknownFields)
 	return n
