@@ -449,6 +449,9 @@ func (this *CommonTlsContext) EqualVT(that *CommonTlsContext) bool {
 	if !(*wrapperspb.UInt32Value)(this.MaxSendFragment).EqualVT((*wrapperspb.UInt32Value)(that.MaxSendFragment)) {
 		return false
 	}
+	if !this.CertificateCompression.EqualVT(that.CertificateCompression) {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -1196,6 +1199,18 @@ func (m *CommonTlsContext) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.CertificateCompression != nil {
+		size, err := m.CertificateCompression.MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0x92
+	}
 	if m.MaxSendFragment != nil {
 		size, err := (*wrapperspb.UInt32Value)(m.MaxSendFragment).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -1792,6 +1807,10 @@ func (m *CommonTlsContext) SizeVT() (n int) {
 	}
 	if m.MaxSendFragment != nil {
 		l = (*wrapperspb.UInt32Value)(m.MaxSendFragment).SizeVT()
+		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.CertificateCompression != nil {
+		l = m.CertificateCompression.SizeVT()
 		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

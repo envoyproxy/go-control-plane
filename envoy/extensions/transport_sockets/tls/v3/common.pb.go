@@ -1362,6 +1362,65 @@ func (x *CertificateValidationContext) GetSuppressClientCaList() bool {
 	return false
 }
 
+// Certificate compression (RFC 8879) settings. A listener compresses its own certificate chain,
+// and a cluster decompresses the chain sent by the upstream server. These settings have no effect
+// on builds that use OpenSSL.
+type CertificateCompression struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Enables brotli. If unset, brotli is enabled only when the
+	// ``envoy.reloadable_features.tls_certificate_compression_brotli`` runtime guard is ``true``.
+	Brotli *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=brotli,proto3" json:"brotli,omitempty"`
+	// Enables zlib. If unset, zlib is enabled for QUIC, and for TCP TLS only when the
+	// ``envoy.reloadable_features.tls_certificate_compression_brotli`` runtime guard is ``true``.
+	Zlib          *wrapperspb.BoolValue `protobuf:"bytes,2,opt,name=zlib,proto3" json:"zlib,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CertificateCompression) Reset() {
+	*x = CertificateCompression{}
+	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CertificateCompression) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CertificateCompression) ProtoMessage() {}
+
+func (x *CertificateCompression) ProtoReflect() protoreflect.Message {
+	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CertificateCompression.ProtoReflect.Descriptor instead.
+func (*CertificateCompression) Descriptor() ([]byte, []int) {
+	return file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CertificateCompression) GetBrotli() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.Brotli
+	}
+	return nil
+}
+
+func (x *CertificateCompression) GetZlib() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.Zlib
+	}
+	return nil
+}
+
 type CertificateValidationContext_SystemRootCerts struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1370,7 +1429,7 @@ type CertificateValidationContext_SystemRootCerts struct {
 
 func (x *CertificateValidationContext_SystemRootCerts) Reset() {
 	*x = CertificateValidationContext_SystemRootCerts{}
-	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[7]
+	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1382,7 +1441,7 @@ func (x *CertificateValidationContext_SystemRootCerts) String() string {
 func (*CertificateValidationContext_SystemRootCerts) ProtoMessage() {}
 
 func (x *CertificateValidationContext_SystemRootCerts) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[7]
+	mi := &file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +1547,10 @@ const file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDesc = "" +
 	"\x16TrustChainVerification\x12\x16\n" +
 	"\x12VERIFY_TRUST_CHAIN\x10\x00\x12\x14\n" +
 	"\x10ACCEPT_UNTRUSTED\x10\x01:5\x9aň\x1e0\n" +
-	".envoy.api.v2.auth.CertificateValidationContextJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x17verify_subject_alt_nameB\xa8\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
+	".envoy.api.v2.auth.CertificateValidationContextJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x17verify_subject_alt_name\"|\n" +
+	"\x16CertificateCompression\x122\n" +
+	"\x06brotli\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x06brotli\x12.\n" +
+	"\x04zlib\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\x04zlibB\xa8\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"7io.envoyproxy.envoy.extensions.transport_sockets.tls.v3B\vCommonProtoP\x01ZVgithub.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3;tlsv3b\x06proto3"
 
 var (
@@ -1504,7 +1566,7 @@ func file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDescGZIP() [
 }
 
 var file_envoy_extensions_transport_sockets_tls_v3_common_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_envoy_extensions_transport_sockets_tls_v3_common_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_envoy_extensions_transport_sockets_tls_v3_common_proto_goTypes = []any{
 	(TlsParameters_TlsProtocol)(0),                           // 0: envoy.extensions.transport_sockets.tls.v3.TlsParameters.TlsProtocol
 	(TlsParameters_CompliancePolicy)(0),                      // 1: envoy.extensions.transport_sockets.tls.v3.TlsParameters.CompliancePolicy
@@ -1517,48 +1579,51 @@ var file_envoy_extensions_transport_sockets_tls_v3_common_proto_goTypes = []any{
 	(*CertificateProviderPluginInstance)(nil),                // 8: envoy.extensions.transport_sockets.tls.v3.CertificateProviderPluginInstance
 	(*SubjectAltNameMatcher)(nil),                            // 9: envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher
 	(*CertificateValidationContext)(nil),                     // 10: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext
-	(*CertificateValidationContext_SystemRootCerts)(nil),     // 11: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.SystemRootCerts
-	(*anypb.Any)(nil),                                        // 12: google.protobuf.Any
-	(*v3.DataSource)(nil),                                    // 13: envoy.config.core.v3.DataSource
-	(*v3.WatchedDirectory)(nil),                              // 14: envoy.config.core.v3.WatchedDirectory
-	(*v31.StringMatcher)(nil),                                // 15: envoy.type.matcher.v3.StringMatcher
-	(*wrapperspb.BoolValue)(nil),                             // 16: google.protobuf.BoolValue
-	(*v3.TypedExtensionConfig)(nil),                          // 17: envoy.config.core.v3.TypedExtensionConfig
-	(*wrapperspb.UInt32Value)(nil),                           // 18: google.protobuf.UInt32Value
+	(*CertificateCompression)(nil),                           // 11: envoy.extensions.transport_sockets.tls.v3.CertificateCompression
+	(*CertificateValidationContext_SystemRootCerts)(nil),     // 12: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.SystemRootCerts
+	(*anypb.Any)(nil),                                        // 13: google.protobuf.Any
+	(*v3.DataSource)(nil),                                    // 14: envoy.config.core.v3.DataSource
+	(*v3.WatchedDirectory)(nil),                              // 15: envoy.config.core.v3.WatchedDirectory
+	(*v31.StringMatcher)(nil),                                // 16: envoy.type.matcher.v3.StringMatcher
+	(*wrapperspb.BoolValue)(nil),                             // 17: google.protobuf.BoolValue
+	(*v3.TypedExtensionConfig)(nil),                          // 18: envoy.config.core.v3.TypedExtensionConfig
+	(*wrapperspb.UInt32Value)(nil),                           // 19: google.protobuf.UInt32Value
 }
 var file_envoy_extensions_transport_sockets_tls_v3_common_proto_depIdxs = []int32{
 	0,  // 0: envoy.extensions.transport_sockets.tls.v3.TlsParameters.tls_minimum_protocol_version:type_name -> envoy.extensions.transport_sockets.tls.v3.TlsParameters.TlsProtocol
 	0,  // 1: envoy.extensions.transport_sockets.tls.v3.TlsParameters.tls_maximum_protocol_version:type_name -> envoy.extensions.transport_sockets.tls.v3.TlsParameters.TlsProtocol
 	1,  // 2: envoy.extensions.transport_sockets.tls.v3.TlsParameters.compliance_policies:type_name -> envoy.extensions.transport_sockets.tls.v3.TlsParameters.CompliancePolicy
-	12, // 3: envoy.extensions.transport_sockets.tls.v3.PrivateKeyProvider.typed_config:type_name -> google.protobuf.Any
-	13, // 4: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.certificate_chain:type_name -> envoy.config.core.v3.DataSource
-	13, // 5: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.private_key:type_name -> envoy.config.core.v3.DataSource
-	13, // 6: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.pkcs12:type_name -> envoy.config.core.v3.DataSource
-	14, // 7: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
+	13, // 3: envoy.extensions.transport_sockets.tls.v3.PrivateKeyProvider.typed_config:type_name -> google.protobuf.Any
+	14, // 4: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.certificate_chain:type_name -> envoy.config.core.v3.DataSource
+	14, // 5: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.private_key:type_name -> envoy.config.core.v3.DataSource
+	14, // 6: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.pkcs12:type_name -> envoy.config.core.v3.DataSource
+	15, // 7: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
 	5,  // 8: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.private_key_provider:type_name -> envoy.extensions.transport_sockets.tls.v3.PrivateKeyProvider
-	13, // 9: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.password:type_name -> envoy.config.core.v3.DataSource
-	13, // 10: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.ocsp_staple:type_name -> envoy.config.core.v3.DataSource
-	13, // 11: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.signed_certificate_timestamp:type_name -> envoy.config.core.v3.DataSource
+	14, // 9: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.password:type_name -> envoy.config.core.v3.DataSource
+	14, // 10: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.ocsp_staple:type_name -> envoy.config.core.v3.DataSource
+	14, // 11: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.signed_certificate_timestamp:type_name -> envoy.config.core.v3.DataSource
 	4,  // 12: envoy.extensions.transport_sockets.tls.v3.TlsCertificate.tls_params:type_name -> envoy.extensions.transport_sockets.tls.v3.TlsParameters
-	13, // 13: envoy.extensions.transport_sockets.tls.v3.TlsSessionTicketKeys.keys:type_name -> envoy.config.core.v3.DataSource
+	14, // 13: envoy.extensions.transport_sockets.tls.v3.TlsSessionTicketKeys.keys:type_name -> envoy.config.core.v3.DataSource
 	2,  // 14: envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher.san_type:type_name -> envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher.SanType
-	15, // 15: envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher.matcher:type_name -> envoy.type.matcher.v3.StringMatcher
-	13, // 16: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.trusted_ca:type_name -> envoy.config.core.v3.DataSource
+	16, // 15: envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher.matcher:type_name -> envoy.type.matcher.v3.StringMatcher
+	14, // 16: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.trusted_ca:type_name -> envoy.config.core.v3.DataSource
 	8,  // 17: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.ca_certificate_provider_instance:type_name -> envoy.extensions.transport_sockets.tls.v3.CertificateProviderPluginInstance
-	11, // 18: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.system_root_certs:type_name -> envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.SystemRootCerts
-	14, // 19: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
+	12, // 18: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.system_root_certs:type_name -> envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.SystemRootCerts
+	15, // 19: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
 	9,  // 20: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.match_typed_subject_alt_names:type_name -> envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher
-	15, // 21: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.match_subject_alt_names:type_name -> envoy.type.matcher.v3.StringMatcher
-	16, // 22: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.require_signed_certificate_timestamp:type_name -> google.protobuf.BoolValue
-	13, // 23: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.crl:type_name -> envoy.config.core.v3.DataSource
+	16, // 21: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.match_subject_alt_names:type_name -> envoy.type.matcher.v3.StringMatcher
+	17, // 22: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.require_signed_certificate_timestamp:type_name -> google.protobuf.BoolValue
+	14, // 23: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.crl:type_name -> envoy.config.core.v3.DataSource
 	3,  // 24: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.trust_chain_verification:type_name -> envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.TrustChainVerification
-	17, // 25: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.custom_validator_config:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	18, // 26: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.max_verify_depth:type_name -> google.protobuf.UInt32Value
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	18, // 25: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.custom_validator_config:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	19, // 26: envoy.extensions.transport_sockets.tls.v3.CertificateValidationContext.max_verify_depth:type_name -> google.protobuf.UInt32Value
+	17, // 27: envoy.extensions.transport_sockets.tls.v3.CertificateCompression.brotli:type_name -> google.protobuf.BoolValue
+	17, // 28: envoy.extensions.transport_sockets.tls.v3.CertificateCompression.zlib:type_name -> google.protobuf.BoolValue
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_transport_sockets_tls_v3_common_proto_init() }
@@ -1575,7 +1640,7 @@ func file_envoy_extensions_transport_sockets_tls_v3_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDesc), len(file_envoy_extensions_transport_sockets_tls_v3_common_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -467,6 +467,28 @@ func (this *CertificateValidationContext) EqualMessageVT(thatMsg proto.Message) 
 	}
 	return this.EqualVT(that)
 }
+func (this *CertificateCompression) EqualVT(that *CertificateCompression) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Brotli).EqualVT((*wrapperspb.BoolValue)(that.Brotli)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Zlib).EqualVT((*wrapperspb.BoolValue)(that.Zlib)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateCompression) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateCompression)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TlsParameters) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -1323,6 +1345,59 @@ func (m *CertificateValidationContext) MarshalToSizedBufferVTStrict(dAtA []byte)
 	return len(dAtA) - i, nil
 }
 
+func (m *CertificateCompression) MarshalVTStrict() (dAtA []byte, err error) {
+	if m == nil {
+		return nil, nil
+	}
+	size := m.SizeVT()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBufferVTStrict(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *CertificateCompression) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *CertificateCompression) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	if m == nil {
+		return 0, nil
+	}
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.unknownFields != nil {
+		i -= len(m.unknownFields)
+		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.Zlib != nil {
+		size, err := (*wrapperspb.BoolValue)(m.Zlib).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x12
+	}
+	if m.Brotli != nil {
+		size, err := (*wrapperspb.BoolValue)(m.Brotli).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *TlsParameters) SizeVT() (n int) {
 	if m == nil {
 		return 0
@@ -1676,6 +1751,24 @@ func (m *CertificateValidationContext) SizeVT() (n int) {
 	l = len(m.Name)
 	if l > 0 {
 		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	n += len(m.unknownFields)
+	return n
+}
+
+func (m *CertificateCompression) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Brotli != nil {
+		l = (*wrapperspb.BoolValue)(m.Brotli).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.Zlib != nil {
+		l = (*wrapperspb.BoolValue)(m.Zlib).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n
