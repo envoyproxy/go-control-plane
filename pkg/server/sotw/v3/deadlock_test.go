@@ -182,8 +182,8 @@ func TestSotwADSShutdownWithPersistentCustomWatch(t *testing.T) {
 	str := &fakeStream{
 		ctx:  t.Context(),
 		recv: make(chan *discovery.DiscoveryRequest),
+		// Large enough for every response written below, so Send never blocks.
 		sent: make(chan *discovery.DiscoveryResponse, 1000),
-		gate: make(chan struct{}),
 	}
 	handlerDone := make(chan struct{})
 	go func() {
