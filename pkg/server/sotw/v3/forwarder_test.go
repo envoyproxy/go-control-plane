@@ -1,6 +1,7 @@
 package sotw
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -32,4 +33,37 @@ func TestReleasedCustomWatchNeverDeliversStaleResponse(t *testing.T) {
 		timer.Stop()
 	}
 	require.Zero(t, delivered)
+}
+
+// A ConfigWatcher is not required to answer a watch only once. Writes of a persistent custom watch
+// must never block on the stream loop, and the loop must receive every response, in order.
+func TestPersistentCustomWatchNeverBlocksTheCache(t *testing.T) {
+	r := newADSResponses()
+	defer close(r.done)
+
+	ch, release := r.channel("type.example.com/Custom")
+	defer release()
+
+	const n = 50
+	written := make(chan struct{})
+	go func() {
+		defer close(written)
+		for i := range n {
+			ch <- &cache.RawResponse{Version: strconv.Itoa(i)}
+		}
+	}()
+	select {
+	case <-written:
+	case <-time.After(5 * time.Second):
+		t.Fatal("deadlock: writing to a persistent custom watch blocked on the stream loop")
+	}
+
+	for i := range n {
+		select {
+		case resp := <-r.custom:
+			require.Equal(t, strconv.Itoa(i), resp.(*cache.RawResponse).Version)
+		case <-time.After(5 * time.Second):
+			t.Fatalf("response %d not delivered", i)
+		}
+	}
 }

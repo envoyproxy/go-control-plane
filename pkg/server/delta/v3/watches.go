@@ -45,8 +45,9 @@ func newWatches() watches {
 // The cache writes responses while holding its locks, and the stream loop needs those locks to
 // create or cancel watches, so a write must never block waiting for the stream loop.
 //   - Built-in types share the muxed channel: the number of outstanding responses is bounded by the number of types.
-//   - Custom types have no such bound, so each watch gets its own channel. A watch is answered at most once,
-//     so a buffer of one guarantees the cache never blocks. A goroutine then hands the response over to the loop.
+//   - Custom types have no such bound, so each watch gets its own channel, drained by a goroutine for as long as
+//     the watch is open, so the cache never blocks, even for a watcher that keeps writing. The goroutine queues the
+//     responses and hands them over to the loop in order.
 func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, func()) {
 	if cache.GetResponseType(typeURL) != types.UnknownType {
 		return w.deltaMuxedResponses, func() {}
@@ -58,15 +59,26 @@ func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, fun
 	var once sync.Once
 	go func() {
 		defer close(exited)
-		select {
-		case resp := <-ch:
-			select {
-			case w.customResponses <- resp:
-			case <-stop:
-			case <-w.done:
+		// Keep receiving until released, even if the cache keeps writing to a watch: a write must never
+		// wait for the stream loop. Responses are queued, in order, until the loop takes them.
+		var queue []cache.DeltaResponse
+		for {
+			var out chan<- cache.DeltaResponse
+			var head cache.DeltaResponse
+			if len(queue) > 0 {
+				out, head = w.customResponses, queue[0]
 			}
-		case <-stop:
-		case <-w.done:
+			select {
+			case resp := <-ch:
+				queue = append(queue, resp)
+			case out <- head:
+				queue[0] = nil
+				queue = queue[1:]
+			case <-stop:
+				return
+			case <-w.done:
+				return
+			}
 		}
 	}()
 	// release must only be called by the stream loop, the only reader of customResponses. As the loop is
