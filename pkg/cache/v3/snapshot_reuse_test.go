@@ -105,7 +105,7 @@ func TestDeltaResponseWithReuseSendsHashedBytes(t *testing.T) {
 	// A wildcard watch with no known resources gets both: kept through lazy encoding,
 	// added through the bytes kept while hashing.
 	watch := make(chan DeltaResponse, 1)
-	_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+	_, err := c.CreateDeltaWatch(t.Context(), &discovery.DeltaDiscoveryRequest{
 		Node:    &core.Node{Id: node},
 		TypeUrl: resource.ClusterType,
 	}, stream.NewDeltaSubscription(nil, nil, nil, true), watch)

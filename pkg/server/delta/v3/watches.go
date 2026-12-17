@@ -32,8 +32,6 @@ func (w *watches) Cancel() {
 	for _, watch := range w.deltaWatches {
 		watch.Cancel()
 	}
-
-	close(w.deltaMuxedResponses)
 }
 
 // watch contains the necessary modifiables for receiving resource responses.

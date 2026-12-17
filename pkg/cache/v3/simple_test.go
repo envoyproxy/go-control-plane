@@ -124,7 +124,7 @@ func TestSnapshotCacheWithTTL(t *testing.T) {
 			req := &discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ]}
 			sub := subFromRequest(req)
 			value := make(chan cache.Response, 1)
-			_, err = c.CreateWatch(req, sub, value)
+			_, err = c.CreateWatch(t.Context(), req, sub, value)
 			require.NoError(t, err)
 			select {
 			case out := <-value:
@@ -153,7 +153,7 @@ func TestSnapshotCacheWithTTL(t *testing.T) {
 			for {
 				sub := subs[typ]
 				value := make(chan cache.Response, 1)
-				cancel, err := c.CreateWatch(&discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ], VersionInfo: fixture.version},
+				cancel, err := c.CreateWatch(t.Context(), &discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ], VersionInfo: fixture.version},
 					sub, value)
 				require.NoError(t, err)
 
@@ -206,7 +206,7 @@ func TestSnapshotCache(t *testing.T) {
 	value := make(chan cache.Response, 1)
 	req := &discovery.DiscoveryRequest{TypeUrl: rsrc.EndpointType, ResourceNames: []string{"none"}}
 	sub := subFromRequest(req)
-	_, err = c.CreateWatch(req, sub, value)
+	_, err = c.CreateWatch(t.Context(), req, sub, value)
 	require.NoError(t, err)
 	select {
 	case out := <-value:
@@ -219,7 +219,7 @@ func TestSnapshotCache(t *testing.T) {
 			value := make(chan cache.Response, 1)
 			req := &discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ]}
 			sub := subFromRequest(req)
-			_, err = c.CreateWatch(req, sub, value)
+			_, err = c.CreateWatch(t.Context(), req, sub, value)
 			require.NoError(t, err)
 			select {
 			case out := <-value:
@@ -270,7 +270,7 @@ func TestSnapshotCacheWatch(t *testing.T) {
 		sub := subFromRequest(req)
 		subs[typ] = sub
 		watches[typ] = make(chan cache.Response, 1)
-		_, err := c.CreateWatch(req, sub, watches[typ])
+		_, err := c.CreateWatch(t.Context(), req, sub, watches[typ])
 		require.NoError(t, err)
 	}
 
@@ -300,7 +300,7 @@ func TestSnapshotCacheWatch(t *testing.T) {
 	// open new watches with the latest version
 	for _, typ := range testTypes {
 		watches[typ] = make(chan cache.Response, 1)
-		_, err := c.CreateWatch(&discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ], VersionInfo: fixture.version},
+		_, err := c.CreateWatch(t.Context(), &discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ], VersionInfo: fixture.version},
 			subs[typ], watches[typ])
 		require.NoError(t, err)
 	}
@@ -343,7 +343,7 @@ func TestConcurrentSetWatch(t *testing.T) {
 					Node:    &core.Node{Id: id},
 					TypeUrl: rsrc.EndpointType,
 				}
-				cancel, err := c.CreateWatch(req, subFromRequest(req), value)
+				cancel, err := c.CreateWatch(t.Context(), req, subFromRequest(req), value)
 				require.NoError(t, err)
 				defer cancel()
 			}
@@ -356,7 +356,7 @@ func TestSnapshotCacheWatchCancel(t *testing.T) {
 	for _, typ := range testTypes {
 		req := &discovery.DiscoveryRequest{TypeUrl: typ, ResourceNames: names[typ]}
 		value := make(chan cache.Response, 1)
-		cancel, err := c.CreateWatch(req, subFromRequest(req), value)
+		cancel, err := c.CreateWatch(t.Context(), req, subFromRequest(req), value)
 		require.NoError(t, err)
 		cancel()
 	}
@@ -379,7 +379,7 @@ func TestSnapshotCacheWatchTimeout(t *testing.T) {
 	watchCh := make(chan cache.Response)
 	req := &discovery.DiscoveryRequest{TypeUrl: rsrc.EndpointType, ResourceNames: names[rsrc.EndpointType]}
 	sub := subFromRequest(req)
-	_, err := c.CreateWatch(req, sub, watchCh)
+	_, err := c.CreateWatch(t.Context(), req, sub, watchCh)
 	require.NoError(t, err)
 
 	// The first time we set the snapshot without consuming from the blocking channel, so this should time out.
@@ -433,7 +433,7 @@ func TestSnapshotCreateWatchWithResourcePreviouslyNotRequested(t *testing.T) {
 	// Request resource with name=ClusterName
 	go func() {
 		req := &discovery.DiscoveryRequest{TypeUrl: rsrc.ClusterType, ResourceNames: []string{clusterName}}
-		_, err := c.CreateWatch(req, subFromRequest(req), watch)
+		_, err := c.CreateWatch(t.Context(), req, subFromRequest(req), watch)
 		require.NoError(t, err)
 	}()
 
@@ -456,7 +456,7 @@ func TestSnapshotCreateWatchWithResourcePreviouslyNotRequested(t *testing.T) {
 		}
 		sub := subFromRequest(req)
 		sub.SetReturnedResources(map[string]string{clusterName: fixture.version})
-		_, err := c.CreateWatch(req, sub, watch)
+		_, err := c.CreateWatch(t.Context(), req, sub, watch)
 		require.NoError(t, err)
 	}()
 
@@ -477,7 +477,7 @@ func TestSnapshotCreateWatchWithResourcePreviouslyNotRequested(t *testing.T) {
 	}
 	sub := subFromRequest(req)
 	sub.SetReturnedResources(map[string]string{clusterName: fixture.version, clusterName2: fixture.version})
-	cancel, err := c.CreateWatch(req, sub, watch)
+	cancel, err := c.CreateWatch(t.Context(), req, sub, watch)
 	require.NoError(t, err)
 	if cancel == nil {
 		t.Fatal("Should create a watch")
@@ -606,7 +606,7 @@ func TestAvertPanicForWatchOnNonExistentSnapshot(t *testing.T) {
 	ss := stream.NewSotwSubscription([]string{"rtds"}, true)
 	ss.SetReturnedResources(map[string]string{"cluster": "abcdef"})
 	responder := make(chan cache.Response)
-	_, err := c.CreateWatch(req, ss, responder)
+	_, err := c.CreateWatch(t.Context(), req, ss, responder)
 	require.NoError(t, err)
 
 	go func() {

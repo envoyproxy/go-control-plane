@@ -207,11 +207,11 @@ func createWildcardDeltaWatch(t *testing.T, initialReq bool, c *LinearCache, w c
 	if !initialReq {
 		req.ResponseNonce = "1"
 	}
-	_, err := c.CreateDeltaWatch(req, sub, w)
+	_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	resp := <-w
 	sub.SetReturnedResources(resp.GetNextVersionMap())
-	_, err = c.CreateDeltaWatch(req, sub, w) // Ensure the watch is set properly with cache values
+	_, err = c.CreateDeltaWatch(t.Context(), req, sub, w) // Ensure the watch is set properly with cache values
 	require.NoError(t, err)
 }
 
@@ -237,13 +237,13 @@ func TestLinearInitialResources(t *testing.T) {
 	w := make(chan Response, 1)
 	req := &Request{ResourceNames: []string{"a"}, TypeUrl: testType}
 	sub := subFromRequest(req)
-	_, err := c.CreateWatch(req, sub, w)
+	_, err := c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	verifyResponse(t, w, "0", 1)
 
 	req = &Request{TypeUrl: testType}
 	sub = subFromRequest(req)
-	_, err = c.CreateWatch(req, sub, w)
+	_, err = c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	verifyResponse(t, w, "0", 2)
 }
@@ -256,7 +256,7 @@ func TestLinearCornerCases(t *testing.T) {
 	req := &Request{TypeUrl: "test"}
 	w := make(chan Response, 1)
 	sub := subFromRequest(req)
-	_, err = c.CreateWatch(req, sub, w)
+	_, err = c.CreateWatch(t.Context(), req, sub, w)
 	require.Error(t, err, "cache should have rejected the watch")
 }
 
@@ -267,14 +267,14 @@ func TestLinearBasic(t *testing.T) {
 	w1 := make(chan Response, 1)
 	req1 := &Request{ResourceNames: []string{"a"}, TypeUrl: testType, VersionInfo: "0"}
 	sub1 := subFromRequest(req1)
-	_, err := c.CreateWatch(req1, sub1, w1)
+	_, err := c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 
 	w2 := make(chan Response, 1)
 	req2 := &Request{TypeUrl: testType, VersionInfo: "0"}
 	sub2 := subFromRequest(req2)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlock(t, w2)
 	checkWatchCount(t, c, "a", 2)
@@ -292,7 +292,7 @@ func TestLinearBasic(t *testing.T) {
 	w1 = make(chan Response, 1)
 	req1 = &Request{ResourceNames: []string{"a"}, TypeUrl: testType, VersionInfo: "0"}
 	sub1 = subFromRequest(req1)
-	_, err = c.CreateWatch(req1, sub1, w1)
+	_, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	checkWatchCount(t, c, "a", 0)
 	resp1 = verifyResponse(t, w1, "1", 1)
@@ -301,7 +301,7 @@ func TestLinearBasic(t *testing.T) {
 	w2 = make(chan Response, 1)
 	req2 = &Request{TypeUrl: testType, VersionInfo: "0"}
 	sub2 = subFromRequest(req2)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	checkWatchCount(t, c, "a", 0)
 	resp2 = verifyResponse(t, w2, "1", 1)
@@ -310,10 +310,10 @@ func TestLinearBasic(t *testing.T) {
 	// Add another element and update the first, response should be different
 	require.NoError(t, c.UpdateResource("b", testResource("b")))
 	require.NoError(t, c.UpdateResource("a", testResource("aa")))
-	_, err = c.CreateWatch(req1, sub1, w1)
+	_, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	verifyResponse(t, w1, "3", 1)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	verifyResponse(t, w2, "3", 2)
 }
@@ -325,14 +325,14 @@ func TestLinearSetResources(t *testing.T) {
 	w1 := make(chan Response, 1)
 	req1 := &Request{ResourceNames: []string{"a"}, TypeUrl: testType, VersionInfo: "0"}
 	sub1 := subFromRequest(req1)
-	_, err := c.CreateWatch(req1, sub1, w1)
+	_, err := c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 
 	w2 := make(chan Response, 1)
 	req2 := &Request{TypeUrl: testType, VersionInfo: "0"}
 	sub2 := subFromRequest(req2)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlock(t, w2)
 
@@ -346,10 +346,10 @@ func TestLinearSetResources(t *testing.T) {
 	updateFromSotwResponse(resp2, &sub2, req2)
 
 	// Add another element and update the first, response should be different
-	_, err = c.CreateWatch(req1, sub1, w1)
+	_, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlock(t, w2)
 
@@ -364,10 +364,10 @@ func TestLinearSetResources(t *testing.T) {
 	updateFromSotwResponse(resp2, &sub2, req2)
 
 	// Delete resource
-	_, err = c.CreateWatch(req1, sub1, w1)
+	_, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlock(t, w2)
 
@@ -400,21 +400,21 @@ func TestLinearVersionPrefix(t *testing.T) {
 	w := make(chan Response, 1)
 	req := &Request{ResourceNames: []string{"a"}, TypeUrl: testType, VersionInfo: "0"}
 	sub := subFromRequest(req)
-	_, err := c.CreateWatch(req, sub, w)
+	_, err := c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	resp := verifyResponse(t, w, "instance1-0", 0)
 	updateFromSotwResponse(resp, &sub, req)
 
 	require.NoError(t, c.UpdateResource("a", testResource("a")))
 
-	_, err = c.CreateWatch(req, sub, w)
+	_, err = c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	resp = verifyResponse(t, w, "instance1-1", 1)
 
 	req.VersionInfo = "instance1-1"
 	sub.SetReturnedResources(resp.GetReturnedResources())
 	w = make(chan Response, 1)
-	_, err = c.CreateWatch(req, sub, w)
+	_, err = c.CreateWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	mustBlock(t, w)
 	checkWatchCount(t, c, "a", 1)
@@ -427,7 +427,7 @@ func TestLinearDeletion(t *testing.T) {
 		req := &Request{ResourceNames: []string{"a"}, TypeUrl: testType, VersionInfo: "0"}
 		sub := subFromRequest(req)
 		sub.SetReturnedResources(map[string]string{"a": "0"})
-		cancel, err := c.CreateWatch(req, sub, w)
+		cancel, err := c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlock(t, w)
 		checkWatchCount(t, c, "a", 1)
@@ -442,7 +442,7 @@ func TestLinearDeletion(t *testing.T) {
 		// Create a wildcard watch
 		req = &Request{TypeUrl: testType, VersionInfo: "0"}
 		sub = subFromRequest(req)
-		_, err = c.CreateWatch(req, sub, w)
+		_, err = c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyResponse(t, w, "1", 1)
 		updateFromSotwResponse(resp, &sub, req)
@@ -450,7 +450,7 @@ func TestLinearDeletion(t *testing.T) {
 		require.NoError(t, c.DeleteResource("b"))
 
 		req.VersionInfo = "1"
-		_, err = c.CreateWatch(req, sub, w)
+		_, err = c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		// b is watched by wildcard, but for non-full-state resources we cannot report deletions
 		mustBlock(t, w)
@@ -463,7 +463,7 @@ func TestLinearDeletion(t *testing.T) {
 		req := &Request{ResourceNames: []string{"a"}, TypeUrl: resource.ClusterType, VersionInfo: "0"}
 		sub := subFromRequest(req)
 		sub.SetReturnedResources(map[string]string{"a": "0"})
-		_, err := c.CreateWatch(req, sub, w)
+		_, err := c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlock(t, w)
 		checkWatchCount(t, c, "a", 1)
@@ -477,7 +477,7 @@ func TestLinearDeletion(t *testing.T) {
 		// New wildcard request
 		req = &Request{TypeUrl: resource.ClusterType, VersionInfo: "0"}
 		sub = subFromRequest(req)
-		_, err = c.CreateWatch(req, sub, w)
+		_, err = c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		// b still exists in the cache
 		resp = verifyResponseResources(t, w, resource.ClusterType, "1", "b")
@@ -486,7 +486,7 @@ func TestLinearDeletion(t *testing.T) {
 		require.NoError(t, c.DeleteResource("b"))
 
 		req.VersionInfo = "1"
-		_, err = c.CreateWatch(req, sub, w)
+		_, err = c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		// The cache no longer contains any resource, and as full-state is requested a response is provided
 		_ = verifyResponseResources(t, w, resource.ClusterType, "2")
@@ -501,7 +501,7 @@ func TestLinearWatchTwo(t *testing.T) {
 	req1 := &Request{ResourceNames: []string{"a", "b"}, TypeUrl: testType, VersionInfo: "0"}
 	sub1 := subFromRequest(req1)
 	sub1.SetReturnedResources(map[string]string{"a": "0", "b": "0"})
-	_, err := c.CreateWatch(req1, sub1, w1)
+	_, err := c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 
@@ -509,7 +509,7 @@ func TestLinearWatchTwo(t *testing.T) {
 	req2 := &Request{TypeUrl: testType, VersionInfo: "0"}
 	sub2 := subFromRequest(req2)
 	sub2.SetReturnedResources(map[string]string{"a": "0", "b": "0"})
-	_, err = c.CreateWatch(req2, sub2, w2)
+	_, err = c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlock(t, w2)
 
@@ -528,7 +528,7 @@ func TestLinearCancel(t *testing.T) {
 	req1 := &Request{TypeUrl: testType, VersionInfo: "1"}
 	sub1 := subFromRequest(req1)
 	sub1.SetReturnedResources(map[string]string{"a": "1"})
-	cancel, err := c.CreateWatch(req1, sub1, w1)
+	cancel, err := c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 	checkWatchCount(t, c, "a", 1)
@@ -539,7 +539,7 @@ func TestLinearCancel(t *testing.T) {
 	sub1.SetResourceSubscription([]string{"a"})
 	req1.ResourceNames = []string{"a"}
 	req1.VersionInfo = "1"
-	cancel, err = c.CreateWatch(req1, sub1, w1)
+	cancel, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 	checkWatchCount(t, c, "a", 1)
@@ -550,22 +550,22 @@ func TestLinearCancel(t *testing.T) {
 	w2 := make(chan Response, 1)
 	w3 := make(chan Response, 1)
 	w4 := make(chan Response, 1)
-	cancel, err = c.CreateWatch(req1, sub1, w1)
+	cancel, err = c.CreateWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 
 	req2 := &Request{ResourceNames: []string{"b"}, TypeUrl: testType, VersionInfo: "1"}
 	sub2 := subFromRequest(req2)
-	cancel2, err := c.CreateWatch(req2, sub2, w2)
+	cancel2, err := c.CreateWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	req3 := &Request{TypeUrl: testType, VersionInfo: "1"}
 	sub3 := subFromRequest(req3)
 	sub3.SetReturnedResources(map[string]string{"a": "1"})
-	cancel3, err := c.CreateWatch(req3, sub3, w3)
+	cancel3, err := c.CreateWatch(t.Context(), req3, sub3, w3)
 	require.NoError(t, err)
 	req4 := &Request{TypeUrl: testType, VersionInfo: "1"}
 	sub4 := subFromRequest(req4)
 	sub4.SetReturnedResources(map[string]string{"a": "1"})
-	cancel4, err := c.CreateWatch(req4, sub4, w4)
+	cancel4, err := c.CreateWatch(t.Context(), req4, sub4, w4)
 	require.NoError(t, err)
 	mustBlock(t, w1)
 	mustBlock(t, w2)
@@ -608,7 +608,7 @@ func TestLinearConcurrentSetWatch(t *testing.T) {
 						VersionInfo:   "0",
 						TypeUrl:       testType,
 					}
-					_, err := c.CreateWatch(req, subFromRequest(req), value)
+					_, err := c.CreateWatch(t.Context(), req, subFromRequest(req), value)
 					require.NoError(t, err)
 					// wait until all updates apply
 					verifyResponse(t, value, "", 1)
@@ -623,7 +623,7 @@ func TestLinearDeltaWildcard(t *testing.T) {
 	req1 := &DeltaRequest{TypeUrl: testType}
 	w1 := make(chan DeltaResponse, 1)
 	sub1 := subFromDeltaRequest(req1)
-	_, err := c.CreateDeltaWatch(req1, sub1, w1)
+	_, err := c.CreateDeltaWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	resp1 := verifyDeltaResponse(t, w1, nil, nil)
 	sub1.SetReturnedResources(resp1.GetNextVersionMap())
@@ -632,17 +632,17 @@ func TestLinearDeltaWildcard(t *testing.T) {
 	req2 := &DeltaRequest{TypeUrl: testType}
 	w2 := make(chan DeltaResponse, 1)
 	sub2 := subFromDeltaRequest(req2)
-	_, err = c.CreateDeltaWatch(req2, sub2, w2)
+	_, err = c.CreateDeltaWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	resp2 := verifyDeltaResponse(t, w2, nil, nil)
 	sub2.SetReturnedResources(resp2.GetNextVersionMap())
 	req2.ResponseNonce = "1"
 
-	_, err = c.CreateDeltaWatch(req1, sub1, w1)
+	_, err = c.CreateDeltaWatch(t.Context(), req1, sub1, w1)
 	require.NoError(t, err)
 	mustBlockDelta(t, w1)
 
-	_, err = c.CreateDeltaWatch(req2, sub2, w2)
+	_, err = c.CreateDeltaWatch(t.Context(), req2, sub2, w2)
 	require.NoError(t, err)
 	mustBlockDelta(t, w2)
 	checkTotalWatchCount(t, c, 2)
@@ -670,14 +670,14 @@ func TestLinearDeltaExistingResources(t *testing.T) {
 	// watching b and c - not interested in a
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"b", "c"}}
 	w := make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	checkTotalWatchCount(t, c, 0)
 	verifyDeltaResponse(t, w, []resourceInfo{{"b", hashB}}, []string{})
 
 	req = &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
 	w = make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	checkTotalWatchCount(t, c, 0)
 	verifyDeltaResponse(t, w, []resourceInfo{{"b", hashB}, {"a", hashA}}, nil)
@@ -696,14 +696,14 @@ func TestLinearDeltaInitialResourcesVersionSet(t *testing.T) {
 
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}, InitialResourceVersions: map[string]string{"b": hashB}}
 	w := make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	checkTotalWatchCount(t, c, 0)
 	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, nil) // b is up to date and shouldn't be returned
 
 	req = &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}, InitialResourceVersions: map[string]string{"a": hashA, "b": hashB}}
 	w = make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -728,14 +728,14 @@ func TestLinearDeltaResourceUpdate(t *testing.T) {
 
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
 	w := make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	checkTotalWatchCount(t, c, 0)
 	verifyDeltaResponse(t, w, []resourceInfo{{"b", hashB}, {"a", hashA}}, nil)
 
 	req = &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}, InitialResourceVersions: map[string]string{"a": hashA, "b": hashB}}
 	w = make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -762,14 +762,14 @@ func TestLinearDeltaResourceDelete(t *testing.T) {
 
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
 	w := make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	checkTotalWatchCount(t, c, 0)
 	verifyDeltaResponse(t, w, []resourceInfo{{"b", hashB}, {"a", hashA}}, nil)
 
 	req = &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}, InitialResourceVersions: map[string]string{"a": hashA, "b": hashB}}
 	w = make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -794,7 +794,7 @@ func TestLinearDeltaResubscribe(t *testing.T) {
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
 	sub := subFromDeltaRequest(req)
 	w := make(chan DeltaResponse, 1)
-	_, err := c.CreateDeltaWatch(req, sub, w)
+	_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	resp := verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}, {"b", hashB}}, nil)
 	sub.SetReturnedResources(resp.GetNextVersionMap())
@@ -803,7 +803,7 @@ func TestLinearDeltaResubscribe(t *testing.T) {
 	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
 	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
 	w = make(chan DeltaResponse, 1)
-	cancel, err := c.CreateDeltaWatch(req, sub, w)
+	cancel, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	cancel()
@@ -813,7 +813,7 @@ func TestLinearDeltaResubscribe(t *testing.T) {
 	req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"a"}}
 	sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
 	w = make(chan DeltaResponse, 1)
-	_, err = c.CreateDeltaWatch(req, sub, w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	verifyDeltaResponse(t, w, []resourceInfo{{"a", hashA}}, nil)
 }
@@ -827,7 +827,7 @@ func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 	// Initial update
 	req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"a", "b"}}
 	sub := subFromDeltaRequest(req)
-	_, err := c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+	_, err := c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -845,7 +845,7 @@ func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 
 	// Multiple updates
 	req.ResourceNamesSubscribe = nil // No change in subscription
-	_, err = c.CreateDeltaWatch(req, sub, w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -865,7 +865,7 @@ func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 	sub.SetReturnedResources(resp.GetNextVersionMap())
 
 	// Update/add/delete
-	_, err = c.CreateDeltaWatch(req, sub, w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -884,7 +884,7 @@ func TestLinearDeltaMultiResourceUpdates(t *testing.T) {
 	sub.SetReturnedResources(resp.GetNextVersionMap())
 
 	// Re-add previously deleted watched resource
-	_, err = c.CreateDeltaWatch(req, sub, w)
+	_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 	require.NoError(t, err)
 	mustBlockDelta(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -946,7 +946,7 @@ func TestLinearMixedWatches(t *testing.T) {
 	sotwReq := &Request{ResourceNames: []string{"a", "b"}, TypeUrl: resource.EndpointType, VersionInfo: c.getVersion()}
 	sotwSub := subFromRequest(sotwReq)
 	sotwSub.SetReturnedResources(map[string]string{"a": "1", "b": "2"})
-	_, err = c.CreateWatch(sotwReq, sotwSub, w)
+	_, err = c.CreateWatch(t.Context(), sotwReq, sotwSub, w)
 	require.NoError(t, err)
 	mustBlock(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -966,7 +966,7 @@ func TestLinearMixedWatches(t *testing.T) {
 	checkWatchCount(t, c, "a", 0)
 	checkWatchCount(t, c, "b", 0)
 
-	_, err = c.CreateWatch(sotwReq, sotwSub, w)
+	_, err = c.CreateWatch(t.Context(), sotwReq, sotwSub, w)
 	require.NoError(t, err)
 	mustBlock(t, w)
 	checkTotalWatchCount(t, c, 1)
@@ -975,7 +975,7 @@ func TestLinearMixedWatches(t *testing.T) {
 	wd := make(chan DeltaResponse, 1)
 
 	// Initial update
-	_, err = c.CreateDeltaWatch(deltaReq, subFromDeltaRequest(deltaReq), wd)
+	_, err = c.CreateDeltaWatch(t.Context(), deltaReq, subFromDeltaRequest(deltaReq), wd)
 	require.NoError(t, err)
 	mustBlockDelta(t, wd)
 	checkTotalWatchCount(t, c, 2)
@@ -1007,7 +1007,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		sotwReq := &Request{ResourceNames: []string{"a", "b", "c"}, TypeUrl: testType, VersionInfo: cache.getVersion()}
 		sotwSub := subFromRequest(sotwReq)
 		sotwSub.SetReturnedResources(map[string]string{"a": "1", "b": "2"})
-		_, err = cache.CreateWatch(sotwReq, sotwSub, w)
+		_, err = cache.CreateWatch(t.Context(), sotwReq, sotwSub, w)
 		require.NoError(t, err)
 		mustBlock(t, w)
 
@@ -1032,7 +1032,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		w = make(chan Response, 1)
 		sotwReq.ResourceNames = []string{"a", "b"}
 		sotwSub.SetResourceSubscription(sotwReq.ResourceNames)
-		_, err = cache.CreateWatch(sotwReq, sotwSub, w)
+		_, err = cache.CreateWatch(t.Context(), sotwReq, sotwSub, w)
 		require.NoError(t, err)
 		mustBlock(t, w)
 
@@ -1052,7 +1052,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		w = make(chan Response, 1)
 		sotwReq.ResourceNames = []string{"c"}
 		sotwSub.SetResourceSubscription(sotwReq.ResourceNames)
-		_, err = cache.CreateWatch(sotwReq, sotwSub, w)
+		_, err = cache.CreateWatch(t.Context(), sotwReq, sotwSub, w)
 		require.NoError(t, err)
 		mustBlock(t, w)
 
@@ -1085,7 +1085,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		nonWildcardSub := subFromRequest(nonWildcardReq)
 		nonWildcardSub.SetReturnedResources(map[string]string{"a": cache.getVersion(), "b": cache.getVersion()})
 		w1 := make(chan Response, 1)
-		_, err := cache.CreateWatch(nonWildcardReq, nonWildcardSub, w1)
+		_, err := cache.CreateWatch(t.Context(), nonWildcardReq, nonWildcardSub, w1)
 		require.NoError(t, err)
 		mustBlock(t, w1)
 
@@ -1094,7 +1094,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		wildcardSub := subFromRequest(wildcardReq)
 		wildcardSub.SetReturnedResources(map[string]string{"a": cache.getVersion(), "b": cache.getVersion(), "c": cache.getVersion()})
 		w2 := make(chan Response, 1)
-		_, err = cache.CreateWatch(wildcardReq, wildcardSub, w2)
+		_, err = cache.CreateWatch(t.Context(), wildcardReq, wildcardSub, w2)
 		require.NoError(t, err)
 		mustBlock(t, w2)
 
@@ -1103,7 +1103,7 @@ func TestLinearSotwWatches(t *testing.T) {
 		otherSub := subFromRequest(otherReq)
 		otherSub.SetReturnedResources(map[string]string{"a": cache.getVersion(), "c": cache.getVersion()})
 		w3 := make(chan Response, 1)
-		_, err = cache.CreateWatch(otherReq, otherSub, w3)
+		_, err = cache.CreateWatch(t.Context(), otherReq, otherSub, w3)
 		require.NoError(t, err)
 		mustBlock(t, w3)
 
@@ -1121,12 +1121,12 @@ func TestLinearSotwWatches(t *testing.T) {
 
 		// Recreate the watches
 		w1 = make(chan Response, 1)
-		_, err = cache.CreateWatch(nonWildcardReq, nonWildcardSub, w1)
+		_, err = cache.CreateWatch(t.Context(), nonWildcardReq, nonWildcardSub, w1)
 		require.NoError(t, err)
 		mustBlock(t, w1)
 
 		w2 = make(chan Response, 1)
-		_, err = cache.CreateWatch(wildcardReq, wildcardSub, w2)
+		_, err = cache.CreateWatch(t.Context(), wildcardReq, wildcardSub, w2)
 		require.NoError(t, err)
 		mustBlock(t, w2)
 
@@ -1165,7 +1165,7 @@ func TestLinearSotwNonWildcard(t *testing.T) {
 	createWatchWithCancel := func(index int) func() {
 		t.Helper()
 		w := make(chan Response, 1)
-		cancel, err := cache.CreateWatch(reqs[index-1], subs[index-1], w)
+		cancel, err := cache.CreateWatch(t.Context(), reqs[index-1], subs[index-1], w)
 		require.NoError(t, err)
 		watches[index-1] = w
 		return cancel
@@ -1462,7 +1462,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}}
-		_, err := c.CreateDeltaWatch(req, subFromDeltaRequest(req), w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, subFromDeltaRequest(req), w)
 		require.NoError(t, err)
 		checkTotalWatchCount(t, c, 0)
 
@@ -1487,14 +1487,14 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyDeltaResponse(t, w, []resourceInfo{{"col/zone1/10.0.0.1", hashA1}}, nil)
 		sub.SetReturnedResources(resp.GetNextVersionMap())
 
 		// Recreate watch
 		req.ResponseNonce = "1"
-		_, err = c.CreateDeltaWatch(req, sub, w)
+		_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 		checkTotalWatchCount(t, c, 1)
@@ -1515,7 +1515,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}, ResponseNonce: "1"}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 		checkTotalWatchCount(t, c, 1)
@@ -1539,7 +1539,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyDeltaResponse(t, w, []resourceInfo{
 			{"col/zone1/10.0.0.1", hashA1},
@@ -1549,7 +1549,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 
 		// Recreate watch and delete one resource
 		req.ResponseNonce = "1"
-		_, err = c.CreateDeltaWatch(req, sub, w)
+		_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 
@@ -1566,7 +1566,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyDeltaResponse(t, w, []resourceInfo{{"col/zone1/10.0.0.1", hashA1}}, nil)
 		sub.SetReturnedResources(resp.GetNextVersionMap())
@@ -1574,7 +1574,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		// Unsubscribe from the prefix
 		sub.UpdateResourceSubscriptions(nil, []string{"col/zone1/*"})
 		req.ResponseNonce = "1"
-		_, err = c.CreateDeltaWatch(req, sub, w)
+		_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		// Unsubscribing should report the resource as removed
 		verifyDeltaResponse(t, w, nil, []string{"col/zone1/10.0.0.1"})
@@ -1587,7 +1587,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}, ResponseNonce: "1"}
 		sub := subFromDeltaRequest(req)
-		cancel, err := c.CreateDeltaWatch(req, sub, w)
+		cancel, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 		checkTotalWatchCount(t, c, 1)
@@ -1610,7 +1610,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*", "exact-resource"}}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		checkTotalWatchCount(t, c, 0)
 		verifyDeltaResponse(t, w, []resourceInfo{
@@ -1625,7 +1625,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}, ResponseNonce: "1"}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 
@@ -1644,14 +1644,14 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		w := make(chan DeltaResponse, 1)
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*"}}
 		sub := subFromDeltaRequest(req)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyDeltaResponse(t, w, []resourceInfo{{"col/zone1/10.0.0.1", hashA1}}, nil)
 		sub.SetReturnedResources(resp.GetNextVersionMap())
 
 		// Recreate watch
 		req.ResponseNonce = "1"
-		_, err = c.CreateDeltaWatch(req, sub, w)
+		_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 
@@ -1676,7 +1676,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		req := &DeltaRequest{TypeUrl: testType, ResourceNamesSubscribe: []string{"col/zone1/*", "other"}}
 		sub := subFromDeltaRequest(req)
 		w := make(chan DeltaResponse, 1)
-		_, err := c.CreateDeltaWatch(req, sub, w)
+		_, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		resp := verifyDeltaResponse(t, w, []resourceInfo{
 			{"col/zone1/10.0.0.1", hashA1},
@@ -1689,7 +1689,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1"}
 		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
 		w = make(chan DeltaResponse, 1)
-		cancel, err := c.CreateDeltaWatch(req, sub, w)
+		cancel, err := c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		mustBlockDelta(t, w)
 		cancel()
@@ -1698,7 +1698,7 @@ func TestLinearDeltaPrefixSubscription(t *testing.T) {
 		req = &DeltaRequest{TypeUrl: testType, ResponseNonce: "1", ResourceNamesSubscribe: []string{"col/zone1/*"}}
 		sub.UpdateResourceSubscriptions(req.GetResourceNamesSubscribe(), req.GetResourceNamesUnsubscribe())
 		w = make(chan DeltaResponse, 1)
-		_, err = c.CreateDeltaWatch(req, sub, w)
+		_, err = c.CreateDeltaWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		verifyDeltaResponse(t, w, []resourceInfo{
 			{"col/zone1/10.0.0.1", hashA1},
@@ -1736,10 +1736,10 @@ func TestLinearCancelAfterResponseKeepsWatchCount(t *testing.T) {
 		w := make(chan Response, 1)
 		req := &Request{ResourceNames: names, TypeUrl: testType}
 		sub := subFromRequest(req)
-		_, err := c.CreateWatch(req, sub, w)
+		_, err := c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		updateFromSotwResponse(verifyResponse(t, w, "0", 1), &sub, req)
-		cancel, err := c.CreateWatch(req, sub, w)
+		cancel, err := c.CreateWatch(t.Context(), req, sub, w)
 		require.NoError(t, err)
 		require.NotNil(t, cancel)
 		return w, cancel

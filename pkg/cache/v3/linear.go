@@ -586,7 +586,7 @@ func (cache *LinearCache) GetResources() map[string]types.Resource {
 //   - handling of version in sotw when the request is the first of a subscription. Delta has a proper handling based on the request providing known versions.
 //   - building the initial resource versions in delta if they've not been computed yet.
 //   - computeSotwResponse and computeDeltaResponse has slightly different implementations due to sotw requirements to return full state for certain resources only.
-func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value chan Response) (func(), error) {
+func (cache *LinearCache) CreateWatch(ctx context.Context, request *Request, sub Subscription, value chan Response) (func(), error) {
 	if request.GetTypeUrl() != cache.typeURL {
 		return nil, fmt.Errorf("request type %s does not match cache type %s", request.GetTypeUrl(), cache.typeURL)
 	}
@@ -614,6 +614,7 @@ func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value 
 	watch := ResponseWatch{
 		Request:            request,
 		Response:           value,
+		done:               ctx.Done(),
 		subscription:       sub,
 		fullStateResponses: ResourceRequiresFullStateInSotw(cache.typeURL),
 	}
@@ -638,12 +639,12 @@ func (cache *LinearCache) CreateWatch(request *Request, sub Subscription, value 
 	return cache.trackWatch(watch, len(changed) == 0 && len(removed) == 0), nil
 }
 
-func (cache *LinearCache) CreateDeltaWatch(request *DeltaRequest, sub Subscription, value chan DeltaResponse) (func(), error) {
+func (cache *LinearCache) CreateDeltaWatch(ctx context.Context, request *DeltaRequest, sub Subscription, value chan DeltaResponse) (func(), error) {
 	if request.GetTypeUrl() != cache.typeURL {
 		return nil, fmt.Errorf("request type %s does not match cache type %s", request.GetTypeUrl(), cache.typeURL)
 	}
 
-	watch := DeltaResponseWatch{Request: request, Response: value, subscription: sub}
+	watch := DeltaResponseWatch{Request: request, Response: value, done: ctx.Done(), subscription: sub}
 
 	// On first request on a wildcard subscription, envoy does expect a response to come in to
 	// conclude initialization.

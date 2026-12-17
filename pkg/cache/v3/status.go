@@ -97,6 +97,10 @@ type ResponseWatch struct {
 	// Response is the channel to push responses to.
 	Response chan Response
 
+	// done is the Done channel of the watch context. A send to Response stops when done
+	// closes. A nil done channel never closes.
+	done <-chan struct{}
+
 	// Subscription stores the current client subscription state.
 	subscription Subscription
 
@@ -131,7 +135,10 @@ func (w ResponseWatch) getSubscription() Subscription {
 }
 
 func (w ResponseWatch) sendResponse(resp WatchResponse) {
-	w.Response <- resp.(*RawResponse)
+	select {
+	case w.Response <- resp.(*RawResponse):
+	case <-w.done:
+	}
 }
 
 // DeltaResponseWatch is a watch record keeping both the delta request and an open channel for the delta response.
@@ -141,6 +148,10 @@ type DeltaResponseWatch struct {
 
 	// Response is the channel to push the delta responses to
 	Response chan DeltaResponse
+
+	// done is the Done channel of the watch context. A send to Response stops when done
+	// closes. A nil done channel never closes.
+	done <-chan struct{}
 
 	// Subscription stores the current client subscription state.
 	subscription Subscription
@@ -174,7 +185,10 @@ func (w DeltaResponseWatch) buildResponse(updatedResources []*cachedResource, re
 }
 
 func (w DeltaResponseWatch) sendResponse(resp WatchResponse) {
-	w.Response <- resp.(*RawDeltaResponse)
+	select {
+	case w.Response <- resp.(*RawDeltaResponse):
+	case <-w.done:
+	}
 }
 
 // newStatusInfo initializes a status info data structure.

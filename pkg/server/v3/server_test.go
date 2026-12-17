@@ -53,7 +53,7 @@ type mockConfigWatcher struct {
 	mu *sync.RWMutex
 }
 
-func (config *mockConfigWatcher) CreateWatch(req *discovery.DiscoveryRequest, _ cache.Subscription, out chan cache.Response) (func(), error) {
+func (config *mockConfigWatcher) CreateWatch(_ context.Context, req *discovery.DiscoveryRequest, _ cache.Subscription, out chan cache.Response) (func(), error) {
 	typ := req.GetTypeUrl()
 	config.counts[typ]++
 
@@ -616,7 +616,7 @@ type staleSotwResponseWatcher struct {
 	watchCount    int
 }
 
-func (config *staleSotwResponseWatcher) CreateWatch(_ *discovery.DiscoveryRequest, _ cache.Subscription, out chan cache.Response) (func(), error) {
+func (config *staleSotwResponseWatcher) CreateWatch(_ context.Context, _ *discovery.DiscoveryRequest, _ cache.Subscription, out chan cache.Response) (func(), error) {
 	config.watchCount++
 	if config.watchCount == 2 {
 		out <- config.staleResponse
@@ -624,7 +624,7 @@ func (config *staleSotwResponseWatcher) CreateWatch(_ *discovery.DiscoveryReques
 	return func() {}, nil
 }
 
-func (config *staleSotwResponseWatcher) CreateDeltaWatch(_ *discovery.DeltaDiscoveryRequest, _ cache.Subscription, _ chan cache.DeltaResponse) (func(), error) {
+func (config *staleSotwResponseWatcher) CreateDeltaWatch(_ context.Context, _ *discovery.DeltaDiscoveryRequest, _ cache.Subscription, _ chan cache.DeltaResponse) (func(), error) {
 	return func() {}, nil
 }
 
