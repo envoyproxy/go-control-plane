@@ -3,6 +3,7 @@ package sotw_test
 import (
 	"context"
 	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -143,5 +144,77 @@ func TestSotwADSManyCustomTypes(t *testing.T) {
 		case <-deadline:
 			t.Fatalf("only %d/%d types delivered", len(seen), numTypes)
 		}
+	}
+}
+
+// persistentWatcher is a ConfigWatcher whose watches stay open and can be written to repeatedly.
+// Like the snapshot cache, canceling a watch needs the same mutex that a writer holds while writing.
+type persistentWatcher struct {
+	mu      sync.Mutex
+	out     chan cache.Response
+	req     *discovery.DiscoveryRequest
+	created chan struct{}
+}
+
+func (w *persistentWatcher) CreateWatch(req *cache.Request, _ cache.Subscription, out chan cache.Response) (func(), error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.out, w.req = out, req
+	close(w.created)
+	return func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+	}, nil
+}
+
+func (w *persistentWatcher) CreateDeltaWatch(*cache.DeltaRequest, cache.Subscription, chan cache.DeltaResponse) (func(), error) {
+	return nil, nil
+}
+
+// When the stream ends, the watches must be canceled while their drainers still run. Otherwise a
+// persistent watcher can fill its watch channel while holding the lock that canceling needs.
+func TestSotwADSShutdownWithPersistentCustomWatch(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	w := &persistentWatcher{created: make(chan struct{})}
+	srv := sotw.NewServer(ctx, w, nil, sotw.WithOrderedADS())
+	str := &fakeStream{
+		ctx:  t.Context(),
+		recv: make(chan *discovery.DiscoveryRequest),
+		sent: make(chan *discovery.DiscoveryResponse, 1000),
+		gate: make(chan struct{}),
+	}
+	handlerDone := make(chan struct{})
+	go func() {
+		defer close(handlerDone)
+		_ = srv.StreamHandler(str, resource.AnyType)
+	}()
+
+	str.recv <- &discovery.DiscoveryRequest{Node: &core.Node{Id: "node"}, TypeUrl: "type.example.com/Custom"}
+	<-w.created
+
+	// The watcher writes while holding its lock, and the stream ends in the meantime.
+	w.mu.Lock()
+	cancel()
+	written := make(chan struct{})
+	go func() {
+		defer close(written)
+		for range 200 {
+			w.out <- &cache.RawResponse{Request: w.req}
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	select {
+	case <-written:
+	case <-time.After(5 * time.Second):
+		t.Fatal("deadlock: the watch was no longer drained while the watcher held its lock")
+	}
+	w.mu.Unlock()
+
+	select {
+	case <-handlerDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("stream did not shut down")
 	}
 }

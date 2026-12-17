@@ -13,7 +13,13 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 	// Responses of the known resource types are multiplexed in a buffered channel the size of those types,
 	// custom types are routed separately so that the number of types in a snapshot cannot fill the buffer.
 	responses := newADSResponses()
-	defer close(responses.done)
+	// On exit, cancel the watches while their drainers still run: canceling needs the cache lock,
+	// which a writer can hold while it is writing to a watch channel. Only then release the drainers.
+	// The parent cancels the watches again, which is allowed by the cache contract.
+	defer func() {
+		sw.watches.close()
+		close(responses.done)
+	}()
 
 	// Instead of creating a separate channel for each incoming request and abandoning the old one
 	// This algorithm uses (and reuses) a single channel for all request types and guarantees
