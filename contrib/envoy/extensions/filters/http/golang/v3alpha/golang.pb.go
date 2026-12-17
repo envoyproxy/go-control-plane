@@ -82,7 +82,57 @@ func (Config_MergePolicy) EnumDescriptor() ([]byte, []int) {
 	return file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// [#next-free-field: 7]
+// What the filter does with the stream after the Go plugin panics and the panic is recovered.
+type Config_PanicPolicy int32
+
+const (
+	// Send a ``500`` local reply.
+	Config_LOCAL_REPLY Config_PanicPolicy = 0
+	// Continue the filter chain as if the plugin had returned ``Continue``, and do not call the
+	// plugin again for the rest of the stream, except to destroy it.
+	Config_CONTINUE Config_PanicPolicy = 1
+)
+
+// Enum value maps for Config_PanicPolicy.
+var (
+	Config_PanicPolicy_name = map[int32]string{
+		0: "LOCAL_REPLY",
+		1: "CONTINUE",
+	}
+	Config_PanicPolicy_value = map[string]int32{
+		"LOCAL_REPLY": 0,
+		"CONTINUE":    1,
+	}
+)
+
+func (x Config_PanicPolicy) Enum() *Config_PanicPolicy {
+	p := new(Config_PanicPolicy)
+	*p = x
+	return p
+}
+
+func (x Config_PanicPolicy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Config_PanicPolicy) Descriptor() protoreflect.EnumDescriptor {
+	return file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_enumTypes[1].Descriptor()
+}
+
+func (Config_PanicPolicy) Type() protoreflect.EnumType {
+	return &file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_enumTypes[1]
+}
+
+func (x Config_PanicPolicy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Config_PanicPolicy.Descriptor instead.
+func (Config_PanicPolicy) EnumDescriptor() ([]byte, []int) {
+	return file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDescGZIP(), []int{0, 1}
+}
+
+// [#next-free-field: 8]
 type Config struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Globally unique ID for a dynamic library file.
@@ -125,8 +175,16 @@ type Config struct {
 	// See :repo:`StreamFilter API <contrib/golang/common/go/api/filter.go>`
 	// for more information about how to access secrets from Go.
 	GenericSecrets []*v3.SdsSecretConfig `protobuf:"bytes,6,rep,name=generic_secrets,json=genericSecrets,proto3" json:"generic_secrets,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// What the filter does when the Go plugin panics and the panic is recovered. Defaults to
+	// ``LOCAL_REPLY``.
+	//
+	// With ``CONTINUE``, the request or response goes on as the plugin left it, so header and body
+	// changes made before the panic are kept. The ``panic_continued`` counter is incremented next to
+	// ``panic_error``. A panic outside the plugin's callbacks that the plugin does not recover still
+	// crashes the process.
+	PanicPolicy   Config_PanicPolicy `protobuf:"varint,7,opt,name=panic_policy,json=panicPolicy,proto3,enum=envoy.extensions.filters.http.golang.v3alpha.Config_PanicPolicy" json:"panic_policy,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Config) Reset() {
@@ -199,6 +257,13 @@ func (x *Config) GetGenericSecrets() []*v3.SdsSecretConfig {
 		return x.GenericSecrets
 	}
 	return nil
+}
+
+func (x *Config) GetPanicPolicy() Config_PanicPolicy {
+	if x != nil {
+		return x.PanicPolicy
+	}
+	return Config_LOCAL_REPLY
 }
 
 type RouterPlugin struct {
@@ -339,7 +404,7 @@ var File_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto proto
 
 const file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDesc = "" +
 	"\n" +
-	"Acontrib/envoy/extensions/filters/http/golang/v3alpha/golang.proto\x12,envoy.extensions.filters.http.golang.v3alpha\x1a6envoy/extensions/transport_sockets/tls/v3/secret.proto\x1a\x19google/protobuf/any.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xf5\x03\n" +
+	"Acontrib/envoy/extensions/filters/http/golang/v3alpha/golang.proto\x12,envoy.extensions.filters.http.golang.v3alpha\x1a6envoy/extensions/transport_sockets/tls/v3/secret.proto\x1a\x19google/protobuf/any.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\x92\x05\n" +
 	"\x06Config\x12&\n" +
 	"\n" +
 	"library_id\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\tlibraryId\x12*\n" +
@@ -348,11 +413,15 @@ const file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_raw
 	"pluginName\x129\n" +
 	"\rplugin_config\x18\x04 \x01(\v2\x14.google.protobuf.AnyR\fpluginConfig\x12m\n" +
 	"\fmerge_policy\x18\x05 \x01(\x0e2@.envoy.extensions.filters.http.golang.v3alpha.Config.MergePolicyB\b\xfaB\x05\x82\x01\x02\x10\x01R\vmergePolicy\x12c\n" +
-	"\x0fgeneric_secrets\x18\x06 \x03(\v2:.envoy.extensions.transport_sockets.tls.v3.SdsSecretConfigR\x0egenericSecrets\"^\n" +
+	"\x0fgeneric_secrets\x18\x06 \x03(\v2:.envoy.extensions.transport_sockets.tls.v3.SdsSecretConfigR\x0egenericSecrets\x12m\n" +
+	"\fpanic_policy\x18\a \x01(\x0e2@.envoy.extensions.filters.http.golang.v3alpha.Config.PanicPolicyB\b\xfaB\x05\x82\x01\x02\x10\x01R\vpanicPolicy\"^\n" +
 	"\vMergePolicy\x12#\n" +
 	"\x1fMERGE_VIRTUALHOST_ROUTER_FILTER\x10\x00\x12\x1c\n" +
 	"\x18MERGE_VIRTUALHOST_ROUTER\x10\x01\x12\f\n" +
-	"\bOVERRIDE\x10\x03\"v\n" +
+	"\bOVERRIDE\x10\x03\",\n" +
+	"\vPanicPolicy\x12\x0f\n" +
+	"\vLOCAL_REPLY\x10\x00\x12\f\n" +
+	"\bCONTINUE\x10\x01\"v\n" +
 	"\fRouterPlugin\x12%\n" +
 	"\bdisabled\x18\x01 \x01(\bB\a\xfaB\x04j\x02\b\x01H\x00R\bdisabled\x12.\n" +
 	"\x06config\x18\x02 \x01(\v2\x14.google.protobuf.AnyH\x00R\x06configB\x0f\n" +
@@ -376,29 +445,31 @@ func file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawD
 	return file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDescData
 }
 
-var file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_goTypes = []any{
 	(Config_MergePolicy)(0),    // 0: envoy.extensions.filters.http.golang.v3alpha.Config.MergePolicy
-	(*Config)(nil),             // 1: envoy.extensions.filters.http.golang.v3alpha.Config
-	(*RouterPlugin)(nil),       // 2: envoy.extensions.filters.http.golang.v3alpha.RouterPlugin
-	(*ConfigsPerRoute)(nil),    // 3: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute
-	nil,                        // 4: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry
-	(*anypb.Any)(nil),          // 5: google.protobuf.Any
-	(*v3.SdsSecretConfig)(nil), // 6: envoy.extensions.transport_sockets.tls.v3.SdsSecretConfig
+	(Config_PanicPolicy)(0),    // 1: envoy.extensions.filters.http.golang.v3alpha.Config.PanicPolicy
+	(*Config)(nil),             // 2: envoy.extensions.filters.http.golang.v3alpha.Config
+	(*RouterPlugin)(nil),       // 3: envoy.extensions.filters.http.golang.v3alpha.RouterPlugin
+	(*ConfigsPerRoute)(nil),    // 4: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute
+	nil,                        // 5: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry
+	(*anypb.Any)(nil),          // 6: google.protobuf.Any
+	(*v3.SdsSecretConfig)(nil), // 7: envoy.extensions.transport_sockets.tls.v3.SdsSecretConfig
 }
 var file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_depIdxs = []int32{
-	5, // 0: envoy.extensions.filters.http.golang.v3alpha.Config.plugin_config:type_name -> google.protobuf.Any
+	6, // 0: envoy.extensions.filters.http.golang.v3alpha.Config.plugin_config:type_name -> google.protobuf.Any
 	0, // 1: envoy.extensions.filters.http.golang.v3alpha.Config.merge_policy:type_name -> envoy.extensions.filters.http.golang.v3alpha.Config.MergePolicy
-	6, // 2: envoy.extensions.filters.http.golang.v3alpha.Config.generic_secrets:type_name -> envoy.extensions.transport_sockets.tls.v3.SdsSecretConfig
-	5, // 3: envoy.extensions.filters.http.golang.v3alpha.RouterPlugin.config:type_name -> google.protobuf.Any
-	4, // 4: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.plugins_config:type_name -> envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry
-	2, // 5: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry.value:type_name -> envoy.extensions.filters.http.golang.v3alpha.RouterPlugin
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 2: envoy.extensions.filters.http.golang.v3alpha.Config.generic_secrets:type_name -> envoy.extensions.transport_sockets.tls.v3.SdsSecretConfig
+	1, // 3: envoy.extensions.filters.http.golang.v3alpha.Config.panic_policy:type_name -> envoy.extensions.filters.http.golang.v3alpha.Config.PanicPolicy
+	6, // 4: envoy.extensions.filters.http.golang.v3alpha.RouterPlugin.config:type_name -> google.protobuf.Any
+	5, // 5: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.plugins_config:type_name -> envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry
+	3, // 6: envoy.extensions.filters.http.golang.v3alpha.ConfigsPerRoute.PluginsConfigEntry.value:type_name -> envoy.extensions.filters.http.golang.v3alpha.RouterPlugin
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_init() }
@@ -415,7 +486,7 @@ func file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_init
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDesc), len(file_contrib_envoy_extensions_filters_http_golang_v3alpha_golang_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,

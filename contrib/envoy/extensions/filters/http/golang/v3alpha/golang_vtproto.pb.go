@@ -67,6 +67,9 @@ func (this *Config) EqualVT(that *Config) bool {
 			}
 		}
 	}
+	if this.PanicPolicy != that.PanicPolicy {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -212,6 +215,11 @@ func (m *Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.PanicPolicy != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.PanicPolicy))
+		i--
+		dAtA[i] = 0x38
 	}
 	if len(m.GenericSecrets) > 0 {
 		for iNdEx := len(m.GenericSecrets) - 1; iNdEx >= 0; iNdEx-- {
@@ -454,6 +462,9 @@ func (m *Config) SizeVT() (n int) {
 			}
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
+	}
+	if m.PanicPolicy != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.PanicPolicy))
 	}
 	n += len(m.unknownFields)
 	return n
