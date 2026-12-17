@@ -67,3 +67,26 @@ func TestPersistentCustomWatchNeverBlocksTheCache(t *testing.T) {
 		}
 	}
 }
+
+// A watcher may close a watch channel, or write a nil response, to signal that the watch failed.
+// That must be reported once to the stream loop, not queued over and over.
+func TestClosedCustomWatchIsReportedOnce(t *testing.T) {
+	r := newADSResponses()
+	defer close(r.done)
+
+	ch, release := r.channel("type.example.com/Custom")
+	defer release()
+	close(ch)
+
+	select {
+	case resp := <-r.custom:
+		require.Equal(t, errWatchClosed, resp)
+	case <-time.After(5 * time.Second):
+		t.Fatal("watch failure not reported")
+	}
+	select {
+	case resp := <-r.custom:
+		t.Fatalf("unexpected extra response %v after the failure", resp)
+	case <-time.After(100 * time.Millisecond):
+	}
+}

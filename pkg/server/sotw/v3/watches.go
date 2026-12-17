@@ -121,6 +121,11 @@ func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
 		defer close(exited)
 		// Keep receiving until released, even if the cache keeps writing to a watch: a write must never
 		// wait for the stream loop. Responses are queued, in order, until the loop takes them.
+		//
+		// A watcher signals that a watch failed by closing its channel or writing a nil response. That
+		// is reported once, in order, as errWatchClosed, and the channel is not read anymore: reading
+		// a closed channel never blocks, and would queue nil responses forever.
+		in := ch
 		var queue []cache.Response
 		for {
 			var out chan<- cache.Response
@@ -129,7 +134,11 @@ func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
 				out, head = r.custom, queue[0]
 			}
 			select {
-			case resp := <-ch:
+			case resp, ok := <-in:
+				if !ok || resp == nil {
+					in = nil
+					resp = errWatchClosed
+				}
 				queue = append(queue, resp)
 			case out <- head:
 				queue[0] = nil
@@ -150,3 +159,6 @@ func (r *adsResponses) channel(typeURL string) (chan cache.Response, func()) {
 		<-exited
 	}
 }
+
+// errWatchClosed is delivered to the stream loop when a custom watch signals failure.
+var errWatchClosed cache.Response = &cache.RawResponse{}

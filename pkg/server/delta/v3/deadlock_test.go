@@ -9,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	core "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
@@ -277,5 +279,35 @@ func TestDeltaSnapshotCacheManyCustomTypes(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A watcher closing a watch channel signals that the watch failed: the stream ends with an error.
+func TestDeltaClosedCustomWatchEndsStream(t *testing.T) {
+	ctx := t.Context()
+	w := &lockedWatcher{watches: map[string]watchEntry{}}
+	srv := delta.NewServer(ctx, w, nil)
+	str := &fakeDeltaStream{
+		ctx:  ctx,
+		recv: make(chan *discovery.DeltaDiscoveryRequest),
+		sent: make(chan *discovery.DeltaDiscoveryResponse, 1),
+	}
+	result := make(chan error, 1)
+	go func() { result <- srv.DeltaStreamHandler(str, resource.AnyType) }()
+
+	str.recv <- &discovery.DeltaDiscoveryRequest{TypeUrl: "type.example.com/Custom"}
+	require.Eventually(t, func() bool { return w.count() == 1 }, 5*time.Second, 5*time.Millisecond)
+
+	w.mu.Lock()
+	for _, e := range w.watches {
+		close(e.out)
+	}
+	w.mu.Unlock()
+
+	select {
+	case err := <-result:
+		require.Equal(t, codes.Unavailable, status.Code(err))
+	case <-time.After(5 * time.Second):
+		t.Fatal("stream still open after its watch failed")
 	}
 }

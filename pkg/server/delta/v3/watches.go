@@ -61,6 +61,11 @@ func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, fun
 		defer close(exited)
 		// Keep receiving until released, even if the cache keeps writing to a watch: a write must never
 		// wait for the stream loop. Responses are queued, in order, until the loop takes them.
+		//
+		// A watcher signals that a watch failed by closing its channel or writing a nil response. That
+		// is reported once, in order, as deltaErrorResponse, and the channel is not read anymore: reading
+		// a closed channel never blocks, and would queue nil responses forever.
+		in := ch
 		var queue []cache.DeltaResponse
 		for {
 			var out chan<- cache.DeltaResponse
@@ -69,7 +74,11 @@ func (w *watches) responseChannel(typeURL string) (chan cache.DeltaResponse, fun
 				out, head = w.customResponses, queue[0]
 			}
 			select {
-			case resp := <-ch:
+			case resp, ok := <-in:
+				if !ok || resp == nil {
+					in = nil
+					resp = deltaErrorResponse
+				}
 				queue = append(queue, resp)
 			case out <- head:
 				queue[0] = nil

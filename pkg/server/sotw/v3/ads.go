@@ -39,6 +39,9 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 					}
 				}
 			case res := <-responses.custom:
+				if res == errWatchClosed {
+					return status.Errorf(codes.Unavailable, "resource watch failed")
+				}
 				if res.GetRequest().GetTypeUrl() != typeURL {
 					if err := sw.send(res); err != nil {
 						return err
@@ -64,6 +67,9 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 				return status.Errorf(codes.Unavailable, "%s", err.Error())
 			}
 		case res := <-responses.custom:
+			if res == errWatchClosed {
+				return status.Errorf(codes.Unavailable, "resource watch failed")
+			}
 			if err := sw.send(res); err != nil {
 				return status.Errorf(codes.Unavailable, "%s", err.Error())
 			}

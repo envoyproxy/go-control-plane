@@ -9,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	core "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
@@ -216,5 +218,33 @@ func TestSotwADSShutdownWithPersistentCustomWatch(t *testing.T) {
 	case <-handlerDone:
 	case <-time.After(5 * time.Second):
 		t.Fatal("stream did not shut down")
+	}
+}
+
+// A watcher closing a watch channel signals that the watch failed: the stream ends with an error.
+func TestSotwADSClosedCustomWatchEndsStream(t *testing.T) {
+	ctx := t.Context()
+	w := &persistentWatcher{created: make(chan struct{})}
+	srv := sotw.NewServer(ctx, w, nil, sotw.WithOrderedADS())
+	str := &fakeStream{
+		ctx:  ctx,
+		recv: make(chan *discovery.DiscoveryRequest),
+		sent: make(chan *discovery.DiscoveryResponse, 1),
+	}
+	result := make(chan error, 1)
+	go func() { result <- srv.StreamHandler(str, resource.AnyType) }()
+
+	str.recv <- &discovery.DiscoveryRequest{Node: &core.Node{Id: "node"}, TypeUrl: "type.example.com/Custom"}
+	<-w.created
+
+	w.mu.Lock()
+	close(w.out)
+	w.mu.Unlock()
+
+	select {
+	case err := <-result:
+		require.Equal(t, codes.Unavailable, status.Code(err))
+	case <-time.After(5 * time.Second):
+		t.Fatal("stream still open after its watch failed")
 	}
 }

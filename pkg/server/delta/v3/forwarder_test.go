@@ -67,3 +67,26 @@ func TestPersistentCustomWatchNeverBlocksTheCache(t *testing.T) {
 		}
 	}
 }
+
+// A watcher may close a watch channel, or write a nil response, to signal that the watch failed.
+// That must be reported once to the stream loop, not queued over and over.
+func TestClosedCustomWatchIsReportedOnce(t *testing.T) {
+	w := newWatches()
+	defer close(w.done)
+
+	ch, release := w.responseChannel("type.example.com/Custom")
+	defer release()
+	close(ch)
+
+	select {
+	case resp := <-w.customResponses:
+		require.Equal(t, cache.DeltaResponse(deltaErrorResponse), resp)
+	case <-time.After(5 * time.Second):
+		t.Fatal("watch failure not reported")
+	}
+	select {
+	case resp := <-w.customResponses:
+		t.Fatalf("unexpected extra response %v after the failure", resp)
+	case <-time.After(100 * time.Millisecond):
+	}
+}
