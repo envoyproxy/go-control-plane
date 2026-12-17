@@ -67,6 +67,12 @@ type SPIFFECertValidatorConfig struct {
 	// take precedence. Currently assumes file will be a SPIFFE Trust Bundle Map.
 	// If DataSource is a file, dynamic file watching will be enabled,
 	// and updates to the specified file will trigger a refresh of the trust_bundles.
+	//
+	// .. note::
+	//
+	//   If ``DataSource`` is a file, downstream TLS session resumption is disabled, since a session
+	//   established before the file is updated could otherwise be resumed without being validated
+	//   against the updated trust bundles.
 	TrustBundles *v3.DataSource `protobuf:"bytes,2,opt,name=trust_bundles,json=trustBundles,proto3" json:"trust_bundles,omitempty"`
 	// Allow optional downstream client certificates. Defaults to false, preserving the requirement
 	// for a client certificate even when
@@ -139,6 +145,11 @@ type SPIFFECertValidatorConfig_TrustDomain struct {
 	// Optional workload trust domain selection condition. The filter object
 	// ``envoy.tls.cert_validator.spiffe.workload_trust_domain`` must match exactly the value of this field.
 	// If not specified, the filter state object must be absent or be empty to match this trust domain.
+	//
+	// .. note::
+	//
+	//   If this is set for any trust domain, downstream TLS session resumption is disabled, since the
+	//   trust bundle is selected per connection and a resumed session is not validated again.
 	WorkloadTrustDomain string `protobuf:"bytes,3,opt,name=workload_trust_domain,json=workloadTrustDomain,proto3" json:"workload_trust_domain,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
