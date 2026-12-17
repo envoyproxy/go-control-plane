@@ -8,6 +8,7 @@
 package samplersv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynatraceSamplerConfig) EqualVT(that *DynatraceSamplerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Tenant != that.Tenant {
+		return false
+	}
+	if this.ClusterId != that.ClusterId {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpService).(interface{ EqualVT(*v3.HttpService) bool }); ok {
+		if !equal.EqualVT(that.HttpService) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpService, that.HttpService) {
+		return false
+	}
+	if this.RootSpansPerMinute != that.RootSpansPerMinute {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynatraceSamplerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynatraceSamplerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynatraceSamplerConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

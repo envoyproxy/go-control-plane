@@ -9,6 +9,7 @@ package consistent_hashingv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ConsistentHashing) EqualVT(that *ConsistentHashing) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Threshold != that.Threshold {
+		return false
+	}
+	if this.Modulo != that.Modulo {
+		return false
+	}
+	if this.Seed != that.Seed {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConsistentHashing) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConsistentHashing)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ConsistentHashing) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

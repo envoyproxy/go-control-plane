@@ -8,6 +8,7 @@
 package applev3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AppleDnsResolverConfig) EqualVT(that *AppleDnsResolverConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.IncludeUnroutableFamilies != that.IncludeUnroutableFamilies {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AppleDnsResolverConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AppleDnsResolverConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AppleDnsResolverConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

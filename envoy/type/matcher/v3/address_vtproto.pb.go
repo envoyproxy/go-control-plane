@@ -8,6 +8,7 @@
 package matcherv3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,46 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AddressMatcher) EqualVT(that *AddressMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Ranges) != len(that.Ranges) {
+		return false
+	}
+	for i, vx := range this.Ranges {
+		vy := that.Ranges[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.CidrRange{}
+			}
+			if q == nil {
+				q = &v3.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.InvertMatch != that.InvertMatch {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AddressMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AddressMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AddressMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

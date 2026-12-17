@@ -8,6 +8,8 @@
 package tapv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/tap/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,65 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Tap) EqualVT(that *Tap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CommonConfig).(interface {
+		EqualVT(*v3.CommonExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonConfig, that.CommonConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*v31.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	if !this.SocketTapConfig.EqualVT(that.SocketTapConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Tap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Tap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketTapConfig) EqualVT(that *SocketTapConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SetConnectionPerEvent != that.SetConnectionPerEvent {
+		return false
+	}
+	if this.StatsPrefix != that.StatsPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketTapConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketTapConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Tap) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

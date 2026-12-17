@@ -10,6 +10,7 @@ package mcpv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,224 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Mcp_TraceContextPropagationConfig) EqualVT(that *Mcp_TraceContextPropagationConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Mode != that.Mode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Mcp_TraceContextPropagationConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Mcp_TraceContextPropagationConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Mcp_BaggagePropagationConfig) EqualVT(that *Mcp_BaggagePropagationConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Mcp_BaggagePropagationConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Mcp_BaggagePropagationConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Mcp) EqualVT(that *Mcp) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TrafficMode != that.TrafficMode {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if !this.ParserConfig.EqualVT(that.ParserConfig) {
+		return false
+	}
+	if this.RequestStorageMode != that.RequestStorageMode {
+		return false
+	}
+	if !this.PropagateTraceContext.EqualVT(that.PropagateTraceContext) {
+		return false
+	}
+	if !this.PropagateBaggage.EqualVT(that.PropagateBaggage) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RejectDuplicateKeys).EqualVT((*wrapperspb.BoolValue)(that.RejectDuplicateKeys)) {
+		return false
+	}
+	if this.AttributeSource != that.AttributeSource {
+		return false
+	}
+	if this.EarlyTerminateWhenRoutable != that.EarlyTerminateWhenRoutable {
+		return false
+	}
+	if !(*wrapperspb.StringValue)(this.MaxSupportedProtocolVersion).EqualVT((*wrapperspb.StringValue)(that.MaxSupportedProtocolVersion)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Mcp) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Mcp)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ParserConfig_AttributeExtractionRule) EqualVT(that *ParserConfig_AttributeExtractionRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ParserConfig_AttributeExtractionRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ParserConfig_AttributeExtractionRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ParserConfig_MethodConfig) EqualVT(that *ParserConfig_MethodConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Method != that.Method {
+		return false
+	}
+	if this.Group != that.Group {
+		return false
+	}
+	if len(this.ExtractionRules) != len(that.ExtractionRules) {
+		return false
+	}
+	for i, vx := range this.ExtractionRules {
+		vy := that.ExtractionRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ParserConfig_AttributeExtractionRule{}
+			}
+			if q == nil {
+				q = &ParserConfig_AttributeExtractionRule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ParserConfig_MethodConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ParserConfig_MethodConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ParserConfig) EqualVT(that *ParserConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Methods) != len(that.Methods) {
+		return false
+	}
+	for i, vx := range this.Methods {
+		vy := that.Methods[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ParserConfig_MethodConfig{}
+			}
+			if q == nil {
+				q = &ParserConfig_MethodConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.GroupMetadataKey != that.GroupMetadataKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ParserConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ParserConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpOverride) EqualVT(that *McpOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TrafficMode != that.TrafficMode {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	if !this.ParserConfig.EqualVT(that.ParserConfig) {
+		return false
+	}
+	if this.RequestStorageMode != that.RequestStorageMode {
+		return false
+	}
+	if this.RejectDuplicateKeys != that.RejectDuplicateKeys {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ClearRouteCacheOverride).EqualVT((*wrapperspb.BoolValue)(that.ClearRouteCacheOverride)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RejectDuplicateKeysOverride).EqualVT((*wrapperspb.BoolValue)(that.RejectDuplicateKeysOverride)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Mcp_TraceContextPropagationConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

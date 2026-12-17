@@ -8,6 +8,7 @@
 package dnsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,77 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsCluster_RefreshRate) EqualVT(that *DnsCluster_RefreshRate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BaseInterval).EqualVT((*durationpb.Duration)(that.BaseInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxInterval).EqualVT((*durationpb.Duration)(that.MaxInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsCluster_RefreshRate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsCluster_RefreshRate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsCluster) EqualVT(that *DnsCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsRefreshRate).EqualVT((*durationpb.Duration)(that.DnsRefreshRate)) {
+		return false
+	}
+	if !this.DnsFailureRefreshRate.EqualVT(that.DnsFailureRefreshRate) {
+		return false
+	}
+	if this.RespectDnsTtl != that.RespectDnsTtl {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsJitter).EqualVT((*durationpb.Duration)(that.DnsJitter)) {
+		return false
+	}
+	if equal, ok := interface{}(this.TypedDnsResolverConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TypedDnsResolverConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TypedDnsResolverConfig, that.TypedDnsResolverConfig) {
+		return false
+	}
+	if this.DnsLookupFamily != that.DnsLookupFamily {
+		return false
+	}
+	if this.AllAddressesInSingleEndpoint != that.AllAddressesInSingleEndpoint {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsMinRefreshRate).EqualVT((*durationpb.Duration)(that.DnsMinRefreshRate)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SkipDrainingOnResolution).EqualVT((*wrapperspb.BoolValue)(that.SkipDrainingOnResolution)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsCluster_RefreshRate) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

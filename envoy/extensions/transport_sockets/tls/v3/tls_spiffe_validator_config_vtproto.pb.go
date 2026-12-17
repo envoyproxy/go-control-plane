@@ -8,6 +8,7 @@
 package tlsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,78 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SPIFFECertValidatorConfig_TrustDomain) EqualVT(that *SPIFFECertValidatorConfig_TrustDomain) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.TrustBundle).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.TrustBundle) {
+			return false
+		}
+	} else if !proto.Equal(this.TrustBundle, that.TrustBundle) {
+		return false
+	}
+	if this.WorkloadTrustDomain != that.WorkloadTrustDomain {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SPIFFECertValidatorConfig_TrustDomain) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SPIFFECertValidatorConfig_TrustDomain)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SPIFFECertValidatorConfig) EqualVT(that *SPIFFECertValidatorConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.TrustDomains) != len(that.TrustDomains) {
+		return false
+	}
+	for i, vx := range this.TrustDomains {
+		vy := that.TrustDomains[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SPIFFECertValidatorConfig_TrustDomain{}
+			}
+			if q == nil {
+				q = &SPIFFECertValidatorConfig_TrustDomain{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.TrustBundles).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.TrustBundles) {
+			return false
+		}
+	} else if !proto.Equal(this.TrustBundles, that.TrustBundles) {
+		return false
+	}
+	if this.AllowOptionalClientCertificate != that.AllowOptionalClientCertificate {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SPIFFECertValidatorConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SPIFFECertValidatorConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SPIFFECertValidatorConfig_TrustDomain) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

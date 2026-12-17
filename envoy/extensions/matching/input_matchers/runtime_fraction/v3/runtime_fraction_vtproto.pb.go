@@ -8,6 +8,7 @@
 package runtime_fractionv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,34 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RuntimeFraction) EqualVT(that *RuntimeFraction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeFraction).(interface {
+		EqualVT(*v3.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeFraction) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeFraction, that.RuntimeFraction) {
+		return false
+	}
+	if this.Seed != that.Seed {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeFraction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeFraction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RuntimeFraction) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

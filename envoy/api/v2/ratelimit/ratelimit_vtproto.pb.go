@@ -9,6 +9,7 @@ package ratelimit
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimitDescriptor_Entry) EqualVT(that *RateLimitDescriptor_Entry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitDescriptor_Entry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitDescriptor_Entry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitDescriptor) EqualVT(that *RateLimitDescriptor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Entries) != len(that.Entries) {
+		return false
+	}
+	for i, vx := range this.Entries {
+		vy := that.Entries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitDescriptor_Entry{}
+			}
+			if q == nil {
+				q = &RateLimitDescriptor_Entry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitDescriptor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitDescriptor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimitDescriptor_Entry) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

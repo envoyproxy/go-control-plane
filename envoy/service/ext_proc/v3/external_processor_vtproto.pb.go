@@ -8,12 +8,17 @@
 package ext_procv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/ext_proc/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -22,6 +27,1114 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *ProtocolConfiguration) EqualVT(that *ProtocolConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestBodyMode != that.RequestBodyMode {
+		return false
+	}
+	if this.ResponseBodyMode != that.ResponseBodyMode {
+		return false
+	}
+	if this.SendBodyWithoutWaitingForHeaderResponse != that.SendBodyWithoutWaitingForHeaderResponse {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProtocolConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProtocolConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingRequest_FlowControlInit) EqualVT(that *ProcessingRequest_FlowControlInit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.InitialWindowDownstreamToSidestream != that.InitialWindowDownstreamToSidestream {
+		return false
+	}
+	if this.InitialWindowSidestreamToUpstream != that.InitialWindowSidestreamToUpstream {
+		return false
+	}
+	if this.InitialWindowUpstreamToSidestream != that.InitialWindowUpstreamToSidestream {
+		return false
+	}
+	if this.InitialWindowSidestreamToDownstream != that.InitialWindowSidestreamToDownstream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingRequest_FlowControlInit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingRequest_FlowControlInit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingRequest_ClientWindowUpdate) EqualVT(that *ProcessingRequest_ClientWindowUpdate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.WindowIncrementSidestreamToUpstream != that.WindowIncrementSidestreamToUpstream {
+		return false
+	}
+	if this.WindowIncrementSidestreamToDownstream != that.WindowIncrementSidestreamToDownstream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingRequest_ClientWindowUpdate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingRequest_ClientWindowUpdate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingRequest) EqualVT(that *ProcessingRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Request == nil && that.Request != nil {
+		return false
+	} else if this.Request != nil {
+		if that.Request == nil {
+			return false
+		}
+		if !this.Request.(interface {
+			EqualVT(isProcessingRequest_Request) bool
+		}).EqualVT(that.Request) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.MetadataContext).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataContext) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataContext, that.MetadataContext) {
+		return false
+	}
+	if len(this.Attributes) != len(that.Attributes) {
+		return false
+	}
+	for i, vx := range this.Attributes {
+		vy, ok := that.Attributes[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &structpb.Struct{}
+			}
+			if q == nil {
+				q = &structpb.Struct{}
+			}
+			if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+				return false
+			}
+		}
+	}
+	if this.ObservabilityMode != that.ObservabilityMode {
+		return false
+	}
+	if !this.ProtocolConfig.EqualVT(that.ProtocolConfig) {
+		return false
+	}
+	if !this.FlowControlInit.EqualVT(that.FlowControlInit) {
+		return false
+	}
+	if !this.ClientWindowUpdate.EqualVT(that.ClientWindowUpdate) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingRequest_RequestHeaders) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_RequestHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestHeaders, that.RequestHeaders; p != q {
+		if p == nil {
+			p = &HttpHeaders{}
+		}
+		if q == nil {
+			q = &HttpHeaders{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingRequest_ResponseHeaders) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_ResponseHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseHeaders, that.ResponseHeaders; p != q {
+		if p == nil {
+			p = &HttpHeaders{}
+		}
+		if q == nil {
+			q = &HttpHeaders{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingRequest_RequestBody) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_RequestBody)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestBody, that.RequestBody; p != q {
+		if p == nil {
+			p = &HttpBody{}
+		}
+		if q == nil {
+			q = &HttpBody{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingRequest_ResponseBody) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_ResponseBody)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseBody, that.ResponseBody; p != q {
+		if p == nil {
+			p = &HttpBody{}
+		}
+		if q == nil {
+			q = &HttpBody{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingRequest_RequestTrailers) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_RequestTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestTrailers, that.RequestTrailers; p != q {
+		if p == nil {
+			p = &HttpTrailers{}
+		}
+		if q == nil {
+			q = &HttpTrailers{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingRequest_ResponseTrailers) EqualVT(thatIface isProcessingRequest_Request) bool {
+	that, ok := thatIface.(*ProcessingRequest_ResponseTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseTrailers, that.ResponseTrailers; p != q {
+		if p == nil {
+			p = &HttpTrailers{}
+		}
+		if q == nil {
+			q = &HttpTrailers{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_ServerWindowUpdate) EqualVT(that *ProcessingResponse_ServerWindowUpdate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.WindowIncrementDownstreamToSidestream != that.WindowIncrementDownstreamToSidestream {
+		return false
+	}
+	if this.WindowIncrementUpstreamToSidestream != that.WindowIncrementUpstreamToSidestream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingResponse_ServerWindowUpdate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingResponse_ServerWindowUpdate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingResponse) EqualVT(that *ProcessingResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Response == nil && that.Response != nil {
+		return false
+	} else if this.Response != nil {
+		if that.Response == nil {
+			return false
+		}
+		if !this.Response.(interface {
+			EqualVT(isProcessingResponse_Response) bool
+		}).EqualVT(that.Response) {
+			return false
+		}
+	}
+	if !(*structpb1.Struct)(this.DynamicMetadata).EqualVT((*structpb1.Struct)(that.DynamicMetadata)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ModeOverride).(interface {
+		EqualVT(*v31.ProcessingMode) bool
+	}); ok {
+		if !equal.EqualVT(that.ModeOverride) {
+			return false
+		}
+	} else if !proto.Equal(this.ModeOverride, that.ModeOverride) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.OverrideMessageTimeout).EqualVT((*durationpb.Duration)(that.OverrideMessageTimeout)) {
+		return false
+	}
+	if this.RequestDrain != that.RequestDrain {
+		return false
+	}
+	if len(this.TypedDynamicMetadata) != len(that.TypedDynamicMetadata) {
+		return false
+	}
+	for i, vx := range this.TypedDynamicMetadata {
+		vy, ok := that.TypedDynamicMetadata[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if !this.ServerWindowUpdate.EqualVT(that.ServerWindowUpdate) {
+		return false
+	}
+	if this.RequestDrainRequests != that.RequestDrainRequests {
+		return false
+	}
+	if this.RequestDrainResponses != that.RequestDrainResponses {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingResponse_RequestHeaders) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_RequestHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestHeaders, that.RequestHeaders; p != q {
+		if p == nil {
+			p = &HeadersResponse{}
+		}
+		if q == nil {
+			q = &HeadersResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_ResponseHeaders) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_ResponseHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseHeaders, that.ResponseHeaders; p != q {
+		if p == nil {
+			p = &HeadersResponse{}
+		}
+		if q == nil {
+			q = &HeadersResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_RequestBody) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_RequestBody)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestBody, that.RequestBody; p != q {
+		if p == nil {
+			p = &BodyResponse{}
+		}
+		if q == nil {
+			q = &BodyResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_ResponseBody) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_ResponseBody)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseBody, that.ResponseBody; p != q {
+		if p == nil {
+			p = &BodyResponse{}
+		}
+		if q == nil {
+			q = &BodyResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_RequestTrailers) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_RequestTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestTrailers, that.RequestTrailers; p != q {
+		if p == nil {
+			p = &TrailersResponse{}
+		}
+		if q == nil {
+			q = &TrailersResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_ResponseTrailers) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_ResponseTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseTrailers, that.ResponseTrailers; p != q {
+		if p == nil {
+			p = &TrailersResponse{}
+		}
+		if q == nil {
+			q = &TrailersResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_ImmediateResponse) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_ImmediateResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ImmediateResponse, that.ImmediateResponse; p != q {
+		if p == nil {
+			p = &ImmediateResponse{}
+		}
+		if q == nil {
+			q = &ImmediateResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProcessingResponse_StreamedImmediateResponse) EqualVT(thatIface isProcessingResponse_Response) bool {
+	that, ok := thatIface.(*ProcessingResponse_StreamedImmediateResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StreamedImmediateResponse, that.StreamedImmediateResponse; p != q {
+		if p == nil {
+			p = &StreamedImmediateResponse{}
+		}
+		if q == nil {
+			q = &StreamedImmediateResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpHeaders) EqualVT(that *HttpHeaders) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Headers).(interface{ EqualVT(*v3.HeaderMap) bool }); ok {
+		if !equal.EqualVT(that.Headers) {
+			return false
+		}
+	} else if !proto.Equal(this.Headers, that.Headers) {
+		return false
+	}
+	if len(this.Attributes) != len(that.Attributes) {
+		return false
+	}
+	for i, vx := range this.Attributes {
+		vy, ok := that.Attributes[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &structpb.Struct{}
+			}
+			if q == nil {
+				q = &structpb.Struct{}
+			}
+			if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+				return false
+			}
+		}
+	}
+	if this.EndOfStream != that.EndOfStream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpHeaders) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpHeaders)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpBody) EqualVT(that *HttpBody) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if string(this.Body) != string(that.Body) {
+		return false
+	}
+	if this.EndOfStream != that.EndOfStream {
+		return false
+	}
+	if this.EndOfStreamWithoutMessage != that.EndOfStreamWithoutMessage {
+		return false
+	}
+	if this.GrpcMessageCompressed != that.GrpcMessageCompressed {
+		return false
+	}
+	if this.DrainComplete != that.DrainComplete {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpBody) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpBody)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpTrailers) EqualVT(that *HttpTrailers) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Trailers).(interface{ EqualVT(*v3.HeaderMap) bool }); ok {
+		if !equal.EqualVT(that.Trailers) {
+			return false
+		}
+	} else if !proto.Equal(this.Trailers, that.Trailers) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpTrailers) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpTrailers)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeadersResponse) EqualVT(that *HeadersResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeadersResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeadersResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BodyResponse) EqualVT(that *BodyResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BodyResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BodyResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TrailersResponse) EqualVT(that *TrailersResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.HeaderMutation.EqualVT(that.HeaderMutation) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TrailersResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TrailersResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamedImmediateResponse) EqualVT(that *StreamedImmediateResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Response == nil && that.Response != nil {
+		return false
+	} else if this.Response != nil {
+		if that.Response == nil {
+			return false
+		}
+		if !this.Response.(interface {
+			EqualVT(isStreamedImmediateResponse_Response) bool
+		}).EqualVT(that.Response) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamedImmediateResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamedImmediateResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamedImmediateResponse_HeadersResponse) EqualVT(thatIface isStreamedImmediateResponse_Response) bool {
+	that, ok := thatIface.(*StreamedImmediateResponse_HeadersResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeadersResponse, that.HeadersResponse; p != q {
+		if p == nil {
+			p = &HttpHeaders{}
+		}
+		if q == nil {
+			q = &HttpHeaders{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StreamedImmediateResponse_BodyResponse) EqualVT(thatIface isStreamedImmediateResponse_Response) bool {
+	that, ok := thatIface.(*StreamedImmediateResponse_BodyResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.BodyResponse, that.BodyResponse; p != q {
+		if p == nil {
+			p = &StreamedBodyResponse{}
+		}
+		if q == nil {
+			q = &StreamedBodyResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StreamedImmediateResponse_TrailersResponse) EqualVT(thatIface isStreamedImmediateResponse_Response) bool {
+	that, ok := thatIface.(*StreamedImmediateResponse_TrailersResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TrailersResponse, that.TrailersResponse; p != q {
+		if p == nil {
+			p = &v3.HeaderMap{}
+		}
+		if q == nil {
+			q = &v3.HeaderMap{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMap) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CommonResponse) EqualVT(that *CommonResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Status != that.Status {
+		return false
+	}
+	if !this.HeaderMutation.EqualVT(that.HeaderMutation) {
+		return false
+	}
+	if !this.BodyMutation.EqualVT(that.BodyMutation) {
+		return false
+	}
+	if equal, ok := interface{}(this.Trailers).(interface{ EqualVT(*v3.HeaderMap) bool }); ok {
+		if !equal.EqualVT(that.Trailers) {
+			return false
+		}
+	} else if !proto.Equal(this.Trailers, that.Trailers) {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ImmediateResponse) EqualVT(that *ImmediateResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Status).(interface{ EqualVT(*v32.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.Status) {
+			return false
+		}
+	} else if !proto.Equal(this.Status, that.Status) {
+		return false
+	}
+	if !this.Headers.EqualVT(that.Headers) {
+		return false
+	}
+	if string(this.Body) != string(that.Body) {
+		return false
+	}
+	if !this.GrpcStatus.EqualVT(that.GrpcStatus) {
+		return false
+	}
+	if this.Details != that.Details {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ImmediateResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ImmediateResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcStatus) EqualVT(that *GrpcStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Status != that.Status {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutation) EqualVT(that *HeaderMutation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.SetHeaders) != len(that.SetHeaders) {
+		return false
+	}
+	for i, vx := range this.SetHeaders {
+		vy := that.SetHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.RemoveHeaders) != len(that.RemoveHeaders) {
+		return false
+	}
+	for i, vx := range this.RemoveHeaders {
+		vy := that.RemoveHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamedBodyResponse) EqualVT(that *StreamedBodyResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if string(this.Body) != string(that.Body) {
+		return false
+	}
+	if this.EndOfStream != that.EndOfStream {
+		return false
+	}
+	if this.EndOfStreamWithoutMessage != that.EndOfStreamWithoutMessage {
+		return false
+	}
+	if this.GrpcMessageCompressed != that.GrpcMessageCompressed {
+		return false
+	}
+	if this.DrainComplete != that.DrainComplete {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamedBodyResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamedBodyResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BodyMutation) EqualVT(that *BodyMutation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Mutation == nil && that.Mutation != nil {
+		return false
+	} else if this.Mutation != nil {
+		if that.Mutation == nil {
+			return false
+		}
+		if !this.Mutation.(interface {
+			EqualVT(isBodyMutation_Mutation) bool
+		}).EqualVT(that.Mutation) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BodyMutation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BodyMutation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BodyMutation_Body) EqualVT(thatIface isBodyMutation_Mutation) bool {
+	that, ok := thatIface.(*BodyMutation_Body)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.Body) != string(that.Body) {
+		return false
+	}
+	return true
+}
+
+func (this *BodyMutation_ClearBody) EqualVT(thatIface isBodyMutation_Mutation) bool {
+	that, ok := thatIface.(*BodyMutation_ClearBody)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ClearBody != that.ClearBody {
+		return false
+	}
+	return true
+}
+
+func (this *BodyMutation_StreamedResponse) EqualVT(thatIface isBodyMutation_Mutation) bool {
+	that, ok := thatIface.(*BodyMutation_StreamedResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StreamedResponse, that.StreamedResponse; p != q {
+		if p == nil {
+			p = &StreamedBodyResponse{}
+		}
+		if q == nil {
+			q = &StreamedBodyResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *ProtocolConfiguration) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -246,7 +1359,7 @@ func (m *ProcessingRequest) MarshalToSizedBufferVTStrict(dAtA []byte) (int, erro
 		for k := range m.Attributes {
 			v := m.Attributes[k]
 			baseI := i
-			size, err := (*structpb.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*structpb1.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -578,7 +1691,7 @@ func (m *ProcessingResponse) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		for k := range m.TypedDynamicMetadata {
 			v := m.TypedDynamicMetadata[k]
 			baseI := i
-			size, err := (*anypb.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -646,7 +1759,7 @@ func (m *ProcessingResponse) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		dAtA[i] = 0x4a
 	}
 	if m.DynamicMetadata != nil {
-		size, err := (*structpb.Struct)(m.DynamicMetadata).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.DynamicMetadata).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -935,7 +2048,7 @@ func (m *HttpHeaders) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		for k := range m.Attributes {
 			v := m.Attributes[k]
 			baseI := i
-			size, err := (*structpb.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*structpb1.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -1930,7 +3043,7 @@ func (m *ProcessingRequest) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*structpb.Struct)(v).SizeVT()
+				l = (*structpb1.Struct)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l
@@ -2066,7 +3179,7 @@ func (m *ProcessingResponse) SizeVT() (n int) {
 		n += vtmsg.SizeVT()
 	}
 	if m.DynamicMetadata != nil {
-		l = (*structpb.Struct)(m.DynamicMetadata).SizeVT()
+		l = (*structpb1.Struct)(m.DynamicMetadata).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.ModeOverride != nil {
@@ -2092,7 +3205,7 @@ func (m *ProcessingResponse) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*anypb.Any)(v).SizeVT()
+				l = (*anypb1.Any)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l
@@ -2247,7 +3360,7 @@ func (m *HttpHeaders) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*structpb.Struct)(v).SizeVT()
+				l = (*structpb1.Struct)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l

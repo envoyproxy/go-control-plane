@@ -8,6 +8,7 @@
 package dynamic_modulesv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,46 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynamicModuleConfig) EqualVT(that *DynamicModuleConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.DoNotClose != that.DoNotClose {
+		return false
+	}
+	if this.LoadGlobally != that.LoadGlobally {
+		return false
+	}
+	if this.MetricsNamespace != that.MetricsNamespace {
+		return false
+	}
+	if equal, ok := interface{}(this.Module).(interface {
+		EqualVT(*v3.AsyncDataSource) bool
+	}); ok {
+		if !equal.EqualVT(that.Module) {
+			return false
+		}
+	} else if !proto.Equal(this.Module, that.Module) {
+		return false
+	}
+	if this.NackOnCacheMiss != that.NackOnCacheMiss {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynamicModuleConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

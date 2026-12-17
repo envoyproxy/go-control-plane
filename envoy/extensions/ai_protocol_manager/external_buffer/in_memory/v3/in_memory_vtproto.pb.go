@@ -8,6 +8,7 @@
 package in_memoryv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *InMemory) EqualVT(that *InMemory) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InMemory) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InMemory)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *InMemory) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

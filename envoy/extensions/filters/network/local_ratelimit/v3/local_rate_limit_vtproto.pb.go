@@ -8,6 +8,8 @@
 package local_ratelimitv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LocalRateLimit) EqualVT(that *LocalRateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.TokenBucket).(interface{ EqualVT(*v3.TokenBucket) bool }); ok {
+		if !equal.EqualVT(that.TokenBucket) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenBucket, that.TokenBucket) {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeEnabled).(interface {
+		EqualVT(*v31.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeEnabled, that.RuntimeEnabled) {
+		return false
+	}
+	if this.ShareKey != that.ShareKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalRateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalRateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LocalRateLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,131 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProxyProtocolPassThroughTLVs) EqualVT(that *ProxyProtocolPassThroughTLVs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchType != that.MatchType {
+		return false
+	}
+	if len(this.TlvType) != len(that.TlvType) {
+		return false
+	}
+	for i, vx := range this.TlvType {
+		vy := that.TlvType[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProxyProtocolPassThroughTLVs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProxyProtocolPassThroughTLVs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TlvEntry) EqualVT(that *TlvEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if string(this.Value) != string(that.Value) {
+		return false
+	}
+	if !this.FormatString.EqualVT(that.FormatString) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlvEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlvEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProxyProtocolConfig) EqualVT(that *ProxyProtocolConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Version != that.Version {
+		return false
+	}
+	if !this.PassThroughTlvs.EqualVT(that.PassThroughTlvs) {
+		return false
+	}
+	if len(this.AddedTlvs) != len(that.AddedTlvs) {
+		return false
+	}
+	for i, vx := range this.AddedTlvs {
+		vy := that.AddedTlvs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TlvEntry{}
+			}
+			if q == nil {
+				q = &TlvEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProxyProtocolConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProxyProtocolConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerHostConfig) EqualVT(that *PerHostConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.AddedTlvs) != len(that.AddedTlvs) {
+		return false
+	}
+	for i, vx := range this.AddedTlvs {
+		vy := that.AddedTlvs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TlvEntry{}
+			}
+			if q == nil {
+				q = &TlvEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerHostConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerHostConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProxyProtocolPassThroughTLVs) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

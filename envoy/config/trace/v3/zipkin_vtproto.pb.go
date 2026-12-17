@@ -8,6 +8,7 @@
 package tracev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,56 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ZipkinConfig) EqualVT(that *ZipkinConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CollectorCluster != that.CollectorCluster {
+		return false
+	}
+	if this.CollectorEndpoint != that.CollectorEndpoint {
+		return false
+	}
+	if this.TraceId_128Bit != that.TraceId_128Bit {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SharedSpanContext).EqualVT((*wrapperspb.BoolValue)(that.SharedSpanContext)) {
+		return false
+	}
+	if this.CollectorEndpointVersion != that.CollectorEndpointVersion {
+		return false
+	}
+	if this.CollectorHostname != that.CollectorHostname {
+		return false
+	}
+	if this.SplitSpansForRequest != that.SplitSpansForRequest {
+		return false
+	}
+	if this.TraceContextOption != that.TraceContextOption {
+		return false
+	}
+	if equal, ok := interface{}(this.CollectorService).(interface{ EqualVT(*v3.HttpService) bool }); ok {
+		if !equal.EqualVT(that.CollectorService) {
+			return false
+		}
+	} else if !proto.Equal(this.CollectorService, that.CollectorService) {
+		return false
+	}
+	if this.TimestampTraceIds != that.TimestampTraceIds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ZipkinConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ZipkinConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ZipkinConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

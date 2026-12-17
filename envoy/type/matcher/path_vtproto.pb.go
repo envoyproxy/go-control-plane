@@ -9,6 +9,7 @@ package matcher
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,57 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *PathMatcher) EqualVT(that *PathMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Rule == nil && that.Rule != nil {
+		return false
+	} else if this.Rule != nil {
+		if that.Rule == nil {
+			return false
+		}
+		if !this.Rule.(interface{ EqualVT(isPathMatcher_Rule) bool }).EqualVT(that.Rule) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PathMatcher_Path) EqualVT(thatIface isPathMatcher_Rule) bool {
+	that, ok := thatIface.(*PathMatcher_Path)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Path, that.Path; p != q {
+		if p == nil {
+			p = &StringMatcher{}
+		}
+		if q == nil {
+			q = &StringMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *PathMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

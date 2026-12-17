@@ -8,6 +8,8 @@
 package quic_lbv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,50 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UnencryptedMode != that.UnencryptedMode {
+		return false
+	}
+	if equal, ok := interface{}(this.ServerId).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.ServerId) {
+			return false
+		}
+	} else if !proto.Equal(this.ServerId, that.ServerId) {
+		return false
+	}
+	if this.ExpectedServerIdLength != that.ExpectedServerIdLength {
+		return false
+	}
+	if this.NonceLengthBytes != that.NonceLengthBytes {
+		return false
+	}
+	if equal, ok := interface{}(this.EncryptionParameters).(interface {
+		EqualVT(*v31.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.EncryptionParameters) {
+			return false
+		}
+	} else if !proto.Equal(this.EncryptionParameters, that.EncryptionParameters) {
+		return false
+	}
+	if this.ServerIdBase64Encoded != that.ServerIdBase64Encoded {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

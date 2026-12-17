@@ -8,6 +8,8 @@
 package dynamic_modulesv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
@@ -22,6 +24,86 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynamicModuleNetworkFilter_AccessLogOptions) EqualVT(that *DynamicModuleNetworkFilter_AccessLogOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AccessLogFlushInterval).EqualVT((*durationpb.Duration)(that.AccessLogFlushInterval)) {
+		return false
+	}
+	if this.FlushAccessLogOnStart != that.FlushAccessLogOnStart {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleNetworkFilter_AccessLogOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleNetworkFilter_AccessLogOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicModuleNetworkFilter) EqualVT(that *DynamicModuleNetworkFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v3.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.FilterName != that.FilterName {
+		return false
+	}
+	if !(*anypb.Any)(this.FilterConfig).EqualVT((*anypb.Any)(that.FilterConfig)) {
+		return false
+	}
+	if this.TerminalFilter != that.TerminalFilter {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.AccessLogOptions.EqualVT(that.AccessLogOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleNetworkFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleNetworkFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynamicModuleNetworkFilter_AccessLogOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

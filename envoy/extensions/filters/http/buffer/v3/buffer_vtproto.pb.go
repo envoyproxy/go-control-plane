@@ -10,6 +10,7 @@ package bufferv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,95 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Buffer) EqualVT(that *Buffer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Buffer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Buffer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferPerRoute) EqualVT(that *BufferPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isBufferPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferPerRoute_Disabled) EqualVT(thatIface isBufferPerRoute_Override) bool {
+	that, ok := thatIface.(*BufferPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *BufferPerRoute_Buffer) EqualVT(thatIface isBufferPerRoute_Override) bool {
+	that, ok := thatIface.(*BufferPerRoute_Buffer)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Buffer, that.Buffer; p != q {
+		if p == nil {
+			p = &Buffer{}
+		}
+		if q == nil {
+			q = &Buffer{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Buffer) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

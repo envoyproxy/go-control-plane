@@ -8,6 +8,10 @@
 package oauth2v3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +26,554 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CookieConfig) EqualVT(that *CookieConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SameSite != that.SameSite {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.Partitioned != that.Partitioned {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CookieConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CookieConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CookieConfigs) EqualVT(that *CookieConfigs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.BearerTokenCookieConfig.EqualVT(that.BearerTokenCookieConfig) {
+		return false
+	}
+	if !this.OauthHmacCookieConfig.EqualVT(that.OauthHmacCookieConfig) {
+		return false
+	}
+	if !this.OauthExpiresCookieConfig.EqualVT(that.OauthExpiresCookieConfig) {
+		return false
+	}
+	if !this.IdTokenCookieConfig.EqualVT(that.IdTokenCookieConfig) {
+		return false
+	}
+	if !this.RefreshTokenCookieConfig.EqualVT(that.RefreshTokenCookieConfig) {
+		return false
+	}
+	if !this.OauthNonceCookieConfig.EqualVT(that.OauthNonceCookieConfig) {
+		return false
+	}
+	if !this.CodeVerifierCookieConfig.EqualVT(that.CodeVerifierCookieConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CookieConfigs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CookieConfigs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2Credentials_CookieNames) EqualVT(that *OAuth2Credentials_CookieNames) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BearerToken != that.BearerToken {
+		return false
+	}
+	if this.OauthHmac != that.OauthHmac {
+		return false
+	}
+	if this.OauthExpires != that.OauthExpires {
+		return false
+	}
+	if this.IdToken != that.IdToken {
+		return false
+	}
+	if this.RefreshToken != that.RefreshToken {
+		return false
+	}
+	if this.OauthNonce != that.OauthNonce {
+		return false
+	}
+	if this.CodeVerifier != that.CodeVerifier {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2Credentials_CookieNames) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2Credentials_CookieNames)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2Credentials) EqualVT(that *OAuth2Credentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TokenFormation == nil && that.TokenFormation != nil {
+		return false
+	} else if this.TokenFormation != nil {
+		if that.TokenFormation == nil {
+			return false
+		}
+		if !this.TokenFormation.(interface {
+			EqualVT(isOAuth2Credentials_TokenFormation) bool
+		}).EqualVT(that.TokenFormation) {
+			return false
+		}
+	}
+	if this.ClientId != that.ClientId {
+		return false
+	}
+	if equal, ok := interface{}(this.TokenSecret).(interface {
+		EqualVT(*v3.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TokenSecret) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenSecret, that.TokenSecret) {
+		return false
+	}
+	if !this.CookieNames.EqualVT(that.CookieNames) {
+		return false
+	}
+	if this.CookieDomain != that.CookieDomain {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2Credentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2Credentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2Credentials_HmacSecret) EqualVT(thatIface isOAuth2Credentials_TokenFormation) bool {
+	that, ok := thatIface.(*OAuth2Credentials_HmacSecret)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HmacSecret, that.HmacSecret; p != q {
+		if p == nil {
+			p = &v3.SdsSecretConfig{}
+		}
+		if q == nil {
+			q = &v3.SdsSecretConfig{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.SdsSecretConfig) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PrivateKeyJwtConfig) EqualVT(that *PrivateKeyJwtConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SigningAlgorithm != that.SigningAlgorithm {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AssertionLifetime).EqualVT((*durationpb.Duration)(that.AssertionLifetime)) {
+		return false
+	}
+	if this.AssertionAudience != that.AssertionAudience {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PrivateKeyJwtConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PrivateKeyJwtConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2TokenForwarding) EqualVT(that *OAuth2TokenForwarding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2TokenForwarding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2TokenForwarding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PostLogoutRedirectUri) EqualVT(that *PostLogoutRedirectUri) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Config == nil && that.Config != nil {
+		return false
+	} else if this.Config != nil {
+		if that.Config == nil {
+			return false
+		}
+		if !this.Config.(interface {
+			EqualVT(isPostLogoutRedirectUri_Config) bool
+		}).EqualVT(that.Config) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PostLogoutRedirectUri) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PostLogoutRedirectUri)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PostLogoutRedirectUri_Disabled) EqualVT(thatIface isPostLogoutRedirectUri_Config) bool {
+	that, ok := thatIface.(*PostLogoutRedirectUri_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *PostLogoutRedirectUri_Uri) EqualVT(thatIface isPostLogoutRedirectUri_Config) bool {
+	that, ok := thatIface.(*PostLogoutRedirectUri_Uri)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	return true
+}
+
+func (this *TokenCookieChunking) EqualVT(that *TokenCookieChunking) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxCookieSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxCookieSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxChunks).EqualVT((*wrapperspb.UInt32Value)(that.MaxChunks)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenCookieChunking) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenCookieChunking)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2Config) EqualVT(that *OAuth2Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.TokenEndpoint).(interface{ EqualVT(*v31.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.TokenEndpoint) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenEndpoint, that.TokenEndpoint) {
+		return false
+	}
+	if this.AuthorizationEndpoint != that.AuthorizationEndpoint {
+		return false
+	}
+	if !this.Credentials.EqualVT(that.Credentials) {
+		return false
+	}
+	if this.RedirectUri != that.RedirectUri {
+		return false
+	}
+	if equal, ok := interface{}(this.RedirectPathMatcher).(interface{ EqualVT(*v32.PathMatcher) bool }); ok {
+		if !equal.EqualVT(that.RedirectPathMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.RedirectPathMatcher, that.RedirectPathMatcher) {
+		return false
+	}
+	if equal, ok := interface{}(this.SignoutPath).(interface{ EqualVT(*v32.PathMatcher) bool }); ok {
+		if !equal.EqualVT(that.SignoutPath) {
+			return false
+		}
+	} else if !proto.Equal(this.SignoutPath, that.SignoutPath) {
+		return false
+	}
+	if this.ForwardBearerToken != that.ForwardBearerToken {
+		return false
+	}
+	if len(this.PassThroughMatcher) != len(that.PassThroughMatcher) {
+		return false
+	}
+	for i, vx := range this.PassThroughMatcher {
+		vy := that.PassThroughMatcher[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v33.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.AuthScopes) != len(that.AuthScopes) {
+		return false
+	}
+	for i, vx := range this.AuthScopes {
+		vy := that.AuthScopes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.Resources) != len(that.Resources) {
+		return false
+	}
+	for i, vx := range this.Resources {
+		vy := that.Resources[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.AuthType != that.AuthType {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseRefreshToken).EqualVT((*wrapperspb.BoolValue)(that.UseRefreshToken)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DefaultExpiresIn).EqualVT((*durationpb.Duration)(that.DefaultExpiresIn)) {
+		return false
+	}
+	if len(this.DenyRedirectMatcher) != len(that.DenyRedirectMatcher) {
+		return false
+	}
+	for i, vx := range this.DenyRedirectMatcher {
+		vy := that.DenyRedirectMatcher[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v33.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.DefaultRefreshTokenExpiresIn).EqualVT((*durationpb.Duration)(that.DefaultRefreshTokenExpiresIn)) {
+		return false
+	}
+	if this.PreserveAuthorizationHeader != that.PreserveAuthorizationHeader {
+		return false
+	}
+	if this.DisableIdTokenSetCookie != that.DisableIdTokenSetCookie {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v31.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	if this.DisableAccessTokenSetCookie != that.DisableAccessTokenSetCookie {
+		return false
+	}
+	if this.DisableRefreshTokenSetCookie != that.DisableRefreshTokenSetCookie {
+		return false
+	}
+	if !this.CookieConfigs.EqualVT(that.CookieConfigs) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.EndSessionEndpoint != that.EndSessionEndpoint {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CsrfTokenExpiresIn).EqualVT((*durationpb.Duration)(that.CsrfTokenExpiresIn)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CodeVerifierTokenExpiresIn).EqualVT((*durationpb.Duration)(that.CodeVerifierTokenExpiresIn)) {
+		return false
+	}
+	if this.DisableTokenEncryption != that.DisableTokenEncryption {
+		return false
+	}
+	if len(this.AllowFailedMatcher) != len(that.AllowFailedMatcher) {
+		return false
+	}
+	for i, vx := range this.AllowFailedMatcher {
+		vy := that.AllowFailedMatcher[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v33.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.OriginalRequestUri != that.OriginalRequestUri {
+		return false
+	}
+	if len(this.AllowedRedirectDomains) != len(that.AllowedRedirectDomains) {
+		return false
+	}
+	for i, vx := range this.AllowedRedirectDomains {
+		vy := that.AllowedRedirectDomains[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.UseAccessTokenExpiryForIdTokenCookie != that.UseAccessTokenExpiryForIdTokenCookie {
+		return false
+	}
+	if !this.ForwardIdToken.EqualVT(that.ForwardIdToken) {
+		return false
+	}
+	if !this.PrivateKeyJwtConfig.EqualVT(that.PrivateKeyJwtConfig) {
+		return false
+	}
+	if !this.PostLogoutRedirectUri.EqualVT(that.PostLogoutRedirectUri) {
+		return false
+	}
+	if !this.TokenCookieChunking.EqualVT(that.TokenCookieChunking) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2PerRoute) EqualVT(that *OAuth2PerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Config.EqualVT(that.Config) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2PerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2PerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2) EqualVT(that *OAuth2) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Config.EqualVT(that.Config) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CookieConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

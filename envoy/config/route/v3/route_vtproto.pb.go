@@ -8,11 +8,13 @@
 package routev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +24,246 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteConfiguration) EqualVT(that *RouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.VirtualHosts) != len(that.VirtualHosts) {
+		return false
+	}
+	for i, vx := range this.VirtualHosts {
+		vy := that.VirtualHosts[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &VirtualHost{}
+			}
+			if q == nil {
+				q = &VirtualHost{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.InternalOnlyHeaders) != len(that.InternalOnlyHeaders) {
+		return false
+	}
+	for i, vx := range this.InternalOnlyHeaders {
+		vy := that.InternalOnlyHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseHeadersToRemove) != len(that.ResponseHeadersToRemove) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToRemove {
+		vy := that.ResponseHeadersToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.ValidateClusters).EqualVT((*wrapperspb.BoolValue)(that.ValidateClusters)) {
+		return false
+	}
+	if len(this.RequestHeadersToRemove) != len(that.RequestHeadersToRemove) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToRemove {
+		vy := that.RequestHeadersToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !this.Vhds.EqualVT(that.Vhds) {
+		return false
+	}
+	if this.MostSpecificHeaderMutationsWins != that.MostSpecificHeaderMutationsWins {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxDirectResponseBodySizeBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxDirectResponseBodySizeBytes)) {
+		return false
+	}
+	if len(this.ClusterSpecifierPlugins) != len(that.ClusterSpecifierPlugins) {
+		return false
+	}
+	for i, vx := range this.ClusterSpecifierPlugins {
+		vy := that.ClusterSpecifierPlugins[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterSpecifierPlugin{}
+			}
+			if q == nil {
+				q = &ClusterSpecifierPlugin{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestMirrorPolicies) != len(that.RequestMirrorPolicies) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicies {
+		vy := that.RequestMirrorPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteAction_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &RouteAction_RequestMirrorPolicy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.IgnorePortInHostMatching != that.IgnorePortInHostMatching {
+		return false
+	}
+	if this.IgnorePathParametersInPathMatching != that.IgnorePathParametersInPathMatching {
+		return false
+	}
+	if len(this.TypedPerFilterConfig) != len(that.TypedPerFilterConfig) {
+		return false
+	}
+	for i, vx := range this.TypedPerFilterConfig {
+		vy, ok := that.TypedPerFilterConfig[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if this.VhostHeader != that.VhostHeader {
+		return false
+	}
+	if len(this.RouteSpecifiers) != len(that.RouteSpecifiers) {
+		return false
+	}
+	for i, vx := range this.RouteSpecifiers {
+		vy := that.RouteSpecifiers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Vhds) EqualVT(that *Vhds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.WaitForWarmOnInit).EqualVT((*wrapperspb.BoolValue)(that.WaitForWarmOnInit)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Vhds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Vhds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteConfiguration) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -115,7 +357,7 @@ func (m *RouteConfiguration) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		for k := range m.TypedPerFilterConfig {
 			v := m.TypedPerFilterConfig[k]
 			baseI := i
-			size, err := (*anypb.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -478,7 +720,7 @@ func (m *RouteConfiguration) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*anypb.Any)(v).SizeVT()
+				l = (*anypb1.Any)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l

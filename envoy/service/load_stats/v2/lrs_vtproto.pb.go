@@ -8,6 +8,8 @@
 package load_statsv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	endpoint "github.com/envoyproxy/go-control-plane/envoy/api/v2/endpoint"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,86 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LoadStatsRequest) EqualVT(that *LoadStatsRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if len(this.ClusterStats) != len(that.ClusterStats) {
+		return false
+	}
+	for i, vx := range this.ClusterStats {
+		vy := that.ClusterStats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &endpoint.ClusterStats{}
+			}
+			if q == nil {
+				q = &endpoint.ClusterStats{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*endpoint.ClusterStats) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LoadStatsRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LoadStatsRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LoadStatsResponse) EqualVT(that *LoadStatsResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.LoadReportingInterval).EqualVT((*durationpb.Duration)(that.LoadReportingInterval)) {
+		return false
+	}
+	if this.ReportEndpointGranularity != that.ReportEndpointGranularity {
+		return false
+	}
+	if this.SendAllClusters != that.SendAllClusters {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LoadStatsResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LoadStatsResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LoadStatsRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

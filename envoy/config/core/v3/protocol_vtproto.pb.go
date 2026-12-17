@@ -8,6 +8,8 @@
 package corev3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -21,6 +23,700 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *TcpProtocolOptions) EqualVT(that *TcpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *QuicKeepAliveSettings) EqualVT(that *QuicKeepAliveSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxInterval).EqualVT((*durationpb.Duration)(that.MaxInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.InitialInterval).EqualVT((*durationpb.Duration)(that.InitialInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicKeepAliveSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicKeepAliveSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *QuicProtocolOptions_ConnectionMigrationSettings_MigrateIdleConnectionSettings) EqualVT(that *QuicProtocolOptions_ConnectionMigrationSettings_MigrateIdleConnectionSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxIdleTimeBeforeMigration).EqualVT((*durationpb.Duration)(that.MaxIdleTimeBeforeMigration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicProtocolOptions_ConnectionMigrationSettings_MigrateIdleConnectionSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicProtocolOptions_ConnectionMigrationSettings_MigrateIdleConnectionSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *QuicProtocolOptions_ConnectionMigrationSettings) EqualVT(that *QuicProtocolOptions_ConnectionMigrationSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.MigrateIdleConnections.EqualVT(that.MigrateIdleConnections) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxTimeOnNonDefaultNetwork).EqualVT((*durationpb.Duration)(that.MaxTimeOnNonDefaultNetwork)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicProtocolOptions_ConnectionMigrationSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicProtocolOptions_ConnectionMigrationSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *QuicProtocolOptions) EqualVT(that *QuicProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConcurrentStreams).EqualVT((*wrapperspb.UInt32Value)(that.MaxConcurrentStreams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialStreamWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialStreamWindowSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialConnectionWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialConnectionWindowSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.NumTimeoutsToTriggerPortMigration).EqualVT((*wrapperspb.UInt32Value)(that.NumTimeoutsToTriggerPortMigration)) {
+		return false
+	}
+	if !this.ConnectionKeepalive.EqualVT(that.ConnectionKeepalive) {
+		return false
+	}
+	if this.ConnectionOptions != that.ConnectionOptions {
+		return false
+	}
+	if this.ClientConnectionOptions != that.ClientConnectionOptions {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleNetworkTimeout).EqualVT((*durationpb.Duration)(that.IdleNetworkTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxPacketLength).EqualVT((*wrapperspb.UInt64Value)(that.MaxPacketLength)) {
+		return false
+	}
+	if !this.ClientPacketWriter.EqualVT(that.ClientPacketWriter) {
+		return false
+	}
+	if !this.ConnectionMigration.EqualVT(that.ConnectionMigration) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MemoryReductionTimeout).EqualVT((*durationpb.Duration)(that.MemoryReductionTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableScone).EqualVT((*wrapperspb.BoolValue)(that.EnableScone)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamHttpProtocolOptions) EqualVT(that *UpstreamHttpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AutoSni != that.AutoSni {
+		return false
+	}
+	if this.AutoSanValidation != that.AutoSanValidation {
+		return false
+	}
+	if this.OverrideAutoSniHeader != that.OverrideAutoSniHeader {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamHttpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamHttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry) EqualVT(that *AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	if this.Port != that.Port {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AlternateProtocolsCacheOptions) EqualVT(that *AlternateProtocolsCacheOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxEntries).EqualVT((*wrapperspb.UInt32Value)(that.MaxEntries)) {
+		return false
+	}
+	if !this.KeyValueStoreConfig.EqualVT(that.KeyValueStoreConfig) {
+		return false
+	}
+	if len(this.PrepopulatedEntries) != len(that.PrepopulatedEntries) {
+		return false
+	}
+	for i, vx := range this.PrepopulatedEntries {
+		vy := that.PrepopulatedEntries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry{}
+			}
+			if q == nil {
+				q = &AlternateProtocolsCacheOptions_AlternateProtocolsCacheEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.CanonicalSuffixes) != len(that.CanonicalSuffixes) {
+		return false
+	}
+	for i, vx := range this.CanonicalSuffixes {
+		vy := that.CanonicalSuffixes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AlternateProtocolsCacheOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AlternateProtocolsCacheOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions) EqualVT(that *HttpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHeadersCount).EqualVT((*wrapperspb.UInt32Value)(that.MaxHeadersCount)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxConnectionDuration).EqualVT((*durationpb.Duration)(that.MaxConnectionDuration)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxStreamDuration).EqualVT((*durationpb.Duration)(that.MaxStreamDuration)) {
+		return false
+	}
+	if this.HeadersWithUnderscoresAction != that.HeadersWithUnderscoresAction {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestsPerConnection).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestsPerConnection)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxResponseHeadersKb).EqualVT((*wrapperspb.UInt32Value)(that.MaxResponseHeadersKb)) {
+		return false
+	}
+	if equal, ok := interface{}(this.MaxConnectionDurationJitter).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.MaxConnectionDurationJitter) {
+			return false
+		}
+	} else if !proto.Equal(this.MaxConnectionDurationJitter, that.MaxConnectionDurationJitter) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) EqualVT(that *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat) EqualVT(that *Http1ProtocolOptions_HeaderKeyFormat) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderFormat == nil && that.HeaderFormat != nil {
+		return false
+	} else if this.HeaderFormat != nil {
+		if that.HeaderFormat == nil {
+			return false
+		}
+		if !this.HeaderFormat.(interface {
+			EqualVT(isHttp1ProtocolOptions_HeaderKeyFormat_HeaderFormat) bool
+		}).EqualVT(that.HeaderFormat) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions_HeaderKeyFormat) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions_HeaderKeyFormat)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords_) EqualVT(thatIface isHttp1ProtocolOptions_HeaderKeyFormat_HeaderFormat) bool {
+	that, ok := thatIface.(*Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ProperCaseWords, that.ProperCaseWords; p != q {
+		if p == nil {
+			p = &Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords{}
+		}
+		if q == nil {
+			q = &Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Http1ProtocolOptions_HeaderKeyFormat_StatefulFormatter) EqualVT(thatIface isHttp1ProtocolOptions_HeaderKeyFormat_HeaderFormat) bool {
+	that, ok := thatIface.(*Http1ProtocolOptions_HeaderKeyFormat_StatefulFormatter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StatefulFormatter, that.StatefulFormatter; p != q {
+		if p == nil {
+			p = &TypedExtensionConfig{}
+		}
+		if q == nil {
+			q = &TypedExtensionConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Http1ProtocolOptions) EqualVT(that *Http1ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowAbsoluteUrl).EqualVT((*wrapperspb.BoolValue)(that.AllowAbsoluteUrl)) {
+		return false
+	}
+	if this.AcceptHttp_10 != that.AcceptHttp_10 {
+		return false
+	}
+	if this.DefaultHostForHttp_10 != that.DefaultHostForHttp_10 {
+		return false
+	}
+	if !this.HeaderKeyFormat.EqualVT(that.HeaderKeyFormat) {
+		return false
+	}
+	if this.EnableTrailers != that.EnableTrailers {
+		return false
+	}
+	if this.AllowChunkedLength != that.AllowChunkedLength {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.OverrideStreamErrorOnInvalidHttpMessage).EqualVT((*wrapperspb.BoolValue)(that.OverrideStreamErrorOnInvalidHttpMessage)) {
+		return false
+	}
+	if this.SendFullyQualifiedUrl != that.SendFullyQualifiedUrl {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseBalsaParser).EqualVT((*wrapperspb.BoolValue)(that.UseBalsaParser)) {
+		return false
+	}
+	if this.AllowCustomMethods != that.AllowCustomMethods {
+		return false
+	}
+	if len(this.IgnoreHttp_11Upgrade) != len(that.IgnoreHttp_11Upgrade) {
+		return false
+	}
+	for i, vx := range this.IgnoreHttp_11Upgrade {
+		vy := that.IgnoreHttp_11Upgrade[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.StringMatcher{}
+			}
+			if q == nil {
+				q = &v31.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.RejectObsoleteLineFolding).EqualVT((*wrapperspb.BoolValue)(that.RejectObsoleteLineFolding)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *KeepaliveSettings) EqualVT(that *KeepaliveSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Interval).EqualVT((*durationpb.Duration)(that.Interval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.IntervalJitter).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.IntervalJitter) {
+			return false
+		}
+	} else if !proto.Equal(this.IntervalJitter, that.IntervalJitter) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ConnectionIdleInterval).EqualVT((*durationpb.Duration)(that.ConnectionIdleInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KeepaliveSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KeepaliveSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http2ProtocolOptions_SettingsParameter) EqualVT(that *Http2ProtocolOptions_SettingsParameter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Identifier).EqualVT((*wrapperspb.UInt32Value)(that.Identifier)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Value).EqualVT((*wrapperspb.UInt32Value)(that.Value)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http2ProtocolOptions_SettingsParameter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http2ProtocolOptions_SettingsParameter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http2ProtocolOptions) EqualVT(that *Http2ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.HpackTableSize).EqualVT((*wrapperspb.UInt32Value)(that.HpackTableSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConcurrentStreams).EqualVT((*wrapperspb.UInt32Value)(that.MaxConcurrentStreams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialStreamWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialStreamWindowSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialConnectionWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialConnectionWindowSize)) {
+		return false
+	}
+	if this.AllowConnect != that.AllowConnect {
+		return false
+	}
+	if this.AllowMetadata != that.AllowMetadata {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxOutboundFrames).EqualVT((*wrapperspb.UInt32Value)(that.MaxOutboundFrames)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxOutboundControlFrames).EqualVT((*wrapperspb.UInt32Value)(that.MaxOutboundControlFrames)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConsecutiveInboundFramesWithEmptyPayload).EqualVT((*wrapperspb.UInt32Value)(that.MaxConsecutiveInboundFramesWithEmptyPayload)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInboundPriorityFramesPerStream).EqualVT((*wrapperspb.UInt32Value)(that.MaxInboundPriorityFramesPerStream)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInboundWindowUpdateFramesPerDataFrameSent).EqualVT((*wrapperspb.UInt32Value)(that.MaxInboundWindowUpdateFramesPerDataFrameSent)) {
+		return false
+	}
+	if this.StreamErrorOnInvalidHttpMessaging != that.StreamErrorOnInvalidHttpMessaging {
+		return false
+	}
+	if len(this.CustomSettingsParameters) != len(that.CustomSettingsParameters) {
+		return false
+	}
+	for i, vx := range this.CustomSettingsParameters {
+		vy := that.CustomSettingsParameters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Http2ProtocolOptions_SettingsParameter{}
+			}
+			if q == nil {
+				q = &Http2ProtocolOptions_SettingsParameter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.OverrideStreamErrorOnInvalidHttpMessage).EqualVT((*wrapperspb.BoolValue)(that.OverrideStreamErrorOnInvalidHttpMessage)) {
+		return false
+	}
+	if !this.ConnectionKeepalive.EqualVT(that.ConnectionKeepalive) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseOghttp2Codec).EqualVT((*wrapperspb.BoolValue)(that.UseOghttp2Codec)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxMetadataSize).EqualVT((*wrapperspb.UInt64Value)(that.MaxMetadataSize)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableHuffmanEncoding).EqualVT((*wrapperspb.BoolValue)(that.EnableHuffmanEncoding)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHeaderFieldSizeKb).EqualVT((*wrapperspb.UInt32Value)(that.MaxHeaderFieldSizeKb)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DisallowObsText).EqualVT((*wrapperspb.BoolValue)(that.DisallowObsText)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.StreamResetBurst).EqualVT((*wrapperspb.UInt64Value)(that.StreamResetBurst)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.StreamResetRate).EqualVT((*wrapperspb.UInt64Value)(that.StreamResetRate)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http2ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http2ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcProtocolOptions) EqualVT(that *GrpcProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Http2ProtocolOptions.EqualVT(that.Http2ProtocolOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http3ProtocolOptions) EqualVT(that *Http3ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.QuicProtocolOptions.EqualVT(that.QuicProtocolOptions) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.OverrideStreamErrorOnInvalidHttpMessage).EqualVT((*wrapperspb.BoolValue)(that.OverrideStreamErrorOnInvalidHttpMessage)) {
+		return false
+	}
+	if this.AllowExtendedConnect != that.AllowExtendedConnect {
+		return false
+	}
+	if this.AllowMetadata != that.AllowMetadata {
+		return false
+	}
+	if this.DisableQpack != that.DisableQpack {
+		return false
+	}
+	if this.DisableConnectionFlowControlForStreams != that.DisableConnectionFlowControlForStreams {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DisallowObsText).EqualVT((*wrapperspb.BoolValue)(that.DisallowObsText)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http3ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http3ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SchemeHeaderTransformation) EqualVT(that *SchemeHeaderTransformation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Transformation == nil && that.Transformation != nil {
+		return false
+	} else if this.Transformation != nil {
+		if that.Transformation == nil {
+			return false
+		}
+		if !this.Transformation.(interface {
+			EqualVT(isSchemeHeaderTransformation_Transformation) bool
+		}).EqualVT(that.Transformation) {
+			return false
+		}
+	}
+	if this.MatchUpstream != that.MatchUpstream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SchemeHeaderTransformation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SchemeHeaderTransformation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SchemeHeaderTransformation_SchemeToOverwrite) EqualVT(thatIface isSchemeHeaderTransformation_Transformation) bool {
+	that, ok := thatIface.(*SchemeHeaderTransformation_SchemeToOverwrite)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.SchemeToOverwrite != that.SchemeToOverwrite {
+		return false
+	}
+	return true
+}
 
 func (m *TcpProtocolOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

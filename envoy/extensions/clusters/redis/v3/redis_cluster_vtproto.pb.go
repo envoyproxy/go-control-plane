@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RedisClusterConfig) EqualVT(that *RedisClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ClusterRefreshRate).EqualVT((*durationpb.Duration)(that.ClusterRefreshRate)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ClusterRefreshTimeout).EqualVT((*durationpb.Duration)(that.ClusterRefreshTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RedirectRefreshInterval).EqualVT((*durationpb.Duration)(that.RedirectRefreshInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.RedirectRefreshThreshold).EqualVT((*wrapperspb.UInt32Value)(that.RedirectRefreshThreshold)) {
+		return false
+	}
+	if this.FailureRefreshThreshold != that.FailureRefreshThreshold {
+		return false
+	}
+	if this.HostDegradedRefreshThreshold != that.HostDegradedRefreshThreshold {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableZoneDiscovery).EqualVT((*wrapperspb.BoolValue)(that.EnableZoneDiscovery)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RedisClusterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

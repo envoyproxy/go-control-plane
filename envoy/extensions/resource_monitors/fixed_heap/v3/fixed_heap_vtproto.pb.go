@@ -8,6 +8,7 @@
 package fixed_heapv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,32 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FixedHeapConfig) EqualVT(that *FixedHeapConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxHeapSizeBytes != that.MaxHeapSizeBytes {
+		return false
+	}
+	if equal, ok := interface{}(this.MaxHeapSizeBytesRuntime).(interface{ EqualVT(*v3.RuntimeUInt64) bool }); ok {
+		if !equal.EqualVT(that.MaxHeapSizeBytesRuntime) {
+			return false
+		}
+	} else if !proto.Equal(this.MaxHeapSizeBytesRuntime, that.MaxHeapSizeBytesRuntime) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FixedHeapConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FixedHeapConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FixedHeapConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

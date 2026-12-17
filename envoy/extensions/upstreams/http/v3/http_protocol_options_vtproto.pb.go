@@ -8,6 +8,10 @@
 package httpv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/common/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +23,454 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HttpProtocolOptions_ExplicitHttpConfig) EqualVT(that *HttpProtocolOptions_ExplicitHttpConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProtocolConfig == nil && that.ProtocolConfig != nil {
+		return false
+	} else if this.ProtocolConfig != nil {
+		if that.ProtocolConfig == nil {
+			return false
+		}
+		if !this.ProtocolConfig.(interface {
+			EqualVT(isHttpProtocolOptions_ExplicitHttpConfig_ProtocolConfig) bool
+		}).EqualVT(that.ProtocolConfig) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions_ExplicitHttpConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions_ExplicitHttpConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions_ExplicitHttpConfig_HttpProtocolOptions) EqualVT(thatIface isHttpProtocolOptions_ExplicitHttpConfig_ProtocolConfig) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_ExplicitHttpConfig_HttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpProtocolOptions, that.HttpProtocolOptions; p != q {
+		if p == nil {
+			p = &v3.Http1ProtocolOptions{}
+		}
+		if q == nil {
+			q = &v3.Http1ProtocolOptions{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.Http1ProtocolOptions) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpProtocolOptions_ExplicitHttpConfig_Http2ProtocolOptions) EqualVT(thatIface isHttpProtocolOptions_ExplicitHttpConfig_ProtocolConfig) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_ExplicitHttpConfig_Http2ProtocolOptions)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Http2ProtocolOptions, that.Http2ProtocolOptions; p != q {
+		if p == nil {
+			p = &v3.Http2ProtocolOptions{}
+		}
+		if q == nil {
+			q = &v3.Http2ProtocolOptions{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.Http2ProtocolOptions) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpProtocolOptions_ExplicitHttpConfig_Http3ProtocolOptions) EqualVT(thatIface isHttpProtocolOptions_ExplicitHttpConfig_ProtocolConfig) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_ExplicitHttpConfig_Http3ProtocolOptions)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Http3ProtocolOptions, that.Http3ProtocolOptions; p != q {
+		if p == nil {
+			p = &v3.Http3ProtocolOptions{}
+		}
+		if q == nil {
+			q = &v3.Http3ProtocolOptions{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.Http3ProtocolOptions) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpProtocolOptions_UseDownstreamHttpConfig) EqualVT(that *HttpProtocolOptions_UseDownstreamHttpConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpProtocolOptions).(interface {
+		EqualVT(*v3.Http1ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.HttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpProtocolOptions, that.HttpProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http2ProtocolOptions).(interface {
+		EqualVT(*v3.Http2ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http2ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http2ProtocolOptions, that.Http2ProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http3ProtocolOptions).(interface {
+		EqualVT(*v3.Http3ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http3ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http3ProtocolOptions, that.Http3ProtocolOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions_UseDownstreamHttpConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions_UseDownstreamHttpConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions_AutoHttpConfig) EqualVT(that *HttpProtocolOptions_AutoHttpConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpProtocolOptions).(interface {
+		EqualVT(*v3.Http1ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.HttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpProtocolOptions, that.HttpProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http2ProtocolOptions).(interface {
+		EqualVT(*v3.Http2ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http2ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http2ProtocolOptions, that.Http2ProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http3ProtocolOptions).(interface {
+		EqualVT(*v3.Http3ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http3ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http3ProtocolOptions, that.Http3ProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.AlternateProtocolsCacheOptions).(interface {
+		EqualVT(*v3.AlternateProtocolsCacheOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.AlternateProtocolsCacheOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.AlternateProtocolsCacheOptions, that.AlternateProtocolsCacheOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions_AutoHttpConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions_AutoHttpConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions_OutlierDetection) EqualVT(that *HttpProtocolOptions_OutlierDetection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorMatcher).(interface {
+		EqualVT(*v31.MatchPredicate) bool
+	}); ok {
+		if !equal.EqualVT(that.ErrorMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorMatcher, that.ErrorMatcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions_OutlierDetection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions_OutlierDetection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions) EqualVT(that *HttpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UpstreamProtocolOptions == nil && that.UpstreamProtocolOptions != nil {
+		return false
+	} else if this.UpstreamProtocolOptions != nil {
+		if that.UpstreamProtocolOptions == nil {
+			return false
+		}
+		if !this.UpstreamProtocolOptions.(interface {
+			EqualVT(isHttpProtocolOptions_UpstreamProtocolOptions) bool
+		}).EqualVT(that.UpstreamProtocolOptions) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.CommonHttpProtocolOptions).(interface {
+		EqualVT(*v3.HttpProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonHttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonHttpProtocolOptions, that.CommonHttpProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamHttpProtocolOptions).(interface {
+		EqualVT(*v3.UpstreamHttpProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.UpstreamHttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamHttpProtocolOptions, that.UpstreamHttpProtocolOptions) {
+		return false
+	}
+	if len(this.HttpFilters) != len(that.HttpFilters) {
+		return false
+	}
+	for i, vx := range this.HttpFilters {
+		vy := that.HttpFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.HttpFilter{}
+			}
+			if q == nil {
+				q = &v32.HttpFilter{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v32.HttpFilter) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.HeaderValidationConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.HeaderValidationConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.HeaderValidationConfig, that.HeaderValidationConfig) {
+		return false
+	}
+	if !this.OutlierDetection.EqualVT(that.OutlierDetection) {
+		return false
+	}
+	if len(this.RequestMirrorPolicies) != len(that.RequestMirrorPolicies) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicies {
+		vy := that.RequestMirrorPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.RouteAction_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &v33.RouteAction_RequestMirrorPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v33.RouteAction_RequestMirrorPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.HashPolicy) != len(that.HashPolicy) {
+		return false
+	}
+	for i, vx := range this.HashPolicy {
+		vy := that.HashPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.RouteAction_HashPolicy{}
+			}
+			if q == nil {
+				q = &v33.RouteAction_HashPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v33.RouteAction_HashPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v33.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions_ExplicitHttpConfig_) EqualVT(thatIface isHttpProtocolOptions_UpstreamProtocolOptions) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_ExplicitHttpConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExplicitHttpConfig, that.ExplicitHttpConfig; p != q {
+		if p == nil {
+			p = &HttpProtocolOptions_ExplicitHttpConfig{}
+		}
+		if q == nil {
+			q = &HttpProtocolOptions_ExplicitHttpConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpProtocolOptions_UseDownstreamProtocolConfig) EqualVT(thatIface isHttpProtocolOptions_UpstreamProtocolOptions) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_UseDownstreamProtocolConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UseDownstreamProtocolConfig, that.UseDownstreamProtocolConfig; p != q {
+		if p == nil {
+			p = &HttpProtocolOptions_UseDownstreamHttpConfig{}
+		}
+		if q == nil {
+			q = &HttpProtocolOptions_UseDownstreamHttpConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpProtocolOptions_AutoConfig) EqualVT(thatIface isHttpProtocolOptions_UpstreamProtocolOptions) bool {
+	that, ok := thatIface.(*HttpProtocolOptions_AutoConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AutoConfig, that.AutoConfig; p != q {
+		if p == nil {
+			p = &HttpProtocolOptions_AutoHttpConfig{}
+		}
+		if q == nil {
+			q = &HttpProtocolOptions_AutoHttpConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *HttpProtocolOptions_ExplicitHttpConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

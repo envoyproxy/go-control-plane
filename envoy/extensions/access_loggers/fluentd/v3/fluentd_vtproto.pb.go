@@ -8,6 +8,7 @@
 package fluentdv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
@@ -23,6 +24,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FluentdAccessLogConfig_RetryOptions) EqualVT(that *FluentdAccessLogConfig_RetryOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConnectAttempts).EqualVT((*wrapperspb.UInt32Value)(that.MaxConnectAttempts)) {
+		return false
+	}
+	if equal, ok := interface{}(this.BackoffOptions).(interface {
+		EqualVT(*v3.BackoffStrategy) bool
+	}); ok {
+		if !equal.EqualVT(that.BackoffOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.BackoffOptions, that.BackoffOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FluentdAccessLogConfig_RetryOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FluentdAccessLogConfig_RetryOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FluentdAccessLogConfig) EqualVT(that *FluentdAccessLogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if this.Tag != that.Tag {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BufferFlushInterval).EqualVT((*durationpb.Duration)(that.BufferFlushInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.BufferSizeBytes).EqualVT((*wrapperspb.UInt32Value)(that.BufferSizeBytes)) {
+		return false
+	}
+	if !(*structpb.Struct)(this.Record).EqualVT((*structpb.Struct)(that.Record)) {
+		return false
+	}
+	if !this.RetryOptions.EqualVT(that.RetryOptions) {
+		return false
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FluentdAccessLogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FluentdAccessLogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FluentdAccessLogConfig_RetryOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

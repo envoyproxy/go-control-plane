@@ -10,6 +10,7 @@ package tracev2
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ZipkinConfig) EqualVT(that *ZipkinConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CollectorCluster != that.CollectorCluster {
+		return false
+	}
+	if this.CollectorEndpoint != that.CollectorEndpoint {
+		return false
+	}
+	if this.TraceId_128Bit != that.TraceId_128Bit {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SharedSpanContext).EqualVT((*wrapperspb.BoolValue)(that.SharedSpanContext)) {
+		return false
+	}
+	if this.CollectorEndpointVersion != that.CollectorEndpointVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ZipkinConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ZipkinConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ZipkinConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

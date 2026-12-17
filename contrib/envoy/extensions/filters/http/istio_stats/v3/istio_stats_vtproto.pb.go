@@ -10,6 +10,7 @@ package stats
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,142 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *MetricConfig) EqualVT(that *MetricConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Dimensions) != len(that.Dimensions) {
+		return false
+	}
+	for i, vx := range this.Dimensions {
+		vy, ok := that.Dimensions[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.TagsToRemove) != len(that.TagsToRemove) {
+		return false
+	}
+	for i, vx := range this.TagsToRemove {
+		vy := that.TagsToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Match != that.Match {
+		return false
+	}
+	if this.Drop != that.Drop {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetricConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetricConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetricDefinition) EqualVT(that *MetricDefinition) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetricDefinition) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetricDefinition)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PluginConfig) EqualVT(that *PluginConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DisableHostHeaderFallback != that.DisableHostHeaderFallback {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TcpReportingDuration).EqualVT((*durationpb.Duration)(that.TcpReportingDuration)) {
+		return false
+	}
+	if len(this.Metrics) != len(that.Metrics) {
+		return false
+	}
+	for i, vx := range this.Metrics {
+		vy := that.Metrics[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MetricConfig{}
+			}
+			if q == nil {
+				q = &MetricConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Definitions) != len(that.Definitions) {
+		return false
+	}
+	for i, vx := range this.Definitions {
+		vy := that.Definitions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MetricDefinition{}
+			}
+			if q == nil {
+				q = &MetricDefinition{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.Reporter != that.Reporter {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RotationInterval).EqualVT((*durationpb.Duration)(that.RotationInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.GracefulDeletionInterval).EqualVT((*durationpb.Duration)(that.GracefulDeletionInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PluginConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PluginConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *MetricConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

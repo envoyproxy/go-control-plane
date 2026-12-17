@@ -10,6 +10,7 @@ package http1v3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Http1CodecConfig) EqualVT(that *Http1CodecConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SingleFrameMode).EqualVT((*wrapperspb.BoolValue)(that.SingleFrameMode)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxBufferSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxBufferSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1CodecConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1CodecConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Http1CodecConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

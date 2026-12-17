@@ -8,6 +8,7 @@
 package sni_dynamic_forward_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/dynamic_forward_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,61 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PortSpecifier == nil && that.PortSpecifier != nil {
+		return false
+	} else if this.PortSpecifier != nil {
+		if that.PortSpecifier == nil {
+			return false
+		}
+		if !this.PortSpecifier.(interface {
+			EqualVT(isFilterConfig_PortSpecifier) bool
+		}).EqualVT(that.PortSpecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.DnsCacheConfig).(interface{ EqualVT(*v3.DnsCacheConfig) bool }); ok {
+		if !equal.EqualVT(that.DnsCacheConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsCacheConfig, that.DnsCacheConfig) {
+		return false
+	}
+	if this.SaveUpstreamAddress != that.SaveUpstreamAddress {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig_PortValue) EqualVT(thatIface isFilterConfig_PortSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_PortValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.PortValue != that.PortValue {
+		return false
+	}
+	return true
+}
 
 func (m *FilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

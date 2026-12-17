@@ -8,6 +8,8 @@
 package header_mutationv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,66 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HeaderMutation) EqualVT(that *HeaderMutation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Mutations) != len(that.Mutations) {
+		return false
+	}
+	for i, vx := range this.Mutations {
+		vy := that.Mutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v31.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HeaderMutation) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

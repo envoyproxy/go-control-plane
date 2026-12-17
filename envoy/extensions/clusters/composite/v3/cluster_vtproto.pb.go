@@ -9,6 +9,7 @@ package compositev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterConfig_ClusterEntry) EqualVT(that *ClusterConfig_ClusterEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig_ClusterEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig_ClusterEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterConfig) EqualVT(that *ClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterConfig_ClusterEntry{}
+			}
+			if q == nil {
+				q = &ClusterConfig_ClusterEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterConfig_ClusterEntry) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

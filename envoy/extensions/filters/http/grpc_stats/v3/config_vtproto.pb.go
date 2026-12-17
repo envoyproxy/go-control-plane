@@ -8,10 +8,12 @@
 package grpc_statsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	wrapperspb1 "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 const (
@@ -21,6 +23,119 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PerMethodStatSpecifier == nil && that.PerMethodStatSpecifier != nil {
+		return false
+	} else if this.PerMethodStatSpecifier != nil {
+		if that.PerMethodStatSpecifier == nil {
+			return false
+		}
+		if !this.PerMethodStatSpecifier.(interface {
+			EqualVT(isFilterConfig_PerMethodStatSpecifier) bool
+		}).EqualVT(that.PerMethodStatSpecifier) {
+			return false
+		}
+	}
+	if this.EmitFilterState != that.EmitFilterState {
+		return false
+	}
+	if this.EnableUpstreamStats != that.EnableUpstreamStats {
+		return false
+	}
+	if this.ReplaceDotsInGrpcServiceName != that.ReplaceDotsInGrpcServiceName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig_IndividualMethodStatsAllowlist) EqualVT(thatIface isFilterConfig_PerMethodStatSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_IndividualMethodStatsAllowlist)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.IndividualMethodStatsAllowlist, that.IndividualMethodStatsAllowlist; p != q {
+		if p == nil {
+			p = &v3.GrpcMethodList{}
+		}
+		if q == nil {
+			q = &v3.GrpcMethodList{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.GrpcMethodList) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FilterConfig_StatsForAllMethods) EqualVT(thatIface isFilterConfig_PerMethodStatSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_StatsForAllMethods)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StatsForAllMethods, that.StatsForAllMethods; p != q {
+		if p == nil {
+			p = &wrapperspb.BoolValue{}
+		}
+		if q == nil {
+			q = &wrapperspb.BoolValue{}
+		}
+		if !(*wrapperspb1.BoolValue)(p).EqualVT((*wrapperspb1.BoolValue)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FilterObject) EqualVT(that *FilterObject) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestMessageCount != that.RequestMessageCount {
+		return false
+	}
+	if this.ResponseMessageCount != that.ResponseMessageCount {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterObject) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterObject)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -141,7 +256,7 @@ func (m *FilterConfig_StatsForAllMethods) MarshalToVTStrict(dAtA []byte) (int, e
 func (m *FilterConfig_StatsForAllMethods) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.StatsForAllMethods != nil {
-		size, err := (*wrapperspb.BoolValue)(m.StatsForAllMethods).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*wrapperspb1.BoolValue)(m.StatsForAllMethods).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -248,7 +363,7 @@ func (m *FilterConfig_StatsForAllMethods) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.StatsForAllMethods != nil {
-		l = (*wrapperspb.BoolValue)(m.StatsForAllMethods).SizeVT()
+		l = (*wrapperspb1.BoolValue)(m.StatsForAllMethods).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

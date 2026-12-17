@@ -8,6 +8,7 @@
 package redisv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/redis_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,32 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Redis) EqualVT(that *Redis) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if equal, ok := interface{}(this.AwsIam).(interface{ EqualVT(*v3.AwsIam) bool }); ok {
+		if !equal.EqualVT(that.AwsIam) {
+			return false
+		}
+	} else if !proto.Equal(this.AwsIam, that.AwsIam) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Redis) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Redis)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Redis) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

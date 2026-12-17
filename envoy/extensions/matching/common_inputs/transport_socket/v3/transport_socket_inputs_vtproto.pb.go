@@ -9,6 +9,7 @@ package transport_socketv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,206 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *EndpointMetadataInput_PathSegment) EqualVT(that *EndpointMetadataInput_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Segment == nil && that.Segment != nil {
+		return false
+	} else if this.Segment != nil {
+		if that.Segment == nil {
+			return false
+		}
+		if !this.Segment.(interface {
+			EqualVT(isEndpointMetadataInput_PathSegment_Segment) bool
+		}).EqualVT(that.Segment) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EndpointMetadataInput_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EndpointMetadataInput_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EndpointMetadataInput_PathSegment_Key) EqualVT(thatIface isEndpointMetadataInput_PathSegment_Segment) bool {
+	that, ok := thatIface.(*EndpointMetadataInput_PathSegment_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *EndpointMetadataInput) EqualVT(that *EndpointMetadataInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Filter != that.Filter {
+		return false
+	}
+	if len(this.Path) != len(that.Path) {
+		return false
+	}
+	for i, vx := range this.Path {
+		vy := that.Path[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &EndpointMetadataInput_PathSegment{}
+			}
+			if q == nil {
+				q = &EndpointMetadataInput_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EndpointMetadataInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EndpointMetadataInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityMetadataInput_PathSegment) EqualVT(that *LocalityMetadataInput_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Segment == nil && that.Segment != nil {
+		return false
+	} else if this.Segment != nil {
+		if that.Segment == nil {
+			return false
+		}
+		if !this.Segment.(interface {
+			EqualVT(isLocalityMetadataInput_PathSegment_Segment) bool
+		}).EqualVT(that.Segment) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityMetadataInput_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityMetadataInput_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityMetadataInput_PathSegment_Key) EqualVT(thatIface isLocalityMetadataInput_PathSegment_Segment) bool {
+	that, ok := thatIface.(*LocalityMetadataInput_PathSegment_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *LocalityMetadataInput) EqualVT(that *LocalityMetadataInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Filter != that.Filter {
+		return false
+	}
+	if len(this.Path) != len(that.Path) {
+		return false
+	}
+	for i, vx := range this.Path {
+		vy := that.Path[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LocalityMetadataInput_PathSegment{}
+			}
+			if q == nil {
+				q = &LocalityMetadataInput_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityMetadataInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityMetadataInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterStateInput) EqualVT(that *FilterStateInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransportSocketNameAction) EqualVT(that *TransportSocketNameAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransportSocketNameAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransportSocketNameAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *EndpointMetadataInput_PathSegment) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package client_side_weighted_round_robinv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/load_balancing_policies/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClientSideWeightedRoundRobin) EqualVT(that *ClientSideWeightedRoundRobin) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableOobLoadReport).EqualVT((*wrapperspb.BoolValue)(that.EnableOobLoadReport)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.OobReportingPeriod).EqualVT((*durationpb.Duration)(that.OobReportingPeriod)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BlackoutPeriod).EqualVT((*durationpb.Duration)(that.BlackoutPeriod)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.WeightExpirationPeriod).EqualVT((*durationpb.Duration)(that.WeightExpirationPeriod)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.WeightUpdatePeriod).EqualVT((*durationpb.Duration)(that.WeightUpdatePeriod)) {
+		return false
+	}
+	if !(*wrapperspb.FloatValue)(this.ErrorUtilizationPenalty).EqualVT((*wrapperspb.FloatValue)(that.ErrorUtilizationPenalty)) {
+		return false
+	}
+	if len(this.MetricNamesForComputingUtilization) != len(that.MetricNamesForComputingUtilization) {
+		return false
+	}
+	for i, vx := range this.MetricNamesForComputingUtilization {
+		vy := that.MetricNamesForComputingUtilization[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.SlowStartConfig).(interface {
+		EqualVT(*v3.SlowStartConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.SlowStartConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.SlowStartConfig, that.SlowStartConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.OobReportingConfig).(interface {
+		EqualVT(*v3.OrcaOobReportingConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.OobReportingConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.OobReportingConfig, that.OobReportingConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientSideWeightedRoundRobin) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientSideWeightedRoundRobin)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClientSideWeightedRoundRobin) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

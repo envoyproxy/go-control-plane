@@ -8,6 +8,8 @@
 package override_hostv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,81 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OverrideHost_OverrideHostSource) EqualVT(that *OverrideHost_OverrideHostSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.MetadataKey) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverrideHost_OverrideHostSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverrideHost_OverrideHostSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OverrideHost) EqualVT(that *OverrideHost) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.OverrideHostSources) != len(that.OverrideHostSources) {
+		return false
+	}
+	for i, vx := range this.OverrideHostSources {
+		vy := that.OverrideHostSources[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &OverrideHost_OverrideHostSource{}
+			}
+			if q == nil {
+				q = &OverrideHost_OverrideHostSource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.SelectedHostKey).(interface{ EqualVT(*v3.MetadataKey) bool }); ok {
+		if !equal.EqualVT(that.SelectedHostKey) {
+			return false
+		}
+	} else if !proto.Equal(this.SelectedHostKey, that.SelectedHostKey) {
+		return false
+	}
+	if equal, ok := interface{}(this.FallbackPolicy).(interface {
+		EqualVT(*v31.LoadBalancingPolicy) bool
+	}); ok {
+		if !equal.EqualVT(that.FallbackPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.FallbackPolicy, that.FallbackPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverrideHost) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverrideHost)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OverrideHost_OverrideHostSource) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

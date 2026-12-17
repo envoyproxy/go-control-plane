@@ -8,6 +8,8 @@
 package downstream_socket_interfacev3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,138 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) EqualVT(that *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestPath != that.RequestPath {
+		return false
+	}
+	if len(this.AdditionalHeaders) != len(that.AdditionalHeaders) {
+		return false
+	}
+	for i, vx := range this.AdditionalHeaders {
+		vy := that.AdditionalHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.UseHttpUpgrade != that.UseHttpUpgrade {
+		return false
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.HandshakeTimeout).EqualVT((*durationpb.Duration)(that.HandshakeTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DownstreamReverseConnectionSocketInterface) EqualVT(that *DownstreamReverseConnectionSocketInterface) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.EnableDetailedStats != that.EnableDetailedStats {
+		return false
+	}
+	if !this.HttpHandshake.EqualVT(that.HttpHandshake) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.MaxReconnectBackoff).EqualVT((*durationpb.Duration)(that.MaxReconnectBackoff)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaintainInterval).EqualVT((*durationpb.Duration)(that.MaintainInterval)) {
+		return false
+	}
+	if equal, ok := interface{}(this.CustomHandshake).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CustomHandshake) {
+			return false
+		}
+	} else if !proto.Equal(this.CustomHandshake, that.CustomHandshake) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DownstreamReverseConnectionSocketInterface) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DownstreamReverseConnectionSocketInterface)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DownstreamReverseConnectionSocketInterface_HttpHandshakeConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

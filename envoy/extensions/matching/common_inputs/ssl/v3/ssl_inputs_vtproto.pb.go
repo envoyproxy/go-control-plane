@@ -8,6 +8,7 @@
 package sslv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,54 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UriSanInput) EqualVT(that *UriSanInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UriSanInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UriSanInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsSanInput) EqualVT(that *DnsSanInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsSanInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsSanInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubjectInput) EqualVT(that *SubjectInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubjectInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubjectInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UriSanInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

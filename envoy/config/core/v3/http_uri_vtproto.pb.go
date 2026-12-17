@@ -10,6 +10,7 @@ package corev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,57 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HttpUri) EqualVT(that *HttpUri) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HttpUpstreamType == nil && that.HttpUpstreamType != nil {
+		return false
+	} else if this.HttpUpstreamType != nil {
+		if that.HttpUpstreamType == nil {
+			return false
+		}
+		if !this.HttpUpstreamType.(interface {
+			EqualVT(isHttpUri_HttpUpstreamType) bool
+		}).EqualVT(that.HttpUpstreamType) {
+			return false
+		}
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpUri) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpUri)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpUri_Cluster) EqualVT(thatIface isHttpUri_HttpUpstreamType) bool {
+	that, ok := thatIface.(*HttpUri_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
 
 func (m *HttpUri) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

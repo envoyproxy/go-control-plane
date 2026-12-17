@@ -8,6 +8,7 @@
 package rate_limit_quotav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,256 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimitQuotaUsageReports_BucketQuotaUsage) EqualVT(that *RateLimitQuotaUsageReports_BucketQuotaUsage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.BucketId.EqualVT(that.BucketId) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeElapsed).EqualVT((*durationpb.Duration)(that.TimeElapsed)) {
+		return false
+	}
+	if this.NumRequestsAllowed != that.NumRequestsAllowed {
+		return false
+	}
+	if this.NumRequestsDenied != that.NumRequestsDenied {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaUsageReports_BucketQuotaUsage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaUsageReports_BucketQuotaUsage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaUsageReports) EqualVT(that *RateLimitQuotaUsageReports) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if len(this.BucketQuotaUsages) != len(that.BucketQuotaUsages) {
+		return false
+	}
+	for i, vx := range this.BucketQuotaUsages {
+		vy := that.BucketQuotaUsages[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitQuotaUsageReports_BucketQuotaUsage{}
+			}
+			if q == nil {
+				q = &RateLimitQuotaUsageReports_BucketQuotaUsage{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaUsageReports) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaUsageReports)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction) EqualVT(that *RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AssignmentTimeToLive).EqualVT((*durationpb.Duration)(that.AssignmentTimeToLive)) {
+		return false
+	}
+	if equal, ok := interface{}(this.RateLimitStrategy).(interface {
+		EqualVT(*v3.RateLimitStrategy) bool
+	}); ok {
+		if !equal.EqualVT(that.RateLimitStrategy) {
+			return false
+		}
+	} else if !proto.Equal(this.RateLimitStrategy, that.RateLimitStrategy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaResponse_BucketAction_AbandonAction) EqualVT(that *RateLimitQuotaResponse_BucketAction_AbandonAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaResponse_BucketAction_AbandonAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaResponse_BucketAction_AbandonAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaResponse_BucketAction) EqualVT(that *RateLimitQuotaResponse_BucketAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BucketAction == nil && that.BucketAction != nil {
+		return false
+	} else if this.BucketAction != nil {
+		if that.BucketAction == nil {
+			return false
+		}
+		if !this.BucketAction.(interface {
+			EqualVT(isRateLimitQuotaResponse_BucketAction_BucketAction) bool
+		}).EqualVT(that.BucketAction) {
+			return false
+		}
+	}
+	if !this.BucketId.EqualVT(that.BucketId) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaResponse_BucketAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaResponse_BucketAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction_) EqualVT(thatIface isRateLimitQuotaResponse_BucketAction_BucketAction) bool {
+	that, ok := thatIface.(*RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.QuotaAssignmentAction, that.QuotaAssignmentAction; p != q {
+		if p == nil {
+			p = &RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction{}
+		}
+		if q == nil {
+			q = &RateLimitQuotaResponse_BucketAction_QuotaAssignmentAction{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaResponse_BucketAction_AbandonAction_) EqualVT(thatIface isRateLimitQuotaResponse_BucketAction_BucketAction) bool {
+	that, ok := thatIface.(*RateLimitQuotaResponse_BucketAction_AbandonAction_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AbandonAction, that.AbandonAction; p != q {
+		if p == nil {
+			p = &RateLimitQuotaResponse_BucketAction_AbandonAction{}
+		}
+		if q == nil {
+			q = &RateLimitQuotaResponse_BucketAction_AbandonAction{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaResponse) EqualVT(that *RateLimitQuotaResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.BucketAction) != len(that.BucketAction) {
+		return false
+	}
+	for i, vx := range this.BucketAction {
+		vy := that.BucketAction[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitQuotaResponse_BucketAction{}
+			}
+			if q == nil {
+				q = &RateLimitQuotaResponse_BucketAction{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BucketId) EqualVT(that *BucketId) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Bucket) != len(that.Bucket) {
+		return false
+	}
+	for i, vx := range this.Bucket {
+		vy, ok := that.Bucket[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BucketId) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BucketId)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimitQuotaUsageReports_BucketQuotaUsage) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

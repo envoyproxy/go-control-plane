@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,95 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Metadata) EqualVT(that *Metadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.AllowOverwrite != that.AllowOverwrite {
+		return false
+	}
+	if !(*structpb.Struct)(this.Value).EqualVT((*structpb.Struct)(that.Value)) {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedValue).EqualVT((*anypb.Any)(that.TypedValue)) {
+		return false
+	}
+	if !this.FilterState.EqualVT(that.FilterState) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Metadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Metadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterStateSource) EqualVT(that *FilterStateSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if !(*structpb.Struct)(this.Value).EqualVT((*structpb.Struct)(that.Value)) {
+		return false
+	}
+	if len(this.Metadata) != len(that.Metadata) {
+		return false
+	}
+	for i, vx := range this.Metadata {
+		vy := that.Metadata[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Metadata{}
+			}
+			if q == nil {
+				q = &Metadata{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Metadata) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

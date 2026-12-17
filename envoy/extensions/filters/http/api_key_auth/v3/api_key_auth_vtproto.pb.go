@@ -9,6 +9,7 @@ package api_key_authv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,190 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ApiKeyAuth) EqualVT(that *ApiKeyAuth) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Credentials) != len(that.Credentials) {
+		return false
+	}
+	for i, vx := range this.Credentials {
+		vy := that.Credentials[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Credential{}
+			}
+			if q == nil {
+				q = &Credential{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.KeySources) != len(that.KeySources) {
+		return false
+	}
+	for i, vx := range this.KeySources {
+		vy := that.KeySources[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &KeySource{}
+			}
+			if q == nil {
+				q = &KeySource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.Forwarding.EqualVT(that.Forwarding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApiKeyAuth) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApiKeyAuth)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ApiKeyAuthPerRoute) EqualVT(that *ApiKeyAuthPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Credentials) != len(that.Credentials) {
+		return false
+	}
+	for i, vx := range this.Credentials {
+		vy := that.Credentials[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Credential{}
+			}
+			if q == nil {
+				q = &Credential{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.KeySources) != len(that.KeySources) {
+		return false
+	}
+	for i, vx := range this.KeySources {
+		vy := that.KeySources[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &KeySource{}
+			}
+			if q == nil {
+				q = &KeySource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.AllowedClients) != len(that.AllowedClients) {
+		return false
+	}
+	for i, vx := range this.AllowedClients {
+		vy := that.AllowedClients[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !this.Forwarding.EqualVT(that.Forwarding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApiKeyAuthPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApiKeyAuthPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Credential) EqualVT(that *Credential) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Client != that.Client {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Credential) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Credential)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *KeySource) EqualVT(that *KeySource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if this.Query != that.Query {
+		return false
+	}
+	if this.Cookie != that.Cookie {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KeySource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KeySource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Forwarding) EqualVT(that *Forwarding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if this.HideCredentials != that.HideCredentials {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Forwarding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Forwarding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ApiKeyAuth) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

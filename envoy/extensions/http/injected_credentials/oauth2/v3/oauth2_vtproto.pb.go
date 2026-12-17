@@ -8,6 +8,8 @@
 package oauth2v3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,146 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *OAuth2_ClientCredentials) EqualVT(that *OAuth2_ClientCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClientId != that.ClientId {
+		return false
+	}
+	if equal, ok := interface{}(this.ClientSecret).(interface {
+		EqualVT(*v3.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ClientSecret) {
+			return false
+		}
+	} else if !proto.Equal(this.ClientSecret, that.ClientSecret) {
+		return false
+	}
+	if this.AuthType != that.AuthType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2_ClientCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2_ClientCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2_EndpointParameter) EqualVT(that *OAuth2_EndpointParameter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2_EndpointParameter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2_EndpointParameter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2) EqualVT(that *OAuth2) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FlowType == nil && that.FlowType != nil {
+		return false
+	} else if this.FlowType != nil {
+		if that.FlowType == nil {
+			return false
+		}
+		if !this.FlowType.(interface{ EqualVT(isOAuth2_FlowType) bool }).EqualVT(that.FlowType) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.TokenEndpoint).(interface{ EqualVT(*v31.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.TokenEndpoint) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenEndpoint, that.TokenEndpoint) {
+		return false
+	}
+	if len(this.Scopes) != len(that.Scopes) {
+		return false
+	}
+	for i, vx := range this.Scopes {
+		vy := that.Scopes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.TokenFetchRetryInterval).EqualVT((*durationpb.Duration)(that.TokenFetchRetryInterval)) {
+		return false
+	}
+	if len(this.EndpointParams) != len(that.EndpointParams) {
+		return false
+	}
+	for i, vx := range this.EndpointParams {
+		vy := that.EndpointParams[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &OAuth2_EndpointParameter{}
+			}
+			if q == nil {
+				q = &OAuth2_EndpointParameter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OAuth2) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OAuth2)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OAuth2_ClientCredentials_) EqualVT(thatIface isOAuth2_FlowType) bool {
+	that, ok := thatIface.(*OAuth2_ClientCredentials_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ClientCredentials, that.ClientCredentials; p != q {
+		if p == nil {
+			p = &OAuth2_ClientCredentials{}
+		}
+		if q == nil {
+			q = &OAuth2_ClientCredentials{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *OAuth2_ClientCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

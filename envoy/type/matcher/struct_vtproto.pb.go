@@ -9,6 +9,7 @@ package matcher
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,87 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StructMatcher_PathSegment) EqualVT(that *StructMatcher_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Segment == nil && that.Segment != nil {
+		return false
+	} else if this.Segment != nil {
+		if that.Segment == nil {
+			return false
+		}
+		if !this.Segment.(interface {
+			EqualVT(isStructMatcher_PathSegment_Segment) bool
+		}).EqualVT(that.Segment) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StructMatcher_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StructMatcher_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StructMatcher_PathSegment_Key) EqualVT(thatIface isStructMatcher_PathSegment_Segment) bool {
+	that, ok := thatIface.(*StructMatcher_PathSegment_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *StructMatcher) EqualVT(that *StructMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Path) != len(that.Path) {
+		return false
+	}
+	for i, vx := range this.Path {
+		vy := that.Path[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &StructMatcher_PathSegment{}
+			}
+			if q == nil {
+				q = &StructMatcher_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.Value.EqualVT(that.Value) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StructMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StructMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StructMatcher_PathSegment) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

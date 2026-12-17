@@ -8,6 +8,7 @@
 package local_response_policyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +21,110 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *LocalResponsePolicy) EqualVT(that *LocalResponsePolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ResponseCodeDetailsAction == nil && that.ResponseCodeDetailsAction != nil {
+		return false
+	} else if this.ResponseCodeDetailsAction != nil {
+		if that.ResponseCodeDetailsAction == nil {
+			return false
+		}
+		if !this.ResponseCodeDetailsAction.(interface {
+			EqualVT(isLocalResponsePolicy_ResponseCodeDetailsAction) bool
+		}).EqualVT(that.ResponseCodeDetailsAction) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Body).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Body) {
+			return false
+		}
+	} else if !proto.Equal(this.Body, that.Body) {
+		return false
+	}
+	if equal, ok := interface{}(this.BodyFormat).(interface {
+		EqualVT(*v3.SubstitutionFormatString) bool
+	}); ok {
+		if !equal.EqualVT(that.BodyFormat) {
+			return false
+		}
+	} else if !proto.Equal(this.BodyFormat, that.BodyFormat) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.StatusCode).EqualVT((*wrapperspb.UInt32Value)(that.StatusCode)) {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalResponsePolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalResponsePolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalResponsePolicy_PreserveResponseCodeDetails) EqualVT(thatIface isLocalResponsePolicy_ResponseCodeDetailsAction) bool {
+	that, ok := thatIface.(*LocalResponsePolicy_PreserveResponseCodeDetails)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.PreserveResponseCodeDetails != that.PreserveResponseCodeDetails {
+		return false
+	}
+	return true
+}
+
+func (this *LocalResponsePolicy_ResponseCodeDetails) EqualVT(thatIface isLocalResponsePolicy_ResponseCodeDetailsAction) bool {
+	that, ok := thatIface.(*LocalResponsePolicy_ResponseCodeDetails)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ResponseCodeDetails != that.ResponseCodeDetails {
+		return false
+	}
+	return true
+}
 
 func (m *LocalResponsePolicy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

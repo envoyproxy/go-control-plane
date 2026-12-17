@@ -9,6 +9,7 @@ package v3alpha
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Language) EqualVT(that *Language) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultLanguage != that.DefaultLanguage {
+		return false
+	}
+	if len(this.SupportedLanguages) != len(that.SupportedLanguages) {
+		return false
+	}
+	for i, vx := range this.SupportedLanguages {
+		vy := that.SupportedLanguages[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Language) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Language)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Language) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

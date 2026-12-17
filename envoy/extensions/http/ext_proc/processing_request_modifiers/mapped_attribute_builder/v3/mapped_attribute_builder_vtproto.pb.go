@@ -9,6 +9,7 @@ package mapped_attribute_builderv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,46 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *MappedAttributeBuilder) EqualVT(that *MappedAttributeBuilder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.MappedRequestAttributes) != len(that.MappedRequestAttributes) {
+		return false
+	}
+	for i, vx := range this.MappedRequestAttributes {
+		vy, ok := that.MappedRequestAttributes[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.MappedResponseAttributes) != len(that.MappedResponseAttributes) {
+		return false
+	}
+	for i, vx := range this.MappedResponseAttributes {
+		vy, ok := that.MappedResponseAttributes[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MappedAttributeBuilder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MappedAttributeBuilder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *MappedAttributeBuilder) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

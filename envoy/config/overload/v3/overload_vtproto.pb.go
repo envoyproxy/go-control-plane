@@ -9,12 +9,15 @@ package overloadv3
 
 import (
 	binary "encoding/binary"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
-	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
+	durationpb1 "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	math "math"
 )
 
@@ -25,6 +28,491 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ResourceMonitor) EqualVT(that *ResourceMonitor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isResourceMonitor_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResourceMonitor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResourceMonitor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResourceMonitor_TypedConfig) EqualVT(thatIface isResourceMonitor_ConfigType) bool {
+	that, ok := thatIface.(*ResourceMonitor_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ThresholdTrigger) EqualVT(that *ThresholdTrigger) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThresholdTrigger) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThresholdTrigger)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScaledTrigger) EqualVT(that *ScaledTrigger) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ScalingThreshold != that.ScalingThreshold {
+		return false
+	}
+	if this.SaturationThreshold != that.SaturationThreshold {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScaledTrigger) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScaledTrigger)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Trigger) EqualVT(that *Trigger) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TriggerOneof == nil && that.TriggerOneof != nil {
+		return false
+	} else if this.TriggerOneof != nil {
+		if that.TriggerOneof == nil {
+			return false
+		}
+		if !this.TriggerOneof.(interface {
+			EqualVT(isTrigger_TriggerOneof) bool
+		}).EqualVT(that.TriggerOneof) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Trigger) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Trigger)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Trigger_Threshold) EqualVT(thatIface isTrigger_TriggerOneof) bool {
+	that, ok := thatIface.(*Trigger_Threshold)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Threshold, that.Threshold; p != q {
+		if p == nil {
+			p = &ThresholdTrigger{}
+		}
+		if q == nil {
+			q = &ThresholdTrigger{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Trigger_Scaled) EqualVT(thatIface isTrigger_TriggerOneof) bool {
+	that, ok := thatIface.(*Trigger_Scaled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Scaled, that.Scaled; p != q {
+		if p == nil {
+			p = &ScaledTrigger{}
+		}
+		if q == nil {
+			q = &ScaledTrigger{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScaleTimersOverloadActionConfig_ScaleTimer) EqualVT(that *ScaleTimersOverloadActionConfig_ScaleTimer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OverloadAdjust == nil && that.OverloadAdjust != nil {
+		return false
+	} else if this.OverloadAdjust != nil {
+		if that.OverloadAdjust == nil {
+			return false
+		}
+		if !this.OverloadAdjust.(interface {
+			EqualVT(isScaleTimersOverloadActionConfig_ScaleTimer_OverloadAdjust) bool
+		}).EqualVT(that.OverloadAdjust) {
+			return false
+		}
+	}
+	if this.Timer != that.Timer {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScaleTimersOverloadActionConfig_ScaleTimer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScaleTimersOverloadActionConfig_ScaleTimer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScaleTimersOverloadActionConfig_ScaleTimer_MinTimeout) EqualVT(thatIface isScaleTimersOverloadActionConfig_ScaleTimer_OverloadAdjust) bool {
+	that, ok := thatIface.(*ScaleTimersOverloadActionConfig_ScaleTimer_MinTimeout)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MinTimeout, that.MinTimeout; p != q {
+		if p == nil {
+			p = &durationpb.Duration{}
+		}
+		if q == nil {
+			q = &durationpb.Duration{}
+		}
+		if !(*durationpb1.Duration)(p).EqualVT((*durationpb1.Duration)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScaleTimersOverloadActionConfig_ScaleTimer_MinScale) EqualVT(thatIface isScaleTimersOverloadActionConfig_ScaleTimer_OverloadAdjust) bool {
+	that, ok := thatIface.(*ScaleTimersOverloadActionConfig_ScaleTimer_MinScale)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MinScale, that.MinScale; p != q {
+		if p == nil {
+			p = &v3.Percent{}
+		}
+		if q == nil {
+			q = &v3.Percent{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Percent) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScaleTimersOverloadActionConfig) EqualVT(that *ScaleTimersOverloadActionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.TimerScaleFactors) != len(that.TimerScaleFactors) {
+		return false
+	}
+	for i, vx := range this.TimerScaleFactors {
+		vy := that.TimerScaleFactors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ScaleTimersOverloadActionConfig_ScaleTimer{}
+			}
+			if q == nil {
+				q = &ScaleTimersOverloadActionConfig_ScaleTimer{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScaleTimersOverloadActionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScaleTimersOverloadActionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ShrinkHeapConfig) EqualVT(that *ShrinkHeapConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb1.Duration)(this.TimerInterval).EqualVT((*durationpb1.Duration)(that.TimerInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxUnfreedMemoryBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxUnfreedMemoryBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ShrinkHeapConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ShrinkHeapConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OverloadAction) EqualVT(that *OverloadAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Triggers) != len(that.Triggers) {
+		return false
+	}
+	for i, vx := range this.Triggers {
+		vy := that.Triggers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Trigger{}
+			}
+			if q == nil {
+				q = &Trigger{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*anypb1.Any)(this.TypedConfig).EqualVT((*anypb1.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverloadAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverloadAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LoadShedPoint) EqualVT(that *LoadShedPoint) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Triggers) != len(that.Triggers) {
+		return false
+	}
+	for i, vx := range this.Triggers {
+		vy := that.Triggers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Trigger{}
+			}
+			if q == nil {
+				q = &Trigger{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LoadShedPoint) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LoadShedPoint)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferFactoryConfig) EqualVT(that *BufferFactoryConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MinimumAccountToTrackPowerOfTwo != that.MinimumAccountToTrackPowerOfTwo {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferFactoryConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferFactoryConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OverloadManager) EqualVT(that *OverloadManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb1.Duration)(this.RefreshInterval).EqualVT((*durationpb1.Duration)(that.RefreshInterval)) {
+		return false
+	}
+	if len(this.ResourceMonitors) != len(that.ResourceMonitors) {
+		return false
+	}
+	for i, vx := range this.ResourceMonitors {
+		vy := that.ResourceMonitors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ResourceMonitor{}
+			}
+			if q == nil {
+				q = &ResourceMonitor{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Actions) != len(that.Actions) {
+		return false
+	}
+	for i, vx := range this.Actions {
+		vy := that.Actions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &OverloadAction{}
+			}
+			if q == nil {
+				q = &OverloadAction{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.BufferFactoryConfig.EqualVT(that.BufferFactoryConfig) {
+		return false
+	}
+	if len(this.LoadshedPoints) != len(that.LoadshedPoints) {
+		return false
+	}
+	for i, vx := range this.LoadshedPoints {
+		vy := that.LoadshedPoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LoadShedPoint{}
+			}
+			if q == nil {
+				q = &LoadShedPoint{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverloadManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverloadManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ResourceMonitor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -80,7 +568,7 @@ func (m *ResourceMonitor_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error
 func (m *ResourceMonitor_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -339,7 +827,7 @@ func (m *ScaleTimersOverloadActionConfig_ScaleTimer_MinTimeout) MarshalToVTStric
 func (m *ScaleTimersOverloadActionConfig_ScaleTimer_MinTimeout) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.MinTimeout != nil {
-		size, err := (*durationpb.Duration)(m.MinTimeout).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*durationpb1.Duration)(m.MinTimeout).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -475,7 +963,7 @@ func (m *ShrinkHeapConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error
 		dAtA[i] = 0x12
 	}
 	if m.TimerInterval != nil {
-		size, err := (*durationpb.Duration)(m.TimerInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*durationpb1.Duration)(m.TimerInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -518,7 +1006,7 @@ func (m *OverloadAction) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) 
 		copy(dAtA[i:], m.unknownFields)
 	}
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -716,7 +1204,7 @@ func (m *OverloadManager) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error)
 		}
 	}
 	if m.RefreshInterval != nil {
-		size, err := (*durationpb.Duration)(m.RefreshInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*durationpb1.Duration)(m.RefreshInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -752,7 +1240,7 @@ func (m *ResourceMonitor_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -856,7 +1344,7 @@ func (m *ScaleTimersOverloadActionConfig_ScaleTimer_MinTimeout) SizeVT() (n int)
 	var l int
 	_ = l
 	if m.MinTimeout != nil {
-		l = (*durationpb.Duration)(m.MinTimeout).SizeVT()
+		l = (*durationpb1.Duration)(m.MinTimeout).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -906,7 +1394,7 @@ func (m *ShrinkHeapConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TimerInterval != nil {
-		l = (*durationpb.Duration)(m.TimerInterval).SizeVT()
+		l = (*durationpb1.Duration)(m.TimerInterval).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.MaxUnfreedMemoryBytes != nil {
@@ -934,7 +1422,7 @@ func (m *OverloadAction) SizeVT() (n int) {
 		}
 	}
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
@@ -981,7 +1469,7 @@ func (m *OverloadManager) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.RefreshInterval != nil {
-		l = (*durationpb.Duration)(m.RefreshInterval).SizeVT()
+		l = (*durationpb1.Duration)(m.RefreshInterval).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if len(m.ResourceMonitors) > 0 {

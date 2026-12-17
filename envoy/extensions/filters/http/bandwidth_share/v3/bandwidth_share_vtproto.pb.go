@@ -8,6 +8,8 @@
 package bandwidth_sharev3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,115 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BandwidthShare_TenantConfig) EqualVT(that *BandwidthShare_TenantConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Weight != that.Weight {
+		return false
+	}
+	if this.IncludeStatsTag != that.IncludeStatsTag {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BandwidthShare_TenantConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BandwidthShare_TenantConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BandwidthShare_Limit) EqualVT(that *BandwidthShare_Limit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BucketId != that.BucketId {
+		return false
+	}
+	if equal, ok := interface{}(this.Kbps).(interface{ EqualVT(*v3.RuntimeUInt32) bool }); ok {
+		if !equal.EqualVT(that.Kbps) {
+			return false
+		}
+	} else if !proto.Equal(this.Kbps, that.Kbps) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BandwidthShare_Limit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BandwidthShare_Limit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BandwidthShare) EqualVT(that *BandwidthShare) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RequestLimit.EqualVT(that.RequestLimit) {
+		return false
+	}
+	if !this.ResponseLimit.EqualVT(that.ResponseLimit) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FillInterval).EqualVT((*durationpb.Duration)(that.FillInterval)) {
+		return false
+	}
+	if this.EnableResponseTrailers != that.EnableResponseTrailers {
+		return false
+	}
+	if this.ResponseTrailerPrefix != that.ResponseTrailerPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.TenantNameSelector).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.TenantNameSelector) {
+			return false
+		}
+	} else if !proto.Equal(this.TenantNameSelector, that.TenantNameSelector) {
+		return false
+	}
+	if len(this.TenantConfigs) != len(that.TenantConfigs) {
+		return false
+	}
+	for i, vx := range this.TenantConfigs {
+		vy, ok := that.TenantConfigs[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &BandwidthShare_TenantConfig{}
+			}
+			if q == nil {
+				q = &BandwidthShare_TenantConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.DefaultTenantConfig.EqualVT(that.DefaultTenantConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BandwidthShare) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BandwidthShare)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BandwidthShare_TenantConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

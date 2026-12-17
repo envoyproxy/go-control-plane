@@ -8,6 +8,7 @@
 package dynamic_modulesv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynamicModuleFormatter) EqualVT(that *DynamicModuleFormatter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v3.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.FormatterName != that.FormatterName {
+		return false
+	}
+	if !(*anypb.Any)(this.FormatterConfig).EqualVT((*anypb.Any)(that.FormatterConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleFormatter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleFormatter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynamicModuleFormatter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

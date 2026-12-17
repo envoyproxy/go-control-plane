@@ -10,6 +10,7 @@ package redis_authv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
+	status "google.golang.org/genproto/googleapis/rpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -21,6 +22,57 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RedisProxyExternalAuthRequest) EqualVT(that *RedisProxyExternalAuthRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Username != that.Username {
+		return false
+	}
+	if this.Password != that.Password {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxyExternalAuthRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxyExternalAuthRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxyExternalAuthResponse) EqualVT(that *RedisProxyExternalAuthResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Status).(interface{ EqualVT(*status.Status) bool }); ok {
+		if !equal.EqualVT(that.Status) {
+			return false
+		}
+	} else if !proto.Equal(this.Status, that.Status) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.Expiration).EqualVT((*timestamppb.Timestamp)(that.Expiration)) {
+		return false
+	}
+	if this.Message != that.Message {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxyExternalAuthResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxyExternalAuthResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RedisProxyExternalAuthRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

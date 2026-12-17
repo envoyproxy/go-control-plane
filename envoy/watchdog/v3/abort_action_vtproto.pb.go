@@ -10,6 +10,7 @@ package watchdogv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AbortActionConfig) EqualVT(that *AbortActionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.WaitDuration).EqualVT((*durationpb.Duration)(that.WaitDuration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AbortActionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AbortActionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AbortActionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

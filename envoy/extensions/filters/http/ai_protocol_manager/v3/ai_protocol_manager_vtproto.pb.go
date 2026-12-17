@@ -8,6 +8,8 @@
 package ai_protocol_managerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/ai/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,256 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AiProtocolManager) EqualVT(that *AiProtocolManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RequestHandling.EqualVT(that.RequestHandling) {
+		return false
+	}
+	if !this.ResponseHandling.EqualVT(that.ResponseHandling) {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.ExternalBufferConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ExternalBufferConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ExternalBufferConfig, that.ExternalBufferConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AiProtocolManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AiProtocolManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestHandling) EqualVT(that *RequestHandling) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ParseUnconfiguredRoutes != that.ParseUnconfiguredRoutes {
+		return false
+	}
+	if !this.Limits.EqualVT(that.Limits) {
+		return false
+	}
+	if this.ReserializeBody != that.ReserializeBody {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestHandling) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestHandling)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestParsingLimits) EqualVT(that *RequestParsingLimits) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InlineStringThresholdBytes).EqualVT((*wrapperspb.UInt32Value)(that.InlineStringThresholdBytes)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInMemoryBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxInMemoryBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestParsingLimits) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestParsingLimits)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponseHandling) EqualVT(that *ResponseHandling) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.TokenUsage.EqualVT(that.TokenUsage) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponseHandling) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponseHandling)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TokenUsageExtraction) EqualVT(that *TokenUsageExtraction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.IncludeUnconfiguredRoutes != that.IncludeUnconfiguredRoutes {
+		return false
+	}
+	if this.DefaultLlmProtocol != that.DefaultLlmProtocol {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if !this.Limits.EqualVT(that.Limits) {
+		return false
+	}
+	if this.UsageSignal != that.UsageSignal {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenUsageExtraction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenUsageExtraction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TokenUsageExtractionLimits) EqualVT(that *TokenUsageExtractionLimits) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxSseEventSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxSseEventSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxJsonBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxJsonBodySize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxParsedSseEvents).EqualVT((*wrapperspb.UInt32Value)(that.MaxParsedSseEvents)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenUsageExtractionLimits) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenUsageExtractionLimits)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AiProtocolManagerPerRoute) EqualVT(that *AiProtocolManagerPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Request.EqualVT(that.Request) {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AiProtocolManagerPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AiProtocolManagerPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestPerRoute) EqualVT(that *RequestPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LlmProtocol != that.LlmProtocol {
+		return false
+	}
+	if equal, ok := interface{}(this.Binding).(interface{ EqualVT(*v31.LLMBinding) bool }); ok {
+		if !equal.EqualVT(that.Binding) {
+			return false
+		}
+	} else if !proto.Equal(this.Binding, that.Binding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponsePerRoute) EqualVT(that *ResponsePerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LlmProtocol != that.LlmProtocol {
+		return false
+	}
+	if equal, ok := interface{}(this.Binding).(interface{ EqualVT(*v31.LLMBinding) bool }); ok {
+		if !equal.EqualVT(that.Binding) {
+			return false
+		}
+	} else if !proto.Equal(this.Binding, that.Binding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponsePerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponsePerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AiProtocolManager) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

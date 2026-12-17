@@ -8,6 +8,7 @@
 package tlsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TlsCredentials) EqualVT(that *TlsCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RootCertificateProvider).(interface {
+		EqualVT(*v3.CommonTlsContext_CertificateProviderInstance) bool
+	}); ok {
+		if !equal.EqualVT(that.RootCertificateProvider) {
+			return false
+		}
+	} else if !proto.Equal(this.RootCertificateProvider, that.RootCertificateProvider) {
+		return false
+	}
+	if equal, ok := interface{}(this.IdentityCertificateProvider).(interface {
+		EqualVT(*v3.CommonTlsContext_CertificateProviderInstance) bool
+	}); ok {
+		if !equal.EqualVT(that.IdentityCertificateProvider) {
+			return false
+		}
+	} else if !proto.Equal(this.IdentityCertificateProvider, that.IdentityCertificateProvider) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TlsCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

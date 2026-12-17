@@ -8,6 +8,7 @@
 package graphite_statsdv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +21,72 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *GraphiteStatsdSink) EqualVT(that *GraphiteStatsdSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatsdSpecifier == nil && that.StatsdSpecifier != nil {
+		return false
+	} else if this.StatsdSpecifier != nil {
+		if that.StatsdSpecifier == nil {
+			return false
+		}
+		if !this.StatsdSpecifier.(interface {
+			EqualVT(isGraphiteStatsdSink_StatsdSpecifier) bool
+		}).EqualVT(that.StatsdSpecifier) {
+			return false
+		}
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxBytesPerDatagram).EqualVT((*wrapperspb.UInt64Value)(that.MaxBytesPerDatagram)) {
+		return false
+	}
+	if this.ScaleHistogramUnitsToMilliseconds != that.ScaleHistogramUnitsToMilliseconds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GraphiteStatsdSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GraphiteStatsdSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GraphiteStatsdSink_Address) EqualVT(thatIface isGraphiteStatsdSink_StatsdSpecifier) bool {
+	that, ok := thatIface.(*GraphiteStatsdSink_Address)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Address, that.Address; p != q {
+		if p == nil {
+			p = &v3.Address{}
+		}
+		if q == nil {
+			q = &v3.Address{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Address) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *GraphiteStatsdSink) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

@@ -8,6 +8,8 @@
 package routerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +24,116 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Router_UpstreamAccessLogOptions) EqualVT(that *Router_UpstreamAccessLogOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FlushUpstreamLogOnUpstreamStream != that.FlushUpstreamLogOnUpstreamStream {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UpstreamLogFlushInterval).EqualVT((*durationpb.Duration)(that.UpstreamLogFlushInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Router_UpstreamAccessLogOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Router_UpstreamAccessLogOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Router) EqualVT(that *Router) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DynamicStats).EqualVT((*wrapperspb.BoolValue)(that.DynamicStats)) {
+		return false
+	}
+	if this.StartChildSpan != that.StartChildSpan {
+		return false
+	}
+	if len(this.UpstreamLog) != len(that.UpstreamLog) {
+		return false
+	}
+	for i, vx := range this.UpstreamLog {
+		vy := that.UpstreamLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.AccessLog{}
+			}
+			if q == nil {
+				q = &v3.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.SuppressEnvoyHeaders != that.SuppressEnvoyHeaders {
+		return false
+	}
+	if len(this.StrictCheckHeaders) != len(that.StrictCheckHeaders) {
+		return false
+	}
+	for i, vx := range this.StrictCheckHeaders {
+		vy := that.StrictCheckHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.RespectExpectedRqTimeout != that.RespectExpectedRqTimeout {
+		return false
+	}
+	if this.SuppressGrpcRequestFailureCodeStats != that.SuppressGrpcRequestFailureCodeStats {
+		return false
+	}
+	if len(this.UpstreamHttpFilters) != len(that.UpstreamHttpFilters) {
+		return false
+	}
+	for i, vx := range this.UpstreamHttpFilters {
+		vy := that.UpstreamHttpFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HttpFilter{}
+			}
+			if q == nil {
+				q = &v31.HttpFilter{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.HttpFilter) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.UpstreamLogOptions.EqualVT(that.UpstreamLogOptions) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RejectConnectRequestEarlyData).EqualVT((*wrapperspb.BoolValue)(that.RejectConnectRequestEarlyData)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Router) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Router)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Router_UpstreamAccessLogOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package commonv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,171 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CommonGeoipProviderConfig_GeolocationHeadersToAdd) EqualVT(that *CommonGeoipProviderConfig_GeolocationHeadersToAdd) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Country != that.Country {
+		return false
+	}
+	if this.City != that.City {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.Asn != that.Asn {
+		return false
+	}
+	if this.IsAnon != that.IsAnon {
+		return false
+	}
+	if this.AnonVpn != that.AnonVpn {
+		return false
+	}
+	if this.AnonHosting != that.AnonHosting {
+		return false
+	}
+	if this.AnonTor != that.AnonTor {
+		return false
+	}
+	if this.AnonProxy != that.AnonProxy {
+		return false
+	}
+	if this.Isp != that.Isp {
+		return false
+	}
+	if this.ApplePrivateRelay != that.ApplePrivateRelay {
+		return false
+	}
+	if this.Anon != that.Anon {
+		return false
+	}
+	if this.AsnOrg != that.AsnOrg {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonGeoipProviderConfig_GeolocationHeadersToAdd) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonGeoipProviderConfig_GeolocationHeadersToAdd)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonGeoipProviderConfig_GeolocationFieldKeys) EqualVT(that *CommonGeoipProviderConfig_GeolocationFieldKeys) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Country != that.Country {
+		return false
+	}
+	if this.City != that.City {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.Asn != that.Asn {
+		return false
+	}
+	if this.Anon != that.Anon {
+		return false
+	}
+	if this.AnonVpn != that.AnonVpn {
+		return false
+	}
+	if this.AnonHosting != that.AnonHosting {
+		return false
+	}
+	if this.AnonTor != that.AnonTor {
+		return false
+	}
+	if this.AnonProxy != that.AnonProxy {
+		return false
+	}
+	if this.Isp != that.Isp {
+		return false
+	}
+	if this.ApplePrivateRelay != that.ApplePrivateRelay {
+		return false
+	}
+	if this.AsnOrg != that.AsnOrg {
+		return false
+	}
+	if this.CityGeonameId != that.CityGeonameId {
+		return false
+	}
+	if this.Latitude != that.Latitude {
+		return false
+	}
+	if this.Longitude != that.Longitude {
+		return false
+	}
+	if this.TimeZone != that.TimeZone {
+		return false
+	}
+	if this.PostalCode != that.PostalCode {
+		return false
+	}
+	if this.RegionName != that.RegionName {
+		return false
+	}
+	if this.RegionGeonameId != that.RegionGeonameId {
+		return false
+	}
+	if this.SubregionGeonameId != that.SubregionGeonameId {
+		return false
+	}
+	if this.CountryGeonameId != that.CountryGeonameId {
+		return false
+	}
+	if this.ContinentGeonameId != that.ContinentGeonameId {
+		return false
+	}
+	if this.MetroCode != that.MetroCode {
+		return false
+	}
+	if this.CountryName != that.CountryName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonGeoipProviderConfig_GeolocationFieldKeys) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonGeoipProviderConfig_GeolocationFieldKeys)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonGeoipProviderConfig) EqualVT(that *CommonGeoipProviderConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.GeoHeadersToAdd.EqualVT(that.GeoHeadersToAdd) {
+		return false
+	}
+	if !this.GeoFieldKeys.EqualVT(that.GeoFieldKeys) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonGeoipProviderConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonGeoipProviderConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CommonGeoipProviderConfig_GeolocationHeadersToAdd) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

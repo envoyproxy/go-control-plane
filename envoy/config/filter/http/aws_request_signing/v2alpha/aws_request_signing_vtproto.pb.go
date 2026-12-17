@@ -9,6 +9,7 @@ package v2alpha
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AwsRequestSigning) EqualVT(that *AwsRequestSigning) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.HostRewrite != that.HostRewrite {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsRequestSigning) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsRequestSigning)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AwsRequestSigning) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

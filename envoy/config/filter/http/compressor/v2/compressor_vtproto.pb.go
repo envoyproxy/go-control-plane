@@ -8,6 +8,7 @@
 package compressorv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,49 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Compressor) EqualVT(that *Compressor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ContentLength).EqualVT((*wrapperspb.UInt32Value)(that.ContentLength)) {
+		return false
+	}
+	if len(this.ContentType) != len(that.ContentType) {
+		return false
+	}
+	for i, vx := range this.ContentType {
+		vy := that.ContentType[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.DisableOnEtagHeader != that.DisableOnEtagHeader {
+		return false
+	}
+	if this.RemoveAcceptEncodingHeader != that.RemoveAcceptEncodingHeader {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeEnabled).(interface {
+		EqualVT(*core.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeEnabled, that.RuntimeEnabled) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Compressor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Compressor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Compressor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

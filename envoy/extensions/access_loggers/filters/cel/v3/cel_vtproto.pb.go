@@ -8,6 +8,7 @@
 package celv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,34 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ExpressionFilter) EqualVT(that *ExpressionFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Expression != that.Expression {
+		return false
+	}
+	if equal, ok := interface{}(this.CelConfig).(interface {
+		EqualVT(*v3.CelExpressionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CelConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CelConfig, that.CelConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExpressionFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExpressionFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ExpressionFilter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

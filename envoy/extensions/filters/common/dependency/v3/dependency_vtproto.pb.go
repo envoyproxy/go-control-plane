@@ -9,6 +9,7 @@ package dependencyv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,156 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Dependency) EqualVT(that *Dependency) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Dependency) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Dependency)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterDependencies) EqualVT(that *FilterDependencies) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.DecodeRequired) != len(that.DecodeRequired) {
+		return false
+	}
+	for i, vx := range this.DecodeRequired {
+		vy := that.DecodeRequired[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Dependency{}
+			}
+			if q == nil {
+				q = &Dependency{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DecodeProvided) != len(that.DecodeProvided) {
+		return false
+	}
+	for i, vx := range this.DecodeProvided {
+		vy := that.DecodeProvided[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Dependency{}
+			}
+			if q == nil {
+				q = &Dependency{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.EncodeRequired) != len(that.EncodeRequired) {
+		return false
+	}
+	for i, vx := range this.EncodeRequired {
+		vy := that.EncodeRequired[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Dependency{}
+			}
+			if q == nil {
+				q = &Dependency{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.EncodeProvided) != len(that.EncodeProvided) {
+		return false
+	}
+	for i, vx := range this.EncodeProvided {
+		vy := that.EncodeProvided[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Dependency{}
+			}
+			if q == nil {
+				q = &Dependency{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterDependencies) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterDependencies)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MatchingRequirements_DataInputAllowList) EqualVT(that *MatchingRequirements_DataInputAllowList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.TypeUrl) != len(that.TypeUrl) {
+		return false
+	}
+	for i, vx := range this.TypeUrl {
+		vy := that.TypeUrl[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MatchingRequirements_DataInputAllowList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MatchingRequirements_DataInputAllowList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MatchingRequirements) EqualVT(that *MatchingRequirements) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.DataInputAllowList.EqualVT(that.DataInputAllowList) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MatchingRequirements) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MatchingRequirements)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Dependency) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

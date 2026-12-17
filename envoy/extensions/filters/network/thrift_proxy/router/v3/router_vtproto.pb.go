@@ -10,6 +10,7 @@ package routerv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Router) EqualVT(that *Router) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.CloseDownstreamOnUpstreamError).EqualVT((*wrapperspb.BoolValue)(that.CloseDownstreamOnUpstreamError)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Router) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Router)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Router) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

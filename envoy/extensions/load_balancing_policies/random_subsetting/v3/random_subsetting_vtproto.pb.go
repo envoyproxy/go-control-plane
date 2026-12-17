@@ -8,6 +8,7 @@
 package random_subsettingv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,34 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RandomSubsetting) EqualVT(that *RandomSubsetting) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SubsetSize).EqualVT((*wrapperspb.UInt32Value)(that.SubsetSize)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ChildPolicy).(interface {
+		EqualVT(*v3.LoadBalancingPolicy) bool
+	}); ok {
+		if !equal.EqualVT(that.ChildPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.ChildPolicy, that.ChildPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RandomSubsetting) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RandomSubsetting)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RandomSubsetting) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

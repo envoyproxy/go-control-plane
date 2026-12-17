@@ -8,9 +8,11 @@
 package grpc_client
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
+	status "google.golang.org/genproto/googleapis/rpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -22,6 +24,143 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StreamReverseTunnelsRequest) EqualVT(that *StreamReverseTunnelsRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*v3.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if len(this.AddedTunnels) != len(that.AddedTunnels) {
+		return false
+	}
+	for i, vx := range this.AddedTunnels {
+		vy := that.AddedTunnels[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ReverseTunnel{}
+			}
+			if q == nil {
+				q = &ReverseTunnel{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.RemovedTunnelNames) != len(that.RemovedTunnelNames) {
+		return false
+	}
+	for i, vx := range this.RemovedTunnelNames {
+		vy := that.RemovedTunnelNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.FullPush != that.FullPush {
+		return false
+	}
+	if this.Nonce != that.Nonce {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamReverseTunnelsRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamReverseTunnelsRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamReverseTunnelsResponse) EqualVT(that *StreamReverseTunnelsResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NodeId != that.NodeId {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ReportInterval).EqualVT((*durationpb.Duration)(that.ReportInterval)) {
+		return false
+	}
+	if this.RequestNonce != that.RequestNonce {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorDetail).(interface{ EqualVT(*status.Status) bool }); ok {
+		if !equal.EqualVT(that.ErrorDetail) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorDetail, that.ErrorDetail) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamReverseTunnelsResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamReverseTunnelsResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ReverseTunnel) EqualVT(that *ReverseTunnel) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.Identity.EqualVT(that.Identity) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.CreatedAt).EqualVT((*timestamppb.Timestamp)(that.CreatedAt)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReverseTunnel) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReverseTunnel)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TunnelInitiatorIdentity) EqualVT(that *TunnelInitiatorIdentity) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TenantId != that.TenantId {
+		return false
+	}
+	if this.ClusterId != that.ClusterId {
+		return false
+	}
+	if this.NodeId != that.NodeId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TunnelInitiatorIdentity) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TunnelInitiatorIdentity)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StreamReverseTunnelsRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

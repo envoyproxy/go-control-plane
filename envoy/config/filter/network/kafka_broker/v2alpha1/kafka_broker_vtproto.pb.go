@@ -9,6 +9,7 @@ package v2alpha1
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,141 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *KafkaBroker) EqualVT(that *KafkaBroker) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BrokerAddressRewriteSpec == nil && that.BrokerAddressRewriteSpec != nil {
+		return false
+	} else if this.BrokerAddressRewriteSpec != nil {
+		if that.BrokerAddressRewriteSpec == nil {
+			return false
+		}
+		if !this.BrokerAddressRewriteSpec.(interface {
+			EqualVT(isKafkaBroker_BrokerAddressRewriteSpec) bool
+		}).EqualVT(that.BrokerAddressRewriteSpec) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.ForceResponseRewrite != that.ForceResponseRewrite {
+		return false
+	}
+	if len(this.ApiKeysAllowed) != len(that.ApiKeysAllowed) {
+		return false
+	}
+	for i, vx := range this.ApiKeysAllowed {
+		vy := that.ApiKeysAllowed[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ApiKeysDenied) != len(that.ApiKeysDenied) {
+		return false
+	}
+	for i, vx := range this.ApiKeysDenied {
+		vy := that.ApiKeysDenied[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KafkaBroker) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KafkaBroker)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *KafkaBroker_IdBasedBrokerAddressRewriteSpec) EqualVT(thatIface isKafkaBroker_BrokerAddressRewriteSpec) bool {
+	that, ok := thatIface.(*KafkaBroker_IdBasedBrokerAddressRewriteSpec)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.IdBasedBrokerAddressRewriteSpec, that.IdBasedBrokerAddressRewriteSpec; p != q {
+		if p == nil {
+			p = &IdBasedBrokerRewriteSpec{}
+		}
+		if q == nil {
+			q = &IdBasedBrokerRewriteSpec{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *IdBasedBrokerRewriteSpec) EqualVT(that *IdBasedBrokerRewriteSpec) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &IdBasedBrokerRewriteRule{}
+			}
+			if q == nil {
+				q = &IdBasedBrokerRewriteRule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IdBasedBrokerRewriteSpec) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IdBasedBrokerRewriteSpec)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *IdBasedBrokerRewriteRule) EqualVT(that *IdBasedBrokerRewriteRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if this.Host != that.Host {
+		return false
+	}
+	if this.Port != that.Port {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IdBasedBrokerRewriteRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IdBasedBrokerRewriteRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *KafkaBroker) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

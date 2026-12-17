@@ -9,6 +9,7 @@ package route_selectorv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteSelector) EqualVT(that *RouteSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.QuotaMetadataNamespace != that.QuotaMetadataNamespace {
+		return false
+	}
+	if this.SelectedRouteMetadataNamespace != that.SelectedRouteMetadataNamespace {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteSelector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

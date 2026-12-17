@@ -8,10 +8,12 @@
 package network_ext_procv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -21,6 +23,111 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Data) EqualVT(that *Data) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if string(this.Data) != string(that.Data) {
+		return false
+	}
+	if this.EndOfStream != that.EndOfStream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Data) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Data)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingRequest) EqualVT(that *ProcessingRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ReadData.EqualVT(that.ReadData) {
+		return false
+	}
+	if !this.WriteData.EqualVT(that.WriteData) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if len(this.Attributes) != len(that.Attributes) {
+		return false
+	}
+	for i, vx := range this.Attributes {
+		vy, ok := that.Attributes[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &structpb.Struct{}
+			}
+			if q == nil {
+				q = &structpb.Struct{}
+			}
+			if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingResponse) EqualVT(that *ProcessingResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ReadData.EqualVT(that.ReadData) {
+		return false
+	}
+	if !this.WriteData.EqualVT(that.WriteData) {
+		return false
+	}
+	if this.DataProcessingStatus != that.DataProcessingStatus {
+		return false
+	}
+	if this.ConnectionStatus != that.ConnectionStatus {
+		return false
+	}
+	if !(*structpb1.Struct)(this.DynamicMetadata).EqualVT((*structpb1.Struct)(that.DynamicMetadata)) {
+		return false
+	}
+	if this.CloseStreamToExtProcServer != that.CloseStreamToExtProcServer {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Data) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -105,7 +212,7 @@ func (m *ProcessingRequest) MarshalToSizedBufferVTStrict(dAtA []byte) (int, erro
 		for k := range m.Attributes {
 			v := m.Attributes[k]
 			baseI := i
-			size, err := (*structpb.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*structpb1.Struct)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -209,7 +316,7 @@ func (m *ProcessingResponse) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		dAtA[i] = 0x30
 	}
 	if m.DynamicMetadata != nil {
-		size, err := (*structpb.Struct)(m.DynamicMetadata).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.DynamicMetadata).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -298,7 +405,7 @@ func (m *ProcessingRequest) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*structpb.Struct)(v).SizeVT()
+				l = (*structpb1.Struct)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l
@@ -330,7 +437,7 @@ func (m *ProcessingResponse) SizeVT() (n int) {
 		n += 1 + protohelpers.SizeOfVarint(uint64(m.ConnectionStatus))
 	}
 	if m.DynamicMetadata != nil {
-		l = (*structpb.Struct)(m.DynamicMetadata).SizeVT()
+		l = (*structpb1.Struct)(m.DynamicMetadata).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.CloseStreamToExtProcServer {

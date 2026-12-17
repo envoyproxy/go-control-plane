@@ -8,8 +8,11 @@
 package open_telemetryv3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	v1 "go.opentelemetry.io/proto/otlp/common/v1"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -20,6 +23,275 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *SinkConfig_ConversionAction) EqualVT(that *SinkConfig_ConversionAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetricName != that.MetricName {
+		return false
+	}
+	if len(this.StaticMetricLabels) != len(that.StaticMetricLabels) {
+		return false
+	}
+	for i, vx := range this.StaticMetricLabels {
+		vy := that.StaticMetricLabels[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v1.KeyValue{}
+			}
+			if q == nil {
+				q = &v1.KeyValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v1.KeyValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.ResourceConversion.EqualVT(that.ResourceConversion) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SinkConfig_ConversionAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SinkConfig_ConversionAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SinkConfig_ResourceConversion_TagToResourceAttribute) EqualVT(that *SinkConfig_ResourceConversion_TagToResourceAttribute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TagName != that.TagName {
+		return false
+	}
+	if this.ResourceAttributeKey != that.ResourceAttributeKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SinkConfig_ResourceConversion_TagToResourceAttribute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SinkConfig_ResourceConversion_TagToResourceAttribute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SinkConfig_ResourceConversion) EqualVT(that *SinkConfig_ResourceConversion) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.StaticResourceAttributes) != len(that.StaticResourceAttributes) {
+		return false
+	}
+	for i, vx := range this.StaticResourceAttributes {
+		vy := that.StaticResourceAttributes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v1.KeyValue{}
+			}
+			if q == nil {
+				q = &v1.KeyValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v1.KeyValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.TagsToResourceAttributes) != len(that.TagsToResourceAttributes) {
+		return false
+	}
+	for i, vx := range this.TagsToResourceAttributes {
+		vy := that.TagsToResourceAttributes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SinkConfig_ResourceConversion_TagToResourceAttribute{}
+			}
+			if q == nil {
+				q = &SinkConfig_ResourceConversion_TagToResourceAttribute{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SinkConfig_ResourceConversion) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SinkConfig_ResourceConversion)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SinkConfig_DropAction) EqualVT(that *SinkConfig_DropAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SinkConfig_DropAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SinkConfig_DropAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SinkConfig) EqualVT(that *SinkConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProtocolSpecifier == nil && that.ProtocolSpecifier != nil {
+		return false
+	} else if this.ProtocolSpecifier != nil {
+		if that.ProtocolSpecifier == nil {
+			return false
+		}
+		if !this.ProtocolSpecifier.(interface {
+			EqualVT(isSinkConfig_ProtocolSpecifier) bool
+		}).EqualVT(that.ProtocolSpecifier) {
+			return false
+		}
+	}
+	if this.ReportCountersAsDeltas != that.ReportCountersAsDeltas {
+		return false
+	}
+	if this.ReportHistogramsAsDeltas != that.ReportHistogramsAsDeltas {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EmitTagsAsAttributes).EqualVT((*wrapperspb.BoolValue)(that.EmitTagsAsAttributes)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseTagExtractedName).EqualVT((*wrapperspb.BoolValue)(that.UseTagExtractedName)) {
+		return false
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if len(this.ResourceDetectors) != len(that.ResourceDetectors) {
+		return false
+	}
+	for i, vx := range this.ResourceDetectors {
+		vy := that.ResourceDetectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.CustomMetricConversions).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.CustomMetricConversions) {
+			return false
+		}
+	} else if !proto.Equal(this.CustomMetricConversions, that.CustomMetricConversions) {
+		return false
+	}
+	if this.MaxDataPointsPerRequest != that.MaxDataPointsPerRequest {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SinkConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SinkConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SinkConfig_GrpcService) EqualVT(thatIface isSinkConfig_ProtocolSpecifier) bool {
+	that, ok := thatIface.(*SinkConfig_GrpcService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcService, that.GrpcService; p != q {
+		if p == nil {
+			p = &v3.GrpcService{}
+		}
+		if q == nil {
+			q = &v3.GrpcService{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SinkConfig_HttpService) EqualVT(thatIface isSinkConfig_ProtocolSpecifier) bool {
+	that, ok := thatIface.(*SinkConfig_HttpService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpService, that.HttpService; p != q {
+		if p == nil {
+			p = &v3.HttpService{}
+		}
+		if q == nil {
+			q = &v3.HttpService{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HttpService) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *SinkConfig_ConversionAction) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

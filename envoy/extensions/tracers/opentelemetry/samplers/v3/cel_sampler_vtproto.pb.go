@@ -8,6 +8,7 @@
 package samplersv3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,29 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CELSamplerConfig) EqualVT(that *CELSamplerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Expression).(interface{ EqualVT(*v3.CelExpression) bool }); ok {
+		if !equal.EqualVT(that.Expression) {
+			return false
+		}
+	} else if !proto.Equal(this.Expression, that.Expression) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CELSamplerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CELSamplerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CELSamplerConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

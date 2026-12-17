@@ -8,6 +8,7 @@
 package alternate_protocols_cachev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AlternateProtocolsCacheOptions).(interface {
+		EqualVT(*v3.AlternateProtocolsCacheOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.AlternateProtocolsCacheOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.AlternateProtocolsCacheOptions, that.AlternateProtocolsCacheOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

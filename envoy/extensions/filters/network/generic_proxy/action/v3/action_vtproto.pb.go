@@ -8,11 +8,14 @@
 package actionv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -21,6 +24,122 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *RouteAction) EqualVT(that *RouteAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterSpecifier == nil && that.ClusterSpecifier != nil {
+		return false
+	} else if this.ClusterSpecifier != nil {
+		if that.ClusterSpecifier == nil {
+			return false
+		}
+		if !this.ClusterSpecifier.(interface {
+			EqualVT(isRouteAction_ClusterSpecifier) bool
+		}).EqualVT(that.ClusterSpecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if len(this.PerFilterConfig) != len(that.PerFilterConfig) {
+		return false
+	}
+	for i, vx := range this.PerFilterConfig {
+		vy, ok := that.PerFilterConfig[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteAction_Cluster) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
+
+func (this *RouteAction_WeightedClusters) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_WeightedClusters)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.WeightedClusters, that.WeightedClusters; p != q {
+		if p == nil {
+			p = &v31.WeightedCluster{}
+		}
+		if q == nil {
+			q = &v31.WeightedCluster{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v31.WeightedCluster) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *RouteAction) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -95,7 +214,7 @@ func (m *RouteAction) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		for k := range m.PerFilterConfig {
 			v := m.PerFilterConfig[k]
 			baseI := i
-			size, err := (*anypb.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -226,7 +345,7 @@ func (m *RouteAction) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*anypb.Any)(v).SizeVT()
+				l = (*anypb1.Any)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l

@@ -8,6 +8,7 @@
 package connection_limitv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ConnectionLimit) EqualVT(that *ConnectionLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxConnections).EqualVT((*wrapperspb.UInt64Value)(that.MaxConnections)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Delay).EqualVT((*durationpb.Duration)(that.Delay)) {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeEnabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeEnabled, that.RuntimeEnabled) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConnectionLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConnectionLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ConnectionLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

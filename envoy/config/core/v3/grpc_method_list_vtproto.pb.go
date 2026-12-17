@@ -9,6 +9,7 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GrpcMethodList_Service) EqualVT(that *GrpcMethodList_Service) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.MethodNames) != len(that.MethodNames) {
+		return false
+	}
+	for i, vx := range this.MethodNames {
+		vy := that.MethodNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcMethodList_Service) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcMethodList_Service)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcMethodList) EqualVT(that *GrpcMethodList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Services) != len(that.Services) {
+		return false
+	}
+	for i, vx := range this.Services {
+		vy := that.Services[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &GrpcMethodList_Service{}
+			}
+			if q == nil {
+				q = &GrpcMethodList_Service{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcMethodList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcMethodList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GrpcMethodList_Service) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

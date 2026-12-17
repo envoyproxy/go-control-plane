@@ -10,6 +10,7 @@ package uuidv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UuidRequestIdConfig) EqualVT(that *UuidRequestIdConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.PackTraceReason).EqualVT((*wrapperspb.BoolValue)(that.PackTraceReason)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseRequestIdForTraceSampling).EqualVT((*wrapperspb.BoolValue)(that.UseRequestIdForTraceSampling)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UuidRequestIdConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UuidRequestIdConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UuidRequestIdConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

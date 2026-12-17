@@ -10,6 +10,7 @@ package thrift_to_metadatav3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,205 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *KeyValuePair) EqualVT(that *KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if !(*structpb.Value)(this.Value).EqualVT((*structpb.Value)(that.Value)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FieldSelector) EqualVT(that *FieldSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if !this.Child.EqualVT(that.Child) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FieldSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FieldSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Rule) EqualVT(that *Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Field != that.Field {
+		return false
+	}
+	if !this.FieldSelector.EqualVT(that.FieldSelector) {
+		return false
+	}
+	if this.MethodName != that.MethodName {
+		return false
+	}
+	if !this.OnPresent.EqualVT(that.OnPresent) {
+		return false
+	}
+	if !this.OnMissing.EqualVT(that.OnMissing) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftToMetadata) EqualVT(that *ThriftToMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestRules) != len(that.RequestRules) {
+		return false
+	}
+	for i, vx := range this.RequestRules {
+		vy := that.RequestRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Rule{}
+			}
+			if q == nil {
+				q = &Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseRules) != len(that.ResponseRules) {
+		return false
+	}
+	for i, vx := range this.ResponseRules {
+		vy := that.ResponseRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Rule{}
+			}
+			if q == nil {
+				q = &Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if len(this.AllowContentTypes) != len(that.AllowContentTypes) {
+		return false
+	}
+	for i, vx := range this.AllowContentTypes {
+		vy := that.AllowContentTypes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.AllowEmptyContentType != that.AllowEmptyContentType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftToMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftToMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftToMetadataPerRoute) EqualVT(that *ThriftToMetadataPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestRules) != len(that.RequestRules) {
+		return false
+	}
+	for i, vx := range this.RequestRules {
+		vy := that.RequestRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Rule{}
+			}
+			if q == nil {
+				q = &Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseRules) != len(that.ResponseRules) {
+		return false
+	}
+	for i, vx := range this.ResponseRules {
+		vy := that.ResponseRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Rule{}
+			}
+			if q == nil {
+				q = &Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftToMetadataPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftToMetadataPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

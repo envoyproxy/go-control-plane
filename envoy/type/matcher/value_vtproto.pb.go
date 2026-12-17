@@ -9,6 +9,7 @@ package matcher
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,237 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *ValueMatcher_NullMatch) EqualVT(that *ValueMatcher_NullMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ValueMatcher_NullMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ValueMatcher_NullMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ValueMatcher) EqualVT(that *ValueMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchPattern == nil && that.MatchPattern != nil {
+		return false
+	} else if this.MatchPattern != nil {
+		if that.MatchPattern == nil {
+			return false
+		}
+		if !this.MatchPattern.(interface {
+			EqualVT(isValueMatcher_MatchPattern) bool
+		}).EqualVT(that.MatchPattern) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ValueMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ValueMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ValueMatcher_NullMatch_) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_NullMatch_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NullMatch, that.NullMatch; p != q {
+		if p == nil {
+			p = &ValueMatcher_NullMatch{}
+		}
+		if q == nil {
+			q = &ValueMatcher_NullMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ValueMatcher_DoubleMatch) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_DoubleMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DoubleMatch, that.DoubleMatch; p != q {
+		if p == nil {
+			p = &DoubleMatcher{}
+		}
+		if q == nil {
+			q = &DoubleMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ValueMatcher_StringMatch) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_StringMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StringMatch, that.StringMatch; p != q {
+		if p == nil {
+			p = &StringMatcher{}
+		}
+		if q == nil {
+			q = &StringMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ValueMatcher_BoolMatch) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_BoolMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.BoolMatch != that.BoolMatch {
+		return false
+	}
+	return true
+}
+
+func (this *ValueMatcher_PresentMatch) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_PresentMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.PresentMatch != that.PresentMatch {
+		return false
+	}
+	return true
+}
+
+func (this *ValueMatcher_ListMatch) EqualVT(thatIface isValueMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ValueMatcher_ListMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ListMatch, that.ListMatch; p != q {
+		if p == nil {
+			p = &ListMatcher{}
+		}
+		if q == nil {
+			q = &ListMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListMatcher) EqualVT(that *ListMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchPattern == nil && that.MatchPattern != nil {
+		return false
+	} else if this.MatchPattern != nil {
+		if that.MatchPattern == nil {
+			return false
+		}
+		if !this.MatchPattern.(interface {
+			EqualVT(isListMatcher_MatchPattern) bool
+		}).EqualVT(that.MatchPattern) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListMatcher_OneOf) EqualVT(thatIface isListMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*ListMatcher_OneOf)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OneOf, that.OneOf; p != q {
+		if p == nil {
+			p = &ValueMatcher{}
+		}
+		if q == nil {
+			q = &ValueMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *ValueMatcher_NullMatch) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

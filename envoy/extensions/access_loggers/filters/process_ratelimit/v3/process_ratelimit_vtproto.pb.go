@@ -8,6 +8,8 @@
 package process_ratelimitv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProcessRateLimitFilter) EqualVT(that *ProcessRateLimitFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.DynamicConfig.EqualVT(that.DynamicConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.TokenBucket).(interface{ EqualVT(*v3.TokenBucket) bool }); ok {
+		if !equal.EqualVT(that.TokenBucket) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenBucket, that.TokenBucket) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessRateLimitFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessRateLimitFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicTokenBucket) EqualVT(that *DynamicTokenBucket) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ResourceName != that.ResourceName {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v31.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicTokenBucket) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicTokenBucket)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProcessRateLimitFilter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package set_filter_statev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,106 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FilterStateValue) EqualVT(that *FilterStateValue) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key == nil && that.Key != nil {
+		return false
+	} else if this.Key != nil {
+		if that.Key == nil {
+			return false
+		}
+		if !this.Key.(interface {
+			EqualVT(isFilterStateValue_Key) bool
+		}).EqualVT(that.Key) {
+			return false
+		}
+	}
+	if this.Value == nil && that.Value != nil {
+		return false
+	} else if this.Value != nil {
+		if that.Value == nil {
+			return false
+		}
+		if !this.Value.(interface {
+			EqualVT(isFilterStateValue_Value) bool
+		}).EqualVT(that.Value) {
+			return false
+		}
+	}
+	if this.ReadOnly != that.ReadOnly {
+		return false
+	}
+	if this.SharedWithUpstream != that.SharedWithUpstream {
+		return false
+	}
+	if this.SkipIfEmpty != that.SkipIfEmpty {
+		return false
+	}
+	if this.FactoryKey != that.FactoryKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateValue) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateValue)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterStateValue_ObjectKey) EqualVT(thatIface isFilterStateValue_Key) bool {
+	that, ok := thatIface.(*FilterStateValue_ObjectKey)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ObjectKey != that.ObjectKey {
+		return false
+	}
+	return true
+}
+
+func (this *FilterStateValue_FormatString) EqualVT(thatIface isFilterStateValue_Value) bool {
+	that, ok := thatIface.(*FilterStateValue_FormatString)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FormatString, that.FormatString; p != q {
+		if p == nil {
+			p = &v3.SubstitutionFormatString{}
+		}
+		if q == nil {
+			q = &v3.SubstitutionFormatString{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.SubstitutionFormatString) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *FilterStateValue) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

@@ -8,9 +8,13 @@
 package open_telemetryv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/access_loggers/grpc/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/tracing/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	v1 "go.opentelemetry.io/proto/otlp/common/v1"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -22,6 +26,160 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OpenTelemetryAccessLogConfig) EqualVT(that *OpenTelemetryAccessLogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CommonConfig).(interface {
+		EqualVT(*v3.CommonGrpcAccessLogConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonConfig, that.CommonConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.Body).(interface{ EqualVT(*v1.AnyValue) bool }); ok {
+		if !equal.EqualVT(that.Body) {
+			return false
+		}
+	} else if !proto.Equal(this.Body, that.Body) {
+		return false
+	}
+	if equal, ok := interface{}(this.Attributes).(interface{ EqualVT(*v1.KeyValueList) bool }); ok {
+		if !equal.EqualVT(that.Attributes) {
+			return false
+		}
+	} else if !proto.Equal(this.Attributes, that.Attributes) {
+		return false
+	}
+	if equal, ok := interface{}(this.ResourceAttributes).(interface{ EqualVT(*v1.KeyValueList) bool }); ok {
+		if !equal.EqualVT(that.ResourceAttributes) {
+			return false
+		}
+	} else if !proto.Equal(this.ResourceAttributes, that.ResourceAttributes) {
+		return false
+	}
+	if this.DisableBuiltinLabels != that.DisableBuiltinLabels {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v31.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.HttpService).(interface{ EqualVT(*v31.HttpService) bool }); ok {
+		if !equal.EqualVT(that.HttpService) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpService, that.HttpService) {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v31.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.LogName != that.LogName {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BufferFlushInterval).EqualVT((*durationpb.Duration)(that.BufferFlushInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.BufferSizeBytes).EqualVT((*wrapperspb.UInt32Value)(that.BufferSizeBytes)) {
+		return false
+	}
+	if len(this.FilterStateObjectsToLog) != len(that.FilterStateObjectsToLog) {
+		return false
+	}
+	for i, vx := range this.FilterStateObjectsToLog {
+		vy := that.FilterStateObjectsToLog[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.CustomTags) != len(that.CustomTags) {
+		return false
+	}
+	for i, vx := range this.CustomTags {
+		vy := that.CustomTags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.CustomTag{}
+			}
+			if q == nil {
+				q = &v32.CustomTag{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v32.CustomTag) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResourceDetectors) != len(that.ResourceDetectors) {
+		return false
+	}
+	for i, vx := range this.ResourceDetectors {
+		vy := that.ResourceDetectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v31.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.MaxFormattedValueLength != that.MaxFormattedValueLength {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OpenTelemetryAccessLogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OpenTelemetryAccessLogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OpenTelemetryAccessLogConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

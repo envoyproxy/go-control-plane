@@ -9,6 +9,7 @@ package exprv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	v1alpha1 "google.golang.org/genproto/googleapis/api/expr/v1alpha1"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -19,6 +20,86 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Descriptor) EqualVT(that *Descriptor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExprSpecifier == nil && that.ExprSpecifier != nil {
+		return false
+	} else if this.ExprSpecifier != nil {
+		if that.ExprSpecifier == nil {
+			return false
+		}
+		if !this.ExprSpecifier.(interface {
+			EqualVT(isDescriptor_ExprSpecifier) bool
+		}).EqualVT(that.ExprSpecifier) {
+			return false
+		}
+	}
+	if this.DescriptorKey != that.DescriptorKey {
+		return false
+	}
+	if this.SkipIfError != that.SkipIfError {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Descriptor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Descriptor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Descriptor_Text) EqualVT(thatIface isDescriptor_ExprSpecifier) bool {
+	that, ok := thatIface.(*Descriptor_Text)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Text != that.Text {
+		return false
+	}
+	return true
+}
+
+func (this *Descriptor_Parsed) EqualVT(thatIface isDescriptor_ExprSpecifier) bool {
+	that, ok := thatIface.(*Descriptor_Parsed)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Parsed, that.Parsed; p != q {
+		if p == nil {
+			p = &v1alpha1.Expr{}
+		}
+		if q == nil {
+			q = &v1alpha1.Expr{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v1alpha1.Expr) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Descriptor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

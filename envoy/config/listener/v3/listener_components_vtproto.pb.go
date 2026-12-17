@@ -8,12 +8,15 @@
 package listenerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +25,547 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Filter) EqualVT(that *Filter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Filter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Filter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Filter_TypedConfig) EqualVT(thatIface isFilter_ConfigType) bool {
+	that, ok := thatIface.(*Filter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Filter_ConfigDiscovery) EqualVT(thatIface isFilter_ConfigType) bool {
+	that, ok := thatIface.(*Filter_ConfigDiscovery)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ConfigDiscovery, that.ConfigDiscovery; p != q {
+		if p == nil {
+			p = &v3.ExtensionConfigSource{}
+		}
+		if q == nil {
+			q = &v3.ExtensionConfigSource{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.ExtensionConfigSource) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FilterChainMatch) EqualVT(that *FilterChainMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.PrefixRanges) != len(that.PrefixRanges) {
+		return false
+	}
+	for i, vx := range this.PrefixRanges {
+		vy := that.PrefixRanges[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.CidrRange{}
+			}
+			if q == nil {
+				q = &v3.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.AddressSuffix != that.AddressSuffix {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SuffixLen).EqualVT((*wrapperspb.UInt32Value)(that.SuffixLen)) {
+		return false
+	}
+	if len(this.SourcePrefixRanges) != len(that.SourcePrefixRanges) {
+		return false
+	}
+	for i, vx := range this.SourcePrefixRanges {
+		vy := that.SourcePrefixRanges[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.CidrRange{}
+			}
+			if q == nil {
+				q = &v3.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.SourcePorts) != len(that.SourcePorts) {
+		return false
+	}
+	for i, vx := range this.SourcePorts {
+		vy := that.SourcePorts[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.DestinationPort).EqualVT((*wrapperspb.UInt32Value)(that.DestinationPort)) {
+		return false
+	}
+	if this.TransportProtocol != that.TransportProtocol {
+		return false
+	}
+	if len(this.ApplicationProtocols) != len(that.ApplicationProtocols) {
+		return false
+	}
+	for i, vx := range this.ApplicationProtocols {
+		vy := that.ApplicationProtocols[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ServerNames) != len(that.ServerNames) {
+		return false
+	}
+	for i, vx := range this.ServerNames {
+		vy := that.ServerNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.SourceType != that.SourceType {
+		return false
+	}
+	if len(this.DirectSourcePrefixRanges) != len(that.DirectSourcePrefixRanges) {
+		return false
+	}
+	for i, vx := range this.DirectSourcePrefixRanges {
+		vy := that.DirectSourcePrefixRanges[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.CidrRange{}
+			}
+			if q == nil {
+				q = &v3.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterChainMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterChainMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterChain) EqualVT(that *FilterChain) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.FilterChainMatch.EqualVT(that.FilterChainMatch) {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Filter{}
+			}
+			if q == nil {
+				q = &Filter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.UseProxyProto).EqualVT((*wrapperspb.BoolValue)(that.UseProxyProto)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*v3.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TransportSocketConnectTimeout).EqualVT((*durationpb.Duration)(that.TransportSocketConnectTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterChain) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterChain)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerFilterChainMatchPredicate_MatchSet) EqualVT(that *ListenerFilterChainMatchPredicate_MatchSet) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ListenerFilterChainMatchPredicate{}
+			}
+			if q == nil {
+				q = &ListenerFilterChainMatchPredicate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenerFilterChainMatchPredicate_MatchSet) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenerFilterChainMatchPredicate_MatchSet)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerFilterChainMatchPredicate) EqualVT(that *ListenerFilterChainMatchPredicate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Rule == nil && that.Rule != nil {
+		return false
+	} else if this.Rule != nil {
+		if that.Rule == nil {
+			return false
+		}
+		if !this.Rule.(interface {
+			EqualVT(isListenerFilterChainMatchPredicate_Rule) bool
+		}).EqualVT(that.Rule) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenerFilterChainMatchPredicate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenerFilterChainMatchPredicate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerFilterChainMatchPredicate_OrMatch) EqualVT(thatIface isListenerFilterChainMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*ListenerFilterChainMatchPredicate_OrMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrMatch, that.OrMatch; p != q {
+		if p == nil {
+			p = &ListenerFilterChainMatchPredicate_MatchSet{}
+		}
+		if q == nil {
+			q = &ListenerFilterChainMatchPredicate_MatchSet{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListenerFilterChainMatchPredicate_AndMatch) EqualVT(thatIface isListenerFilterChainMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*ListenerFilterChainMatchPredicate_AndMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndMatch, that.AndMatch; p != q {
+		if p == nil {
+			p = &ListenerFilterChainMatchPredicate_MatchSet{}
+		}
+		if q == nil {
+			q = &ListenerFilterChainMatchPredicate_MatchSet{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListenerFilterChainMatchPredicate_NotMatch) EqualVT(thatIface isListenerFilterChainMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*ListenerFilterChainMatchPredicate_NotMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotMatch, that.NotMatch; p != q {
+		if p == nil {
+			p = &ListenerFilterChainMatchPredicate{}
+		}
+		if q == nil {
+			q = &ListenerFilterChainMatchPredicate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListenerFilterChainMatchPredicate_AnyMatch) EqualVT(thatIface isListenerFilterChainMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*ListenerFilterChainMatchPredicate_AnyMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.AnyMatch != that.AnyMatch {
+		return false
+	}
+	return true
+}
+
+func (this *ListenerFilterChainMatchPredicate_DestinationPortRange) EqualVT(thatIface isListenerFilterChainMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*ListenerFilterChainMatchPredicate_DestinationPortRange)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DestinationPortRange, that.DestinationPortRange; p != q {
+		if p == nil {
+			p = &v31.Int32Range{}
+		}
+		if q == nil {
+			q = &v31.Int32Range{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.Int32Range) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListenerFilter) EqualVT(that *ListenerFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isListenerFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.FilterDisabled.EqualVT(that.FilterDisabled) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenerFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenerFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerFilter_TypedConfig) EqualVT(thatIface isListenerFilter_ConfigType) bool {
+	that, ok := thatIface.(*ListenerFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ListenerFilter_ConfigDiscovery) EqualVT(thatIface isListenerFilter_ConfigType) bool {
+	that, ok := thatIface.(*ListenerFilter_ConfigDiscovery)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ConfigDiscovery, that.ConfigDiscovery; p != q {
+		if p == nil {
+			p = &v3.ExtensionConfigSource{}
+		}
+		if q == nil {
+			q = &v3.ExtensionConfigSource{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.ExtensionConfigSource) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Filter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -85,7 +629,7 @@ func (m *Filter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *Filter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -749,7 +1293,7 @@ func (m *ListenerFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error)
 func (m *ListenerFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -823,7 +1367,7 @@ func (m *Filter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1114,7 +1658,7 @@ func (m *ListenerFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

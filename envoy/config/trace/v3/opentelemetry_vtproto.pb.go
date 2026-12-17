@@ -8,6 +8,7 @@
 package tracev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,110 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OpenTelemetryConfig) EqualVT(that *OpenTelemetryConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpService).(interface{ EqualVT(*v3.HttpService) bool }); ok {
+		if !equal.EqualVT(that.HttpService) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpService, that.HttpService) {
+		return false
+	}
+	if len(this.ResourceDetectors) != len(that.ResourceDetectors) {
+		return false
+	}
+	for i, vx := range this.ResourceDetectors {
+		vy := that.ResourceDetectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Sampler).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Sampler) {
+			return false
+		}
+	} else if !proto.Equal(this.Sampler, that.Sampler) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxCacheSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxCacheSize)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SetTelemetrySdkResourceAttributes).EqualVT((*wrapperspb.BoolValue)(that.SetTelemetrySdkResourceAttributes)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SetServiceNameResourceAttribute).EqualVT((*wrapperspb.BoolValue)(that.SetServiceNameResourceAttribute)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SetInstrumentationScope).EqualVT((*wrapperspb.BoolValue)(that.SetInstrumentationScope)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Exporter).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Exporter) {
+			return false
+		}
+	} else if !proto.Equal(this.Exporter, that.Exporter) {
+		return false
+	}
+	if len(this.IncomingTraceContext) != len(that.IncomingTraceContext) {
+		return false
+	}
+	for i, vx := range this.IncomingTraceContext {
+		vy := that.IncomingTraceContext[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.OutgoingTraceContext) != len(that.OutgoingTraceContext) {
+		return false
+	}
+	for i, vx := range this.OutgoingTraceContext {
+		vy := that.OutgoingTraceContext[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OpenTelemetryConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OpenTelemetryConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OpenTelemetryConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

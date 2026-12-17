@@ -8,6 +8,8 @@
 package proto_api_scrubberv3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,234 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProtoApiScrubberConfig) EqualVT(that *ProtoApiScrubberConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.DescriptorSet.EqualVT(that.DescriptorSet) {
+		return false
+	}
+	if !this.Restrictions.EqualVT(that.Restrictions) {
+		return false
+	}
+	if this.FilteringMode != that.FilteringMode {
+		return false
+	}
+	if this.ScrubUnknownFields != that.ScrubUnknownFields {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProtoApiScrubberConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProtoApiScrubberConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DescriptorSet) EqualVT(that *DescriptorSet) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DataSource).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.DataSource) {
+			return false
+		}
+	} else if !proto.Equal(this.DataSource, that.DataSource) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DescriptorSet) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DescriptorSet)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Restrictions) EqualVT(that *Restrictions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.MethodRestrictions) != len(that.MethodRestrictions) {
+		return false
+	}
+	for i, vx := range this.MethodRestrictions {
+		vy, ok := that.MethodRestrictions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MethodRestrictions{}
+			}
+			if q == nil {
+				q = &MethodRestrictions{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.MessageRestrictions) != len(that.MessageRestrictions) {
+		return false
+	}
+	for i, vx := range this.MessageRestrictions {
+		vy, ok := that.MessageRestrictions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MessageRestrictions{}
+			}
+			if q == nil {
+				q = &MessageRestrictions{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Restrictions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Restrictions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MethodRestrictions) EqualVT(that *MethodRestrictions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestFieldRestrictions) != len(that.RequestFieldRestrictions) {
+		return false
+	}
+	for i, vx := range this.RequestFieldRestrictions {
+		vy, ok := that.RequestFieldRestrictions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RestrictionConfig{}
+			}
+			if q == nil {
+				q = &RestrictionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseFieldRestrictions) != len(that.ResponseFieldRestrictions) {
+		return false
+	}
+	for i, vx := range this.ResponseFieldRestrictions {
+		vy, ok := that.ResponseFieldRestrictions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RestrictionConfig{}
+			}
+			if q == nil {
+				q = &RestrictionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.MethodRestriction.EqualVT(that.MethodRestriction) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodRestrictions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodRestrictions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MessageRestrictions) EqualVT(that *MessageRestrictions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Config.EqualVT(that.Config) {
+		return false
+	}
+	if len(this.FieldRestrictions) != len(that.FieldRestrictions) {
+		return false
+	}
+	for i, vx := range this.FieldRestrictions {
+		vy, ok := that.FieldRestrictions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RestrictionConfig{}
+			}
+			if q == nil {
+				q = &RestrictionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MessageRestrictions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MessageRestrictions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RestrictionConfig) EqualVT(that *RestrictionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Matcher).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Matcher) {
+			return false
+		}
+	} else if !proto.Equal(this.Matcher, that.Matcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RestrictionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RestrictionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProtoApiScrubberConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

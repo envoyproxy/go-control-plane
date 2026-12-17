@@ -10,6 +10,7 @@ package backtrace_actionv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BacktraceActionConfig) EqualVT(that *BacktraceActionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CooldownDuration).EqualVT((*durationpb.Duration)(that.CooldownDuration)) {
+		return false
+	}
+	if this.LogLevel != that.LogLevel {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BacktraceActionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BacktraceActionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BacktraceActionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

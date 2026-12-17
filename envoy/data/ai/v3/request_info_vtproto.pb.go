@@ -10,6 +10,7 @@ package aiv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,46 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RequestInfo) EqualVT(that *RequestInfo) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.InputLlmProtocol != that.InputLlmProtocol {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Stream).EqualVT((*wrapperspb.BoolValue)(that.Stream)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxOutputTokens).EqualVT((*wrapperspb.UInt64Value)(that.MaxOutputTokens)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MessageCount).EqualVT((*wrapperspb.UInt32Value)(that.MessageCount)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ToolCount).EqualVT((*wrapperspb.UInt32Value)(that.ToolCount)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.EstimatedInputTokens).EqualVT((*wrapperspb.UInt64Value)(that.EstimatedInputTokens)) {
+		return false
+	}
+	if this.OutputType != that.OutputType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestInfo) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestInfo)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RequestInfo) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

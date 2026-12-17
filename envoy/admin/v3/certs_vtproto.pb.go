@@ -10,6 +10,7 @@ package adminv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,244 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Certificates) EqualVT(that *Certificates) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Certificates) != len(that.Certificates) {
+		return false
+	}
+	for i, vx := range this.Certificates {
+		vy := that.Certificates[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Certificate{}
+			}
+			if q == nil {
+				q = &Certificate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Certificates) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Certificates)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Certificate) EqualVT(that *Certificate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.CaCert) != len(that.CaCert) {
+		return false
+	}
+	for i, vx := range this.CaCert {
+		vy := that.CaCert[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CertificateDetails{}
+			}
+			if q == nil {
+				q = &CertificateDetails{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.CertChain) != len(that.CertChain) {
+		return false
+	}
+	for i, vx := range this.CertChain {
+		vy := that.CertChain[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CertificateDetails{}
+			}
+			if q == nil {
+				q = &CertificateDetails{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Certificate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Certificate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CertificateDetails_OcspDetails) EqualVT(that *CertificateDetails_OcspDetails) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.ValidFrom).EqualVT((*timestamppb.Timestamp)(that.ValidFrom)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.Expiration).EqualVT((*timestamppb.Timestamp)(that.Expiration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateDetails_OcspDetails) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateDetails_OcspDetails)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CertificateDetails) EqualVT(that *CertificateDetails) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.SerialNumber != that.SerialNumber {
+		return false
+	}
+	if len(this.SubjectAltNames) != len(that.SubjectAltNames) {
+		return false
+	}
+	for i, vx := range this.SubjectAltNames {
+		vy := that.SubjectAltNames[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SubjectAlternateName{}
+			}
+			if q == nil {
+				q = &SubjectAlternateName{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.DaysUntilExpiration != that.DaysUntilExpiration {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.ValidFrom).EqualVT((*timestamppb.Timestamp)(that.ValidFrom)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.ExpirationTime).EqualVT((*timestamppb.Timestamp)(that.ExpirationTime)) {
+		return false
+	}
+	if !this.OcspDetails.EqualVT(that.OcspDetails) {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateDetails) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateDetails)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubjectAlternateName) EqualVT(that *SubjectAlternateName) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name == nil && that.Name != nil {
+		return false
+	} else if this.Name != nil {
+		if that.Name == nil {
+			return false
+		}
+		if !this.Name.(interface {
+			EqualVT(isSubjectAlternateName_Name) bool
+		}).EqualVT(that.Name) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubjectAlternateName) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubjectAlternateName)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubjectAlternateName_Dns) EqualVT(thatIface isSubjectAlternateName_Name) bool {
+	that, ok := thatIface.(*SubjectAlternateName_Dns)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Dns != that.Dns {
+		return false
+	}
+	return true
+}
+
+func (this *SubjectAlternateName_Uri) EqualVT(thatIface isSubjectAlternateName_Name) bool {
+	that, ok := thatIface.(*SubjectAlternateName_Uri)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	return true
+}
+
+func (this *SubjectAlternateName_IpAddress) EqualVT(thatIface isSubjectAlternateName_Name) bool {
+	that, ok := thatIface.(*SubjectAlternateName_IpAddress)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.IpAddress != that.IpAddress {
+		return false
+	}
+	return true
+}
 
 func (m *Certificates) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

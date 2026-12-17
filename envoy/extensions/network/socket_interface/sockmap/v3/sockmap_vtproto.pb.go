@@ -8,6 +8,7 @@
 package sockmapv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Sockmap) EqualVT(that *Sockmap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BpfProgramPath != that.BpfProgramPath {
+		return false
+	}
+	if this.CgroupPath != that.CgroupPath {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SockhashMaxEntries).EqualVT((*wrapperspb.UInt32Value)(that.SockhashMaxEntries)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RegisterUserSpaceSockets).EqualVT((*wrapperspb.BoolValue)(that.RegisterUserSpaceSockets)) {
+		return false
+	}
+	if len(this.AcceleratedPorts) != len(that.AcceleratedPorts) {
+		return false
+	}
+	for i, vx := range this.AcceleratedPorts {
+		vy := that.AcceleratedPorts[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Int64Range{}
+			}
+			if q == nil {
+				q = &v3.Int64Range{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Int64Range) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Sockmap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Sockmap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Sockmap) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

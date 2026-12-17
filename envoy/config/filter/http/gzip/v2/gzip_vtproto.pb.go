@@ -8,6 +8,7 @@
 package gzipv2
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/filter/http/compressor/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,75 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Gzip_CompressionLevel) EqualVT(that *Gzip_CompressionLevel) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Gzip_CompressionLevel) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Gzip_CompressionLevel)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Gzip) EqualVT(that *Gzip) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MemoryLevel).EqualVT((*wrapperspb.UInt32Value)(that.MemoryLevel)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ContentLength).EqualVT((*wrapperspb.UInt32Value)(that.ContentLength)) {
+		return false
+	}
+	if this.CompressionLevel != that.CompressionLevel {
+		return false
+	}
+	if this.CompressionStrategy != that.CompressionStrategy {
+		return false
+	}
+	if len(this.ContentType) != len(that.ContentType) {
+		return false
+	}
+	for i, vx := range this.ContentType {
+		vy := that.ContentType[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.DisableOnEtagHeader != that.DisableOnEtagHeader {
+		return false
+	}
+	if this.RemoveAcceptEncodingHeader != that.RemoveAcceptEncodingHeader {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.WindowBits).EqualVT((*wrapperspb.UInt32Value)(that.WindowBits)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Compressor).(interface{ EqualVT(*v2.Compressor) bool }); ok {
+		if !equal.EqualVT(that.Compressor) {
+			return false
+		}
+	} else if !proto.Equal(this.Compressor, that.Compressor) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Gzip) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Gzip)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Gzip_CompressionLevel) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

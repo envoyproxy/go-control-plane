@@ -10,6 +10,7 @@ package socket_interfacev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,62 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DefaultSocketInterface) EqualVT(that *DefaultSocketInterface) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.IoUringOptions.EqualVT(that.IoUringOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DefaultSocketInterface) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DefaultSocketInterface)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *IoUringOptions) EqualVT(that *IoUringOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.IoUringSize).EqualVT((*wrapperspb.UInt32Value)(that.IoUringSize)) {
+		return false
+	}
+	if this.EnableSubmissionQueuePolling != that.EnableSubmissionQueuePolling {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ReadBufferSize).EqualVT((*wrapperspb.UInt32Value)(that.ReadBufferSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.WriteTimeoutMs).EqualVT((*wrapperspb.UInt32Value)(that.WriteTimeoutMs)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.WriteHighWatermarkBytes).EqualVT((*wrapperspb.UInt32Value)(that.WriteHighWatermarkBytes)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.WriteLowWatermarkBytes).EqualVT((*wrapperspb.UInt32Value)(that.WriteLowWatermarkBytes)) {
+		return false
+	}
+	if this.EnableMultishotReceive != that.EnableMultishotReceive {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IoUringOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IoUringOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DefaultSocketInterface) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

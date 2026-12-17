@@ -10,6 +10,7 @@ package reporters
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ReverseConnectionReporterClient) EqualVT(that *ReverseConnectionReporterClient) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReverseConnectionReporterClient) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReverseConnectionReporterClient)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EventReporterConfig) EqualVT(that *EventReporterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if len(this.Clients) != len(that.Clients) {
+		return false
+	}
+	for i, vx := range this.Clients {
+		vy := that.Clients[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ReverseConnectionReporterClient{}
+			}
+			if q == nil {
+				q = &ReverseConnectionReporterClient{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EventReporterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EventReporterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ReverseConnectionReporterClient) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

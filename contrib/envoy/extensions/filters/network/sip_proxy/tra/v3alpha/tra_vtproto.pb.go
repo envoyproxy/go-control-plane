@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,615 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TraServiceConfig) EqualVT(that *TraServiceConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraServiceConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraServiceConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraServiceRequest) EqualVT(that *TraServiceRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Request == nil && that.Request != nil {
+		return false
+	} else if this.Request != nil {
+		if that.Request == nil {
+			return false
+		}
+		if !this.Request.(interface {
+			EqualVT(isTraServiceRequest_Request) bool
+		}).EqualVT(that.Request) {
+			return false
+		}
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraServiceRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraServiceRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraServiceRequest_CreateRequest) EqualVT(thatIface isTraServiceRequest_Request) bool {
+	that, ok := thatIface.(*TraServiceRequest_CreateRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CreateRequest, that.CreateRequest; p != q {
+		if p == nil {
+			p = &CreateRequest{}
+		}
+		if q == nil {
+			q = &CreateRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceRequest_UpdateRequest) EqualVT(thatIface isTraServiceRequest_Request) bool {
+	that, ok := thatIface.(*TraServiceRequest_UpdateRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UpdateRequest, that.UpdateRequest; p != q {
+		if p == nil {
+			p = &UpdateRequest{}
+		}
+		if q == nil {
+			q = &UpdateRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceRequest_RetrieveRequest) EqualVT(thatIface isTraServiceRequest_Request) bool {
+	that, ok := thatIface.(*TraServiceRequest_RetrieveRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RetrieveRequest, that.RetrieveRequest; p != q {
+		if p == nil {
+			p = &RetrieveRequest{}
+		}
+		if q == nil {
+			q = &RetrieveRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceRequest_DeleteRequest) EqualVT(thatIface isTraServiceRequest_Request) bool {
+	that, ok := thatIface.(*TraServiceRequest_DeleteRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DeleteRequest, that.DeleteRequest; p != q {
+		if p == nil {
+			p = &DeleteRequest{}
+		}
+		if q == nil {
+			q = &DeleteRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceRequest_SubscribeRequest) EqualVT(thatIface isTraServiceRequest_Request) bool {
+	that, ok := thatIface.(*TraServiceRequest_SubscribeRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SubscribeRequest, that.SubscribeRequest; p != q {
+		if p == nil {
+			p = &SubscribeRequest{}
+		}
+		if q == nil {
+			q = &SubscribeRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceResponse) EqualVT(that *TraServiceResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Response == nil && that.Response != nil {
+		return false
+	} else if this.Response != nil {
+		if that.Response == nil {
+			return false
+		}
+		if !this.Response.(interface {
+			EqualVT(isTraServiceResponse_Response) bool
+		}).EqualVT(that.Response) {
+			return false
+		}
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.Ret != that.Ret {
+		return false
+	}
+	if this.Reason != that.Reason {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraServiceResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraServiceResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraServiceResponse_CreateResponse) EqualVT(thatIface isTraServiceResponse_Response) bool {
+	that, ok := thatIface.(*TraServiceResponse_CreateResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CreateResponse, that.CreateResponse; p != q {
+		if p == nil {
+			p = &CreateResponse{}
+		}
+		if q == nil {
+			q = &CreateResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceResponse_UpdateResponse) EqualVT(thatIface isTraServiceResponse_Response) bool {
+	that, ok := thatIface.(*TraServiceResponse_UpdateResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UpdateResponse, that.UpdateResponse; p != q {
+		if p == nil {
+			p = &UpdateResponse{}
+		}
+		if q == nil {
+			q = &UpdateResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceResponse_RetrieveResponse) EqualVT(thatIface isTraServiceResponse_Response) bool {
+	that, ok := thatIface.(*TraServiceResponse_RetrieveResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RetrieveResponse, that.RetrieveResponse; p != q {
+		if p == nil {
+			p = &RetrieveResponse{}
+		}
+		if q == nil {
+			q = &RetrieveResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceResponse_DeleteResponse) EqualVT(thatIface isTraServiceResponse_Response) bool {
+	that, ok := thatIface.(*TraServiceResponse_DeleteResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DeleteResponse, that.DeleteResponse; p != q {
+		if p == nil {
+			p = &DeleteResponse{}
+		}
+		if q == nil {
+			q = &DeleteResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraServiceResponse_SubscribeResponse) EqualVT(thatIface isTraServiceResponse_Response) bool {
+	that, ok := thatIface.(*TraServiceResponse_SubscribeResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SubscribeResponse, that.SubscribeResponse; p != q {
+		if p == nil {
+			p = &SubscribeResponse{}
+		}
+		if q == nil {
+			q = &SubscribeResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CreateRequest) EqualVT(that *CreateRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Data) != len(that.Data) {
+		return false
+	}
+	for i, vx := range this.Data {
+		vy, ok := that.Data[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.Context) != len(that.Context) {
+		return false
+	}
+	for i, vx := range this.Context {
+		vy, ok := that.Context[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CreateRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CreateRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CreateResponse) EqualVT(that *CreateResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CreateResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CreateResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpdateRequest) EqualVT(that *UpdateRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Data) != len(that.Data) {
+		return false
+	}
+	for i, vx := range this.Data {
+		vy, ok := that.Data[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.Context) != len(that.Context) {
+		return false
+	}
+	for i, vx := range this.Context {
+		vy, ok := that.Context[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpdateRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpdateRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpdateResponse) EqualVT(that *UpdateResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpdateResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpdateResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RetrieveRequest) EqualVT(that *RetrieveRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if len(this.Context) != len(that.Context) {
+		return false
+	}
+	for i, vx := range this.Context {
+		vy, ok := that.Context[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RetrieveRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RetrieveRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RetrieveResponse) EqualVT(that *RetrieveResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Data) != len(that.Data) {
+		return false
+	}
+	for i, vx := range this.Data {
+		vy, ok := that.Data[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RetrieveResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RetrieveResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DeleteRequest) EqualVT(that *DeleteRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if len(this.Context) != len(that.Context) {
+		return false
+	}
+	for i, vx := range this.Context {
+		vy, ok := that.Context[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DeleteRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DeleteRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DeleteResponse) EqualVT(that *DeleteResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DeleteResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DeleteResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubscribeRequest) EqualVT(that *SubscribeRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubscribeRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubscribeRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubscribeResponse) EqualVT(that *SubscribeResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Data) != len(that.Data) {
+		return false
+	}
+	for i, vx := range this.Data {
+		vy, ok := that.Data[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubscribeResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubscribeResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TraServiceConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

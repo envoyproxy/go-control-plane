@@ -8,6 +8,7 @@
 package dnsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,416 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsTable_AddressList) EqualVT(that *DnsTable_AddressList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Address) != len(that.Address) {
+		return false
+	}
+	for i, vx := range this.Address {
+		vy := that.Address[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_AddressList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_AddressList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsServiceProtocol) EqualVT(that *DnsTable_DnsServiceProtocol) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProtocolConfig == nil && that.ProtocolConfig != nil {
+		return false
+	} else if this.ProtocolConfig != nil {
+		if that.ProtocolConfig == nil {
+			return false
+		}
+		if !this.ProtocolConfig.(interface {
+			EqualVT(isDnsTable_DnsServiceProtocol_ProtocolConfig) bool
+		}).EqualVT(that.ProtocolConfig) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsServiceProtocol) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsServiceProtocol)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsServiceProtocol_Number) EqualVT(thatIface isDnsTable_DnsServiceProtocol_ProtocolConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsServiceProtocol_Number)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Number != that.Number {
+		return false
+	}
+	return true
+}
+
+func (this *DnsTable_DnsServiceProtocol_Name) EqualVT(thatIface isDnsTable_DnsServiceProtocol_ProtocolConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsServiceProtocol_Name)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return true
+}
+
+func (this *DnsTable_DnsServiceTarget) EqualVT(that *DnsTable_DnsServiceTarget) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EndpointType == nil && that.EndpointType != nil {
+		return false
+	} else if this.EndpointType != nil {
+		if that.EndpointType == nil {
+			return false
+		}
+		if !this.EndpointType.(interface {
+			EqualVT(isDnsTable_DnsServiceTarget_EndpointType) bool
+		}).EqualVT(that.EndpointType) {
+			return false
+		}
+	}
+	if this.Priority != that.Priority {
+		return false
+	}
+	if this.Weight != that.Weight {
+		return false
+	}
+	if this.Port != that.Port {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsServiceTarget) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsServiceTarget)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsServiceTarget_HostName) EqualVT(thatIface isDnsTable_DnsServiceTarget_EndpointType) bool {
+	that, ok := thatIface.(*DnsTable_DnsServiceTarget_HostName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HostName != that.HostName {
+		return false
+	}
+	return true
+}
+
+func (this *DnsTable_DnsServiceTarget_ClusterName) EqualVT(thatIface isDnsTable_DnsServiceTarget_EndpointType) bool {
+	that, ok := thatIface.(*DnsTable_DnsServiceTarget_ClusterName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	return true
+}
+
+func (this *DnsTable_DnsService) EqualVT(that *DnsTable_DnsService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if !this.Protocol.EqualVT(that.Protocol) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Ttl).EqualVT((*durationpb.Duration)(that.Ttl)) {
+		return false
+	}
+	if len(this.Targets) != len(that.Targets) {
+		return false
+	}
+	for i, vx := range this.Targets {
+		vy := that.Targets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DnsTable_DnsServiceTarget{}
+			}
+			if q == nil {
+				q = &DnsTable_DnsServiceTarget{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsServiceList) EqualVT(that *DnsTable_DnsServiceList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Services) != len(that.Services) {
+		return false
+	}
+	for i, vx := range this.Services {
+		vy := that.Services[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DnsTable_DnsService{}
+			}
+			if q == nil {
+				q = &DnsTable_DnsService{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsServiceList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsServiceList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsEndpoint) EqualVT(that *DnsTable_DnsEndpoint) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EndpointConfig == nil && that.EndpointConfig != nil {
+		return false
+	} else if this.EndpointConfig != nil {
+		if that.EndpointConfig == nil {
+			return false
+		}
+		if !this.EndpointConfig.(interface {
+			EqualVT(isDnsTable_DnsEndpoint_EndpointConfig) bool
+		}).EqualVT(that.EndpointConfig) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsEndpoint) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsEndpoint)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsEndpoint_AddressList) EqualVT(thatIface isDnsTable_DnsEndpoint_EndpointConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsEndpoint_AddressList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AddressList, that.AddressList; p != q {
+		if p == nil {
+			p = &DnsTable_AddressList{}
+		}
+		if q == nil {
+			q = &DnsTable_AddressList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DnsTable_DnsEndpoint_ClusterName) EqualVT(thatIface isDnsTable_DnsEndpoint_EndpointConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsEndpoint_ClusterName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	return true
+}
+
+func (this *DnsTable_DnsEndpoint_ServiceList) EqualVT(thatIface isDnsTable_DnsEndpoint_EndpointConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsEndpoint_ServiceList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ServiceList, that.ServiceList; p != q {
+		if p == nil {
+			p = &DnsTable_DnsServiceList{}
+		}
+		if q == nil {
+			q = &DnsTable_DnsServiceList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DnsTable_DnsVirtualDomain) EqualVT(that *DnsTable_DnsVirtualDomain) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.Endpoint.EqualVT(that.Endpoint) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AnswerTtl).EqualVT((*durationpb.Duration)(that.AnswerTtl)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsVirtualDomain) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsVirtualDomain)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable) EqualVT(that *DnsTable) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExternalRetryCount != that.ExternalRetryCount {
+		return false
+	}
+	if len(this.VirtualDomains) != len(that.VirtualDomains) {
+		return false
+	}
+	for i, vx := range this.VirtualDomains {
+		vy := that.VirtualDomains[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DnsTable_DnsVirtualDomain{}
+			}
+			if q == nil {
+				q = &DnsTable_DnsVirtualDomain{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.KnownSuffixes) != len(that.KnownSuffixes) {
+		return false
+	}
+	for i, vx := range this.KnownSuffixes {
+		vy := that.KnownSuffixes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsTable_AddressList) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

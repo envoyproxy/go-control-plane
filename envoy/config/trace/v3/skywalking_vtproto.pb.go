@@ -8,6 +8,7 @@
 package tracev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +21,86 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *SkyWalkingConfig) EqualVT(that *SkyWalkingConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if !this.ClientConfig.EqualVT(that.ClientConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SkyWalkingConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SkyWalkingConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClientConfig) EqualVT(that *ClientConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BackendTokenSpecifier == nil && that.BackendTokenSpecifier != nil {
+		return false
+	} else if this.BackendTokenSpecifier != nil {
+		if that.BackendTokenSpecifier == nil {
+			return false
+		}
+		if !this.BackendTokenSpecifier.(interface {
+			EqualVT(isClientConfig_BackendTokenSpecifier) bool
+		}).EqualVT(that.BackendTokenSpecifier) {
+			return false
+		}
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.InstanceName != that.InstanceName {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxCacheSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxCacheSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClientConfig_BackendToken) EqualVT(thatIface isClientConfig_BackendTokenSpecifier) bool {
+	that, ok := thatIface.(*ClientConfig_BackendToken)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.BackendToken != that.BackendToken {
+		return false
+	}
+	return true
+}
 
 func (m *SkyWalkingConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

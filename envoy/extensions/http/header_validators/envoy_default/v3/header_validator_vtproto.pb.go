@@ -9,6 +9,7 @@ package envoy_defaultv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,81 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HeaderValidatorConfig_UriPathNormalizationOptions) EqualVT(that *HeaderValidatorConfig_UriPathNormalizationOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SkipPathNormalization != that.SkipPathNormalization {
+		return false
+	}
+	if this.SkipMergingSlashes != that.SkipMergingSlashes {
+		return false
+	}
+	if this.PathWithEscapedSlashesAction != that.PathWithEscapedSlashesAction {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderValidatorConfig_UriPathNormalizationOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderValidatorConfig_UriPathNormalizationOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderValidatorConfig_Http1ProtocolOptions) EqualVT(that *HeaderValidatorConfig_Http1ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AllowChunkedLength != that.AllowChunkedLength {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderValidatorConfig_Http1ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderValidatorConfig_Http1ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderValidatorConfig) EqualVT(that *HeaderValidatorConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Http1ProtocolOptions.EqualVT(that.Http1ProtocolOptions) {
+		return false
+	}
+	if !this.UriPathNormalizationOptions.EqualVT(that.UriPathNormalizationOptions) {
+		return false
+	}
+	if this.RestrictHttpMethods != that.RestrictHttpMethods {
+		return false
+	}
+	if this.HeadersWithUnderscoresAction != that.HeadersWithUnderscoresAction {
+		return false
+	}
+	if this.StripFragmentFromPath != that.StripFragmentFromPath {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderValidatorConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderValidatorConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HeaderValidatorConfig_UriPathNormalizationOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

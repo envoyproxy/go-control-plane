@@ -8,6 +8,7 @@
 package matcherv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,54 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpResponseStatusCodeMatchInput) EqualVT(that *HttpResponseStatusCodeMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpResponseStatusCodeMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpResponseStatusCodeMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpResponseStatusCodeClassMatchInput) EqualVT(that *HttpResponseStatusCodeClassMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpResponseStatusCodeClassMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpResponseStatusCodeClassMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpResponseLocalReplyMatchInput) EqualVT(that *HttpResponseLocalReplyMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpResponseLocalReplyMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpResponseLocalReplyMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpResponseStatusCodeMatchInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

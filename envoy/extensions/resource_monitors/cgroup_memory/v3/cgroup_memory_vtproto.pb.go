@@ -9,6 +9,7 @@ package cgroup_memoryv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CgroupMemoryConfig) EqualVT(that *CgroupMemoryConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxMemoryBytes != that.MaxMemoryBytes {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CgroupMemoryConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CgroupMemoryConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CgroupMemoryConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

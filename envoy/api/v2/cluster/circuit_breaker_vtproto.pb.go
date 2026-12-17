@@ -8,6 +8,7 @@
 package cluster
 
 import (
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,105 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CircuitBreakers_Thresholds_RetryBudget) EqualVT(that *CircuitBreakers_Thresholds_RetryBudget) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.BudgetPercent).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.BudgetPercent) {
+			return false
+		}
+	} else if !proto.Equal(this.BudgetPercent, that.BudgetPercent) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinRetryConcurrency).EqualVT((*wrapperspb.UInt32Value)(that.MinRetryConcurrency)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CircuitBreakers_Thresholds_RetryBudget) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CircuitBreakers_Thresholds_RetryBudget)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CircuitBreakers_Thresholds) EqualVT(that *CircuitBreakers_Thresholds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Priority != that.Priority {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConnections).EqualVT((*wrapperspb.UInt32Value)(that.MaxConnections)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPendingRequests).EqualVT((*wrapperspb.UInt32Value)(that.MaxPendingRequests)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequests).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequests)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRetries).EqualVT((*wrapperspb.UInt32Value)(that.MaxRetries)) {
+		return false
+	}
+	if this.TrackRemaining != that.TrackRemaining {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConnectionPools).EqualVT((*wrapperspb.UInt32Value)(that.MaxConnectionPools)) {
+		return false
+	}
+	if !this.RetryBudget.EqualVT(that.RetryBudget) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CircuitBreakers_Thresholds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CircuitBreakers_Thresholds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CircuitBreakers) EqualVT(that *CircuitBreakers) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Thresholds) != len(that.Thresholds) {
+		return false
+	}
+	for i, vx := range this.Thresholds {
+		vy := that.Thresholds[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CircuitBreakers_Thresholds{}
+			}
+			if q == nil {
+				q = &CircuitBreakers_Thresholds{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CircuitBreakers) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CircuitBreakers)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CircuitBreakers_Thresholds_RetryBudget) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

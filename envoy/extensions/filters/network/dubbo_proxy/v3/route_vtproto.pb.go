@@ -8,6 +8,10 @@
 package dubbo_proxyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +24,349 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteConfiguration) EqualVT(that *RouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Interface != that.Interface {
+		return false
+	}
+	if this.Group != that.Group {
+		return false
+	}
+	if this.Version != that.Version {
+		return false
+	}
+	if len(this.Routes) != len(that.Routes) {
+		return false
+	}
+	for i, vx := range this.Routes {
+		vy := that.Routes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Route{}
+			}
+			if q == nil {
+				q = &Route{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Route) EqualVT(that *Route) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Match.EqualVT(that.Match) {
+		return false
+	}
+	if !this.Route.EqualVT(that.Route) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Route) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Route)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteMatch) EqualVT(that *RouteMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Method.EqualVT(that.Method) {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v3.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteAction) EqualVT(that *RouteAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterSpecifier == nil && that.ClusterSpecifier != nil {
+		return false
+	} else if this.ClusterSpecifier != nil {
+		if that.ClusterSpecifier == nil {
+			return false
+		}
+		if !this.ClusterSpecifier.(interface {
+			EqualVT(isRouteAction_ClusterSpecifier) bool
+		}).EqualVT(that.ClusterSpecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteAction_Cluster) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
+
+func (this *RouteAction_WeightedClusters) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_WeightedClusters)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.WeightedClusters, that.WeightedClusters; p != q {
+		if p == nil {
+			p = &v3.WeightedCluster{}
+		}
+		if q == nil {
+			q = &v3.WeightedCluster{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.WeightedCluster) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MethodMatch_ParameterMatchSpecifier) EqualVT(that *MethodMatch_ParameterMatchSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ParameterMatchSpecifier == nil && that.ParameterMatchSpecifier != nil {
+		return false
+	} else if this.ParameterMatchSpecifier != nil {
+		if that.ParameterMatchSpecifier == nil {
+			return false
+		}
+		if !this.ParameterMatchSpecifier.(interface {
+			EqualVT(isMethodMatch_ParameterMatchSpecifier_ParameterMatchSpecifier) bool
+		}).EqualVT(that.ParameterMatchSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodMatch_ParameterMatchSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodMatch_ParameterMatchSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MethodMatch_ParameterMatchSpecifier_ExactMatch) EqualVT(thatIface isMethodMatch_ParameterMatchSpecifier_ParameterMatchSpecifier) bool {
+	that, ok := thatIface.(*MethodMatch_ParameterMatchSpecifier_ExactMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ExactMatch != that.ExactMatch {
+		return false
+	}
+	return true
+}
+
+func (this *MethodMatch_ParameterMatchSpecifier_RangeMatch) EqualVT(thatIface isMethodMatch_ParameterMatchSpecifier_ParameterMatchSpecifier) bool {
+	that, ok := thatIface.(*MethodMatch_ParameterMatchSpecifier_RangeMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RangeMatch, that.RangeMatch; p != q {
+		if p == nil {
+			p = &v32.Int64Range{}
+		}
+		if q == nil {
+			q = &v32.Int64Range{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v32.Int64Range) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MethodMatch) EqualVT(that *MethodMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Name).(interface{ EqualVT(*v33.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Name) {
+			return false
+		}
+	} else if !proto.Equal(this.Name, that.Name) {
+		return false
+	}
+	if len(this.ParamsMatch) != len(that.ParamsMatch) {
+		return false
+	}
+	for i, vx := range this.ParamsMatch {
+		vy, ok := that.ParamsMatch[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MethodMatch_ParameterMatchSpecifier{}
+			}
+			if q == nil {
+				q = &MethodMatch_ParameterMatchSpecifier{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MultipleRouteConfiguration) EqualVT(that *MultipleRouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.RouteConfig) != len(that.RouteConfig) {
+		return false
+	}
+	for i, vx := range this.RouteConfig {
+		vy := that.RouteConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteConfiguration{}
+			}
+			if q == nil {
+				q = &RouteConfiguration{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MultipleRouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MultipleRouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteConfiguration) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

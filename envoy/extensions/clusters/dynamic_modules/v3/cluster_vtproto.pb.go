@@ -8,6 +8,7 @@
 package dynamic_modulesv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterConfig) EqualVT(that *ClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v3.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if !(*anypb.Any)(this.ClusterConfig).EqualVT((*anypb.Any)(that.ClusterConfig)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UsePersistentHostPartitions).EqualVT((*wrapperspb.BoolValue)(that.UsePersistentHostPartitions)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

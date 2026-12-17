@@ -9,6 +9,7 @@ package matcher
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,42 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *NodeMatcher) EqualVT(that *NodeMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.NodeId.EqualVT(that.NodeId) {
+		return false
+	}
+	if len(this.NodeMetadatas) != len(that.NodeMetadatas) {
+		return false
+	}
+	for i, vx := range this.NodeMetadatas {
+		vy := that.NodeMetadatas[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &StructMatcher{}
+			}
+			if q == nil {
+				q = &StructMatcher{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NodeMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NodeMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *NodeMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,11 +8,13 @@
 package v3alpha
 
 import (
+	v3alpha "github.com/envoyproxy/go-control-plane/contrib/envoy/extensions/filters/network/sip_proxy/tra/v3alpha"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +24,288 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SipProxy_SipSettings) EqualVT(that *SipProxy_SipSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TransactionTimeout).EqualVT((*durationpb.Duration)(that.TransactionTimeout)) {
+		return false
+	}
+	if len(this.LocalServices) != len(that.LocalServices) {
+		return false
+	}
+	for i, vx := range this.LocalServices {
+		vy := that.LocalServices[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LocalService{}
+			}
+			if q == nil {
+				q = &LocalService{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.TraServiceConfig).(interface {
+		EqualVT(*v3alpha.TraServiceConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TraServiceConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TraServiceConfig, that.TraServiceConfig) {
+		return false
+	}
+	if this.OperateVia != that.OperateVia {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SipProxy_SipSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SipProxy_SipSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SipProxy) EqualVT(that *SipProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.RouteConfig.EqualVT(that.RouteConfig) {
+		return false
+	}
+	if len(this.SipFilters) != len(that.SipFilters) {
+		return false
+	}
+	for i, vx := range this.SipFilters {
+		vy := that.SipFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SipFilter{}
+			}
+			if q == nil {
+				q = &SipFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.Settings.EqualVT(that.Settings) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SipProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SipProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SipFilter) EqualVT(that *SipFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isSipFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SipFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SipFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SipFilter_TypedConfig) EqualVT(thatIface isSipFilter_ConfigType) bool {
+	that, ok := thatIface.(*SipFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SipProtocolOptions) EqualVT(that *SipProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SessionAffinity != that.SessionAffinity {
+		return false
+	}
+	if this.RegistrationAffinity != that.RegistrationAffinity {
+		return false
+	}
+	if !this.CustomizedAffinity.EqualVT(that.CustomizedAffinity) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SipProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SipProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomizedAffinity) EqualVT(that *CustomizedAffinity) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Entries) != len(that.Entries) {
+		return false
+	}
+	for i, vx := range this.Entries {
+		vy := that.Entries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CustomizedAffinityEntry{}
+			}
+			if q == nil {
+				q = &CustomizedAffinityEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.StopLoadBalance != that.StopLoadBalance {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomizedAffinity) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomizedAffinity)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomizedAffinityEntry) EqualVT(that *CustomizedAffinityEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if this.KeyName != that.KeyName {
+		return false
+	}
+	if this.Subscribe != that.Subscribe {
+		return false
+	}
+	if this.Query != that.Query {
+		return false
+	}
+	if !this.Cache.EqualVT(that.Cache) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomizedAffinityEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomizedAffinityEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cache) EqualVT(that *Cache) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxCacheItem != that.MaxCacheItem {
+		return false
+	}
+	if this.AddQueryToCache != that.AddQueryToCache {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cache) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cache)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalService) EqualVT(that *LocalService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if this.Parameter != that.Parameter {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SipProxy_SipSettings) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -236,7 +520,7 @@ func (m *SipFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *SipFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -626,7 +910,7 @@ func (m *SipFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

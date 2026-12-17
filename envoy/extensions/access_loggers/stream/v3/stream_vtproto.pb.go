@@ -8,6 +8,7 @@
 package streamv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,124 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *StdoutAccessLog) EqualVT(that *StdoutAccessLog) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessLogFormat == nil && that.AccessLogFormat != nil {
+		return false
+	} else if this.AccessLogFormat != nil {
+		if that.AccessLogFormat == nil {
+			return false
+		}
+		if !this.AccessLogFormat.(interface {
+			EqualVT(isStdoutAccessLog_AccessLogFormat) bool
+		}).EqualVT(that.AccessLogFormat) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StdoutAccessLog) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StdoutAccessLog)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StdoutAccessLog_LogFormat) EqualVT(thatIface isStdoutAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*StdoutAccessLog_LogFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LogFormat, that.LogFormat; p != q {
+		if p == nil {
+			p = &v3.SubstitutionFormatString{}
+		}
+		if q == nil {
+			q = &v3.SubstitutionFormatString{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.SubstitutionFormatString) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StderrAccessLog) EqualVT(that *StderrAccessLog) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessLogFormat == nil && that.AccessLogFormat != nil {
+		return false
+	} else if this.AccessLogFormat != nil {
+		if that.AccessLogFormat == nil {
+			return false
+		}
+		if !this.AccessLogFormat.(interface {
+			EqualVT(isStderrAccessLog_AccessLogFormat) bool
+		}).EqualVT(that.AccessLogFormat) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StderrAccessLog) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StderrAccessLog)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StderrAccessLog_LogFormat) EqualVT(thatIface isStderrAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*StderrAccessLog_LogFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LogFormat, that.LogFormat; p != q {
+		if p == nil {
+			p = &v3.SubstitutionFormatString{}
+		}
+		if q == nil {
+			q = &v3.SubstitutionFormatString{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.SubstitutionFormatString) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *StdoutAccessLog) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

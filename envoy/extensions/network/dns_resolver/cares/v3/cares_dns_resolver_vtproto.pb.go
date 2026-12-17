@@ -8,6 +8,7 @@
 package caresv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,82 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CaresDnsResolverConfig) EqualVT(that *CaresDnsResolverConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Resolvers) != len(that.Resolvers) {
+		return false
+	}
+	for i, vx := range this.Resolvers {
+		vy := that.Resolvers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Address{}
+			}
+			if q == nil {
+				q = &v3.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.DnsResolverOptions).(interface {
+		EqualVT(*v3.DnsResolverOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsResolverOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsResolverOptions, that.DnsResolverOptions) {
+		return false
+	}
+	if this.UseResolversAsFallback != that.UseResolversAsFallback {
+		return false
+	}
+	if this.FilterUnroutableFamilies != that.FilterUnroutableFamilies {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.UdpMaxQueries).EqualVT((*wrapperspb.UInt32Value)(that.UdpMaxQueries)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.QueryTimeoutSeconds).EqualVT((*wrapperspb.UInt64Value)(that.QueryTimeoutSeconds)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.QueryTries).EqualVT((*wrapperspb.UInt32Value)(that.QueryTries)) {
+		return false
+	}
+	if this.RotateNameservers != that.RotateNameservers {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Edns0MaxPayloadSize).EqualVT((*wrapperspb.UInt32Value)(that.Edns0MaxPayloadSize)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxUdpChannelDuration).EqualVT((*durationpb.Duration)(that.MaxUdpChannelDuration)) {
+		return false
+	}
+	if this.ReinitChannelOnTimeout != that.ReinitChannelOnTimeout {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.QcacheMaxTtl).EqualVT((*wrapperspb.UInt32Value)(that.QcacheMaxTtl)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CaresDnsResolverConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CaresDnsResolverConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CaresDnsResolverConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

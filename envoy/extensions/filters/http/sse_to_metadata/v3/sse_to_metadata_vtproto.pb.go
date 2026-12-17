@@ -8,6 +8,7 @@
 package sse_to_metadatav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,53 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SseToMetadata_ProcessingRules) EqualVT(that *SseToMetadata_ProcessingRules) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ContentParser).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ContentParser) {
+			return false
+		}
+	} else if !proto.Equal(this.ContentParser, that.ContentParser) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxEventSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxEventSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SseToMetadata_ProcessingRules) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SseToMetadata_ProcessingRules)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SseToMetadata) EqualVT(that *SseToMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ResponseRules.EqualVT(that.ResponseRules) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SseToMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SseToMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SseToMetadata_ProcessingRules) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

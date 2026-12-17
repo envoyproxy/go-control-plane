@@ -8,6 +8,8 @@
 package admission_controlv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,187 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *AdmissionControl_SuccessCriteria_HttpCriteria) EqualVT(that *AdmissionControl_SuccessCriteria_HttpCriteria) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.HttpSuccessStatus) != len(that.HttpSuccessStatus) {
+		return false
+	}
+	for i, vx := range this.HttpSuccessStatus {
+		vy := that.HttpSuccessStatus[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Int32Range{}
+			}
+			if q == nil {
+				q = &v3.Int32Range{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Int32Range) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdmissionControl_SuccessCriteria_HttpCriteria) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdmissionControl_SuccessCriteria_HttpCriteria)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdmissionControl_SuccessCriteria_GrpcCriteria) EqualVT(that *AdmissionControl_SuccessCriteria_GrpcCriteria) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.GrpcSuccessStatus) != len(that.GrpcSuccessStatus) {
+		return false
+	}
+	for i, vx := range this.GrpcSuccessStatus {
+		vy := that.GrpcSuccessStatus[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdmissionControl_SuccessCriteria_GrpcCriteria) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdmissionControl_SuccessCriteria_GrpcCriteria)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdmissionControl_SuccessCriteria) EqualVT(that *AdmissionControl_SuccessCriteria) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.HttpCriteria.EqualVT(that.HttpCriteria) {
+		return false
+	}
+	if !this.GrpcCriteria.EqualVT(that.GrpcCriteria) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdmissionControl_SuccessCriteria) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdmissionControl_SuccessCriteria)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdmissionControl) EqualVT(that *AdmissionControl) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EvaluationCriteria == nil && that.EvaluationCriteria != nil {
+		return false
+	} else if this.EvaluationCriteria != nil {
+		if that.EvaluationCriteria == nil {
+			return false
+		}
+		if !this.EvaluationCriteria.(interface {
+			EqualVT(isAdmissionControl_EvaluationCriteria) bool
+		}).EqualVT(that.EvaluationCriteria) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Enabled).(interface {
+		EqualVT(*v31.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.Enabled) {
+			return false
+		}
+	} else if !proto.Equal(this.Enabled, that.Enabled) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SamplingWindow).EqualVT((*durationpb.Duration)(that.SamplingWindow)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Aggression).(interface{ EqualVT(*v31.RuntimeDouble) bool }); ok {
+		if !equal.EqualVT(that.Aggression) {
+			return false
+		}
+	} else if !proto.Equal(this.Aggression, that.Aggression) {
+		return false
+	}
+	if equal, ok := interface{}(this.SrThreshold).(interface {
+		EqualVT(*v31.RuntimePercent) bool
+	}); ok {
+		if !equal.EqualVT(that.SrThreshold) {
+			return false
+		}
+	} else if !proto.Equal(this.SrThreshold, that.SrThreshold) {
+		return false
+	}
+	if equal, ok := interface{}(this.RpsThreshold).(interface{ EqualVT(*v31.RuntimeUInt32) bool }); ok {
+		if !equal.EqualVT(that.RpsThreshold) {
+			return false
+		}
+	} else if !proto.Equal(this.RpsThreshold, that.RpsThreshold) {
+		return false
+	}
+	if equal, ok := interface{}(this.MaxRejectionProbability).(interface {
+		EqualVT(*v31.RuntimePercent) bool
+	}); ok {
+		if !equal.EqualVT(that.MaxRejectionProbability) {
+			return false
+		}
+	} else if !proto.Equal(this.MaxRejectionProbability, that.MaxRejectionProbability) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdmissionControl) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdmissionControl)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdmissionControl_SuccessCriteria_) EqualVT(thatIface isAdmissionControl_EvaluationCriteria) bool {
+	that, ok := thatIface.(*AdmissionControl_SuccessCriteria_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SuccessCriteria, that.SuccessCriteria; p != q {
+		if p == nil {
+			p = &AdmissionControl_SuccessCriteria{}
+		}
+		if q == nil {
+			q = &AdmissionControl_SuccessCriteria{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *AdmissionControl_SuccessCriteria_HttpCriteria) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

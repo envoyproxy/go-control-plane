@@ -8,6 +8,8 @@
 package endpointv3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,409 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Endpoint_HealthCheckConfig) EqualVT(that *Endpoint_HealthCheckConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PortValue != that.PortValue {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if this.DisableActiveHealthCheck != that.DisableActiveHealthCheck {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Endpoint_HealthCheckConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Endpoint_HealthCheckConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Endpoint_AdditionalAddress) EqualVT(that *Endpoint_AdditionalAddress) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Endpoint_AdditionalAddress) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Endpoint_AdditionalAddress)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Endpoint) EqualVT(that *Endpoint) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if !this.HealthCheckConfig.EqualVT(that.HealthCheckConfig) {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	if len(this.AdditionalAddresses) != len(that.AdditionalAddresses) {
+		return false
+	}
+	for i, vx := range this.AdditionalAddresses {
+		vy := that.AdditionalAddresses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Endpoint_AdditionalAddress{}
+			}
+			if q == nil {
+				q = &Endpoint_AdditionalAddress{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ObservabilityName != that.ObservabilityName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Endpoint) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Endpoint)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LbEndpoint) EqualVT(that *LbEndpoint) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HostIdentifier == nil && that.HostIdentifier != nil {
+		return false
+	} else if this.HostIdentifier != nil {
+		if that.HostIdentifier == nil {
+			return false
+		}
+		if !this.HostIdentifier.(interface {
+			EqualVT(isLbEndpoint_HostIdentifier) bool
+		}).EqualVT(that.HostIdentifier) {
+			return false
+		}
+	}
+	if this.HealthStatus != that.HealthStatus {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.LoadBalancingWeight).EqualVT((*wrapperspb.UInt32Value)(that.LoadBalancingWeight)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LbEndpoint) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LbEndpoint)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LbEndpoint_Endpoint) EqualVT(thatIface isLbEndpoint_HostIdentifier) bool {
+	that, ok := thatIface.(*LbEndpoint_Endpoint)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Endpoint, that.Endpoint; p != q {
+		if p == nil {
+			p = &Endpoint{}
+		}
+		if q == nil {
+			q = &Endpoint{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LbEndpoint_EndpointName) EqualVT(thatIface isLbEndpoint_HostIdentifier) bool {
+	that, ok := thatIface.(*LbEndpoint_EndpointName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.EndpointName != that.EndpointName {
+		return false
+	}
+	return true
+}
+
+func (this *LbEndpointCollection) EqualVT(that *LbEndpointCollection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Entries) != len(that.Entries) {
+		return false
+	}
+	for i, vx := range this.Entries {
+		vy := that.Entries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.CollectionEntry{}
+			}
+			if q == nil {
+				q = &v31.CollectionEntry{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.CollectionEntry) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LbEndpointCollection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LbEndpointCollection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LedsClusterLocalityConfig) EqualVT(that *LedsClusterLocalityConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.LedsConfig).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.LedsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LedsConfig, that.LedsConfig) {
+		return false
+	}
+	if this.LedsCollectionName != that.LedsCollectionName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LedsClusterLocalityConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LedsClusterLocalityConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbEndpoints_LbEndpointList) EqualVT(that *LocalityLbEndpoints_LbEndpointList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.LbEndpoints) != len(that.LbEndpoints) {
+		return false
+	}
+	for i, vx := range this.LbEndpoints {
+		vy := that.LbEndpoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LbEndpoint{}
+			}
+			if q == nil {
+				q = &LbEndpoint{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbEndpoints_LbEndpointList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbEndpoints_LbEndpointList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbEndpoints) EqualVT(that *LocalityLbEndpoints) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LbConfig == nil && that.LbConfig != nil {
+		return false
+	} else if this.LbConfig != nil {
+		if that.LbConfig == nil {
+			return false
+		}
+		if !this.LbConfig.(interface {
+			EqualVT(isLocalityLbEndpoints_LbConfig) bool
+		}).EqualVT(that.LbConfig) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Locality).(interface{ EqualVT(*v3.Locality) bool }); ok {
+		if !equal.EqualVT(that.Locality) {
+			return false
+		}
+	} else if !proto.Equal(this.Locality, that.Locality) {
+		return false
+	}
+	if len(this.LbEndpoints) != len(that.LbEndpoints) {
+		return false
+	}
+	for i, vx := range this.LbEndpoints {
+		vy := that.LbEndpoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LbEndpoint{}
+			}
+			if q == nil {
+				q = &LbEndpoint{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.LoadBalancingWeight).EqualVT((*wrapperspb.UInt32Value)(that.LoadBalancingWeight)) {
+		return false
+	}
+	if this.Priority != that.Priority {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Proximity).EqualVT((*wrapperspb.UInt32Value)(that.Proximity)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbEndpoints) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbEndpoints)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbEndpoints_LoadBalancerEndpoints) EqualVT(thatIface isLocalityLbEndpoints_LbConfig) bool {
+	that, ok := thatIface.(*LocalityLbEndpoints_LoadBalancerEndpoints)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LoadBalancerEndpoints, that.LoadBalancerEndpoints; p != q {
+		if p == nil {
+			p = &LocalityLbEndpoints_LbEndpointList{}
+		}
+		if q == nil {
+			q = &LocalityLbEndpoints_LbEndpointList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LocalityLbEndpoints_LedsClusterLocalityConfig) EqualVT(thatIface isLocalityLbEndpoints_LbConfig) bool {
+	that, ok := thatIface.(*LocalityLbEndpoints_LedsClusterLocalityConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LedsClusterLocalityConfig, that.LedsClusterLocalityConfig; p != q {
+		if p == nil {
+			p = &LedsClusterLocalityConfig{}
+		}
+		if q == nil {
+			q = &LedsClusterLocalityConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Endpoint_HealthCheckConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

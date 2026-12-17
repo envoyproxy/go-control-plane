@@ -10,6 +10,7 @@ package a2av3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,110 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *A2A) EqualVT(that *A2A) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TrafficMode != that.TrafficMode {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if !this.ParserConfig.EqualVT(that.ParserConfig) {
+		return false
+	}
+	if this.StorageMode != that.StorageMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *A2A) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*A2A)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MethodParsingConfig) EqualVT(that *MethodParsingConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Group != that.Group {
+		return false
+	}
+	if len(this.Paths) != len(that.Paths) {
+		return false
+	}
+	for i, vx := range this.Paths {
+		vy := that.Paths[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodParsingConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodParsingConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ParserConfig) EqualVT(that *ParserConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.MethodConfigs) != len(that.MethodConfigs) {
+		return false
+	}
+	for i, vx := range this.MethodConfigs {
+		vy, ok := that.MethodConfigs[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MethodParsingConfig{}
+			}
+			if q == nil {
+				q = &MethodParsingConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.AlwaysExtractAttributes) != len(that.AlwaysExtractAttributes) {
+		return false
+	}
+	for i, vx := range this.AlwaysExtractAttributes {
+		vy := that.AlwaysExtractAttributes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.GroupMetadataKey != that.GroupMetadataKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ParserConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ParserConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *A2A) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

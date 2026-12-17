@@ -9,6 +9,7 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsResolverOptions) EqualVT(that *DnsResolverOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UseTcpForDnsLookups != that.UseTcpForDnsLookups {
+		return false
+	}
+	if this.NoDefaultSearchDomain != that.NoDefaultSearchDomain {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsResolverOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsResolverOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsResolutionConfig) EqualVT(that *DnsResolutionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Resolvers) != len(that.Resolvers) {
+		return false
+	}
+	for i, vx := range this.Resolvers {
+		vy := that.Resolvers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Address{}
+			}
+			if q == nil {
+				q = &Address{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.DnsResolverOptions.EqualVT(that.DnsResolverOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsResolutionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsResolutionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsResolverOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

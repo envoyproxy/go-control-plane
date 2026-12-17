@@ -8,6 +8,8 @@
 package mutation_rulesv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,175 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HeaderMutationRules) EqualVT(that *HeaderMutationRules) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowAllRouting).EqualVT((*wrapperspb.BoolValue)(that.AllowAllRouting)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowEnvoy).EqualVT((*wrapperspb.BoolValue)(that.AllowEnvoy)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DisallowSystem).EqualVT((*wrapperspb.BoolValue)(that.DisallowSystem)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DisallowAll).EqualVT((*wrapperspb.BoolValue)(that.DisallowAll)) {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowExpression).(interface{ EqualVT(*v3.RegexMatcher) bool }); ok {
+		if !equal.EqualVT(that.AllowExpression) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowExpression, that.AllowExpression) {
+		return false
+	}
+	if equal, ok := interface{}(this.DisallowExpression).(interface{ EqualVT(*v3.RegexMatcher) bool }); ok {
+		if !equal.EqualVT(that.DisallowExpression) {
+			return false
+		}
+	} else if !proto.Equal(this.DisallowExpression, that.DisallowExpression) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DisallowIsError).EqualVT((*wrapperspb.BoolValue)(that.DisallowIsError)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutationRules) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutationRules)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutation_RemoveOnMatch) EqualVT(that *HeaderMutation_RemoveOnMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.KeyMatcher).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.KeyMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.KeyMatcher, that.KeyMatcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutation_RemoveOnMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutation_RemoveOnMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutation) EqualVT(that *HeaderMutation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Action == nil && that.Action != nil {
+		return false
+	} else if this.Action != nil {
+		if that.Action == nil {
+			return false
+		}
+		if !this.Action.(interface {
+			EqualVT(isHeaderMutation_Action) bool
+		}).EqualVT(that.Action) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutation_Remove) EqualVT(thatIface isHeaderMutation_Action) bool {
+	that, ok := thatIface.(*HeaderMutation_Remove)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Remove != that.Remove {
+		return false
+	}
+	return true
+}
+
+func (this *HeaderMutation_Append) EqualVT(thatIface isHeaderMutation_Action) bool {
+	that, ok := thatIface.(*HeaderMutation_Append)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Append, that.Append; p != q {
+		if p == nil {
+			p = &v31.HeaderValueOption{}
+		}
+		if q == nil {
+			q = &v31.HeaderValueOption{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v31.HeaderValueOption) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HeaderMutation_RemoveOnMatch_) EqualVT(thatIface isHeaderMutation_Action) bool {
+	that, ok := thatIface.(*HeaderMutation_RemoveOnMatch_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RemoveOnMatch, that.RemoveOnMatch; p != q {
+		if p == nil {
+			p = &HeaderMutation_RemoveOnMatch{}
+		}
+		if q == nil {
+			q = &HeaderMutation_RemoveOnMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *HeaderMutationRules) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

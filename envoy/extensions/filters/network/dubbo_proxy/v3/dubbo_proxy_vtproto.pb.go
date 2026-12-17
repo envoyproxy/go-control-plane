@@ -8,6 +8,7 @@
 package dubbo_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,175 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Drds) EqualVT(that *Drds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if this.RouteConfigName != that.RouteConfigName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Drds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Drds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DubboProxy) EqualVT(that *DubboProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RouteSpecifier == nil && that.RouteSpecifier != nil {
+		return false
+	} else if this.RouteSpecifier != nil {
+		if that.RouteSpecifier == nil {
+			return false
+		}
+		if !this.RouteSpecifier.(interface {
+			EqualVT(isDubboProxy_RouteSpecifier) bool
+		}).EqualVT(that.RouteSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.ProtocolType != that.ProtocolType {
+		return false
+	}
+	if this.SerializationType != that.SerializationType {
+		return false
+	}
+	if len(this.RouteConfig) != len(that.RouteConfig) {
+		return false
+	}
+	for i, vx := range this.RouteConfig {
+		vy := that.RouteConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteConfiguration{}
+			}
+			if q == nil {
+				q = &RouteConfiguration{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DubboFilters) != len(that.DubboFilters) {
+		return false
+	}
+	for i, vx := range this.DubboFilters {
+		vy := that.DubboFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DubboFilter{}
+			}
+			if q == nil {
+				q = &DubboFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DubboProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DubboProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DubboProxy_Drds) EqualVT(thatIface isDubboProxy_RouteSpecifier) bool {
+	that, ok := thatIface.(*DubboProxy_Drds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Drds, that.Drds; p != q {
+		if p == nil {
+			p = &Drds{}
+		}
+		if q == nil {
+			q = &Drds{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DubboProxy_MultipleRouteConfig) EqualVT(thatIface isDubboProxy_RouteSpecifier) bool {
+	that, ok := thatIface.(*DubboProxy_MultipleRouteConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MultipleRouteConfig, that.MultipleRouteConfig; p != q {
+		if p == nil {
+			p = &MultipleRouteConfiguration{}
+		}
+		if q == nil {
+			q = &MultipleRouteConfiguration{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DubboFilter) EqualVT(that *DubboFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.Config).EqualVT((*anypb.Any)(that.Config)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DubboFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DubboFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Drds) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

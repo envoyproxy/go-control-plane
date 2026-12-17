@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	matcher "github.com/envoyproxy/go-control-plane/envoy/type/matcher"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,168 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsTable_AddressList) EqualVT(that *DnsTable_AddressList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Address) != len(that.Address) {
+		return false
+	}
+	for i, vx := range this.Address {
+		vy := that.Address[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_AddressList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_AddressList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsEndpoint) EqualVT(that *DnsTable_DnsEndpoint) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EndpointConfig == nil && that.EndpointConfig != nil {
+		return false
+	} else if this.EndpointConfig != nil {
+		if that.EndpointConfig == nil {
+			return false
+		}
+		if !this.EndpointConfig.(interface {
+			EqualVT(isDnsTable_DnsEndpoint_EndpointConfig) bool
+		}).EqualVT(that.EndpointConfig) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsEndpoint) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsEndpoint)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable_DnsEndpoint_AddressList) EqualVT(thatIface isDnsTable_DnsEndpoint_EndpointConfig) bool {
+	that, ok := thatIface.(*DnsTable_DnsEndpoint_AddressList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AddressList, that.AddressList; p != q {
+		if p == nil {
+			p = &DnsTable_AddressList{}
+		}
+		if q == nil {
+			q = &DnsTable_AddressList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DnsTable_DnsVirtualDomain) EqualVT(that *DnsTable_DnsVirtualDomain) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.Endpoint.EqualVT(that.Endpoint) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AnswerTtl).EqualVT((*durationpb.Duration)(that.AnswerTtl)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable_DnsVirtualDomain) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable_DnsVirtualDomain)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsTable) EqualVT(that *DnsTable) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExternalRetryCount != that.ExternalRetryCount {
+		return false
+	}
+	if len(this.VirtualDomains) != len(that.VirtualDomains) {
+		return false
+	}
+	for i, vx := range this.VirtualDomains {
+		vy := that.VirtualDomains[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DnsTable_DnsVirtualDomain{}
+			}
+			if q == nil {
+				q = &DnsTable_DnsVirtualDomain{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.KnownSuffixes) != len(that.KnownSuffixes) {
+		return false
+	}
+	for i, vx := range this.KnownSuffixes {
+		vy := that.KnownSuffixes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &matcher.StringMatcher{}
+			}
+			if q == nil {
+				q = &matcher.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*matcher.StringMatcher) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsTable) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsTable)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsTable_AddressList) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

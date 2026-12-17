@@ -8,6 +8,7 @@
 package dynamic_modulesv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
@@ -22,6 +23,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynamicModuleTlsCertificateSelector) EqualVT(that *DynamicModuleTlsCertificateSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v3.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.SelectorName != that.SelectorName {
+		return false
+	}
+	if !(*anypb.Any)(this.SelectorConfig).EqualVT((*anypb.Any)(that.SelectorConfig)) {
+		return false
+	}
+	if this.AllowDynamicCertificates != that.AllowDynamicCertificates {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DynamicCertificateRequestTimeout).EqualVT((*durationpb.Duration)(that.DynamicCertificateRequestTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleTlsCertificateSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleTlsCertificateSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynamicModuleTlsCertificateSelector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

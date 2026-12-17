@@ -10,6 +10,7 @@ package runtimev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RtdsDummy) EqualVT(that *RtdsDummy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RtdsDummy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RtdsDummy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Runtime) EqualVT(that *Runtime) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*structpb.Struct)(this.Layer).EqualVT((*structpb.Struct)(that.Layer)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Runtime) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Runtime)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RtdsDummy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

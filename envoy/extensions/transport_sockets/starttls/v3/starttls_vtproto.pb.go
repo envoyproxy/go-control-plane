@@ -8,6 +8,8 @@
 package starttlsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/raw_buffer/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,70 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StartTlsConfig) EqualVT(that *StartTlsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CleartextSocketConfig).(interface{ EqualVT(*v3.RawBuffer) bool }); ok {
+		if !equal.EqualVT(that.CleartextSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CleartextSocketConfig, that.CleartextSocketConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.TlsSocketConfig).(interface {
+		EqualVT(*v31.DownstreamTlsContext) bool
+	}); ok {
+		if !equal.EqualVT(that.TlsSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TlsSocketConfig, that.TlsSocketConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StartTlsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StartTlsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamStartTlsConfig) EqualVT(that *UpstreamStartTlsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CleartextSocketConfig).(interface{ EqualVT(*v3.RawBuffer) bool }); ok {
+		if !equal.EqualVT(that.CleartextSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CleartextSocketConfig, that.CleartextSocketConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.TlsSocketConfig).(interface {
+		EqualVT(*v31.UpstreamTlsContext) bool
+	}); ok {
+		if !equal.EqualVT(that.TlsSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TlsSocketConfig, that.TlsSocketConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamStartTlsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamStartTlsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StartTlsConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

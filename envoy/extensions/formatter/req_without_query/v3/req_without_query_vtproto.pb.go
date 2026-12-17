@@ -8,6 +8,7 @@
 package req_without_queryv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ReqWithoutQuery) EqualVT(that *ReqWithoutQuery) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReqWithoutQuery) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReqWithoutQuery)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ReqWithoutQuery) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

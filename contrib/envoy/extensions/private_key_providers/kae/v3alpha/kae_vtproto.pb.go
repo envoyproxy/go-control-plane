@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,35 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *KaePrivateKeyMethodConfig) EqualVT(that *KaePrivateKeyMethodConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.PrivateKey).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.PrivateKey) {
+			return false
+		}
+	} else if !proto.Equal(this.PrivateKey, that.PrivateKey) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.PollDelay).EqualVT((*durationpb.Duration)(that.PollDelay)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInstances).EqualVT((*wrapperspb.UInt32Value)(that.MaxInstances)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KaePrivateKeyMethodConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KaePrivateKeyMethodConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *KaePrivateKeyMethodConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

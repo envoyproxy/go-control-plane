@@ -8,6 +8,7 @@
 package tracev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LightstepConfig) EqualVT(that *LightstepConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CollectorCluster != that.CollectorCluster {
+		return false
+	}
+	if this.AccessTokenFile != that.AccessTokenFile {
+		return false
+	}
+	if len(this.PropagationModes) != len(that.PropagationModes) {
+		return false
+	}
+	for i, vx := range this.PropagationModes {
+		vy := that.PropagationModes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.AccessToken).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.AccessToken) {
+			return false
+		}
+	} else if !proto.Equal(this.AccessToken, that.AccessToken) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LightstepConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LightstepConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LightstepConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

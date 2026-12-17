@@ -8,6 +8,7 @@
 package raw_bufferv2
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RawBuffer) EqualVT(that *RawBuffer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RawBuffer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RawBuffer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RawBuffer) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

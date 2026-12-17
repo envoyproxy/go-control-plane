@@ -8,6 +8,9 @@
 package dns_filterv3
 
 import (
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/data/dns/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +24,202 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsFilterConfig_ServerContextConfig) EqualVT(that *DnsFilterConfig_ServerContextConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigSource == nil && that.ConfigSource != nil {
+		return false
+	} else if this.ConfigSource != nil {
+		if that.ConfigSource == nil {
+			return false
+		}
+		if !this.ConfigSource.(interface {
+			EqualVT(isDnsFilterConfig_ServerContextConfig_ConfigSource) bool
+		}).EqualVT(that.ConfigSource) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsFilterConfig_ServerContextConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsFilterConfig_ServerContextConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsFilterConfig_ServerContextConfig_InlineDnsTable) EqualVT(thatIface isDnsFilterConfig_ServerContextConfig_ConfigSource) bool {
+	that, ok := thatIface.(*DnsFilterConfig_ServerContextConfig_InlineDnsTable)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.InlineDnsTable, that.InlineDnsTable; p != q {
+		if p == nil {
+			p = &v3.DnsTable{}
+		}
+		if q == nil {
+			q = &v3.DnsTable{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DnsTable) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DnsFilterConfig_ServerContextConfig_ExternalDnsTable) EqualVT(thatIface isDnsFilterConfig_ServerContextConfig_ConfigSource) bool {
+	that, ok := thatIface.(*DnsFilterConfig_ServerContextConfig_ExternalDnsTable)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExternalDnsTable, that.ExternalDnsTable; p != q {
+		if p == nil {
+			p = &v31.DataSource{}
+		}
+		if q == nil {
+			q = &v31.DataSource{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DnsFilterConfig_ClientContextConfig) EqualVT(that *DnsFilterConfig_ClientContextConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ResolverTimeout).EqualVT((*durationpb.Duration)(that.ResolverTimeout)) {
+		return false
+	}
+	if len(this.UpstreamResolvers) != len(that.UpstreamResolvers) {
+		return false
+	}
+	for i, vx := range this.UpstreamResolvers {
+		vy := that.UpstreamResolvers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.Address{}
+			}
+			if q == nil {
+				q = &v31.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.MaxPendingLookups != that.MaxPendingLookups {
+		return false
+	}
+	if equal, ok := interface{}(this.TypedDnsResolverConfig).(interface {
+		EqualVT(*v31.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TypedDnsResolverConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TypedDnsResolverConfig, that.TypedDnsResolverConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsResolutionConfig).(interface {
+		EqualVT(*v31.DnsResolutionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsResolutionConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsResolutionConfig, that.DnsResolutionConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsFilterConfig_ClientContextConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsFilterConfig_ClientContextConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsFilterConfig) EqualVT(that *DnsFilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.ServerConfig.EqualVT(that.ServerConfig) {
+		return false
+	}
+	if !this.ClientConfig.EqualVT(that.ClientConfig) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.AccessLog{}
+			}
+			if q == nil {
+				q = &v32.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v32.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.CaseInsensitive != that.CaseInsensitive {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsFilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsFilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsFilterConfig_ServerContextConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

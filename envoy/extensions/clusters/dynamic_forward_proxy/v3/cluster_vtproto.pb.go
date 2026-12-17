@@ -8,6 +8,9 @@
 package dynamic_forward_proxyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/clusters/dns/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/dynamic_forward_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +25,150 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterConfig) EqualVT(that *ClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterImplementationSpecifier == nil && that.ClusterImplementationSpecifier != nil {
+		return false
+	} else if this.ClusterImplementationSpecifier != nil {
+		if that.ClusterImplementationSpecifier == nil {
+			return false
+		}
+		if !this.ClusterImplementationSpecifier.(interface {
+			EqualVT(isClusterConfig_ClusterImplementationSpecifier) bool
+		}).EqualVT(that.ClusterImplementationSpecifier) {
+			return false
+		}
+	}
+	if this.AllowInsecureClusterOptions != that.AllowInsecureClusterOptions {
+		return false
+	}
+	if this.AllowCoalescedConnections != that.AllowCoalescedConnections {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SkipDrainingOnResolution).EqualVT((*wrapperspb.BoolValue)(that.SkipDrainingOnResolution)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterConfig_DnsCacheConfig) EqualVT(thatIface isClusterConfig_ClusterImplementationSpecifier) bool {
+	that, ok := thatIface.(*ClusterConfig_DnsCacheConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DnsCacheConfig, that.DnsCacheConfig; p != q {
+		if p == nil {
+			p = &v3.DnsCacheConfig{}
+		}
+		if q == nil {
+			q = &v3.DnsCacheConfig{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DnsCacheConfig) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ClusterConfig_SubClustersConfig) EqualVT(thatIface isClusterConfig_ClusterImplementationSpecifier) bool {
+	that, ok := thatIface.(*ClusterConfig_SubClustersConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SubClustersConfig, that.SubClustersConfig; p != q {
+		if p == nil {
+			p = &SubClustersConfig{}
+		}
+		if q == nil {
+			q = &SubClustersConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SubClustersConfig) EqualVT(that *SubClustersConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LbPolicy != that.LbPolicy {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxSubClusters).EqualVT((*wrapperspb.UInt32Value)(that.MaxSubClusters)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SubClusterTtl).EqualVT((*durationpb.Duration)(that.SubClusterTtl)) {
+		return false
+	}
+	if len(this.PreresolveClusters) != len(that.PreresolveClusters) {
+		return false
+	}
+	for i, vx := range this.PreresolveClusters {
+		vy := that.PreresolveClusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.SocketAddress{}
+			}
+			if q == nil {
+				q = &v31.SocketAddress{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.SocketAddress) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.DnsClusterConfig).(interface{ EqualVT(*v32.DnsCluster) bool }); ok {
+		if !equal.EqualVT(that.DnsClusterConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsClusterConfig, that.DnsClusterConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubClustersConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubClustersConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

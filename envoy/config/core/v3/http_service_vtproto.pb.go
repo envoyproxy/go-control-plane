@@ -9,6 +9,7 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpService) EqualVT(that *HttpService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.HttpUri.EqualVT(that.HttpUri) {
+		return false
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderValueOption{}
+			}
+			if q == nil {
+				q = &HeaderValueOption{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &TypedExtensionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpService) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

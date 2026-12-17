@@ -9,6 +9,7 @@ package access_tokenv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AccessTokenCredentials) EqualVT(that *AccessTokenCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Token != that.Token {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AccessTokenCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AccessTokenCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AccessTokenCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,10 @@
 package dynamic_forward_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/common/key_value/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +26,137 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsCacheCircuitBreakers) EqualVT(that *DnsCacheCircuitBreakers) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPendingRequests).EqualVT((*wrapperspb.UInt32Value)(that.MaxPendingRequests)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsCacheCircuitBreakers) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsCacheCircuitBreakers)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsCacheConfig) EqualVT(that *DnsCacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.DnsLookupFamily != that.DnsLookupFamily {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsRefreshRate).EqualVT((*durationpb.Duration)(that.DnsRefreshRate)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.HostTtl).EqualVT((*durationpb.Duration)(that.HostTtl)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHosts).EqualVT((*wrapperspb.UInt32Value)(that.MaxHosts)) {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsFailureRefreshRate).(interface {
+		EqualVT(*v3.Cluster_RefreshRate) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsFailureRefreshRate) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsFailureRefreshRate, that.DnsFailureRefreshRate) {
+		return false
+	}
+	if !this.DnsCacheCircuitBreaker.EqualVT(that.DnsCacheCircuitBreaker) {
+		return false
+	}
+	if this.UseTcpForDnsLookups != that.UseTcpForDnsLookups {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsResolutionConfig).(interface {
+		EqualVT(*v31.DnsResolutionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsResolutionConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsResolutionConfig, that.DnsResolutionConfig) {
+		return false
+	}
+	if len(this.PreresolveHostnames) != len(that.PreresolveHostnames) {
+		return false
+	}
+	for i, vx := range this.PreresolveHostnames {
+		vy := that.PreresolveHostnames[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.SocketAddress{}
+			}
+			if q == nil {
+				q = &v31.SocketAddress{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.SocketAddress) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.DnsQueryTimeout).EqualVT((*durationpb.Duration)(that.DnsQueryTimeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.TypedDnsResolverConfig).(interface {
+		EqualVT(*v31.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TypedDnsResolverConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TypedDnsResolverConfig, that.TypedDnsResolverConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.KeyValueConfig).(interface {
+		EqualVT(*v32.KeyValueStoreConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.KeyValueConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.KeyValueConfig, that.KeyValueConfig) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsMinRefreshRate).EqualVT((*durationpb.Duration)(that.DnsMinRefreshRate)) {
+		return false
+	}
+	if this.DisableDnsRefreshOnFailure != that.DisableDnsRefreshOnFailure {
+		return false
+	}
+	if equal, ok := interface{}(this.ResolvedAddressFilter).(interface {
+		EqualVT(*v33.AddressMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.ResolvedAddressFilter) {
+			return false
+		}
+	} else if !proto.Equal(this.ResolvedAddressFilter, that.ResolvedAddressFilter) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsCacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsCacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsCacheCircuitBreakers) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

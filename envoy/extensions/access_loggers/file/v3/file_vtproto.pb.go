@@ -8,10 +8,12 @@
 package filev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -20,6 +22,135 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FileAccessLog) EqualVT(that *FileAccessLog) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessLogFormat == nil && that.AccessLogFormat != nil {
+		return false
+	} else if this.AccessLogFormat != nil {
+		if that.AccessLogFormat == nil {
+			return false
+		}
+		if !this.AccessLogFormat.(interface {
+			EqualVT(isFileAccessLog_AccessLogFormat) bool
+		}).EqualVT(that.AccessLogFormat) {
+			return false
+		}
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileAccessLog) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileAccessLog)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FileAccessLog_Format) EqualVT(thatIface isFileAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*FileAccessLog_Format)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Format != that.Format {
+		return false
+	}
+	return true
+}
+
+func (this *FileAccessLog_JsonFormat) EqualVT(thatIface isFileAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*FileAccessLog_JsonFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.JsonFormat, that.JsonFormat; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FileAccessLog_TypedJsonFormat) EqualVT(thatIface isFileAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*FileAccessLog_TypedJsonFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedJsonFormat, that.TypedJsonFormat; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FileAccessLog_LogFormat) EqualVT(thatIface isFileAccessLog_AccessLogFormat) bool {
+	that, ok := thatIface.(*FileAccessLog_LogFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LogFormat, that.LogFormat; p != q {
+		if p == nil {
+			p = &v3.SubstitutionFormatString{}
+		}
+		if q == nil {
+			q = &v3.SubstitutionFormatString{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.SubstitutionFormatString) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *FileAccessLog) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -111,7 +242,7 @@ func (m *FileAccessLog_JsonFormat) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *FileAccessLog_JsonFormat) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.JsonFormat != nil {
-		size, err := (*structpb.Struct)(m.JsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.JsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -134,7 +265,7 @@ func (m *FileAccessLog_TypedJsonFormat) MarshalToVTStrict(dAtA []byte) (int, err
 func (m *FileAccessLog_TypedJsonFormat) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedJsonFormat != nil {
-		size, err := (*structpb.Struct)(m.TypedJsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.TypedJsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -218,7 +349,7 @@ func (m *FileAccessLog_JsonFormat) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.JsonFormat != nil {
-		l = (*structpb.Struct)(m.JsonFormat).SizeVT()
+		l = (*structpb1.Struct)(m.JsonFormat).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -232,7 +363,7 @@ func (m *FileAccessLog_TypedJsonFormat) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedJsonFormat != nil {
-		l = (*structpb.Struct)(m.TypedJsonFormat).SizeVT()
+		l = (*structpb1.Struct)(m.TypedJsonFormat).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

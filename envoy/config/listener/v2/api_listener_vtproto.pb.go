@@ -10,6 +10,7 @@ package listenerv2
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ApiListener) EqualVT(that *ApiListener) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb.Any)(this.ApiListener).EqualVT((*anypb.Any)(that.ApiListener)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApiListener) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApiListener)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ApiListener) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,10 @@
 package ratelimitv3
 
 import (
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/ratelimit/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +25,201 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimit) EqualVT(that *RateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if this.Stage != that.Stage {
+		return false
+	}
+	if this.RequestType != that.RequestType {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if this.FailureModeDeny != that.FailureModeDeny {
+		return false
+	}
+	if this.RateLimitedAsResourceExhausted != that.RateLimitedAsResourceExhausted {
+		return false
+	}
+	if equal, ok := interface{}(this.RateLimitService).(interface {
+		EqualVT(*v3.RateLimitServiceConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.RateLimitService) {
+			return false
+		}
+	} else if !proto.Equal(this.RateLimitService, that.RateLimitService) {
+		return false
+	}
+	if this.EnableXRatelimitHeaders != that.EnableXRatelimitHeaders {
+		return false
+	}
+	if this.DisableXEnvoyRatelimitedHeader != that.DisableXEnvoyRatelimitedHeader {
+		return false
+	}
+	if equal, ok := interface{}(this.RateLimitedStatus).(interface{ EqualVT(*v31.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.RateLimitedStatus) {
+			return false
+		}
+	} else if !proto.Equal(this.RateLimitedStatus, that.RateLimitedStatus) {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v32.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v32.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.StatusOnError).(interface{ EqualVT(*v31.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.StatusOnError) {
+			return false
+		}
+	} else if !proto.Equal(this.StatusOnError, that.StatusOnError) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v32.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnforced).(interface {
+		EqualVT(*v32.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnforced) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnforced, that.FilterEnforced) {
+		return false
+	}
+	if equal, ok := interface{}(this.FailureModeDenyPercent).(interface {
+		EqualVT(*v32.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FailureModeDenyPercent) {
+			return false
+		}
+	} else if !proto.Equal(this.FailureModeDenyPercent, that.FailureModeDenyPercent) {
+		return false
+	}
+	if len(this.RateLimits) != len(that.RateLimits) {
+		return false
+	}
+	for i, vx := range this.RateLimits {
+		vy := that.RateLimits[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.RateLimit{}
+			}
+			if q == nil {
+				q = &v33.RateLimit{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.RateLimit) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.EnableRetryAfterHeader != that.EnableRetryAfterHeader {
+		return false
+	}
+	if this.RateLimitsOverrideOption != that.RateLimitsOverrideOption {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitPerRoute) EqualVT(that *RateLimitPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VhRateLimits != that.VhRateLimits {
+		return false
+	}
+	if this.OverrideOption != that.OverrideOption {
+		return false
+	}
+	if len(this.RateLimits) != len(that.RateLimits) {
+		return false
+	}
+	for i, vx := range this.RateLimits {
+		vy := that.RateLimits[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.RateLimit{}
+			}
+			if q == nil {
+				q = &v33.RateLimit{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.RateLimit) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if this.RateLimitsOverrideOption != that.RateLimitsOverrideOption {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

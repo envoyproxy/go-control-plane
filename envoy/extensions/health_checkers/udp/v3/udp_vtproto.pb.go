@@ -8,6 +8,7 @@
 package udpv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UdpHealthCheck) EqualVT(that *UdpHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Send).(interface {
+		EqualVT(*v3.HealthCheck_Payload) bool
+	}); ok {
+		if !equal.EqualVT(that.Send) {
+			return false
+		}
+	} else if !proto.Equal(this.Send, that.Send) {
+		return false
+	}
+	if equal, ok := interface{}(this.Receive).(interface {
+		EqualVT(*v3.HealthCheck_Payload) bool
+	}); ok {
+		if !equal.EqualVT(that.Receive) {
+			return false
+		}
+	} else if !proto.Equal(this.Receive, that.Receive) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UdpHealthCheck) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

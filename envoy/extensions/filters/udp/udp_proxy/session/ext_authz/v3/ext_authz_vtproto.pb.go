@@ -8,6 +8,7 @@
 package ext_authzv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,60 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FilterConfig_BufferOptions) EqualVT(that *FilterConfig_BufferOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxBufferedDatagrams).EqualVT((*wrapperspb.UInt32Value)(that.MaxBufferedDatagrams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxBufferedBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxBufferedBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig_BufferOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig_BufferOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.FailureModeAllow != that.FailureModeAllow {
+		return false
+	}
+	if !this.BufferOptions.EqualVT(that.BufferOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FilterConfig_BufferOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

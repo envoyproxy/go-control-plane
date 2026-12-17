@@ -9,6 +9,7 @@ package transform_statv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,82 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TransformStat_DropStat) EqualVT(that *TransformStat_DropStat) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransformStat_DropStat) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransformStat_DropStat)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransformStat_DropTag) EqualVT(that *TransformStat_DropTag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransformStat_DropTag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransformStat_DropTag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransformStat_UpdateTag) EqualVT(that *TransformStat_UpdateTag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NewTagValue != that.NewTagValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransformStat_UpdateTag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransformStat_UpdateTag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransformStat) EqualVT(that *TransformStat) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.DropStat.EqualVT(that.DropStat) {
+		return false
+	}
+	if !this.DropTag.EqualVT(that.DropTag) {
+		return false
+	}
+	if !this.UpdateTag.EqualVT(that.UpdateTag) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransformStat) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransformStat)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TransformStat_DropStat) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

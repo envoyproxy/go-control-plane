@@ -8,6 +8,7 @@
 package payload_to_metadatav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,220 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PayloadToMetadata_KeyValuePair) EqualVT(that *PayloadToMetadata_KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValueType == nil && that.ValueType != nil {
+		return false
+	} else if this.ValueType != nil {
+		if that.ValueType == nil {
+			return false
+		}
+		if !this.ValueType.(interface {
+			EqualVT(isPayloadToMetadata_KeyValuePair_ValueType) bool
+		}).EqualVT(that.ValueType) {
+			return false
+		}
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PayloadToMetadata_KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PayloadToMetadata_KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PayloadToMetadata_KeyValuePair_Value) EqualVT(thatIface isPayloadToMetadata_KeyValuePair_ValueType) bool {
+	that, ok := thatIface.(*PayloadToMetadata_KeyValuePair_Value)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return true
+}
+
+func (this *PayloadToMetadata_KeyValuePair_RegexValueRewrite) EqualVT(thatIface isPayloadToMetadata_KeyValuePair_ValueType) bool {
+	that, ok := thatIface.(*PayloadToMetadata_KeyValuePair_RegexValueRewrite)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RegexValueRewrite, that.RegexValueRewrite; p != q {
+		if p == nil {
+			p = &v3.RegexMatchAndSubstitute{}
+		}
+		if q == nil {
+			q = &v3.RegexMatchAndSubstitute{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.RegexMatchAndSubstitute) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PayloadToMetadata_Rule) EqualVT(that *PayloadToMetadata_Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchSpecifier == nil && that.MatchSpecifier != nil {
+		return false
+	} else if this.MatchSpecifier != nil {
+		if that.MatchSpecifier == nil {
+			return false
+		}
+		if !this.MatchSpecifier.(interface {
+			EqualVT(isPayloadToMetadata_Rule_MatchSpecifier) bool
+		}).EqualVT(that.MatchSpecifier) {
+			return false
+		}
+	}
+	if !this.FieldSelector.EqualVT(that.FieldSelector) {
+		return false
+	}
+	if !this.OnPresent.EqualVT(that.OnPresent) {
+		return false
+	}
+	if !this.OnMissing.EqualVT(that.OnMissing) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PayloadToMetadata_Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PayloadToMetadata_Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PayloadToMetadata_Rule_MethodName) EqualVT(thatIface isPayloadToMetadata_Rule_MatchSpecifier) bool {
+	that, ok := thatIface.(*PayloadToMetadata_Rule_MethodName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.MethodName != that.MethodName {
+		return false
+	}
+	return true
+}
+
+func (this *PayloadToMetadata_Rule_ServiceName) EqualVT(thatIface isPayloadToMetadata_Rule_MatchSpecifier) bool {
+	that, ok := thatIface.(*PayloadToMetadata_Rule_ServiceName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	return true
+}
+
+func (this *PayloadToMetadata_FieldSelector) EqualVT(that *PayloadToMetadata_FieldSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if !this.Child.EqualVT(that.Child) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PayloadToMetadata_FieldSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PayloadToMetadata_FieldSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PayloadToMetadata) EqualVT(that *PayloadToMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestRules) != len(that.RequestRules) {
+		return false
+	}
+	for i, vx := range this.RequestRules {
+		vy := that.RequestRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PayloadToMetadata_Rule{}
+			}
+			if q == nil {
+				q = &PayloadToMetadata_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PayloadToMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PayloadToMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PayloadToMetadata_KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package schema_validationv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SchemaValidation) EqualVT(that *SchemaValidation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultLlmProtocol != that.DefaultLlmProtocol {
+		return false
+	}
+	if this.FailOpen != that.FailOpen {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SchemaValidation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SchemaValidation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SchemaValidation) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

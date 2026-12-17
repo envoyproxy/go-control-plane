@@ -8,6 +8,7 @@
 package proto_message_extractionv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,143 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProtoMessageExtractionConfig) EqualVT(that *ProtoMessageExtractionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DescriptorSet == nil && that.DescriptorSet != nil {
+		return false
+	} else if this.DescriptorSet != nil {
+		if that.DescriptorSet == nil {
+			return false
+		}
+		if !this.DescriptorSet.(interface {
+			EqualVT(isProtoMessageExtractionConfig_DescriptorSet) bool
+		}).EqualVT(that.DescriptorSet) {
+			return false
+		}
+	}
+	if this.Mode != that.Mode {
+		return false
+	}
+	if len(this.ExtractionByMethod) != len(that.ExtractionByMethod) {
+		return false
+	}
+	for i, vx := range this.ExtractionByMethod {
+		vy, ok := that.ExtractionByMethod[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MethodExtraction{}
+			}
+			if q == nil {
+				q = &MethodExtraction{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProtoMessageExtractionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProtoMessageExtractionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProtoMessageExtractionConfig_DataSource) EqualVT(thatIface isProtoMessageExtractionConfig_DescriptorSet) bool {
+	that, ok := thatIface.(*ProtoMessageExtractionConfig_DataSource)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DataSource, that.DataSource; p != q {
+		if p == nil {
+			p = &v3.DataSource{}
+		}
+		if q == nil {
+			q = &v3.DataSource{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ProtoMessageExtractionConfig_ProtoDescriptorTypedMetadata) EqualVT(thatIface isProtoMessageExtractionConfig_DescriptorSet) bool {
+	that, ok := thatIface.(*ProtoMessageExtractionConfig_ProtoDescriptorTypedMetadata)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ProtoDescriptorTypedMetadata != that.ProtoDescriptorTypedMetadata {
+		return false
+	}
+	return true
+}
+
+func (this *MethodExtraction) EqualVT(that *MethodExtraction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestExtractionByField) != len(that.RequestExtractionByField) {
+		return false
+	}
+	for i, vx := range this.RequestExtractionByField {
+		vy, ok := that.RequestExtractionByField[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ResponseExtractionByField) != len(that.ResponseExtractionByField) {
+		return false
+	}
+	for i, vx := range this.ResponseExtractionByField {
+		vy, ok := that.ResponseExtractionByField[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodExtraction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodExtraction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProtoMessageExtractionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

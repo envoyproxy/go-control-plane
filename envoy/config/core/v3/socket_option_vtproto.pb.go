@@ -9,6 +9,7 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,173 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SocketOption_SocketType_Stream) EqualVT(that *SocketOption_SocketType_Stream) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOption_SocketType_Stream) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOption_SocketType_Stream)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketOption_SocketType_Datagram) EqualVT(that *SocketOption_SocketType_Datagram) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOption_SocketType_Datagram) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOption_SocketType_Datagram)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketOption_SocketType) EqualVT(that *SocketOption_SocketType) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Stream.EqualVT(that.Stream) {
+		return false
+	}
+	if !this.Datagram.EqualVT(that.Datagram) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOption_SocketType) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOption_SocketType)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketOption) EqualVT(that *SocketOption) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value == nil && that.Value != nil {
+		return false
+	} else if this.Value != nil {
+		if that.Value == nil {
+			return false
+		}
+		if !this.Value.(interface {
+			EqualVT(isSocketOption_Value) bool
+		}).EqualVT(that.Value) {
+			return false
+		}
+	}
+	if this.Description != that.Description {
+		return false
+	}
+	if this.Level != that.Level {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.State != that.State {
+		return false
+	}
+	if !this.Type.EqualVT(that.Type) {
+		return false
+	}
+	if this.IpVersion != that.IpVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOption) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOption)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketOption_IntValue) EqualVT(thatIface isSocketOption_Value) bool {
+	that, ok := thatIface.(*SocketOption_IntValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.IntValue != that.IntValue {
+		return false
+	}
+	return true
+}
+
+func (this *SocketOption_BufValue) EqualVT(thatIface isSocketOption_Value) bool {
+	that, ok := thatIface.(*SocketOption_BufValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.BufValue) != string(that.BufValue) {
+		return false
+	}
+	return true
+}
+
+func (this *SocketOptionsOverride) EqualVT(that *SocketOptionsOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.SocketOptions) != len(that.SocketOptions) {
+		return false
+	}
+	for i, vx := range this.SocketOptions {
+		vy := that.SocketOptions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SocketOption{}
+			}
+			if q == nil {
+				q = &SocketOption{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOptionsOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOptionsOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SocketOption_SocketType_Stream) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

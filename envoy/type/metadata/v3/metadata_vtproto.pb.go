@@ -9,6 +9,7 @@ package metadatav3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,296 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *MetadataKey_PathSegment) EqualVT(that *MetadataKey_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Segment == nil && that.Segment != nil {
+		return false
+	} else if this.Segment != nil {
+		if that.Segment == nil {
+			return false
+		}
+		if !this.Segment.(interface {
+			EqualVT(isMetadataKey_PathSegment_Segment) bool
+		}).EqualVT(that.Segment) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKey_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKey_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKey_PathSegment_Key) EqualVT(thatIface isMetadataKey_PathSegment_Segment) bool {
+	that, ok := thatIface.(*MetadataKey_PathSegment_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *MetadataKey_PathSegment_Index) EqualVT(thatIface isMetadataKey_PathSegment_Segment) bool {
+	that, ok := thatIface.(*MetadataKey_PathSegment_Index)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Index != that.Index {
+		return false
+	}
+	return true
+}
+
+func (this *MetadataKey) EqualVT(that *MetadataKey) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if len(this.Path) != len(that.Path) {
+		return false
+	}
+	for i, vx := range this.Path {
+		vy := that.Path[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MetadataKey_PathSegment{}
+			}
+			if q == nil {
+				q = &MetadataKey_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKey) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKey)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind_Request) EqualVT(that *MetadataKind_Request) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKind_Request) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKind_Request)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind_Route) EqualVT(that *MetadataKind_Route) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKind_Route) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKind_Route)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind_Cluster) EqualVT(that *MetadataKind_Cluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKind_Cluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKind_Cluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind_Host) EqualVT(that *MetadataKind_Host) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKind_Host) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKind_Host)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind) EqualVT(that *MetadataKind) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Kind == nil && that.Kind != nil {
+		return false
+	} else if this.Kind != nil {
+		if that.Kind == nil {
+			return false
+		}
+		if !this.Kind.(interface {
+			EqualVT(isMetadataKind_Kind) bool
+		}).EqualVT(that.Kind) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataKind) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataKind)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataKind_Request_) EqualVT(thatIface isMetadataKind_Kind) bool {
+	that, ok := thatIface.(*MetadataKind_Request_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Request, that.Request; p != q {
+		if p == nil {
+			p = &MetadataKind_Request{}
+		}
+		if q == nil {
+			q = &MetadataKind_Request{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MetadataKind_Route_) EqualVT(thatIface isMetadataKind_Kind) bool {
+	that, ok := thatIface.(*MetadataKind_Route_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Route, that.Route; p != q {
+		if p == nil {
+			p = &MetadataKind_Route{}
+		}
+		if q == nil {
+			q = &MetadataKind_Route{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MetadataKind_Cluster_) EqualVT(thatIface isMetadataKind_Kind) bool {
+	that, ok := thatIface.(*MetadataKind_Cluster_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Cluster, that.Cluster; p != q {
+		if p == nil {
+			p = &MetadataKind_Cluster{}
+		}
+		if q == nil {
+			q = &MetadataKind_Cluster{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MetadataKind_Host_) EqualVT(thatIface isMetadataKind_Kind) bool {
+	that, ok := thatIface.(*MetadataKind_Host_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Host, that.Host; p != q {
+		if p == nil {
+			p = &MetadataKind_Host{}
+		}
+		if q == nil {
+			q = &MetadataKind_Host{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *MetadataKey_PathSegment) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

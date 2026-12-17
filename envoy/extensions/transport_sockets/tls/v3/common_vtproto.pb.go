@@ -8,11 +8,14 @@
 package tlsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +25,448 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TlsParameters) EqualVT(that *TlsParameters) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TlsMinimumProtocolVersion != that.TlsMinimumProtocolVersion {
+		return false
+	}
+	if this.TlsMaximumProtocolVersion != that.TlsMaximumProtocolVersion {
+		return false
+	}
+	if len(this.CipherSuites) != len(that.CipherSuites) {
+		return false
+	}
+	for i, vx := range this.CipherSuites {
+		vy := that.CipherSuites[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.EcdhCurves) != len(that.EcdhCurves) {
+		return false
+	}
+	for i, vx := range this.EcdhCurves {
+		vy := that.EcdhCurves[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.SignatureAlgorithms) != len(that.SignatureAlgorithms) {
+		return false
+	}
+	for i, vx := range this.SignatureAlgorithms {
+		vy := that.SignatureAlgorithms[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.CompliancePolicies) != len(that.CompliancePolicies) {
+		return false
+	}
+	for i, vx := range this.CompliancePolicies {
+		vy := that.CompliancePolicies[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsParameters) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsParameters)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PrivateKeyProvider) EqualVT(that *PrivateKeyProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isPrivateKeyProvider_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.ProviderName != that.ProviderName {
+		return false
+	}
+	if this.Fallback != that.Fallback {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PrivateKeyProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PrivateKeyProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PrivateKeyProvider_TypedConfig) EqualVT(thatIface isPrivateKeyProvider_ConfigType) bool {
+	that, ok := thatIface.(*PrivateKeyProvider_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TlsCertificate) EqualVT(that *TlsCertificate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CertificateChain).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.CertificateChain) {
+			return false
+		}
+	} else if !proto.Equal(this.CertificateChain, that.CertificateChain) {
+		return false
+	}
+	if equal, ok := interface{}(this.PrivateKey).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.PrivateKey) {
+			return false
+		}
+	} else if !proto.Equal(this.PrivateKey, that.PrivateKey) {
+		return false
+	}
+	if equal, ok := interface{}(this.Password).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Password) {
+			return false
+		}
+	} else if !proto.Equal(this.Password, that.Password) {
+		return false
+	}
+	if equal, ok := interface{}(this.OcspStaple).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.OcspStaple) {
+			return false
+		}
+	} else if !proto.Equal(this.OcspStaple, that.OcspStaple) {
+		return false
+	}
+	if len(this.SignedCertificateTimestamp) != len(that.SignedCertificateTimestamp) {
+		return false
+	}
+	for i, vx := range this.SignedCertificateTimestamp {
+		vy := that.SignedCertificateTimestamp[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.DataSource{}
+			}
+			if q == nil {
+				q = &v3.DataSource{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.PrivateKeyProvider.EqualVT(that.PrivateKeyProvider) {
+		return false
+	}
+	if equal, ok := interface{}(this.WatchedDirectory).(interface {
+		EqualVT(*v3.WatchedDirectory) bool
+	}); ok {
+		if !equal.EqualVT(that.WatchedDirectory) {
+			return false
+		}
+	} else if !proto.Equal(this.WatchedDirectory, that.WatchedDirectory) {
+		return false
+	}
+	if equal, ok := interface{}(this.Pkcs12).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Pkcs12) {
+			return false
+		}
+	} else if !proto.Equal(this.Pkcs12, that.Pkcs12) {
+		return false
+	}
+	if !this.TlsParams.EqualVT(that.TlsParams) {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsCertificate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsCertificate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TlsSessionTicketKeys) EqualVT(that *TlsSessionTicketKeys) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Keys) != len(that.Keys) {
+		return false
+	}
+	for i, vx := range this.Keys {
+		vy := that.Keys[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.DataSource{}
+			}
+			if q == nil {
+				q = &v3.DataSource{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsSessionTicketKeys) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsSessionTicketKeys)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CertificateProviderPluginInstance) EqualVT(that *CertificateProviderPluginInstance) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.InstanceName != that.InstanceName {
+		return false
+	}
+	if this.CertificateName != that.CertificateName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateProviderPluginInstance) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateProviderPluginInstance)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubjectAltNameMatcher) EqualVT(that *SubjectAltNameMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SanType != that.SanType {
+		return false
+	}
+	if equal, ok := interface{}(this.Matcher).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Matcher) {
+			return false
+		}
+	} else if !proto.Equal(this.Matcher, that.Matcher) {
+		return false
+	}
+	if this.Oid != that.Oid {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubjectAltNameMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubjectAltNameMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CertificateValidationContext_SystemRootCerts) EqualVT(that *CertificateValidationContext_SystemRootCerts) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateValidationContext_SystemRootCerts) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateValidationContext_SystemRootCerts)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CertificateValidationContext) EqualVT(that *CertificateValidationContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.TrustedCa).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.TrustedCa) {
+			return false
+		}
+	} else if !proto.Equal(this.TrustedCa, that.TrustedCa) {
+		return false
+	}
+	if len(this.VerifyCertificateHash) != len(that.VerifyCertificateHash) {
+		return false
+	}
+	for i, vx := range this.VerifyCertificateHash {
+		vy := that.VerifyCertificateHash[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.VerifyCertificateSpki) != len(that.VerifyCertificateSpki) {
+		return false
+	}
+	for i, vx := range this.VerifyCertificateSpki {
+		vy := that.VerifyCertificateSpki[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.RequireSignedCertificateTimestamp).EqualVT((*wrapperspb.BoolValue)(that.RequireSignedCertificateTimestamp)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Crl).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Crl) {
+			return false
+		}
+	} else if !proto.Equal(this.Crl, that.Crl) {
+		return false
+	}
+	if this.AllowExpiredCertificate != that.AllowExpiredCertificate {
+		return false
+	}
+	if len(this.MatchSubjectAltNames) != len(that.MatchSubjectAltNames) {
+		return false
+	}
+	for i, vx := range this.MatchSubjectAltNames {
+		vy := that.MatchSubjectAltNames[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.StringMatcher{}
+			}
+			if q == nil {
+				q = &v31.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.TrustChainVerification != that.TrustChainVerification {
+		return false
+	}
+	if equal, ok := interface{}(this.WatchedDirectory).(interface {
+		EqualVT(*v3.WatchedDirectory) bool
+	}); ok {
+		if !equal.EqualVT(that.WatchedDirectory) {
+			return false
+		}
+	} else if !proto.Equal(this.WatchedDirectory, that.WatchedDirectory) {
+		return false
+	}
+	if equal, ok := interface{}(this.CustomValidatorConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CustomValidatorConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CustomValidatorConfig, that.CustomValidatorConfig) {
+		return false
+	}
+	if !this.CaCertificateProviderInstance.EqualVT(that.CaCertificateProviderInstance) {
+		return false
+	}
+	if this.OnlyVerifyLeafCertCrl != that.OnlyVerifyLeafCertCrl {
+		return false
+	}
+	if len(this.MatchTypedSubjectAltNames) != len(that.MatchTypedSubjectAltNames) {
+		return false
+	}
+	for i, vx := range this.MatchTypedSubjectAltNames {
+		vy := that.MatchTypedSubjectAltNames[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SubjectAltNameMatcher{}
+			}
+			if q == nil {
+				q = &SubjectAltNameMatcher{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxVerifyDepth).EqualVT((*wrapperspb.UInt32Value)(that.MaxVerifyDepth)) {
+		return false
+	}
+	if !this.SystemRootCerts.EqualVT(that.SystemRootCerts) {
+		return false
+	}
+	if this.SuppressClientCaList != that.SuppressClientCaList {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CertificateValidationContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CertificateValidationContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TlsParameters) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -178,7 +623,7 @@ func (m *PrivateKeyProvider_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, er
 func (m *PrivateKeyProvider_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -946,7 +1391,7 @@ func (m *PrivateKeyProvider_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

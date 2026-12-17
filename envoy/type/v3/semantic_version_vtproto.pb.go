@@ -9,6 +9,7 @@ package typev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SemanticVersion) EqualVT(that *SemanticVersion) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MajorNumber != that.MajorNumber {
+		return false
+	}
+	if this.MinorNumber != that.MinorNumber {
+		return false
+	}
+	if this.Patch != that.Patch {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SemanticVersion) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SemanticVersion)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SemanticVersion) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

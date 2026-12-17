@@ -8,11 +8,16 @@
 package accesslogv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	route "github.com/envoyproxy/go-control-plane/envoy/api/v2/route"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -21,6 +26,747 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *AccessLog) EqualVT(that *AccessLog) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isAccessLog_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.Filter.EqualVT(that.Filter) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AccessLog) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AccessLog)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AccessLog_Config) EqualVT(thatIface isAccessLog_ConfigType) bool {
+	that, ok := thatIface.(*AccessLog_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLog_TypedConfig) EqualVT(thatIface isAccessLog_ConfigType) bool {
+	that, ok := thatIface.(*AccessLog_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter) EqualVT(that *AccessLogFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FilterSpecifier == nil && that.FilterSpecifier != nil {
+		return false
+	} else if this.FilterSpecifier != nil {
+		if that.FilterSpecifier == nil {
+			return false
+		}
+		if !this.FilterSpecifier.(interface {
+			EqualVT(isAccessLogFilter_FilterSpecifier) bool
+		}).EqualVT(that.FilterSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AccessLogFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AccessLogFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AccessLogFilter_StatusCodeFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_StatusCodeFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StatusCodeFilter, that.StatusCodeFilter; p != q {
+		if p == nil {
+			p = &StatusCodeFilter{}
+		}
+		if q == nil {
+			q = &StatusCodeFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_DurationFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_DurationFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DurationFilter, that.DurationFilter; p != q {
+		if p == nil {
+			p = &DurationFilter{}
+		}
+		if q == nil {
+			q = &DurationFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_NotHealthCheckFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_NotHealthCheckFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotHealthCheckFilter, that.NotHealthCheckFilter; p != q {
+		if p == nil {
+			p = &NotHealthCheckFilter{}
+		}
+		if q == nil {
+			q = &NotHealthCheckFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_TraceableFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_TraceableFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TraceableFilter, that.TraceableFilter; p != q {
+		if p == nil {
+			p = &TraceableFilter{}
+		}
+		if q == nil {
+			q = &TraceableFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_RuntimeFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_RuntimeFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RuntimeFilter, that.RuntimeFilter; p != q {
+		if p == nil {
+			p = &RuntimeFilter{}
+		}
+		if q == nil {
+			q = &RuntimeFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_AndFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_AndFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndFilter, that.AndFilter; p != q {
+		if p == nil {
+			p = &AndFilter{}
+		}
+		if q == nil {
+			q = &AndFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_OrFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_OrFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrFilter, that.OrFilter; p != q {
+		if p == nil {
+			p = &OrFilter{}
+		}
+		if q == nil {
+			q = &OrFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_HeaderFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_HeaderFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeaderFilter, that.HeaderFilter; p != q {
+		if p == nil {
+			p = &HeaderFilter{}
+		}
+		if q == nil {
+			q = &HeaderFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_ResponseFlagFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_ResponseFlagFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseFlagFilter, that.ResponseFlagFilter; p != q {
+		if p == nil {
+			p = &ResponseFlagFilter{}
+		}
+		if q == nil {
+			q = &ResponseFlagFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_GrpcStatusFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_GrpcStatusFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcStatusFilter, that.GrpcStatusFilter; p != q {
+		if p == nil {
+			p = &GrpcStatusFilter{}
+		}
+		if q == nil {
+			q = &GrpcStatusFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AccessLogFilter_ExtensionFilter) EqualVT(thatIface isAccessLogFilter_FilterSpecifier) bool {
+	that, ok := thatIface.(*AccessLogFilter_ExtensionFilter)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExtensionFilter, that.ExtensionFilter; p != q {
+		if p == nil {
+			p = &ExtensionFilter{}
+		}
+		if q == nil {
+			q = &ExtensionFilter{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ComparisonFilter) EqualVT(that *ComparisonFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Op != that.Op {
+		return false
+	}
+	if equal, ok := interface{}(this.Value).(interface {
+		EqualVT(*core.RuntimeUInt32) bool
+	}); ok {
+		if !equal.EqualVT(that.Value) {
+			return false
+		}
+	} else if !proto.Equal(this.Value, that.Value) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ComparisonFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ComparisonFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatusCodeFilter) EqualVT(that *StatusCodeFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Comparison.EqualVT(that.Comparison) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatusCodeFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatusCodeFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DurationFilter) EqualVT(that *DurationFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Comparison.EqualVT(that.Comparison) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DurationFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DurationFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *NotHealthCheckFilter) EqualVT(that *NotHealthCheckFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NotHealthCheckFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NotHealthCheckFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraceableFilter) EqualVT(that *TraceableFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraceableFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraceableFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeFilter) EqualVT(that *RuntimeFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RuntimeKey != that.RuntimeKey {
+		return false
+	}
+	if equal, ok := interface{}(this.PercentSampled).(interface {
+		EqualVT(*_type.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.PercentSampled) {
+			return false
+		}
+	} else if !proto.Equal(this.PercentSampled, that.PercentSampled) {
+		return false
+	}
+	if this.UseIndependentRandomness != that.UseIndependentRandomness {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AndFilter) EqualVT(that *AndFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &AccessLogFilter{}
+			}
+			if q == nil {
+				q = &AccessLogFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AndFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AndFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OrFilter) EqualVT(that *OrFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &AccessLogFilter{}
+			}
+			if q == nil {
+				q = &AccessLogFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OrFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OrFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderFilter) EqualVT(that *HeaderFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Header).(interface {
+		EqualVT(*route.HeaderMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.Header) {
+			return false
+		}
+	} else if !proto.Equal(this.Header, that.Header) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponseFlagFilter) EqualVT(that *ResponseFlagFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Flags) != len(that.Flags) {
+		return false
+	}
+	for i, vx := range this.Flags {
+		vy := that.Flags[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponseFlagFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponseFlagFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcStatusFilter) EqualVT(that *GrpcStatusFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Statuses) != len(that.Statuses) {
+		return false
+	}
+	for i, vx := range this.Statuses {
+		vy := that.Statuses[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Exclude != that.Exclude {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcStatusFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcStatusFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtensionFilter) EqualVT(that *ExtensionFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isExtensionFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtensionFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtensionFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtensionFilter_Config) EqualVT(thatIface isExtensionFilter_ConfigType) bool {
+	that, ok := thatIface.(*ExtensionFilter_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ExtensionFilter_TypedConfig) EqualVT(thatIface isExtensionFilter_ConfigType) bool {
+	that, ok := thatIface.(*ExtensionFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *AccessLog) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -94,7 +840,7 @@ func (m *AccessLog_Config) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *AccessLog_Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Config != nil {
-		size, err := (*structpb.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -117,7 +863,7 @@ func (m *AccessLog_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *AccessLog_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1092,7 +1838,7 @@ func (m *ExtensionFilter_Config) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *ExtensionFilter_Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Config != nil {
-		size, err := (*structpb.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1115,7 +1861,7 @@ func (m *ExtensionFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error
 func (m *ExtensionFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1158,7 +1904,7 @@ func (m *AccessLog_Config) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Config != nil {
-		l = (*structpb.Struct)(m.Config).SizeVT()
+		l = (*structpb1.Struct)(m.Config).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1172,7 +1918,7 @@ func (m *AccessLog_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1556,7 +2302,7 @@ func (m *ExtensionFilter_Config) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Config != nil {
-		l = (*structpb.Struct)(m.Config).SizeVT()
+		l = (*structpb1.Struct)(m.Config).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1570,7 +2316,7 @@ func (m *ExtensionFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

@@ -9,11 +9,14 @@ package metricsv3
 
 import (
 	binary "encoding/binary"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 	math "math"
 )
 
@@ -24,6 +27,493 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StatsSink) EqualVT(that *StatsSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isStatsSink_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatsSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatsSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatsSink_TypedConfig) EqualVT(thatIface isStatsSink_ConfigType) bool {
+	that, ok := thatIface.(*StatsSink_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StatsConfig) EqualVT(that *StatsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.StatsTags) != len(that.StatsTags) {
+		return false
+	}
+	for i, vx := range this.StatsTags {
+		vy := that.StatsTags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TagSpecifier{}
+			}
+			if q == nil {
+				q = &TagSpecifier{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.UseAllDefaultTags).EqualVT((*wrapperspb.BoolValue)(that.UseAllDefaultTags)) {
+		return false
+	}
+	if !this.StatsMatcher.EqualVT(that.StatsMatcher) {
+		return false
+	}
+	if len(this.HistogramBucketSettings) != len(that.HistogramBucketSettings) {
+		return false
+	}
+	for i, vx := range this.HistogramBucketSettings {
+		vy := that.HistogramBucketSettings[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HistogramBucketSettings{}
+			}
+			if q == nil {
+				q = &HistogramBucketSettings{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowDefaultTagOverrides).EqualVT((*wrapperspb.BoolValue)(that.AllowDefaultTagOverrides)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatsMatcher) EqualVT(that *StatsMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatsMatcher == nil && that.StatsMatcher != nil {
+		return false
+	} else if this.StatsMatcher != nil {
+		if that.StatsMatcher == nil {
+			return false
+		}
+		if !this.StatsMatcher.(interface {
+			EqualVT(isStatsMatcher_StatsMatcher) bool
+		}).EqualVT(that.StatsMatcher) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatsMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatsMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatsMatcher_RejectAll) EqualVT(thatIface isStatsMatcher_StatsMatcher) bool {
+	that, ok := thatIface.(*StatsMatcher_RejectAll)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.RejectAll != that.RejectAll {
+		return false
+	}
+	return true
+}
+
+func (this *StatsMatcher_ExclusionList) EqualVT(thatIface isStatsMatcher_StatsMatcher) bool {
+	that, ok := thatIface.(*StatsMatcher_ExclusionList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExclusionList, that.ExclusionList; p != q {
+		if p == nil {
+			p = &v3.ListStringMatcher{}
+		}
+		if q == nil {
+			q = &v3.ListStringMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.ListStringMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StatsMatcher_InclusionList) EqualVT(thatIface isStatsMatcher_StatsMatcher) bool {
+	that, ok := thatIface.(*StatsMatcher_InclusionList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.InclusionList, that.InclusionList; p != q {
+		if p == nil {
+			p = &v3.ListStringMatcher{}
+		}
+		if q == nil {
+			q = &v3.ListStringMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.ListStringMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TagSpecifier) EqualVT(that *TagSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TagValue == nil && that.TagValue != nil {
+		return false
+	} else if this.TagValue != nil {
+		if that.TagValue == nil {
+			return false
+		}
+		if !this.TagValue.(interface {
+			EqualVT(isTagSpecifier_TagValue) bool
+		}).EqualVT(that.TagValue) {
+			return false
+		}
+	}
+	if this.TagName != that.TagName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TagSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TagSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TagSpecifier_Regex) EqualVT(thatIface isTagSpecifier_TagValue) bool {
+	that, ok := thatIface.(*TagSpecifier_Regex)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Regex != that.Regex {
+		return false
+	}
+	return true
+}
+
+func (this *TagSpecifier_FixedValue) EqualVT(thatIface isTagSpecifier_TagValue) bool {
+	that, ok := thatIface.(*TagSpecifier_FixedValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.FixedValue != that.FixedValue {
+		return false
+	}
+	return true
+}
+
+func (this *HistogramBucketSettings) EqualVT(that *HistogramBucketSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Match).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Match) {
+			return false
+		}
+	} else if !proto.Equal(this.Match, that.Match) {
+		return false
+	}
+	if len(this.Buckets) != len(that.Buckets) {
+		return false
+	}
+	for i, vx := range this.Buckets {
+		vy := that.Buckets[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.Bins).EqualVT((*wrapperspb.UInt32Value)(that.Bins)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HistogramBucketSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HistogramBucketSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatsdSink) EqualVT(that *StatsdSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatsdSpecifier == nil && that.StatsdSpecifier != nil {
+		return false
+	} else if this.StatsdSpecifier != nil {
+		if that.StatsdSpecifier == nil {
+			return false
+		}
+		if !this.StatsdSpecifier.(interface {
+			EqualVT(isStatsdSink_StatsdSpecifier) bool
+		}).EqualVT(that.StatsdSpecifier) {
+			return false
+		}
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if this.ScaleHistogramUnitsToMilliseconds != that.ScaleHistogramUnitsToMilliseconds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatsdSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatsdSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatsdSink_Address) EqualVT(thatIface isStatsdSink_StatsdSpecifier) bool {
+	that, ok := thatIface.(*StatsdSink_Address)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Address, that.Address; p != q {
+		if p == nil {
+			p = &v31.Address{}
+		}
+		if q == nil {
+			q = &v31.Address{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.Address) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StatsdSink_TcpClusterName) EqualVT(thatIface isStatsdSink_StatsdSpecifier) bool {
+	that, ok := thatIface.(*StatsdSink_TcpClusterName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.TcpClusterName != that.TcpClusterName {
+		return false
+	}
+	return true
+}
+
+func (this *DogStatsdSink) EqualVT(that *DogStatsdSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DogStatsdSpecifier == nil && that.DogStatsdSpecifier != nil {
+		return false
+	} else if this.DogStatsdSpecifier != nil {
+		if that.DogStatsdSpecifier == nil {
+			return false
+		}
+		if !this.DogStatsdSpecifier.(interface {
+			EqualVT(isDogStatsdSink_DogStatsdSpecifier) bool
+		}).EqualVT(that.DogStatsdSpecifier) {
+			return false
+		}
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxBytesPerDatagram).EqualVT((*wrapperspb.UInt64Value)(that.MaxBytesPerDatagram)) {
+		return false
+	}
+	if this.ScaleHistogramUnitsToMilliseconds != that.ScaleHistogramUnitsToMilliseconds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DogStatsdSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DogStatsdSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DogStatsdSink_Address) EqualVT(thatIface isDogStatsdSink_DogStatsdSpecifier) bool {
+	that, ok := thatIface.(*DogStatsdSink_Address)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Address, that.Address; p != q {
+		if p == nil {
+			p = &v31.Address{}
+		}
+		if q == nil {
+			q = &v31.Address{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.Address) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HystrixSink) EqualVT(that *HystrixSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NumBuckets != that.NumBuckets {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HystrixSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HystrixSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StatsSink) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -79,7 +569,7 @@ func (m *StatsSink_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *StatsSink_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -756,7 +1246,7 @@ func (m *StatsSink_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

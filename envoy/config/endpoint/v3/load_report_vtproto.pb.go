@@ -9,6 +9,7 @@ package endpointv3
 
 import (
 	binary "encoding/binary"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
@@ -24,6 +25,282 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UpstreamLocalityStats) EqualVT(that *UpstreamLocalityStats) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Locality).(interface{ EqualVT(*v3.Locality) bool }); ok {
+		if !equal.EqualVT(that.Locality) {
+			return false
+		}
+	} else if !proto.Equal(this.Locality, that.Locality) {
+		return false
+	}
+	if this.TotalSuccessfulRequests != that.TotalSuccessfulRequests {
+		return false
+	}
+	if this.TotalRequestsInProgress != that.TotalRequestsInProgress {
+		return false
+	}
+	if this.TotalErrorRequests != that.TotalErrorRequests {
+		return false
+	}
+	if len(this.LoadMetricStats) != len(that.LoadMetricStats) {
+		return false
+	}
+	for i, vx := range this.LoadMetricStats {
+		vy := that.LoadMetricStats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &EndpointLoadMetricStats{}
+			}
+			if q == nil {
+				q = &EndpointLoadMetricStats{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.Priority != that.Priority {
+		return false
+	}
+	if len(this.UpstreamEndpointStats) != len(that.UpstreamEndpointStats) {
+		return false
+	}
+	for i, vx := range this.UpstreamEndpointStats {
+		vy := that.UpstreamEndpointStats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UpstreamEndpointStats{}
+			}
+			if q == nil {
+				q = &UpstreamEndpointStats{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.TotalIssuedRequests != that.TotalIssuedRequests {
+		return false
+	}
+	if this.TotalActiveConnections != that.TotalActiveConnections {
+		return false
+	}
+	if this.TotalNewConnections != that.TotalNewConnections {
+		return false
+	}
+	if this.TotalFailConnections != that.TotalFailConnections {
+		return false
+	}
+	if !this.CpuUtilization.EqualVT(that.CpuUtilization) {
+		return false
+	}
+	if !this.MemUtilization.EqualVT(that.MemUtilization) {
+		return false
+	}
+	if !this.ApplicationUtilization.EqualVT(that.ApplicationUtilization) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamLocalityStats) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamLocalityStats)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamEndpointStats) EqualVT(that *UpstreamEndpointStats) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if this.TotalSuccessfulRequests != that.TotalSuccessfulRequests {
+		return false
+	}
+	if this.TotalRequestsInProgress != that.TotalRequestsInProgress {
+		return false
+	}
+	if this.TotalErrorRequests != that.TotalErrorRequests {
+		return false
+	}
+	if len(this.LoadMetricStats) != len(that.LoadMetricStats) {
+		return false
+	}
+	for i, vx := range this.LoadMetricStats {
+		vy := that.LoadMetricStats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &EndpointLoadMetricStats{}
+			}
+			if q == nil {
+				q = &EndpointLoadMetricStats{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*structpb.Struct)(this.Metadata).EqualVT((*structpb.Struct)(that.Metadata)) {
+		return false
+	}
+	if this.TotalIssuedRequests != that.TotalIssuedRequests {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamEndpointStats) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamEndpointStats)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EndpointLoadMetricStats) EqualVT(that *EndpointLoadMetricStats) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetricName != that.MetricName {
+		return false
+	}
+	if this.NumRequestsFinishedWithMetric != that.NumRequestsFinishedWithMetric {
+		return false
+	}
+	if this.TotalMetricValue != that.TotalMetricValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EndpointLoadMetricStats) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EndpointLoadMetricStats)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UnnamedEndpointLoadMetricStats) EqualVT(that *UnnamedEndpointLoadMetricStats) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NumRequestsFinishedWithMetric != that.NumRequestsFinishedWithMetric {
+		return false
+	}
+	if this.TotalMetricValue != that.TotalMetricValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UnnamedEndpointLoadMetricStats) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UnnamedEndpointLoadMetricStats)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterStats_DroppedRequests) EqualVT(that *ClusterStats_DroppedRequests) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Category != that.Category {
+		return false
+	}
+	if this.DroppedCount != that.DroppedCount {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterStats_DroppedRequests) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterStats_DroppedRequests)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterStats) EqualVT(that *ClusterStats) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if len(this.UpstreamLocalityStats) != len(that.UpstreamLocalityStats) {
+		return false
+	}
+	for i, vx := range this.UpstreamLocalityStats {
+		vy := that.UpstreamLocalityStats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UpstreamLocalityStats{}
+			}
+			if q == nil {
+				q = &UpstreamLocalityStats{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.TotalDroppedRequests != that.TotalDroppedRequests {
+		return false
+	}
+	if !(*durationpb.Duration)(this.LoadReportInterval).EqualVT((*durationpb.Duration)(that.LoadReportInterval)) {
+		return false
+	}
+	if len(this.DroppedRequests) != len(that.DroppedRequests) {
+		return false
+	}
+	for i, vx := range this.DroppedRequests {
+		vy := that.DroppedRequests[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterStats_DroppedRequests{}
+			}
+			if q == nil {
+				q = &ClusterStats_DroppedRequests{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ClusterServiceName != that.ClusterServiceName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterStats) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterStats)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UpstreamLocalityStats) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

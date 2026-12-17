@@ -8,6 +8,8 @@
 package csrfv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CsrfPolicy) EqualVT(that *CsrfPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v3.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.ShadowEnabled).(interface {
+		EqualVT(*v3.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.ShadowEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.ShadowEnabled, that.ShadowEnabled) {
+		return false
+	}
+	if len(this.AdditionalOrigins) != len(that.AdditionalOrigins) {
+		return false
+	}
+	for i, vx := range this.AdditionalOrigins {
+		vy := that.AdditionalOrigins[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.StringMatcher{}
+			}
+			if q == nil {
+				q = &v31.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CsrfPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CsrfPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CsrfPolicy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

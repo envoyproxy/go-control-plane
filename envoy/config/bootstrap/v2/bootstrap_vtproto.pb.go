@@ -8,12 +8,19 @@
 package bootstrapv2
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/api/v2"
+	auth "github.com/envoyproxy/go-control-plane/envoy/api/v2/auth"
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	v21 "github.com/envoyproxy/go-control-plane/envoy/config/metrics/v2"
+	v2alpha "github.com/envoyproxy/go-control-plane/envoy/config/overload/v2alpha"
+	v22 "github.com/envoyproxy/go-control-plane/envoy/config/trace/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb1 "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -23,6 +30,642 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Bootstrap_StaticResources) EqualVT(that *Bootstrap_StaticResources) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Listeners) != len(that.Listeners) {
+		return false
+	}
+	for i, vx := range this.Listeners {
+		vy := that.Listeners[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.Listener{}
+			}
+			if q == nil {
+				q = &v2.Listener{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v2.Listener) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.Cluster{}
+			}
+			if q == nil {
+				q = &v2.Cluster{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v2.Cluster) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Secrets) != len(that.Secrets) {
+		return false
+	}
+	for i, vx := range this.Secrets {
+		vy := that.Secrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &auth.Secret{}
+			}
+			if q == nil {
+				q = &auth.Secret{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*auth.Secret) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Bootstrap_StaticResources) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Bootstrap_StaticResources)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Bootstrap_DynamicResources) EqualVT(that *Bootstrap_DynamicResources) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.LdsConfig).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.LdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LdsConfig, that.LdsConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.CdsConfig).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.CdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CdsConfig, that.CdsConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.AdsConfig).(interface {
+		EqualVT(*core.ApiConfigSource) bool
+	}); ok {
+		if !equal.EqualVT(that.AdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.AdsConfig, that.AdsConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Bootstrap_DynamicResources) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Bootstrap_DynamicResources)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Bootstrap) EqualVT(that *Bootstrap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if !this.StaticResources.EqualVT(that.StaticResources) {
+		return false
+	}
+	if !this.DynamicResources.EqualVT(that.DynamicResources) {
+		return false
+	}
+	if !this.ClusterManager.EqualVT(that.ClusterManager) {
+		return false
+	}
+	if this.FlagsPath != that.FlagsPath {
+		return false
+	}
+	if len(this.StatsSinks) != len(that.StatsSinks) {
+		return false
+	}
+	for i, vx := range this.StatsSinks {
+		vy := that.StatsSinks[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v21.StatsSink{}
+			}
+			if q == nil {
+				q = &v21.StatsSink{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v21.StatsSink) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.StatsFlushInterval).EqualVT((*durationpb.Duration)(that.StatsFlushInterval)) {
+		return false
+	}
+	if !this.Watchdog.EqualVT(that.Watchdog) {
+		return false
+	}
+	if equal, ok := interface{}(this.Tracing).(interface{ EqualVT(*v22.Tracing) bool }); ok {
+		if !equal.EqualVT(that.Tracing) {
+			return false
+		}
+	} else if !proto.Equal(this.Tracing, that.Tracing) {
+		return false
+	}
+	if !this.Runtime.EqualVT(that.Runtime) {
+		return false
+	}
+	if !this.Admin.EqualVT(that.Admin) {
+		return false
+	}
+	if equal, ok := interface{}(this.StatsConfig).(interface{ EqualVT(*v21.StatsConfig) bool }); ok {
+		if !equal.EqualVT(that.StatsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.StatsConfig, that.StatsConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.HdsConfig).(interface {
+		EqualVT(*core.ApiConfigSource) bool
+	}); ok {
+		if !equal.EqualVT(that.HdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.HdsConfig, that.HdsConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.OverloadManager).(interface {
+		EqualVT(*v2alpha.OverloadManager) bool
+	}); ok {
+		if !equal.EqualVT(that.OverloadManager) {
+			return false
+		}
+	} else if !proto.Equal(this.OverloadManager, that.OverloadManager) {
+		return false
+	}
+	if this.EnableDispatcherStats != that.EnableDispatcherStats {
+		return false
+	}
+	if !this.LayeredRuntime.EqualVT(that.LayeredRuntime) {
+		return false
+	}
+	if this.HeaderPrefix != that.HeaderPrefix {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.StatsServerVersionOverride).EqualVT((*wrapperspb.UInt64Value)(that.StatsServerVersionOverride)) {
+		return false
+	}
+	if this.UseTcpForDnsLookups != that.UseTcpForDnsLookups {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Bootstrap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Bootstrap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Admin) EqualVT(that *Admin) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessLogPath != that.AccessLogPath {
+		return false
+	}
+	if this.ProfilePath != that.ProfilePath {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if len(this.SocketOptions) != len(that.SocketOptions) {
+		return false
+	}
+	for i, vx := range this.SocketOptions {
+		vy := that.SocketOptions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.SocketOption{}
+			}
+			if q == nil {
+				q = &core.SocketOption{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.SocketOption) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Admin) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Admin)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterManager_OutlierDetection) EqualVT(that *ClusterManager_OutlierDetection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EventLogPath != that.EventLogPath {
+		return false
+	}
+	if equal, ok := interface{}(this.EventService).(interface {
+		EqualVT(*core.EventServiceConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.EventService) {
+			return false
+		}
+	} else if !proto.Equal(this.EventService, that.EventService) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterManager_OutlierDetection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterManager_OutlierDetection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterManager) EqualVT(that *ClusterManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LocalClusterName != that.LocalClusterName {
+		return false
+	}
+	if !this.OutlierDetection.EqualVT(that.OutlierDetection) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamBindConfig).(interface{ EqualVT(*core.BindConfig) bool }); ok {
+		if !equal.EqualVT(that.UpstreamBindConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamBindConfig, that.UpstreamBindConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.LoadStatsConfig).(interface {
+		EqualVT(*core.ApiConfigSource) bool
+	}); ok {
+		if !equal.EqualVT(that.LoadStatsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LoadStatsConfig, that.LoadStatsConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Watchdog) EqualVT(that *Watchdog) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MissTimeout).EqualVT((*durationpb.Duration)(that.MissTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MegamissTimeout).EqualVT((*durationpb.Duration)(that.MegamissTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.KillTimeout).EqualVT((*durationpb.Duration)(that.KillTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MultikillTimeout).EqualVT((*durationpb.Duration)(that.MultikillTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Watchdog) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Watchdog)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Runtime) EqualVT(that *Runtime) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SymlinkRoot != that.SymlinkRoot {
+		return false
+	}
+	if this.Subdirectory != that.Subdirectory {
+		return false
+	}
+	if this.OverrideSubdirectory != that.OverrideSubdirectory {
+		return false
+	}
+	if !(*structpb.Struct)(this.Base).EqualVT((*structpb.Struct)(that.Base)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Runtime) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Runtime)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeLayer_DiskLayer) EqualVT(that *RuntimeLayer_DiskLayer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SymlinkRoot != that.SymlinkRoot {
+		return false
+	}
+	if this.AppendServiceCluster != that.AppendServiceCluster {
+		return false
+	}
+	if this.Subdirectory != that.Subdirectory {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeLayer_DiskLayer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeLayer_DiskLayer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeLayer_AdminLayer) EqualVT(that *RuntimeLayer_AdminLayer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeLayer_AdminLayer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeLayer_AdminLayer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeLayer_RtdsLayer) EqualVT(that *RuntimeLayer_RtdsLayer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.RtdsConfig).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.RtdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.RtdsConfig, that.RtdsConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeLayer_RtdsLayer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeLayer_RtdsLayer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeLayer) EqualVT(that *RuntimeLayer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LayerSpecifier == nil && that.LayerSpecifier != nil {
+		return false
+	} else if this.LayerSpecifier != nil {
+		if that.LayerSpecifier == nil {
+			return false
+		}
+		if !this.LayerSpecifier.(interface {
+			EqualVT(isRuntimeLayer_LayerSpecifier) bool
+		}).EqualVT(that.LayerSpecifier) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeLayer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeLayer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeLayer_StaticLayer) EqualVT(thatIface isRuntimeLayer_LayerSpecifier) bool {
+	that, ok := thatIface.(*RuntimeLayer_StaticLayer)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StaticLayer, that.StaticLayer; p != q {
+		if p == nil {
+			p = &structpb1.Struct{}
+		}
+		if q == nil {
+			q = &structpb1.Struct{}
+		}
+		if !(*structpb.Struct)(p).EqualVT((*structpb.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RuntimeLayer_DiskLayer_) EqualVT(thatIface isRuntimeLayer_LayerSpecifier) bool {
+	that, ok := thatIface.(*RuntimeLayer_DiskLayer_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DiskLayer, that.DiskLayer; p != q {
+		if p == nil {
+			p = &RuntimeLayer_DiskLayer{}
+		}
+		if q == nil {
+			q = &RuntimeLayer_DiskLayer{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RuntimeLayer_AdminLayer_) EqualVT(thatIface isRuntimeLayer_LayerSpecifier) bool {
+	that, ok := thatIface.(*RuntimeLayer_AdminLayer_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AdminLayer, that.AdminLayer; p != q {
+		if p == nil {
+			p = &RuntimeLayer_AdminLayer{}
+		}
+		if q == nil {
+			q = &RuntimeLayer_AdminLayer{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RuntimeLayer_RtdsLayer_) EqualVT(thatIface isRuntimeLayer_LayerSpecifier) bool {
+	that, ok := thatIface.(*RuntimeLayer_RtdsLayer_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RtdsLayer, that.RtdsLayer; p != q {
+		if p == nil {
+			p = &RuntimeLayer_RtdsLayer{}
+		}
+		if q == nil {
+			q = &RuntimeLayer_RtdsLayer{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LayeredRuntime) EqualVT(that *LayeredRuntime) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Layers) != len(that.Layers) {
+		return false
+	}
+	for i, vx := range this.Layers {
+		vy := that.Layers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RuntimeLayer{}
+			}
+			if q == nil {
+				q = &RuntimeLayer{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LayeredRuntime) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LayeredRuntime)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Bootstrap_StaticResources) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

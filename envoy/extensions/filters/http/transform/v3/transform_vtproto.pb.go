@@ -8,6 +8,8 @@
 package transformv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TransformConfig) EqualVT(that *TransformConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RequestTransformation.EqualVT(that.RequestTransformation) {
+		return false
+	}
+	if !this.ResponseTransformation.EqualVT(that.ResponseTransformation) {
+		return false
+	}
+	if this.ClearClusterCache != that.ClearClusterCache {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransformConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransformConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Transformation) EqualVT(that *Transformation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.HeadersMutations) != len(that.HeadersMutations) {
+		return false
+	}
+	for i, vx := range this.HeadersMutations {
+		vy := that.HeadersMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.BodyTransformation.EqualVT(that.BodyTransformation) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Transformation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Transformation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BodyTransformation) EqualVT(that *BodyTransformation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.BodyFormat).(interface {
+		EqualVT(*v31.SubstitutionFormatString) bool
+	}); ok {
+		if !equal.EqualVT(that.BodyFormat) {
+			return false
+		}
+	} else if !proto.Equal(this.BodyFormat, that.BodyFormat) {
+		return false
+	}
+	if this.Action != that.Action {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BodyTransformation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BodyTransformation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TransformConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

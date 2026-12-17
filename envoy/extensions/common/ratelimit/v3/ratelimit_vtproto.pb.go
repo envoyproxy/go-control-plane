@@ -8,6 +8,7 @@
 package ratelimitv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,154 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimitDescriptor_Entry) EqualVT(that *RateLimitDescriptor_Entry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitDescriptor_Entry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitDescriptor_Entry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitDescriptor_RateLimitOverride) EqualVT(that *RateLimitDescriptor_RateLimitOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestsPerUnit != that.RequestsPerUnit {
+		return false
+	}
+	if this.Unit != that.Unit {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.UnitMultiplier).EqualVT((*wrapperspb.UInt32Value)(that.UnitMultiplier)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitDescriptor_RateLimitOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitDescriptor_RateLimitOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitDescriptor) EqualVT(that *RateLimitDescriptor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Entries) != len(that.Entries) {
+		return false
+	}
+	for i, vx := range this.Entries {
+		vy := that.Entries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitDescriptor_Entry{}
+			}
+			if q == nil {
+				q = &RateLimitDescriptor_Entry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.Limit.EqualVT(that.Limit) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.HitsAddend).EqualVT((*wrapperspb.UInt64Value)(that.HitsAddend)) {
+		return false
+	}
+	if this.IsNegativeHits != that.IsNegativeHits {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitDescriptor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitDescriptor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalRateLimitDescriptor) EqualVT(that *LocalRateLimitDescriptor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Entries) != len(that.Entries) {
+		return false
+	}
+	for i, vx := range this.Entries {
+		vy := that.Entries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitDescriptor_Entry{}
+			}
+			if q == nil {
+				q = &RateLimitDescriptor_Entry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.TokenBucket).(interface{ EqualVT(*v3.TokenBucket) bool }); ok {
+		if !equal.EqualVT(that.TokenBucket) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenBucket, that.TokenBucket) {
+		return false
+	}
+	if this.ShadowMode != that.ShadowMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalRateLimitDescriptor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalRateLimitDescriptor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalClusterRateLimit) EqualVT(that *LocalClusterRateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalClusterRateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalClusterRateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimitDescriptor_Entry) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

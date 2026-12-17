@@ -8,6 +8,8 @@
 package grpcv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/tracing/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +24,143 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpGrpcAccessLogConfig) EqualVT(that *HttpGrpcAccessLogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	if len(this.AdditionalRequestHeadersToLog) != len(that.AdditionalRequestHeadersToLog) {
+		return false
+	}
+	for i, vx := range this.AdditionalRequestHeadersToLog {
+		vy := that.AdditionalRequestHeadersToLog[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.AdditionalResponseHeadersToLog) != len(that.AdditionalResponseHeadersToLog) {
+		return false
+	}
+	for i, vx := range this.AdditionalResponseHeadersToLog {
+		vy := that.AdditionalResponseHeadersToLog[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.AdditionalResponseTrailersToLog) != len(that.AdditionalResponseTrailersToLog) {
+		return false
+	}
+	for i, vx := range this.AdditionalResponseTrailersToLog {
+		vy := that.AdditionalResponseTrailersToLog[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpGrpcAccessLogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpGrpcAccessLogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpGrpcAccessLogConfig) EqualVT(that *TcpGrpcAccessLogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpGrpcAccessLogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpGrpcAccessLogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonGrpcAccessLogConfig) EqualVT(that *CommonGrpcAccessLogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LogName != that.LogName {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BufferFlushInterval).EqualVT((*durationpb.Duration)(that.BufferFlushInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.BufferSizeBytes).EqualVT((*wrapperspb.UInt32Value)(that.BufferSizeBytes)) {
+		return false
+	}
+	if len(this.FilterStateObjectsToLog) != len(that.FilterStateObjectsToLog) {
+		return false
+	}
+	for i, vx := range this.FilterStateObjectsToLog {
+		vy := that.FilterStateObjectsToLog[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcStreamRetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.GrpcStreamRetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcStreamRetryPolicy, that.GrpcStreamRetryPolicy) {
+		return false
+	}
+	if len(this.CustomTags) != len(that.CustomTags) {
+		return false
+	}
+	for i, vx := range this.CustomTags {
+		vy := that.CustomTags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.CustomTag{}
+			}
+			if q == nil {
+				q = &v31.CustomTag{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.CustomTag) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonGrpcAccessLogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonGrpcAccessLogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpGrpcAccessLogConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

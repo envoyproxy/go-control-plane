@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	v2alpha "github.com/envoyproxy/go-control-plane/envoy/config/common/tap/v2alpha"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Tap) EqualVT(that *Tap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CommonConfig).(interface {
+		EqualVT(*v2alpha.CommonExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonConfig, that.CommonConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Tap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Tap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Tap) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

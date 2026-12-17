@@ -9,6 +9,7 @@ package apiv2
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,109 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ScopedRouteConfiguration_Key_Fragment) EqualVT(that *ScopedRouteConfiguration_Key_Fragment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type == nil && that.Type != nil {
+		return false
+	} else if this.Type != nil {
+		if that.Type == nil {
+			return false
+		}
+		if !this.Type.(interface {
+			EqualVT(isScopedRouteConfiguration_Key_Fragment_Type) bool
+		}).EqualVT(that.Type) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRouteConfiguration_Key_Fragment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRouteConfiguration_Key_Fragment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRouteConfiguration_Key_Fragment_StringKey) EqualVT(thatIface isScopedRouteConfiguration_Key_Fragment_Type) bool {
+	that, ok := thatIface.(*ScopedRouteConfiguration_Key_Fragment_StringKey)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.StringKey != that.StringKey {
+		return false
+	}
+	return true
+}
+
+func (this *ScopedRouteConfiguration_Key) EqualVT(that *ScopedRouteConfiguration_Key) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Fragments) != len(that.Fragments) {
+		return false
+	}
+	for i, vx := range this.Fragments {
+		vy := that.Fragments[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ScopedRouteConfiguration_Key_Fragment{}
+			}
+			if q == nil {
+				q = &ScopedRouteConfiguration_Key_Fragment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRouteConfiguration_Key) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRouteConfiguration_Key)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRouteConfiguration) EqualVT(that *ScopedRouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.RouteConfigurationName != that.RouteConfigurationName {
+		return false
+	}
+	if !this.Key.EqualVT(that.Key) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ScopedRouteConfiguration_Key_Fragment) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

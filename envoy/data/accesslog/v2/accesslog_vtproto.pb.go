@@ -9,13 +9,15 @@ package accesslogv2
 
 import (
 	binary "encoding/binary"
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 	math "math"
 )
 
@@ -26,6 +28,538 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TCPAccessLogEntry) EqualVT(that *TCPAccessLogEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonProperties.EqualVT(that.CommonProperties) {
+		return false
+	}
+	if !this.ConnectionProperties.EqualVT(that.ConnectionProperties) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TCPAccessLogEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TCPAccessLogEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HTTPAccessLogEntry) EqualVT(that *HTTPAccessLogEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonProperties.EqualVT(that.CommonProperties) {
+		return false
+	}
+	if this.ProtocolVersion != that.ProtocolVersion {
+		return false
+	}
+	if !this.Request.EqualVT(that.Request) {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HTTPAccessLogEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HTTPAccessLogEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ConnectionProperties) EqualVT(that *ConnectionProperties) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ReceivedBytes != that.ReceivedBytes {
+		return false
+	}
+	if this.SentBytes != that.SentBytes {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConnectionProperties) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConnectionProperties)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AccessLogCommon) EqualVT(that *AccessLogCommon) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SampleRate != that.SampleRate {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamRemoteAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.DownstreamRemoteAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamRemoteAddress, that.DownstreamRemoteAddress) {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamLocalAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.DownstreamLocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamLocalAddress, that.DownstreamLocalAddress) {
+		return false
+	}
+	if !this.TlsProperties.EqualVT(that.TlsProperties) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.StartTime).EqualVT((*timestamppb.Timestamp)(that.StartTime)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToLastRxByte).EqualVT((*durationpb.Duration)(that.TimeToLastRxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToFirstUpstreamTxByte).EqualVT((*durationpb.Duration)(that.TimeToFirstUpstreamTxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToLastUpstreamTxByte).EqualVT((*durationpb.Duration)(that.TimeToLastUpstreamTxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToFirstUpstreamRxByte).EqualVT((*durationpb.Duration)(that.TimeToFirstUpstreamRxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToLastUpstreamRxByte).EqualVT((*durationpb.Duration)(that.TimeToLastUpstreamRxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToFirstDownstreamTxByte).EqualVT((*durationpb.Duration)(that.TimeToFirstDownstreamTxByte)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TimeToLastDownstreamTxByte).EqualVT((*durationpb.Duration)(that.TimeToLastDownstreamTxByte)) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamRemoteAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.UpstreamRemoteAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamRemoteAddress, that.UpstreamRemoteAddress) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamLocalAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.UpstreamLocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamLocalAddress, that.UpstreamLocalAddress) {
+		return false
+	}
+	if this.UpstreamCluster != that.UpstreamCluster {
+		return false
+	}
+	if !this.ResponseFlags.EqualVT(that.ResponseFlags) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*core.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if this.UpstreamTransportFailureReason != that.UpstreamTransportFailureReason {
+		return false
+	}
+	if this.RouteName != that.RouteName {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamDirectRemoteAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.DownstreamDirectRemoteAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamDirectRemoteAddress, that.DownstreamDirectRemoteAddress) {
+		return false
+	}
+	if len(this.FilterStateObjects) != len(that.FilterStateObjects) {
+		return false
+	}
+	for i, vx := range this.FilterStateObjects {
+		vy, ok := that.FilterStateObjects[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AccessLogCommon) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AccessLogCommon)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponseFlags_Unauthorized) EqualVT(that *ResponseFlags_Unauthorized) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Reason != that.Reason {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponseFlags_Unauthorized) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponseFlags_Unauthorized)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponseFlags) EqualVT(that *ResponseFlags) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FailedLocalHealthcheck != that.FailedLocalHealthcheck {
+		return false
+	}
+	if this.NoHealthyUpstream != that.NoHealthyUpstream {
+		return false
+	}
+	if this.UpstreamRequestTimeout != that.UpstreamRequestTimeout {
+		return false
+	}
+	if this.LocalReset != that.LocalReset {
+		return false
+	}
+	if this.UpstreamRemoteReset != that.UpstreamRemoteReset {
+		return false
+	}
+	if this.UpstreamConnectionFailure != that.UpstreamConnectionFailure {
+		return false
+	}
+	if this.UpstreamConnectionTermination != that.UpstreamConnectionTermination {
+		return false
+	}
+	if this.UpstreamOverflow != that.UpstreamOverflow {
+		return false
+	}
+	if this.NoRouteFound != that.NoRouteFound {
+		return false
+	}
+	if this.DelayInjected != that.DelayInjected {
+		return false
+	}
+	if this.FaultInjected != that.FaultInjected {
+		return false
+	}
+	if this.RateLimited != that.RateLimited {
+		return false
+	}
+	if !this.UnauthorizedDetails.EqualVT(that.UnauthorizedDetails) {
+		return false
+	}
+	if this.RateLimitServiceError != that.RateLimitServiceError {
+		return false
+	}
+	if this.DownstreamConnectionTermination != that.DownstreamConnectionTermination {
+		return false
+	}
+	if this.UpstreamRetryLimitExceeded != that.UpstreamRetryLimitExceeded {
+		return false
+	}
+	if this.StreamIdleTimeout != that.StreamIdleTimeout {
+		return false
+	}
+	if this.InvalidEnvoyRequestHeaders != that.InvalidEnvoyRequestHeaders {
+		return false
+	}
+	if this.DownstreamProtocolError != that.DownstreamProtocolError {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponseFlags) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponseFlags)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TLSProperties_CertificateProperties_SubjectAltName) EqualVT(that *TLSProperties_CertificateProperties_SubjectAltName) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.San == nil && that.San != nil {
+		return false
+	} else if this.San != nil {
+		if that.San == nil {
+			return false
+		}
+		if !this.San.(interface {
+			EqualVT(isTLSProperties_CertificateProperties_SubjectAltName_San) bool
+		}).EqualVT(that.San) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TLSProperties_CertificateProperties_SubjectAltName) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TLSProperties_CertificateProperties_SubjectAltName)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TLSProperties_CertificateProperties_SubjectAltName_Uri) EqualVT(thatIface isTLSProperties_CertificateProperties_SubjectAltName_San) bool {
+	that, ok := thatIface.(*TLSProperties_CertificateProperties_SubjectAltName_Uri)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	return true
+}
+
+func (this *TLSProperties_CertificateProperties_SubjectAltName_Dns) EqualVT(thatIface isTLSProperties_CertificateProperties_SubjectAltName_San) bool {
+	that, ok := thatIface.(*TLSProperties_CertificateProperties_SubjectAltName_Dns)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Dns != that.Dns {
+		return false
+	}
+	return true
+}
+
+func (this *TLSProperties_CertificateProperties) EqualVT(that *TLSProperties_CertificateProperties) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.SubjectAltName) != len(that.SubjectAltName) {
+		return false
+	}
+	for i, vx := range this.SubjectAltName {
+		vy := that.SubjectAltName[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TLSProperties_CertificateProperties_SubjectAltName{}
+			}
+			if q == nil {
+				q = &TLSProperties_CertificateProperties_SubjectAltName{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.Subject != that.Subject {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TLSProperties_CertificateProperties) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TLSProperties_CertificateProperties)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TLSProperties) EqualVT(that *TLSProperties) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TlsVersion != that.TlsVersion {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.TlsCipherSuite).EqualVT((*wrapperspb.UInt32Value)(that.TlsCipherSuite)) {
+		return false
+	}
+	if this.TlsSniHostname != that.TlsSniHostname {
+		return false
+	}
+	if !this.LocalCertificateProperties.EqualVT(that.LocalCertificateProperties) {
+		return false
+	}
+	if !this.PeerCertificateProperties.EqualVT(that.PeerCertificateProperties) {
+		return false
+	}
+	if this.TlsSessionId != that.TlsSessionId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TLSProperties) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TLSProperties)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HTTPRequestProperties) EqualVT(that *HTTPRequestProperties) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestMethod != that.RequestMethod {
+		return false
+	}
+	if this.Scheme != that.Scheme {
+		return false
+	}
+	if this.Authority != that.Authority {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Port).EqualVT((*wrapperspb.UInt32Value)(that.Port)) {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.UserAgent != that.UserAgent {
+		return false
+	}
+	if this.Referer != that.Referer {
+		return false
+	}
+	if this.ForwardedFor != that.ForwardedFor {
+		return false
+	}
+	if this.RequestId != that.RequestId {
+		return false
+	}
+	if this.OriginalPath != that.OriginalPath {
+		return false
+	}
+	if this.RequestHeadersBytes != that.RequestHeadersBytes {
+		return false
+	}
+	if this.RequestBodyBytes != that.RequestBodyBytes {
+		return false
+	}
+	if len(this.RequestHeaders) != len(that.RequestHeaders) {
+		return false
+	}
+	for i, vx := range this.RequestHeaders {
+		vy, ok := that.RequestHeaders[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HTTPRequestProperties) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HTTPRequestProperties)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HTTPResponseProperties) EqualVT(that *HTTPResponseProperties) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ResponseCode).EqualVT((*wrapperspb.UInt32Value)(that.ResponseCode)) {
+		return false
+	}
+	if this.ResponseHeadersBytes != that.ResponseHeadersBytes {
+		return false
+	}
+	if this.ResponseBodyBytes != that.ResponseBodyBytes {
+		return false
+	}
+	if len(this.ResponseHeaders) != len(that.ResponseHeaders) {
+		return false
+	}
+	for i, vx := range this.ResponseHeaders {
+		vy, ok := that.ResponseHeaders[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ResponseTrailers) != len(that.ResponseTrailers) {
+		return false
+	}
+	for i, vx := range this.ResponseTrailers {
+		vy, ok := that.ResponseTrailers[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ResponseCodeDetails != that.ResponseCodeDetails {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HTTPResponseProperties) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HTTPResponseProperties)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TCPAccessLogEntry) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -224,7 +758,7 @@ func (m *AccessLogCommon) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error)
 		for k := range m.FilterStateObjects {
 			v := m.FilterStateObjects[k]
 			baseI := i
-			size, err := (*anypb.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(v).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -1411,7 +1945,7 @@ func (m *AccessLogCommon) SizeVT() (n int) {
 			_ = v
 			l = 0
 			if v != nil {
-				l = (*anypb.Any)(v).SizeVT()
+				l = (*anypb1.Any)(v).SizeVT()
 			}
 			l += 1 + protohelpers.SizeOfVarint(uint64(l))
 			mapEntrySize := 1 + len(k) + protohelpers.SizeOfVarint(uint64(len(k))) + l

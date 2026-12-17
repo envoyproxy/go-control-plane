@@ -8,6 +8,8 @@
 package discoveryv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	endpoint "github.com/envoyproxy/go-control-plane/envoy/api/v2/endpoint"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,331 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Capability) EqualVT(that *Capability) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.HealthCheckProtocols) != len(that.HealthCheckProtocols) {
+		return false
+	}
+	for i, vx := range this.HealthCheckProtocols {
+		vy := that.HealthCheckProtocols[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Capability) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Capability)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckRequest) EqualVT(that *HealthCheckRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if !this.Capability.EqualVT(that.Capability) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EndpointHealth) EqualVT(that *EndpointHealth) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Endpoint).(interface{ EqualVT(*endpoint.Endpoint) bool }); ok {
+		if !equal.EqualVT(that.Endpoint) {
+			return false
+		}
+	} else if !proto.Equal(this.Endpoint, that.Endpoint) {
+		return false
+	}
+	if this.HealthStatus != that.HealthStatus {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EndpointHealth) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EndpointHealth)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EndpointHealthResponse) EqualVT(that *EndpointHealthResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.EndpointsHealth) != len(that.EndpointsHealth) {
+		return false
+	}
+	for i, vx := range this.EndpointsHealth {
+		vy := that.EndpointsHealth[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &EndpointHealth{}
+			}
+			if q == nil {
+				q = &EndpointHealth{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EndpointHealthResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EndpointHealthResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckRequestOrEndpointHealthResponse) EqualVT(that *HealthCheckRequestOrEndpointHealthResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestType == nil && that.RequestType != nil {
+		return false
+	} else if this.RequestType != nil {
+		if that.RequestType == nil {
+			return false
+		}
+		if !this.RequestType.(interface {
+			EqualVT(isHealthCheckRequestOrEndpointHealthResponse_RequestType) bool
+		}).EqualVT(that.RequestType) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckRequestOrEndpointHealthResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckRequestOrEndpointHealthResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckRequestOrEndpointHealthResponse_HealthCheckRequest) EqualVT(thatIface isHealthCheckRequestOrEndpointHealthResponse_RequestType) bool {
+	that, ok := thatIface.(*HealthCheckRequestOrEndpointHealthResponse_HealthCheckRequest)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HealthCheckRequest, that.HealthCheckRequest; p != q {
+		if p == nil {
+			p = &HealthCheckRequest{}
+		}
+		if q == nil {
+			q = &HealthCheckRequest{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckRequestOrEndpointHealthResponse_EndpointHealthResponse) EqualVT(thatIface isHealthCheckRequestOrEndpointHealthResponse_RequestType) bool {
+	that, ok := thatIface.(*HealthCheckRequestOrEndpointHealthResponse_EndpointHealthResponse)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EndpointHealthResponse, that.EndpointHealthResponse; p != q {
+		if p == nil {
+			p = &EndpointHealthResponse{}
+		}
+		if q == nil {
+			q = &EndpointHealthResponse{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LocalityEndpoints) EqualVT(that *LocalityEndpoints) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Locality).(interface{ EqualVT(*core.Locality) bool }); ok {
+		if !equal.EqualVT(that.Locality) {
+			return false
+		}
+	} else if !proto.Equal(this.Locality, that.Locality) {
+		return false
+	}
+	if len(this.Endpoints) != len(that.Endpoints) {
+		return false
+	}
+	for i, vx := range this.Endpoints {
+		vy := that.Endpoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &endpoint.Endpoint{}
+			}
+			if q == nil {
+				q = &endpoint.Endpoint{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*endpoint.Endpoint) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityEndpoints) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityEndpoints)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterHealthCheck) EqualVT(that *ClusterHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if len(this.HealthChecks) != len(that.HealthChecks) {
+		return false
+	}
+	for i, vx := range this.HealthChecks {
+		vy := that.HealthChecks[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HealthCheck{}
+			}
+			if q == nil {
+				q = &core.HealthCheck{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.HealthCheck) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.LocalityEndpoints) != len(that.LocalityEndpoints) {
+		return false
+	}
+	for i, vx := range this.LocalityEndpoints {
+		vy := that.LocalityEndpoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LocalityEndpoints{}
+			}
+			if q == nil {
+				q = &LocalityEndpoints{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckSpecifier) EqualVT(that *HealthCheckSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ClusterHealthChecks) != len(that.ClusterHealthChecks) {
+		return false
+	}
+	for i, vx := range this.ClusterHealthChecks {
+		vy := that.ClusterHealthChecks[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterHealthCheck{}
+			}
+			if q == nil {
+				q = &ClusterHealthCheck{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.Interval).EqualVT((*durationpb.Duration)(that.Interval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Capability) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,13 +8,16 @@
 package corev3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -23,6 +26,617 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HealthStatusSet) EqualVT(that *HealthStatusSet) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Statuses) != len(that.Statuses) {
+		return false
+	}
+	for i, vx := range this.Statuses {
+		vy := that.Statuses[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthStatusSet) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthStatusSet)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_Payload) EqualVT(that *HealthCheck_Payload) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Payload == nil && that.Payload != nil {
+		return false
+	} else if this.Payload != nil {
+		if that.Payload == nil {
+			return false
+		}
+		if !this.Payload.(interface {
+			EqualVT(isHealthCheck_Payload_Payload) bool
+		}).EqualVT(that.Payload) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_Payload) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_Payload)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_Payload_Text) EqualVT(thatIface isHealthCheck_Payload_Payload) bool {
+	that, ok := thatIface.(*HealthCheck_Payload_Text)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Text != that.Text {
+		return false
+	}
+	return true
+}
+
+func (this *HealthCheck_Payload_Binary) EqualVT(thatIface isHealthCheck_Payload_Payload) bool {
+	that, ok := thatIface.(*HealthCheck_Payload_Binary)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.Binary) != string(that.Binary) {
+		return false
+	}
+	return true
+}
+
+func (this *HealthCheck_HttpHealthCheck) EqualVT(that *HealthCheck_HttpHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Host != that.Host {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if !this.Send.EqualVT(that.Send) {
+		return false
+	}
+	if len(this.Receive) != len(that.Receive) {
+		return false
+	}
+	for i, vx := range this.Receive {
+		vy := that.Receive[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HealthCheck_Payload{}
+			}
+			if q == nil {
+				q = &HealthCheck_Payload{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderValueOption{}
+			}
+			if q == nil {
+				q = &HeaderValueOption{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestHeadersToRemove) != len(that.RequestHeadersToRemove) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToRemove {
+		vy := that.RequestHeadersToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ExpectedStatuses) != len(that.ExpectedStatuses) {
+		return false
+	}
+	for i, vx := range this.ExpectedStatuses {
+		vy := that.ExpectedStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Int64Range{}
+			}
+			if q == nil {
+				q = &v3.Int64Range{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Int64Range) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.CodecClientType != that.CodecClientType {
+		return false
+	}
+	if equal, ok := interface{}(this.ServiceNameMatcher).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.ServiceNameMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.ServiceNameMatcher, that.ServiceNameMatcher) {
+		return false
+	}
+	if len(this.RetriableStatuses) != len(that.RetriableStatuses) {
+		return false
+	}
+	for i, vx := range this.RetriableStatuses {
+		vy := that.RetriableStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Int64Range{}
+			}
+			if q == nil {
+				q = &v3.Int64Range{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Int64Range) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.Method != that.Method {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ResponseBufferSize).EqualVT((*wrapperspb.UInt64Value)(that.ResponseBufferSize)) {
+		return false
+	}
+	if this.UseAlpnProtocol != that.UseAlpnProtocol {
+		return false
+	}
+	if len(this.ResponseHeadersToMetadata) != len(that.ResponseHeadersToMetadata) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToMetadata {
+		vy := that.ResponseHeadersToMetadata[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_HttpHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_HttpHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_TcpHealthCheck) EqualVT(that *HealthCheck_TcpHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Send.EqualVT(that.Send) {
+		return false
+	}
+	if len(this.Receive) != len(that.Receive) {
+		return false
+	}
+	for i, vx := range this.Receive {
+		vy := that.Receive[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HealthCheck_Payload{}
+			}
+			if q == nil {
+				q = &HealthCheck_Payload{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.ProxyProtocolConfig.EqualVT(that.ProxyProtocolConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_TcpHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_TcpHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_RedisHealthCheck) EqualVT(that *HealthCheck_RedisHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_RedisHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_RedisHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_GrpcHealthCheck) EqualVT(that *HealthCheck_GrpcHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.Authority != that.Authority {
+		return false
+	}
+	if len(this.InitialMetadata) != len(that.InitialMetadata) {
+		return false
+	}
+	for i, vx := range this.InitialMetadata {
+		vy := that.InitialMetadata[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderValueOption{}
+			}
+			if q == nil {
+				q = &HeaderValueOption{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_GrpcHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_GrpcHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_CustomHealthCheck) EqualVT(that *HealthCheck_CustomHealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isHealthCheck_CustomHealthCheck_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_CustomHealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_CustomHealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_CustomHealthCheck_TypedConfig) EqualVT(thatIface isHealthCheck_CustomHealthCheck_ConfigType) bool {
+	that, ok := thatIface.(*HealthCheck_CustomHealthCheck_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheck_TlsOptions) EqualVT(that *HealthCheck_TlsOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.AlpnProtocols) != len(that.AlpnProtocols) {
+		return false
+	}
+	for i, vx := range this.AlpnProtocols {
+		vy := that.AlpnProtocols[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck_TlsOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck_TlsOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck) EqualVT(that *HealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HealthChecker == nil && that.HealthChecker != nil {
+		return false
+	} else if this.HealthChecker != nil {
+		if that.HealthChecker == nil {
+			return false
+		}
+		if !this.HealthChecker.(interface {
+			EqualVT(isHealthCheck_HealthChecker) bool
+		}).EqualVT(that.HealthChecker) {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Interval).EqualVT((*durationpb.Duration)(that.Interval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IntervalJitter).EqualVT((*durationpb.Duration)(that.IntervalJitter)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.UnhealthyThreshold).EqualVT((*wrapperspb.UInt32Value)(that.UnhealthyThreshold)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.HealthyThreshold).EqualVT((*wrapperspb.UInt32Value)(that.HealthyThreshold)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.AltPort).EqualVT((*wrapperspb.UInt32Value)(that.AltPort)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ReuseConnection).EqualVT((*wrapperspb.BoolValue)(that.ReuseConnection)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.NoTrafficInterval).EqualVT((*durationpb.Duration)(that.NoTrafficInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UnhealthyInterval).EqualVT((*durationpb.Duration)(that.UnhealthyInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UnhealthyEdgeInterval).EqualVT((*durationpb.Duration)(that.UnhealthyEdgeInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.HealthyEdgeInterval).EqualVT((*durationpb.Duration)(that.HealthyEdgeInterval)) {
+		return false
+	}
+	if this.EventLogPath != that.EventLogPath {
+		return false
+	}
+	if this.IntervalJitterPercent != that.IntervalJitterPercent {
+		return false
+	}
+	if this.AlwaysLogHealthCheckFailures != that.AlwaysLogHealthCheckFailures {
+		return false
+	}
+	if !(*durationpb.Duration)(this.InitialJitter).EqualVT((*durationpb.Duration)(that.InitialJitter)) {
+		return false
+	}
+	if !this.TlsOptions.EqualVT(that.TlsOptions) {
+		return false
+	}
+	if !this.EventService.EqualVT(that.EventService) {
+		return false
+	}
+	if !(*structpb.Struct)(this.TransportSocketMatchCriteria).EqualVT((*structpb.Struct)(that.TransportSocketMatchCriteria)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.NoTrafficHealthyInterval).EqualVT((*durationpb.Duration)(that.NoTrafficHealthyInterval)) {
+		return false
+	}
+	if len(this.EventLogger) != len(that.EventLogger) {
+		return false
+	}
+	for i, vx := range this.EventLogger {
+		vy := that.EventLogger[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &TypedExtensionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.AlwaysLogHealthCheckSuccess != that.AlwaysLogHealthCheckSuccess {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheck_HttpHealthCheck_) EqualVT(thatIface isHealthCheck_HealthChecker) bool {
+	that, ok := thatIface.(*HealthCheck_HttpHealthCheck_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpHealthCheck, that.HttpHealthCheck; p != q {
+		if p == nil {
+			p = &HealthCheck_HttpHealthCheck{}
+		}
+		if q == nil {
+			q = &HealthCheck_HttpHealthCheck{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheck_TcpHealthCheck_) EqualVT(thatIface isHealthCheck_HealthChecker) bool {
+	that, ok := thatIface.(*HealthCheck_TcpHealthCheck_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TcpHealthCheck, that.TcpHealthCheck; p != q {
+		if p == nil {
+			p = &HealthCheck_TcpHealthCheck{}
+		}
+		if q == nil {
+			q = &HealthCheck_TcpHealthCheck{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheck_GrpcHealthCheck_) EqualVT(thatIface isHealthCheck_HealthChecker) bool {
+	that, ok := thatIface.(*HealthCheck_GrpcHealthCheck_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcHealthCheck, that.GrpcHealthCheck; p != q {
+		if p == nil {
+			p = &HealthCheck_GrpcHealthCheck{}
+		}
+		if q == nil {
+			q = &HealthCheck_GrpcHealthCheck{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheck_CustomHealthCheck_) EqualVT(thatIface isHealthCheck_HealthChecker) bool {
+	that, ok := thatIface.(*HealthCheck_CustomHealthCheck_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CustomHealthCheck, that.CustomHealthCheck; p != q {
+		if p == nil {
+			p = &HealthCheck_CustomHealthCheck{}
+		}
+		if q == nil {
+			q = &HealthCheck_CustomHealthCheck{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *HealthStatusSet) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -573,7 +1187,7 @@ func (m *HealthCheck_CustomHealthCheck_TypedConfig) MarshalToVTStrict(dAtA []byt
 func (m *HealthCheck_CustomHealthCheck_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1247,7 +1861,7 @@ func (m *HealthCheck_CustomHealthCheck_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

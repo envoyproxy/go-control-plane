@@ -9,6 +9,7 @@ package v3alpha
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,85 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Hyperscan_Regex) EqualVT(that *Hyperscan_Regex) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Regex != that.Regex {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if this.Caseless != that.Caseless {
+		return false
+	}
+	if this.DotAll != that.DotAll {
+		return false
+	}
+	if this.Multiline != that.Multiline {
+		return false
+	}
+	if this.AllowEmpty != that.AllowEmpty {
+		return false
+	}
+	if this.Utf8 != that.Utf8 {
+		return false
+	}
+	if this.Ucp != that.Ucp {
+		return false
+	}
+	if this.Combination != that.Combination {
+		return false
+	}
+	if this.Quiet != that.Quiet {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Hyperscan_Regex) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Hyperscan_Regex)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Hyperscan) EqualVT(that *Hyperscan) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Regexes) != len(that.Regexes) {
+		return false
+	}
+	for i, vx := range this.Regexes {
+		vy := that.Regexes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Hyperscan_Regex{}
+			}
+			if q == nil {
+				q = &Hyperscan_Regex{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Hyperscan) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Hyperscan)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Hyperscan_Regex) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

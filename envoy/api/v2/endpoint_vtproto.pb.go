@@ -8,6 +8,8 @@
 package apiv2
 
 import (
+	endpoint "github.com/envoyproxy/go-control-plane/envoy/api/v2/endpoint"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +24,145 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterLoadAssignment_Policy_DropOverload) EqualVT(that *ClusterLoadAssignment_Policy_DropOverload) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Category != that.Category {
+		return false
+	}
+	if equal, ok := interface{}(this.DropPercentage).(interface {
+		EqualVT(*_type.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.DropPercentage) {
+			return false
+		}
+	} else if !proto.Equal(this.DropPercentage, that.DropPercentage) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterLoadAssignment_Policy_DropOverload) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterLoadAssignment_Policy_DropOverload)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterLoadAssignment_Policy) EqualVT(that *ClusterLoadAssignment_Policy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.DropOverloads) != len(that.DropOverloads) {
+		return false
+	}
+	for i, vx := range this.DropOverloads {
+		vy := that.DropOverloads[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterLoadAssignment_Policy_DropOverload{}
+			}
+			if q == nil {
+				q = &ClusterLoadAssignment_Policy_DropOverload{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.OverprovisioningFactor).EqualVT((*wrapperspb.UInt32Value)(that.OverprovisioningFactor)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.EndpointStaleAfter).EqualVT((*durationpb.Duration)(that.EndpointStaleAfter)) {
+		return false
+	}
+	if this.DisableOverprovisioning != that.DisableOverprovisioning {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterLoadAssignment_Policy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterLoadAssignment_Policy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterLoadAssignment) EqualVT(that *ClusterLoadAssignment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if len(this.Endpoints) != len(that.Endpoints) {
+		return false
+	}
+	for i, vx := range this.Endpoints {
+		vy := that.Endpoints[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &endpoint.LocalityLbEndpoints{}
+			}
+			if q == nil {
+				q = &endpoint.LocalityLbEndpoints{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*endpoint.LocalityLbEndpoints) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.Policy.EqualVT(that.Policy) {
+		return false
+	}
+	if len(this.NamedEndpoints) != len(that.NamedEndpoints) {
+		return false
+	}
+	for i, vx := range this.NamedEndpoints {
+		vy, ok := that.NamedEndpoints[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &endpoint.Endpoint{}
+			}
+			if q == nil {
+				q = &endpoint.Endpoint{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*endpoint.Endpoint) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterLoadAssignment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterLoadAssignment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterLoadAssignment_Policy_DropOverload) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

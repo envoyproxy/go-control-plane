@@ -8,6 +8,7 @@
 package tapv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/tap/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,107 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CommonExtensionConfig) EqualVT(that *CommonExtensionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isCommonExtensionConfig_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonExtensionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonExtensionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonExtensionConfig_AdminConfig) EqualVT(thatIface isCommonExtensionConfig_ConfigType) bool {
+	that, ok := thatIface.(*CommonExtensionConfig_AdminConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AdminConfig, that.AdminConfig; p != q {
+		if p == nil {
+			p = &AdminConfig{}
+		}
+		if q == nil {
+			q = &AdminConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CommonExtensionConfig_StaticConfig) EqualVT(thatIface isCommonExtensionConfig_ConfigType) bool {
+	that, ok := thatIface.(*CommonExtensionConfig_StaticConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StaticConfig, that.StaticConfig; p != q {
+		if p == nil {
+			p = &v3.TapConfig{}
+		}
+		if q == nil {
+			q = &v3.TapConfig{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.TapConfig) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AdminConfig) EqualVT(that *AdminConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigId != that.ConfigId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdminConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdminConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CommonExtensionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

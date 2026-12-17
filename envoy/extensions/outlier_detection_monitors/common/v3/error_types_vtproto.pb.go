@@ -8,6 +8,7 @@
 package commonv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,128 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpErrors) EqualVT(that *HttpErrors) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Range).(interface{ EqualVT(*v3.Int32Range) bool }); ok {
+		if !equal.EqualVT(that.Range) {
+			return false
+		}
+	} else if !proto.Equal(this.Range, that.Range) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpErrors) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpErrors)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalOriginErrors) EqualVT(that *LocalOriginErrors) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalOriginErrors) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalOriginErrors)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DatabaseErrors) EqualVT(that *DatabaseErrors) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DatabaseErrors) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DatabaseErrors)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ErrorBuckets) EqualVT(that *ErrorBuckets) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.HttpErrors) != len(that.HttpErrors) {
+		return false
+	}
+	for i, vx := range this.HttpErrors {
+		vy := that.HttpErrors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpErrors{}
+			}
+			if q == nil {
+				q = &HttpErrors{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.LocalOriginErrors) != len(that.LocalOriginErrors) {
+		return false
+	}
+	for i, vx := range this.LocalOriginErrors {
+		vy := that.LocalOriginErrors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LocalOriginErrors{}
+			}
+			if q == nil {
+				q = &LocalOriginErrors{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DatabaseErrors) != len(that.DatabaseErrors) {
+		return false
+	}
+	for i, vx := range this.DatabaseErrors {
+		vy := that.DatabaseErrors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DatabaseErrors{}
+			}
+			if q == nil {
+				q = &DatabaseErrors{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ErrorBuckets) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ErrorBuckets)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpErrors) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package listenerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UdpListenerConfig) EqualVT(that *UdpListenerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamSocketConfig).(interface {
+		EqualVT(*v3.UdpSocketConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DownstreamSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamSocketConfig, that.DownstreamSocketConfig) {
+		return false
+	}
+	if !this.QuicOptions.EqualVT(that.QuicOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.UdpPacketPacketWriterConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.UdpPacketPacketWriterConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.UdpPacketPacketWriterConfig, that.UdpPacketPacketWriterConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpListenerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpListenerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ActiveRawUdpListenerConfig) EqualVT(that *ActiveRawUdpListenerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ActiveRawUdpListenerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ActiveRawUdpListenerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UdpListenerConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

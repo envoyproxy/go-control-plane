@@ -8,6 +8,8 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,199 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Clusters) EqualVT(that *Clusters) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ClusterStatuses) != len(that.ClusterStatuses) {
+		return false
+	}
+	for i, vx := range this.ClusterStatuses {
+		vy := that.ClusterStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterStatus{}
+			}
+			if q == nil {
+				q = &ClusterStatus{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Clusters) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Clusters)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterStatus) EqualVT(that *ClusterStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.AddedViaApi != that.AddedViaApi {
+		return false
+	}
+	if equal, ok := interface{}(this.SuccessRateEjectionThreshold).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.SuccessRateEjectionThreshold) {
+			return false
+		}
+	} else if !proto.Equal(this.SuccessRateEjectionThreshold, that.SuccessRateEjectionThreshold) {
+		return false
+	}
+	if len(this.HostStatuses) != len(that.HostStatuses) {
+		return false
+	}
+	for i, vx := range this.HostStatuses {
+		vy := that.HostStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HostStatus{}
+			}
+			if q == nil {
+				q = &HostStatus{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.LocalOriginSuccessRateEjectionThreshold).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.LocalOriginSuccessRateEjectionThreshold) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalOriginSuccessRateEjectionThreshold, that.LocalOriginSuccessRateEjectionThreshold) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HostStatus) EqualVT(that *HostStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if len(this.Stats) != len(that.Stats) {
+		return false
+	}
+	for i, vx := range this.Stats {
+		vy := that.Stats[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SimpleMetric{}
+			}
+			if q == nil {
+				q = &SimpleMetric{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.HealthStatus.EqualVT(that.HealthStatus) {
+		return false
+	}
+	if equal, ok := interface{}(this.SuccessRate).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.SuccessRate) {
+			return false
+		}
+	} else if !proto.Equal(this.SuccessRate, that.SuccessRate) {
+		return false
+	}
+	if this.Weight != that.Weight {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	if this.Priority != that.Priority {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalOriginSuccessRate).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.LocalOriginSuccessRate) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalOriginSuccessRate, that.LocalOriginSuccessRate) {
+		return false
+	}
+	if equal, ok := interface{}(this.Locality).(interface{ EqualVT(*core.Locality) bool }); ok {
+		if !equal.EqualVT(that.Locality) {
+			return false
+		}
+	} else if !proto.Equal(this.Locality, that.Locality) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HostStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HostStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HostHealthStatus) EqualVT(that *HostHealthStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FailedActiveHealthCheck != that.FailedActiveHealthCheck {
+		return false
+	}
+	if this.FailedOutlierCheck != that.FailedOutlierCheck {
+		return false
+	}
+	if this.EdsHealthStatus != that.EdsHealthStatus {
+		return false
+	}
+	if this.FailedActiveDegradedCheck != that.FailedActiveDegradedCheck {
+		return false
+	}
+	if this.PendingDynamicRemoval != that.PendingDynamicRemoval {
+		return false
+	}
+	if this.PendingActiveHc != that.PendingActiveHc {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HostHealthStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HostHealthStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Clusters) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

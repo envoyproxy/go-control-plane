@@ -10,6 +10,7 @@ package tls_inspectorv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TlsInspector) EqualVT(that *TlsInspector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableJa3Fingerprinting).EqualVT((*wrapperspb.BoolValue)(that.EnableJa3Fingerprinting)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialReadBufferSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialReadBufferSize)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableJa4Fingerprinting).EqualVT((*wrapperspb.BoolValue)(that.EnableJa4Fingerprinting)) {
+		return false
+	}
+	if this.CloseConnectionOnClientHelloParsingErrors != that.CloseConnectionOnClientHelloParsingErrors {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxClientHelloSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxClientHelloSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsInspector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsInspector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TlsInspector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package host_allowlistv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,52 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HostAllowlist) EqualVT(that *HostAllowlist) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.MetadataKey != that.MetadataKey {
+		return false
+	}
+	if this.HostMetadataNamespace != that.HostMetadataNamespace {
+		return false
+	}
+	if len(this.HostMetadataKeys) != len(that.HostMetadataKeys) {
+		return false
+	}
+	for i, vx := range this.HostMetadataKeys {
+		vy := that.HostMetadataKeys[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.FailClosedOnMissingMetadata != that.FailClosedOnMissingMetadata {
+		return false
+	}
+	if equal, ok := interface{}(this.ChildPolicy).(interface {
+		EqualVT(*v3.LoadBalancingPolicy) bool
+	}); ok {
+		if !equal.EqualVT(that.ChildPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.ChildPolicy, that.ChildPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HostAllowlist) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HostAllowlist)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HostAllowlist) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

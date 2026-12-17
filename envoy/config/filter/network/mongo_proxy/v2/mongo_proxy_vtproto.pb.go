@@ -8,6 +8,7 @@
 package mongo_proxyv2
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/filter/fault/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *MongoProxy) EqualVT(that *MongoProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.AccessLog != that.AccessLog {
+		return false
+	}
+	if equal, ok := interface{}(this.Delay).(interface{ EqualVT(*v2.FaultDelay) bool }); ok {
+		if !equal.EqualVT(that.Delay) {
+			return false
+		}
+	} else if !proto.Equal(this.Delay, that.Delay) {
+		return false
+	}
+	if this.EmitDynamicMetadata != that.EmitDynamicMetadata {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MongoProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MongoProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *MongoProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

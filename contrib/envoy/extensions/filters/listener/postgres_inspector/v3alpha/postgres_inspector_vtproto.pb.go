@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,56 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PostgresInspector) EqualVT(that *PostgresInspector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableMetadataExtraction).EqualVT((*wrapperspb.BoolValue)(that.EnableMetadataExtraction)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxStartupMessageSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxStartupMessageSize)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.StartupTimeout).EqualVT((*durationpb.Duration)(that.StartupTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PostgresInspector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PostgresInspector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StartupMetadata) EqualVT(that *StartupMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.User != that.User {
+		return false
+	}
+	if this.Database != that.Database {
+		return false
+	}
+	if this.ApplicationName != that.ApplicationName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StartupMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StartupMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PostgresInspector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package decompressorv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,52 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Zstd) EqualVT(that *Zstd) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Dictionaries) != len(that.Dictionaries) {
+		return false
+	}
+	for i, vx := range this.Dictionaries {
+		vy := that.Dictionaries[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.DataSource{}
+			}
+			if q == nil {
+				q = &v3.DataSource{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChunkSize).EqualVT((*wrapperspb.UInt32Value)(that.ChunkSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInflateRatio).EqualVT((*wrapperspb.UInt32Value)(that.MaxInflateRatio)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxBlockSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxBlockSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Zstd) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Zstd)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Zstd) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

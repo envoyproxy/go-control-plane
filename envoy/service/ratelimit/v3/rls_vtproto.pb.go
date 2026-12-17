@@ -8,13 +8,16 @@
 package ratelimitv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/ratelimit/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
-	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
+	timestamppb1 "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -24,6 +27,265 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimitRequest) EqualVT(that *RateLimitRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if len(this.Descriptors) != len(that.Descriptors) {
+		return false
+	}
+	for i, vx := range this.Descriptors {
+		vy := that.Descriptors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RateLimitDescriptor{}
+			}
+			if q == nil {
+				q = &v3.RateLimitDescriptor{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RateLimitDescriptor) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.HitsAddend != that.HitsAddend {
+		return false
+	}
+	if this.QuotaMode != that.QuotaMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitResponse_RateLimit) EqualVT(that *RateLimitResponse_RateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestsPerUnit != that.RequestsPerUnit {
+		return false
+	}
+	if this.Unit != that.Unit {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.UnitMultiplier).EqualVT((*wrapperspb.UInt32Value)(that.UnitMultiplier)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitResponse_RateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitResponse_RateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitResponse_Quota) EqualVT(that *RateLimitResponse_Quota) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExpirationSpecifier == nil && that.ExpirationSpecifier != nil {
+		return false
+	} else if this.ExpirationSpecifier != nil {
+		if that.ExpirationSpecifier == nil {
+			return false
+		}
+		if !this.ExpirationSpecifier.(interface {
+			EqualVT(isRateLimitResponse_Quota_ExpirationSpecifier) bool
+		}).EqualVT(that.ExpirationSpecifier) {
+			return false
+		}
+	}
+	if this.Requests != that.Requests {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitResponse_Quota) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitResponse_Quota)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitResponse_Quota_ValidUntil) EqualVT(thatIface isRateLimitResponse_Quota_ExpirationSpecifier) bool {
+	that, ok := thatIface.(*RateLimitResponse_Quota_ValidUntil)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ValidUntil, that.ValidUntil; p != q {
+		if p == nil {
+			p = &timestamppb.Timestamp{}
+		}
+		if q == nil {
+			q = &timestamppb.Timestamp{}
+		}
+		if !(*timestamppb1.Timestamp)(p).EqualVT((*timestamppb1.Timestamp)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitResponse_DescriptorStatus) EqualVT(that *RateLimitResponse_DescriptorStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Code != that.Code {
+		return false
+	}
+	if !this.CurrentLimit.EqualVT(that.CurrentLimit) {
+		return false
+	}
+	if this.LimitRemaining != that.LimitRemaining {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DurationUntilReset).EqualVT((*durationpb.Duration)(that.DurationUntilReset)) {
+		return false
+	}
+	if !this.Quota.EqualVT(that.Quota) {
+		return false
+	}
+	if this.ShadowOverLimit != that.ShadowOverLimit {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitResponse_DescriptorStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitResponse_DescriptorStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitResponse) EqualVT(that *RateLimitResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OverallCode != that.OverallCode {
+		return false
+	}
+	if len(this.Statuses) != len(that.Statuses) {
+		return false
+	}
+	for i, vx := range this.Statuses {
+		vy := that.Statuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitResponse_DescriptorStatus{}
+			}
+			if q == nil {
+				q = &RateLimitResponse_DescriptorStatus{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValue{}
+			}
+			if q == nil {
+				q = &v31.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValue{}
+			}
+			if q == nil {
+				q = &v31.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if string(this.RawBody) != string(that.RawBody) {
+		return false
+	}
+	if !(*structpb.Struct)(this.DynamicMetadata).EqualVT((*structpb.Struct)(that.DynamicMetadata)) {
+		return false
+	}
+	if !this.Quota.EqualVT(that.Quota) {
+		return false
+	}
+	if this.QuotaMode != that.QuotaMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimitRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -218,7 +480,7 @@ func (m *RateLimitResponse_Quota_ValidUntil) MarshalToVTStrict(dAtA []byte) (int
 func (m *RateLimitResponse_Quota_ValidUntil) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.ValidUntil != nil {
-		size, err := (*timestamppb.Timestamp)(m.ValidUntil).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*timestamppb1.Timestamp)(m.ValidUntil).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -529,7 +791,7 @@ func (m *RateLimitResponse_Quota_ValidUntil) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.ValidUntil != nil {
-		l = (*timestamppb.Timestamp)(m.ValidUntil).SizeVT()
+		l = (*timestamppb1.Timestamp)(m.ValidUntil).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

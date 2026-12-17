@@ -8,6 +8,7 @@
 package cookiev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/http/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,29 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CookieBasedSessionState) EqualVT(that *CookieBasedSessionState) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Cookie).(interface{ EqualVT(*v3.Cookie) bool }); ok {
+		if !equal.EqualVT(that.Cookie) {
+			return false
+		}
+	} else if !proto.Equal(this.Cookie, that.Cookie) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CookieBasedSessionState) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CookieBasedSessionState)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CookieBasedSessionState) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

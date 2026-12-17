@@ -8,6 +8,7 @@
 package listenerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,126 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *QuicProtocolOptions) EqualVT(that *QuicProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.QuicProtocolOptions).(interface {
+		EqualVT(*v3.QuicProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.QuicProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.QuicProtocolOptions, that.QuicProtocolOptions) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CryptoHandshakeTimeout).EqualVT((*durationpb.Duration)(that.CryptoHandshakeTimeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Enabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.Enabled) {
+			return false
+		}
+	} else if !proto.Equal(this.Enabled, that.Enabled) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PacketsToReadToConnectionCountRatio).EqualVT((*wrapperspb.UInt32Value)(that.PacketsToReadToConnectionCountRatio)) {
+		return false
+	}
+	if equal, ok := interface{}(this.CryptoStreamConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CryptoStreamConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CryptoStreamConfig, that.CryptoStreamConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.ProofSourceConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ProofSourceConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ProofSourceConfig, that.ProofSourceConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.ConnectionIdGeneratorConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ConnectionIdGeneratorConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ConnectionIdGeneratorConfig, that.ConnectionIdGeneratorConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.ServerPreferredAddressConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ServerPreferredAddressConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ServerPreferredAddressConfig, that.ServerPreferredAddressConfig) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SendDisableActiveMigration).EqualVT((*wrapperspb.BoolValue)(that.SendDisableActiveMigration)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ConnectionDebugVisitorConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ConnectionDebugVisitorConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ConnectionDebugVisitorConfig, that.ConnectionDebugVisitorConfig) {
+		return false
+	}
+	if len(this.SaveCmsgConfig) != len(that.SaveCmsgConfig) {
+		return false
+	}
+	for i, vx := range this.SaveCmsgConfig {
+		vy := that.SaveCmsgConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.SocketCmsgHeaders{}
+			}
+			if q == nil {
+				q = &v3.SocketCmsgHeaders{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.SocketCmsgHeaders) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.RejectNewConnections != that.RejectNewConnections {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxSessionsPerEventLoop).EqualVT((*wrapperspb.UInt32Value)(that.MaxSessionsPerEventLoop)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *QuicProtocolOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

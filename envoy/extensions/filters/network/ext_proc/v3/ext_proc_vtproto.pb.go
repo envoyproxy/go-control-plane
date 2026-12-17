@@ -8,6 +8,7 @@
 package ext_procv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,134 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *NetworkExternalProcessor) EqualVT(that *NetworkExternalProcessor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.FailureModeAllow != that.FailureModeAllow {
+		return false
+	}
+	if !this.ProcessingMode.EqualVT(that.ProcessingMode) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MessageTimeout).EqualVT((*durationpb.Duration)(that.MessageTimeout)) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.MetadataOptions.EqualVT(that.MetadataOptions) {
+		return false
+	}
+	if len(this.ConnectionAttributes) != len(that.ConnectionAttributes) {
+		return false
+	}
+	for i, vx := range this.ConnectionAttributes {
+		vy := that.ConnectionAttributes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NetworkExternalProcessor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NetworkExternalProcessor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProcessingMode) EqualVT(that *ProcessingMode) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProcessRead != that.ProcessRead {
+		return false
+	}
+	if this.ProcessWrite != that.ProcessWrite {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingMode) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingMode)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataOptions_MetadataNamespaces) EqualVT(that *MetadataOptions_MetadataNamespaces) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Untyped) != len(that.Untyped) {
+		return false
+	}
+	for i, vx := range this.Untyped {
+		vy := that.Untyped[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.Typed) != len(that.Typed) {
+		return false
+	}
+	for i, vx := range this.Typed {
+		vy := that.Typed[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataOptions_MetadataNamespaces) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataOptions_MetadataNamespaces)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MetadataOptions) EqualVT(that *MetadataOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ForwardingNamespaces.EqualVT(that.ForwardingNamespaces) {
+		return false
+	}
+	if !this.ReceivingNamespaces.EqualVT(that.ReceivingNamespaces) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SendOnce).EqualVT((*wrapperspb.BoolValue)(that.SendOnce)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetadataOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetadataOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *NetworkExternalProcessor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

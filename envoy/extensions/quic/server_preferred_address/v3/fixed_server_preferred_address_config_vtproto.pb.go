@@ -8,6 +8,7 @@
 package server_preferred_addressv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FixedServerPreferredAddressConfig_AddressFamilyConfig) EqualVT(that *FixedServerPreferredAddressConfig_AddressFamilyConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.SocketAddress) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if equal, ok := interface{}(this.DnatAddress).(interface{ EqualVT(*v3.SocketAddress) bool }); ok {
+		if !equal.EqualVT(that.DnatAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.DnatAddress, that.DnatAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FixedServerPreferredAddressConfig_AddressFamilyConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FixedServerPreferredAddressConfig_AddressFamilyConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FixedServerPreferredAddressConfig) EqualVT(that *FixedServerPreferredAddressConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Ipv4Address != that.Ipv4Address {
+		return false
+	}
+	if this.Ipv6Address != that.Ipv6Address {
+		return false
+	}
+	if !this.Ipv4Config.EqualVT(that.Ipv4Config) {
+		return false
+	}
+	if !this.Ipv6Config.EqualVT(that.Ipv6Config) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FixedServerPreferredAddressConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FixedServerPreferredAddressConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FixedServerPreferredAddressConfig_AddressFamilyConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

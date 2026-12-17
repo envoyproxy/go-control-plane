@@ -8,11 +8,13 @@
 package v2alpha
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/bootstrap/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +24,686 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ConfigDump) EqualVT(that *ConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Configs) != len(that.Configs) {
+		return false
+	}
+	for i, vx := range this.Configs {
+		vy := that.Configs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpdateFailureState) EqualVT(that *UpdateFailureState) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb1.Any)(this.FailedConfiguration).EqualVT((*anypb1.Any)(that.FailedConfiguration)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdateAttempt).EqualVT((*timestamppb.Timestamp)(that.LastUpdateAttempt)) {
+		return false
+	}
+	if this.Details != that.Details {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpdateFailureState) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpdateFailureState)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BootstrapConfigDump) EqualVT(that *BootstrapConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Bootstrap).(interface{ EqualVT(*v2.Bootstrap) bool }); ok {
+		if !equal.EqualVT(that.Bootstrap) {
+			return false
+		}
+	} else if !proto.Equal(this.Bootstrap, that.Bootstrap) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BootstrapConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BootstrapConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenersConfigDump_StaticListener) EqualVT(that *ListenersConfigDump_StaticListener) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb1.Any)(this.Listener).EqualVT((*anypb1.Any)(that.Listener)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenersConfigDump_StaticListener) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenersConfigDump_StaticListener)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenersConfigDump_DynamicListenerState) EqualVT(that *ListenersConfigDump_DynamicListenerState) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*anypb1.Any)(this.Listener).EqualVT((*anypb1.Any)(that.Listener)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenersConfigDump_DynamicListenerState) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenersConfigDump_DynamicListenerState)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenersConfigDump_DynamicListener) EqualVT(that *ListenersConfigDump_DynamicListener) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.ActiveState.EqualVT(that.ActiveState) {
+		return false
+	}
+	if !this.WarmingState.EqualVT(that.WarmingState) {
+		return false
+	}
+	if !this.DrainingState.EqualVT(that.DrainingState) {
+		return false
+	}
+	if !this.ErrorState.EqualVT(that.ErrorState) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenersConfigDump_DynamicListener) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenersConfigDump_DynamicListener)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenersConfigDump) EqualVT(that *ListenersConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if len(this.StaticListeners) != len(that.StaticListeners) {
+		return false
+	}
+	for i, vx := range this.StaticListeners {
+		vy := that.StaticListeners[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ListenersConfigDump_StaticListener{}
+			}
+			if q == nil {
+				q = &ListenersConfigDump_StaticListener{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicListeners) != len(that.DynamicListeners) {
+		return false
+	}
+	for i, vx := range this.DynamicListeners {
+		vy := that.DynamicListeners[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ListenersConfigDump_DynamicListener{}
+			}
+			if q == nil {
+				q = &ListenersConfigDump_DynamicListener{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenersConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenersConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClustersConfigDump_StaticCluster) EqualVT(that *ClustersConfigDump_StaticCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb1.Any)(this.Cluster).EqualVT((*anypb1.Any)(that.Cluster)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClustersConfigDump_StaticCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClustersConfigDump_StaticCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClustersConfigDump_DynamicCluster) EqualVT(that *ClustersConfigDump_DynamicCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*anypb1.Any)(this.Cluster).EqualVT((*anypb1.Any)(that.Cluster)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClustersConfigDump_DynamicCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClustersConfigDump_DynamicCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClustersConfigDump) EqualVT(that *ClustersConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if len(this.StaticClusters) != len(that.StaticClusters) {
+		return false
+	}
+	for i, vx := range this.StaticClusters {
+		vy := that.StaticClusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClustersConfigDump_StaticCluster{}
+			}
+			if q == nil {
+				q = &ClustersConfigDump_StaticCluster{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicActiveClusters) != len(that.DynamicActiveClusters) {
+		return false
+	}
+	for i, vx := range this.DynamicActiveClusters {
+		vy := that.DynamicActiveClusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClustersConfigDump_DynamicCluster{}
+			}
+			if q == nil {
+				q = &ClustersConfigDump_DynamicCluster{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicWarmingClusters) != len(that.DynamicWarmingClusters) {
+		return false
+	}
+	for i, vx := range this.DynamicWarmingClusters {
+		vy := that.DynamicWarmingClusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClustersConfigDump_DynamicCluster{}
+			}
+			if q == nil {
+				q = &ClustersConfigDump_DynamicCluster{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClustersConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClustersConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RoutesConfigDump_StaticRouteConfig) EqualVT(that *RoutesConfigDump_StaticRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb1.Any)(this.RouteConfig).EqualVT((*anypb1.Any)(that.RouteConfig)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoutesConfigDump_StaticRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoutesConfigDump_StaticRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RoutesConfigDump_DynamicRouteConfig) EqualVT(that *RoutesConfigDump_DynamicRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*anypb1.Any)(this.RouteConfig).EqualVT((*anypb1.Any)(that.RouteConfig)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoutesConfigDump_DynamicRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoutesConfigDump_DynamicRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RoutesConfigDump) EqualVT(that *RoutesConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.StaticRouteConfigs) != len(that.StaticRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.StaticRouteConfigs {
+		vy := that.StaticRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RoutesConfigDump_StaticRouteConfig{}
+			}
+			if q == nil {
+				q = &RoutesConfigDump_StaticRouteConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicRouteConfigs) != len(that.DynamicRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.DynamicRouteConfigs {
+		vy := that.DynamicRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RoutesConfigDump_DynamicRouteConfig{}
+			}
+			if q == nil {
+				q = &RoutesConfigDump_DynamicRouteConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoutesConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoutesConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutesConfigDump_InlineScopedRouteConfigs) EqualVT(that *ScopedRoutesConfigDump_InlineScopedRouteConfigs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.ScopedRouteConfigs) != len(that.ScopedRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.ScopedRouteConfigs {
+		vy := that.ScopedRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutesConfigDump_InlineScopedRouteConfigs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutesConfigDump_InlineScopedRouteConfigs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutesConfigDump_DynamicScopedRouteConfigs) EqualVT(that *ScopedRoutesConfigDump_DynamicScopedRouteConfigs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if len(this.ScopedRouteConfigs) != len(that.ScopedRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.ScopedRouteConfigs {
+		vy := that.ScopedRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutesConfigDump_DynamicScopedRouteConfigs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutesConfigDump_DynamicScopedRouteConfigs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutesConfigDump) EqualVT(that *ScopedRoutesConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.InlineScopedRouteConfigs) != len(that.InlineScopedRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.InlineScopedRouteConfigs {
+		vy := that.InlineScopedRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ScopedRoutesConfigDump_InlineScopedRouteConfigs{}
+			}
+			if q == nil {
+				q = &ScopedRoutesConfigDump_InlineScopedRouteConfigs{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicScopedRouteConfigs) != len(that.DynamicScopedRouteConfigs) {
+		return false
+	}
+	for i, vx := range this.DynamicScopedRouteConfigs {
+		vy := that.DynamicScopedRouteConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ScopedRoutesConfigDump_DynamicScopedRouteConfigs{}
+			}
+			if q == nil {
+				q = &ScopedRoutesConfigDump_DynamicScopedRouteConfigs{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutesConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutesConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump_DynamicSecret) EqualVT(that *SecretsConfigDump_DynamicSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	if !(*anypb1.Any)(this.Secret).EqualVT((*anypb1.Any)(that.Secret)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump_DynamicSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump_DynamicSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump_StaticSecret) EqualVT(that *SecretsConfigDump_StaticSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	if !(*anypb1.Any)(this.Secret).EqualVT((*anypb1.Any)(that.Secret)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump_StaticSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump_StaticSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump) EqualVT(that *SecretsConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.StaticSecrets) != len(that.StaticSecrets) {
+		return false
+	}
+	for i, vx := range this.StaticSecrets {
+		vy := that.StaticSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_StaticSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_StaticSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicActiveSecrets) != len(that.DynamicActiveSecrets) {
+		return false
+	}
+	for i, vx := range this.DynamicActiveSecrets {
+		vy := that.DynamicActiveSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_DynamicSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_DynamicSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicWarmingSecrets) != len(that.DynamicWarmingSecrets) {
+		return false
+	}
+	for i, vx := range this.DynamicWarmingSecrets {
+		vy := that.DynamicWarmingSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_DynamicSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_DynamicSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ConfigDump) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -54,7 +736,7 @@ func (m *ConfigDump) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	}
 	if len(m.Configs) > 0 {
 		for iNdEx := len(m.Configs) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.Configs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.Configs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -115,7 +797,7 @@ func (m *UpdateFailureState) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		dAtA[i] = 0x12
 	}
 	if m.FailedConfiguration != nil {
-		size, err := (*anypb.Any)(m.FailedConfiguration).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.FailedConfiguration).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -233,7 +915,7 @@ func (m *ListenersConfigDump_StaticListener) MarshalToSizedBufferVTStrict(dAtA [
 		dAtA[i] = 0x12
 	}
 	if m.Listener != nil {
-		size, err := (*anypb.Any)(m.Listener).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Listener).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -286,7 +968,7 @@ func (m *ListenersConfigDump_DynamicListenerState) MarshalToSizedBufferVTStrict(
 		dAtA[i] = 0x1a
 	}
 	if m.Listener != nil {
-		size, err := (*anypb.Any)(m.Listener).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Listener).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -490,7 +1172,7 @@ func (m *ClustersConfigDump_StaticCluster) MarshalToSizedBufferVTStrict(dAtA []b
 		dAtA[i] = 0x12
 	}
 	if m.Cluster != nil {
-		size, err := (*anypb.Any)(m.Cluster).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Cluster).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -543,7 +1225,7 @@ func (m *ClustersConfigDump_DynamicCluster) MarshalToSizedBufferVTStrict(dAtA []
 		dAtA[i] = 0x1a
 	}
 	if m.Cluster != nil {
-		size, err := (*anypb.Any)(m.Cluster).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Cluster).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -679,7 +1361,7 @@ func (m *RoutesConfigDump_StaticRouteConfig) MarshalToSizedBufferVTStrict(dAtA [
 		dAtA[i] = 0x12
 	}
 	if m.RouteConfig != nil {
-		size, err := (*anypb.Any)(m.RouteConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.RouteConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -732,7 +1414,7 @@ func (m *RoutesConfigDump_DynamicRouteConfig) MarshalToSizedBufferVTStrict(dAtA 
 		dAtA[i] = 0x1a
 	}
 	if m.RouteConfig != nil {
-		size, err := (*anypb.Any)(m.RouteConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.RouteConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -850,7 +1532,7 @@ func (m *ScopedRoutesConfigDump_InlineScopedRouteConfigs) MarshalToSizedBufferVT
 	}
 	if len(m.ScopedRouteConfigs) > 0 {
 		for iNdEx := len(m.ScopedRouteConfigs) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.ScopedRouteConfigs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.ScopedRouteConfigs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -912,7 +1594,7 @@ func (m *ScopedRoutesConfigDump_DynamicScopedRouteConfigs) MarshalToSizedBufferV
 	}
 	if len(m.ScopedRouteConfigs) > 0 {
 		for iNdEx := len(m.ScopedRouteConfigs) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.ScopedRouteConfigs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.ScopedRouteConfigs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -1027,7 +1709,7 @@ func (m *SecretsConfigDump_DynamicSecret) MarshalToSizedBufferVTStrict(dAtA []by
 		copy(dAtA[i:], m.unknownFields)
 	}
 	if m.Secret != nil {
-		size, err := (*anypb.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1094,7 +1776,7 @@ func (m *SecretsConfigDump_StaticSecret) MarshalToSizedBufferVTStrict(dAtA []byt
 		copy(dAtA[i:], m.unknownFields)
 	}
 	if m.Secret != nil {
-		size, err := (*anypb.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1200,7 +1882,7 @@ func (m *ConfigDump) SizeVT() (n int) {
 	_ = l
 	if len(m.Configs) > 0 {
 		for _, e := range m.Configs {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
@@ -1215,7 +1897,7 @@ func (m *UpdateFailureState) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.FailedConfiguration != nil {
-		l = (*anypb.Any)(m.FailedConfiguration).SizeVT()
+		l = (*anypb1.Any)(m.FailedConfiguration).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdateAttempt != nil {
@@ -1261,7 +1943,7 @@ func (m *ListenersConfigDump_StaticListener) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Listener != nil {
-		l = (*anypb.Any)(m.Listener).SizeVT()
+		l = (*anypb1.Any)(m.Listener).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1283,7 +1965,7 @@ func (m *ListenersConfigDump_DynamicListenerState) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Listener != nil {
-		l = (*anypb.Any)(m.Listener).SizeVT()
+		l = (*anypb1.Any)(m.Listener).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1357,7 +2039,7 @@ func (m *ClustersConfigDump_StaticCluster) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Cluster != nil {
-		l = (*anypb.Any)(m.Cluster).SizeVT()
+		l = (*anypb1.Any)(m.Cluster).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1379,7 +2061,7 @@ func (m *ClustersConfigDump_DynamicCluster) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Cluster != nil {
-		l = (*anypb.Any)(m.Cluster).SizeVT()
+		l = (*anypb1.Any)(m.Cluster).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1429,7 +2111,7 @@ func (m *RoutesConfigDump_StaticRouteConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.RouteConfig != nil {
-		l = (*anypb.Any)(m.RouteConfig).SizeVT()
+		l = (*anypb1.Any)(m.RouteConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1451,7 +2133,7 @@ func (m *RoutesConfigDump_DynamicRouteConfig) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.RouteConfig != nil {
-		l = (*anypb.Any)(m.RouteConfig).SizeVT()
+		l = (*anypb1.Any)(m.RouteConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.LastUpdated != nil {
@@ -1496,7 +2178,7 @@ func (m *ScopedRoutesConfigDump_InlineScopedRouteConfigs) SizeVT() (n int) {
 	}
 	if len(m.ScopedRouteConfigs) > 0 {
 		for _, e := range m.ScopedRouteConfigs {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
@@ -1524,7 +2206,7 @@ func (m *ScopedRoutesConfigDump_DynamicScopedRouteConfigs) SizeVT() (n int) {
 	}
 	if len(m.ScopedRouteConfigs) > 0 {
 		for _, e := range m.ScopedRouteConfigs {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
@@ -1577,7 +2259,7 @@ func (m *SecretsConfigDump_DynamicSecret) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Secret != nil {
-		l = (*anypb.Any)(m.Secret).SizeVT()
+		l = (*anypb1.Any)(m.Secret).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
@@ -1599,7 +2281,7 @@ func (m *SecretsConfigDump_StaticSecret) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Secret != nil {
-		l = (*anypb.Any)(m.Secret).SizeVT()
+		l = (*anypb1.Any)(m.Secret).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

@@ -8,6 +8,7 @@
 package xffv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,68 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *XffConfig) EqualVT(that *XffConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.XffNumTrustedHops != that.XffNumTrustedHops {
+		return false
+	}
+	if !this.XffTrustedCidrs.EqualVT(that.XffTrustedCidrs) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SkipXffAppend).EqualVT((*wrapperspb.BoolValue)(that.SkipXffAppend)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *XffConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*XffConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *XffTrustedCidrs) EqualVT(that *XffTrustedCidrs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Cidrs) != len(that.Cidrs) {
+		return false
+	}
+	for i, vx := range this.Cidrs {
+		vy := that.Cidrs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.CidrRange{}
+			}
+			if q == nil {
+				q = &v3.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *XffTrustedCidrs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*XffTrustedCidrs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *XffConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

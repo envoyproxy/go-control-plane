@@ -9,12 +9,15 @@ package core
 
 import (
 	binary "encoding/binary"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb1 "google.golang.org/protobuf/types/known/structpb"
 	math "math"
 )
 
@@ -25,6 +28,732 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Locality) EqualVT(that *Locality) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.Zone != that.Zone {
+		return false
+	}
+	if this.SubZone != that.SubZone {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Locality) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Locality)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BuildVersion) EqualVT(that *BuildVersion) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Version).(interface {
+		EqualVT(*_type.SemanticVersion) bool
+	}); ok {
+		if !equal.EqualVT(that.Version) {
+			return false
+		}
+	} else if !proto.Equal(this.Version, that.Version) {
+		return false
+	}
+	if !(*structpb.Struct)(this.Metadata).EqualVT((*structpb.Struct)(that.Metadata)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BuildVersion) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BuildVersion)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Extension) EqualVT(that *Extension) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Category != that.Category {
+		return false
+	}
+	if this.TypeDescriptor != that.TypeDescriptor {
+		return false
+	}
+	if !this.Version.EqualVT(that.Version) {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Extension) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Extension)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Node) EqualVT(that *Node) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UserAgentVersionType == nil && that.UserAgentVersionType != nil {
+		return false
+	} else if this.UserAgentVersionType != nil {
+		if that.UserAgentVersionType == nil {
+			return false
+		}
+		if !this.UserAgentVersionType.(interface {
+			EqualVT(isNode_UserAgentVersionType) bool
+		}).EqualVT(that.UserAgentVersionType) {
+			return false
+		}
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if !(*structpb.Struct)(this.Metadata).EqualVT((*structpb.Struct)(that.Metadata)) {
+		return false
+	}
+	if !this.Locality.EqualVT(that.Locality) {
+		return false
+	}
+	if this.BuildVersion != that.BuildVersion {
+		return false
+	}
+	if this.UserAgentName != that.UserAgentName {
+		return false
+	}
+	if len(this.Extensions) != len(that.Extensions) {
+		return false
+	}
+	for i, vx := range this.Extensions {
+		vy := that.Extensions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Extension{}
+			}
+			if q == nil {
+				q = &Extension{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ClientFeatures) != len(that.ClientFeatures) {
+		return false
+	}
+	for i, vx := range this.ClientFeatures {
+		vy := that.ClientFeatures[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ListeningAddresses) != len(that.ListeningAddresses) {
+		return false
+	}
+	for i, vx := range this.ListeningAddresses {
+		vy := that.ListeningAddresses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Address{}
+			}
+			if q == nil {
+				q = &Address{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Node) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Node)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Node_UserAgentVersion) EqualVT(thatIface isNode_UserAgentVersionType) bool {
+	that, ok := thatIface.(*Node_UserAgentVersion)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.UserAgentVersion != that.UserAgentVersion {
+		return false
+	}
+	return true
+}
+
+func (this *Node_UserAgentBuildVersion) EqualVT(thatIface isNode_UserAgentVersionType) bool {
+	that, ok := thatIface.(*Node_UserAgentBuildVersion)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UserAgentBuildVersion, that.UserAgentBuildVersion; p != q {
+		if p == nil {
+			p = &BuildVersion{}
+		}
+		if q == nil {
+			q = &BuildVersion{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Metadata) EqualVT(that *Metadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.FilterMetadata) != len(that.FilterMetadata) {
+		return false
+	}
+	for i, vx := range this.FilterMetadata {
+		vy, ok := that.FilterMetadata[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &structpb1.Struct{}
+			}
+			if q == nil {
+				q = &structpb1.Struct{}
+			}
+			if !(*structpb.Struct)(p).EqualVT((*structpb.Struct)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Metadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Metadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeUInt32) EqualVT(that *RuntimeUInt32) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	if this.RuntimeKey != that.RuntimeKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeUInt32) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeUInt32)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeDouble) EqualVT(that *RuntimeDouble) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	if this.RuntimeKey != that.RuntimeKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeDouble) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeDouble)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RuntimeFeatureFlag) EqualVT(that *RuntimeFeatureFlag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DefaultValue).EqualVT((*wrapperspb.BoolValue)(that.DefaultValue)) {
+		return false
+	}
+	if this.RuntimeKey != that.RuntimeKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeFeatureFlag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeFeatureFlag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderValue) EqualVT(that *HeaderValue) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderValue) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderValue)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderValueOption) EqualVT(that *HeaderValueOption) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Header.EqualVT(that.Header) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Append).EqualVT((*wrapperspb.BoolValue)(that.Append)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderValueOption) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderValueOption)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMap) EqualVT(that *HeaderMap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderValue{}
+			}
+			if q == nil {
+				q = &HeaderValue{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DataSource) EqualVT(that *DataSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Specifier == nil && that.Specifier != nil {
+		return false
+	} else if this.Specifier != nil {
+		if that.Specifier == nil {
+			return false
+		}
+		if !this.Specifier.(interface {
+			EqualVT(isDataSource_Specifier) bool
+		}).EqualVT(that.Specifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DataSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DataSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DataSource_Filename) EqualVT(thatIface isDataSource_Specifier) bool {
+	that, ok := thatIface.(*DataSource_Filename)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Filename != that.Filename {
+		return false
+	}
+	return true
+}
+
+func (this *DataSource_InlineBytes) EqualVT(thatIface isDataSource_Specifier) bool {
+	that, ok := thatIface.(*DataSource_InlineBytes)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.InlineBytes) != string(that.InlineBytes) {
+		return false
+	}
+	return true
+}
+
+func (this *DataSource_InlineString) EqualVT(thatIface isDataSource_Specifier) bool {
+	that, ok := thatIface.(*DataSource_InlineString)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.InlineString != that.InlineString {
+		return false
+	}
+	return true
+}
+
+func (this *RetryPolicy) EqualVT(that *RetryPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RetryBackOff.EqualVT(that.RetryBackOff) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.NumRetries).EqualVT((*wrapperspb.UInt32Value)(that.NumRetries)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RetryPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RetryPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RemoteDataSource) EqualVT(that *RemoteDataSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.HttpUri.EqualVT(that.HttpUri) {
+		return false
+	}
+	if this.Sha256 != that.Sha256 {
+		return false
+	}
+	if !this.RetryPolicy.EqualVT(that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RemoteDataSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RemoteDataSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AsyncDataSource) EqualVT(that *AsyncDataSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Specifier == nil && that.Specifier != nil {
+		return false
+	} else if this.Specifier != nil {
+		if that.Specifier == nil {
+			return false
+		}
+		if !this.Specifier.(interface {
+			EqualVT(isAsyncDataSource_Specifier) bool
+		}).EqualVT(that.Specifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AsyncDataSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AsyncDataSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AsyncDataSource_Local) EqualVT(thatIface isAsyncDataSource_Specifier) bool {
+	that, ok := thatIface.(*AsyncDataSource_Local)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Local, that.Local; p != q {
+		if p == nil {
+			p = &DataSource{}
+		}
+		if q == nil {
+			q = &DataSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AsyncDataSource_Remote) EqualVT(thatIface isAsyncDataSource_Specifier) bool {
+	that, ok := thatIface.(*AsyncDataSource_Remote)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Remote, that.Remote; p != q {
+		if p == nil {
+			p = &RemoteDataSource{}
+		}
+		if q == nil {
+			q = &RemoteDataSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TransportSocket) EqualVT(that *TransportSocket) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isTransportSocket_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransportSocket) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransportSocket)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransportSocket_Config) EqualVT(thatIface isTransportSocket_ConfigType) bool {
+	that, ok := thatIface.(*TransportSocket_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb1.Struct{}
+		}
+		if q == nil {
+			q = &structpb1.Struct{}
+		}
+		if !(*structpb.Struct)(p).EqualVT((*structpb.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TransportSocket_TypedConfig) EqualVT(thatIface isTransportSocket_ConfigType) bool {
+	that, ok := thatIface.(*TransportSocket_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RuntimeFractionalPercent) EqualVT(that *RuntimeFractionalPercent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DefaultValue).(interface {
+		EqualVT(*_type.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.DefaultValue) {
+			return false
+		}
+	} else if !proto.Equal(this.DefaultValue, that.DefaultValue) {
+		return false
+	}
+	if this.RuntimeKey != that.RuntimeKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RuntimeFractionalPercent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RuntimeFractionalPercent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ControlPlane) EqualVT(that *ControlPlane) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Identifier != that.Identifier {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ControlPlane) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ControlPlane)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Locality) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -1111,7 +1840,7 @@ func (m *TransportSocket_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error
 func (m *TransportSocket_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1671,7 +2400,7 @@ func (m *TransportSocket_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

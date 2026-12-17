@@ -8,11 +8,13 @@
 package adminv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/bootstrap/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +24,191 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ConfigDump) EqualVT(that *ConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Configs) != len(that.Configs) {
+		return false
+	}
+	for i, vx := range this.Configs {
+		vy := that.Configs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BootstrapConfigDump) EqualVT(that *BootstrapConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Bootstrap).(interface{ EqualVT(*v3.Bootstrap) bool }); ok {
+		if !equal.EqualVT(that.Bootstrap) {
+			return false
+		}
+	} else if !proto.Equal(this.Bootstrap, that.Bootstrap) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BootstrapConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BootstrapConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump_DynamicSecret) EqualVT(that *SecretsConfigDump_DynamicSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	if !(*anypb1.Any)(this.Secret).EqualVT((*anypb1.Any)(that.Secret)) {
+		return false
+	}
+	if !this.ErrorState.EqualVT(that.ErrorState) {
+		return false
+	}
+	if this.ClientStatus != that.ClientStatus {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump_DynamicSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump_DynamicSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump_StaticSecret) EqualVT(that *SecretsConfigDump_StaticSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	if !(*anypb1.Any)(this.Secret).EqualVT((*anypb1.Any)(that.Secret)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump_StaticSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump_StaticSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SecretsConfigDump) EqualVT(that *SecretsConfigDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.StaticSecrets) != len(that.StaticSecrets) {
+		return false
+	}
+	for i, vx := range this.StaticSecrets {
+		vy := that.StaticSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_StaticSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_StaticSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicActiveSecrets) != len(that.DynamicActiveSecrets) {
+		return false
+	}
+	for i, vx := range this.DynamicActiveSecrets {
+		vy := that.DynamicActiveSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_DynamicSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_DynamicSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DynamicWarmingSecrets) != len(that.DynamicWarmingSecrets) {
+		return false
+	}
+	for i, vx := range this.DynamicWarmingSecrets {
+		vy := that.DynamicWarmingSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SecretsConfigDump_DynamicSecret{}
+			}
+			if q == nil {
+				q = &SecretsConfigDump_DynamicSecret{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SecretsConfigDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SecretsConfigDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ConfigDump) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -54,7 +241,7 @@ func (m *ConfigDump) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	}
 	if len(m.Configs) > 0 {
 		for iNdEx := len(m.Configs) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.Configs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.Configs[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -178,7 +365,7 @@ func (m *SecretsConfigDump_DynamicSecret) MarshalToSizedBufferVTStrict(dAtA []by
 		dAtA[i] = 0x2a
 	}
 	if m.Secret != nil {
-		size, err := (*anypb.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -245,7 +432,7 @@ func (m *SecretsConfigDump_StaticSecret) MarshalToSizedBufferVTStrict(dAtA []byt
 		copy(dAtA[i:], m.unknownFields)
 	}
 	if m.Secret != nil {
-		size, err := (*anypb.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Secret).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -351,7 +538,7 @@ func (m *ConfigDump) SizeVT() (n int) {
 	_ = l
 	if len(m.Configs) > 0 {
 		for _, e := range m.Configs {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
@@ -402,7 +589,7 @@ func (m *SecretsConfigDump_DynamicSecret) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Secret != nil {
-		l = (*anypb.Any)(m.Secret).SizeVT()
+		l = (*anypb1.Any)(m.Secret).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.ErrorState != nil {
@@ -431,7 +618,7 @@ func (m *SecretsConfigDump_StaticSecret) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Secret != nil {
-		l = (*anypb.Any)(m.Secret).SizeVT()
+		l = (*anypb1.Any)(m.Secret).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

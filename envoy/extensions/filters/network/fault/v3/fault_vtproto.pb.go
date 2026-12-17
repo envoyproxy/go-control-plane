@@ -8,6 +8,7 @@
 package faultv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,62 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FaultAbort) EqualVT(that *FaultAbort) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Percentage).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.Percentage) {
+			return false
+		}
+	} else if !proto.Equal(this.Percentage, that.Percentage) {
+		return false
+	}
+	if this.DryRun != that.DryRun {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultAbort) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultAbort)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *NetworkFault) EqualVT(that *NetworkFault) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Abort.EqualVT(that.Abort) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.AbortPercentRuntime != that.AbortPercentRuntime {
+		return false
+	}
+	if !(*structpb.Struct)(this.FilterMetadata).EqualVT((*structpb.Struct)(that.FilterMetadata)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NetworkFault) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NetworkFault)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FaultAbort) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

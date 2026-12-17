@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,249 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *ApiConfigSource) EqualVT(that *ApiConfigSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ApiType != that.ApiType {
+		return false
+	}
+	if len(this.ClusterNames) != len(that.ClusterNames) {
+		return false
+	}
+	for i, vx := range this.ClusterNames {
+		vy := that.ClusterNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.RefreshDelay).EqualVT((*durationpb.Duration)(that.RefreshDelay)) {
+		return false
+	}
+	if len(this.GrpcServices) != len(that.GrpcServices) {
+		return false
+	}
+	for i, vx := range this.GrpcServices {
+		vy := that.GrpcServices[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &GrpcService{}
+			}
+			if q == nil {
+				q = &GrpcService{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.RequestTimeout).EqualVT((*durationpb.Duration)(that.RequestTimeout)) {
+		return false
+	}
+	if !this.RateLimitSettings.EqualVT(that.RateLimitSettings) {
+		return false
+	}
+	if this.SetNodeOnFirstMessageOnly != that.SetNodeOnFirstMessageOnly {
+		return false
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApiConfigSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApiConfigSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AggregatedConfigSource) EqualVT(that *AggregatedConfigSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AggregatedConfigSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AggregatedConfigSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SelfConfigSource) EqualVT(that *SelfConfigSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SelfConfigSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SelfConfigSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitSettings) EqualVT(that *RateLimitSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxTokens).EqualVT((*wrapperspb.UInt32Value)(that.MaxTokens)) {
+		return false
+	}
+	if !(*wrapperspb.DoubleValue)(this.FillRate).EqualVT((*wrapperspb.DoubleValue)(that.FillRate)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ConfigSource) EqualVT(that *ConfigSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigSourceSpecifier == nil && that.ConfigSourceSpecifier != nil {
+		return false
+	} else if this.ConfigSourceSpecifier != nil {
+		if that.ConfigSourceSpecifier == nil {
+			return false
+		}
+		if !this.ConfigSourceSpecifier.(interface {
+			EqualVT(isConfigSource_ConfigSourceSpecifier) bool
+		}).EqualVT(that.ConfigSourceSpecifier) {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.InitialFetchTimeout).EqualVT((*durationpb.Duration)(that.InitialFetchTimeout)) {
+		return false
+	}
+	if this.ResourceApiVersion != that.ResourceApiVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConfigSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConfigSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ConfigSource_Path) EqualVT(thatIface isConfigSource_ConfigSourceSpecifier) bool {
+	that, ok := thatIface.(*ConfigSource_Path)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	return true
+}
+
+func (this *ConfigSource_ApiConfigSource) EqualVT(thatIface isConfigSource_ConfigSourceSpecifier) bool {
+	that, ok := thatIface.(*ConfigSource_ApiConfigSource)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ApiConfigSource, that.ApiConfigSource; p != q {
+		if p == nil {
+			p = &ApiConfigSource{}
+		}
+		if q == nil {
+			q = &ApiConfigSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ConfigSource_Ads) EqualVT(thatIface isConfigSource_ConfigSourceSpecifier) bool {
+	that, ok := thatIface.(*ConfigSource_Ads)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Ads, that.Ads; p != q {
+		if p == nil {
+			p = &AggregatedConfigSource{}
+		}
+		if q == nil {
+			q = &AggregatedConfigSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ConfigSource_Self) EqualVT(thatIface isConfigSource_ConfigSourceSpecifier) bool {
+	that, ok := thatIface.(*ConfigSource_Self)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Self, that.Self; p != q {
+		if p == nil {
+			p = &SelfConfigSource{}
+		}
+		if q == nil {
+			q = &SelfConfigSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *ApiConfigSource) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

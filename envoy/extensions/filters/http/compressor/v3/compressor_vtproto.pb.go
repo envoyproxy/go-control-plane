@@ -8,6 +8,8 @@
 package compressorv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,301 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Compressor_CommonDirectionConfig) EqualVT(that *Compressor_CommonDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Enabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.Enabled) {
+			return false
+		}
+	} else if !proto.Equal(this.Enabled, that.Enabled) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinContentLength).EqualVT((*wrapperspb.UInt32Value)(that.MinContentLength)) {
+		return false
+	}
+	if len(this.ContentType) != len(that.ContentType) {
+		return false
+	}
+	for i, vx := range this.ContentType {
+		vy := that.ContentType[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ContentTypeMatcher) != len(that.ContentTypeMatcher) {
+		return false
+	}
+	for i, vx := range this.ContentTypeMatcher {
+		vy := that.ContentTypeMatcher[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.StringMatcher{}
+			}
+			if q == nil {
+				q = &v31.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Compressor_CommonDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Compressor_CommonDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Compressor_RequestDirectionConfig) EqualVT(that *Compressor_RequestDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Compressor_RequestDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Compressor_RequestDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Compressor_ResponseDirectionConfig) EqualVT(that *Compressor_ResponseDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	if this.DisableOnEtagHeader != that.DisableOnEtagHeader {
+		return false
+	}
+	if this.RemoveAcceptEncodingHeader != that.RemoveAcceptEncodingHeader {
+		return false
+	}
+	if len(this.UncompressibleResponseCodes) != len(that.UncompressibleResponseCodes) {
+		return false
+	}
+	for i, vx := range this.UncompressibleResponseCodes {
+		vy := that.UncompressibleResponseCodes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.StatusHeaderEnabled != that.StatusHeaderEnabled {
+		return false
+	}
+	if this.WeakenEtagOnCompress != that.WeakenEtagOnCompress {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Compressor_ResponseDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Compressor_ResponseDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Compressor) EqualVT(that *Compressor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ContentLength).EqualVT((*wrapperspb.UInt32Value)(that.ContentLength)) {
+		return false
+	}
+	if len(this.ContentType) != len(that.ContentType) {
+		return false
+	}
+	for i, vx := range this.ContentType {
+		vy := that.ContentType[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.DisableOnEtagHeader != that.DisableOnEtagHeader {
+		return false
+	}
+	if this.RemoveAcceptEncodingHeader != that.RemoveAcceptEncodingHeader {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeEnabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeEnabled, that.RuntimeEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.CompressorLibrary).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CompressorLibrary) {
+			return false
+		}
+	} else if !proto.Equal(this.CompressorLibrary, that.CompressorLibrary) {
+		return false
+	}
+	if !this.RequestDirectionConfig.EqualVT(that.RequestDirectionConfig) {
+		return false
+	}
+	if !this.ResponseDirectionConfig.EqualVT(that.ResponseDirectionConfig) {
+		return false
+	}
+	if this.ChooseFirst != that.ChooseFirst {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Compressor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Compressor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResponseDirectionOverrides) EqualVT(that *ResponseDirectionOverrides) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RemoveAcceptEncodingHeader).EqualVT((*wrapperspb.BoolValue)(that.RemoveAcceptEncodingHeader)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResponseDirectionOverrides) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResponseDirectionOverrides)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CompressorOverrides) EqualVT(that *CompressorOverrides) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ResponseDirectionConfig.EqualVT(that.ResponseDirectionConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.CompressorLibrary).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CompressorLibrary) {
+			return false
+		}
+	} else if !proto.Equal(this.CompressorLibrary, that.CompressorLibrary) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CompressorOverrides) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CompressorOverrides)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CompressorPerRoute) EqualVT(that *CompressorPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isCompressorPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CompressorPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CompressorPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CompressorPerRoute_Disabled) EqualVT(thatIface isCompressorPerRoute_Override) bool {
+	that, ok := thatIface.(*CompressorPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *CompressorPerRoute_Overrides) EqualVT(thatIface isCompressorPerRoute_Override) bool {
+	that, ok := thatIface.(*CompressorPerRoute_Overrides)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Overrides, that.Overrides; p != q {
+		if p == nil {
+			p = &CompressorOverrides{}
+		}
+		if q == nil {
+			q = &CompressorOverrides{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Compressor_CommonDirectionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

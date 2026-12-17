@@ -8,6 +8,7 @@
 package gcp_authnv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,245 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GcpAuthnFilterConfig) EqualVT(that *GcpAuthnFilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpUri).(interface{ EqualVT(*v3.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.HttpUri) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpUri, that.HttpUri) {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	if !this.CacheConfig.EqualVT(that.CacheConfig) {
+		return false
+	}
+	if !this.TokenHeader.EqualVT(that.TokenHeader) {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if this.TokenMetadataKey != that.TokenMetadataKey {
+		return false
+	}
+	if !this.Audience.EqualVT(that.Audience) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GcpAuthnFilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GcpAuthnFilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Audience_AccessToken) EqualVT(that *Audience_AccessToken) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Scopes) != len(that.Scopes) {
+		return false
+	}
+	for i, vx := range this.Scopes {
+		vy := that.Scopes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Audience_AccessToken) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Audience_AccessToken)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Audience_BoundJwt) EqualVT(that *Audience_BoundJwt) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Url != that.Url {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Audience_BoundJwt) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Audience_BoundJwt)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Audience_BoundAccessToken) EqualVT(that *Audience_BoundAccessToken) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Scopes) != len(that.Scopes) {
+		return false
+	}
+	for i, vx := range this.Scopes {
+		vy := that.Scopes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Audience_BoundAccessToken) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Audience_BoundAccessToken)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Audience_IAMAccessToken) EqualVT(that *Audience_IAMAccessToken) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Account != that.Account {
+		return false
+	}
+	if this.Authorization != that.Authorization {
+		return false
+	}
+	if len(this.Scopes) != len(that.Scopes) {
+		return false
+	}
+	for i, vx := range this.Scopes {
+		vy := that.Scopes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Audience_IAMAccessToken) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Audience_IAMAccessToken)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Audience) EqualVT(that *Audience) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Url != that.Url {
+		return false
+	}
+	if !this.AccessToken.EqualVT(that.AccessToken) {
+		return false
+	}
+	if !this.BoundJwt.EqualVT(that.BoundJwt) {
+		return false
+	}
+	if !this.BoundAccessToken.EqualVT(that.BoundAccessToken) {
+		return false
+	}
+	if !this.IamAccessToken.EqualVT(that.IamAccessToken) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Audience) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Audience)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TokenCacheConfig) EqualVT(that *TokenCacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.CacheSize).EqualVT((*wrapperspb.UInt64Value)(that.CacheSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenCacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenCacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TokenHeader_PreserveExisting) EqualVT(that *TokenHeader_PreserveExisting) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenHeader_PreserveExisting) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenHeader_PreserveExisting)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TokenHeader) EqualVT(that *TokenHeader) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.ValuePrefix != that.ValuePrefix {
+		return false
+	}
+	if !this.PreserveExisting.EqualVT(that.PreserveExisting) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenHeader) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenHeader)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GcpAuthnFilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

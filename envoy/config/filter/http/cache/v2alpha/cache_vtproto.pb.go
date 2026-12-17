@@ -8,6 +8,8 @@
 package v2alpha
 
 import (
+	route "github.com/envoyproxy/go-control-plane/envoy/api/v2/route"
+	matcher "github.com/envoyproxy/go-control-plane/envoy/type/matcher"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,122 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CacheConfig_KeyCreatorParams) EqualVT(that *CacheConfig_KeyCreatorParams) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExcludeScheme != that.ExcludeScheme {
+		return false
+	}
+	if this.ExcludeHost != that.ExcludeHost {
+		return false
+	}
+	if len(this.QueryParametersIncluded) != len(that.QueryParametersIncluded) {
+		return false
+	}
+	for i, vx := range this.QueryParametersIncluded {
+		vy := that.QueryParametersIncluded[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &route.QueryParameterMatcher{}
+			}
+			if q == nil {
+				q = &route.QueryParameterMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*route.QueryParameterMatcher) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.QueryParametersExcluded) != len(that.QueryParametersExcluded) {
+		return false
+	}
+	for i, vx := range this.QueryParametersExcluded {
+		vy := that.QueryParametersExcluded[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &route.QueryParameterMatcher{}
+			}
+			if q == nil {
+				q = &route.QueryParameterMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*route.QueryParameterMatcher) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CacheConfig_KeyCreatorParams) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CacheConfig_KeyCreatorParams)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CacheConfig) EqualVT(that *CacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	if len(this.AllowedVaryHeaders) != len(that.AllowedVaryHeaders) {
+		return false
+	}
+	for i, vx := range this.AllowedVaryHeaders {
+		vy := that.AllowedVaryHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &matcher.StringMatcher{}
+			}
+			if q == nil {
+				q = &matcher.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*matcher.StringMatcher) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.KeyCreatorParams.EqualVT(that.KeyCreatorParams) {
+		return false
+	}
+	if this.MaxBodyBytes != that.MaxBodyBytes {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CacheConfig_KeyCreatorParams) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

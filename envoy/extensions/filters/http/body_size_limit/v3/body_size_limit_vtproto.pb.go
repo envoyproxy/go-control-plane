@@ -10,6 +10,7 @@ package body_size_limitv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BodySizeLimit) EqualVT(that *BodySizeLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxRequestBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxRequestBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BodySizeLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BodySizeLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BodySizeLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

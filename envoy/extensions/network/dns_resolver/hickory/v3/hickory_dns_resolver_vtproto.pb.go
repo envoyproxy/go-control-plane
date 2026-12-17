@@ -8,6 +8,7 @@
 package hickoryv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,132 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsOverTlsConfig) EqualVT(that *DnsOverTlsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Servers) != len(that.Servers) {
+		return false
+	}
+	for i, vx := range this.Servers {
+		vy := that.Servers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Address{}
+			}
+			if q == nil {
+				q = &v3.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.TlsServerName != that.TlsServerName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsOverTlsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsOverTlsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DnsOverHttpsConfig) EqualVT(that *DnsOverHttpsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ServerUrls) != len(that.ServerUrls) {
+		return false
+	}
+	for i, vx := range this.ServerUrls {
+		vy := that.ServerUrls[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsOverHttpsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsOverHttpsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HickoryDnsResolverConfig) EqualVT(that *HickoryDnsResolverConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Resolvers) != len(that.Resolvers) {
+		return false
+	}
+	for i, vx := range this.Resolvers {
+		vy := that.Resolvers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Address{}
+			}
+			if q == nil {
+				q = &v3.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.DnsOverTls.EqualVT(that.DnsOverTls) {
+		return false
+	}
+	if !this.DnsOverHttps.EqualVT(that.DnsOverHttps) {
+		return false
+	}
+	if this.EnableDnssec != that.EnableDnssec {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.CacheSize).EqualVT((*wrapperspb.UInt32Value)(that.CacheSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.NumResolverThreads).EqualVT((*wrapperspb.UInt32Value)(that.NumResolverThreads)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.UseSystemConfig).EqualVT((*wrapperspb.BoolValue)(that.UseSystemConfig)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.QueryTimeout).EqualVT((*durationpb.Duration)(that.QueryTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.QueryTries).EqualVT((*wrapperspb.UInt32Value)(that.QueryTries)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HickoryDnsResolverConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HickoryDnsResolverConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsOverTlsConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

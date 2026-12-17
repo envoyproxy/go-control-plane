@@ -8,6 +8,9 @@
 package statusv3
 
 import (
+	v32 "github.com/envoyproxy/go-control-plane/envoy/admin/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
@@ -22,6 +25,384 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClientStatusRequest) EqualVT(that *ClientStatusRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.NodeMatchers) != len(that.NodeMatchers) {
+		return false
+	}
+	for i, vx := range this.NodeMatchers {
+		vy := that.NodeMatchers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.NodeMatcher{}
+			}
+			if q == nil {
+				q = &v3.NodeMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.NodeMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*v31.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if this.ExcludeResourceContents != that.ExcludeResourceContents {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientStatusRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientStatusRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerXdsConfig) EqualVT(that *PerXdsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PerXdsConfig == nil && that.PerXdsConfig != nil {
+		return false
+	} else if this.PerXdsConfig != nil {
+		if that.PerXdsConfig == nil {
+			return false
+		}
+		if !this.PerXdsConfig.(interface {
+			EqualVT(isPerXdsConfig_PerXdsConfig) bool
+		}).EqualVT(that.PerXdsConfig) {
+			return false
+		}
+	}
+	if this.Status != that.Status {
+		return false
+	}
+	if this.ClientStatus != that.ClientStatus {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerXdsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerXdsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerXdsConfig_ListenerConfig) EqualVT(thatIface isPerXdsConfig_PerXdsConfig) bool {
+	that, ok := thatIface.(*PerXdsConfig_ListenerConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ListenerConfig, that.ListenerConfig; p != q {
+		if p == nil {
+			p = &v32.ListenersConfigDump{}
+		}
+		if q == nil {
+			q = &v32.ListenersConfigDump{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.ListenersConfigDump) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PerXdsConfig_ClusterConfig) EqualVT(thatIface isPerXdsConfig_PerXdsConfig) bool {
+	that, ok := thatIface.(*PerXdsConfig_ClusterConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ClusterConfig, that.ClusterConfig; p != q {
+		if p == nil {
+			p = &v32.ClustersConfigDump{}
+		}
+		if q == nil {
+			q = &v32.ClustersConfigDump{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.ClustersConfigDump) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PerXdsConfig_RouteConfig) EqualVT(thatIface isPerXdsConfig_PerXdsConfig) bool {
+	that, ok := thatIface.(*PerXdsConfig_RouteConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RouteConfig, that.RouteConfig; p != q {
+		if p == nil {
+			p = &v32.RoutesConfigDump{}
+		}
+		if q == nil {
+			q = &v32.RoutesConfigDump{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.RoutesConfigDump) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PerXdsConfig_ScopedRouteConfig) EqualVT(thatIface isPerXdsConfig_PerXdsConfig) bool {
+	that, ok := thatIface.(*PerXdsConfig_ScopedRouteConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ScopedRouteConfig, that.ScopedRouteConfig; p != q {
+		if p == nil {
+			p = &v32.ScopedRoutesConfigDump{}
+		}
+		if q == nil {
+			q = &v32.ScopedRoutesConfigDump{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.ScopedRoutesConfigDump) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PerXdsConfig_EndpointConfig) EqualVT(thatIface isPerXdsConfig_PerXdsConfig) bool {
+	that, ok := thatIface.(*PerXdsConfig_EndpointConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EndpointConfig, that.EndpointConfig; p != q {
+		if p == nil {
+			p = &v32.EndpointsConfigDump{}
+		}
+		if q == nil {
+			q = &v32.EndpointsConfigDump{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.EndpointsConfigDump) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ClientConfig_GenericXdsConfig) EqualVT(that *ClientConfig_GenericXdsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TypeUrl != that.TypeUrl {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if !(*anypb.Any)(this.XdsConfig).EqualVT((*anypb.Any)(that.XdsConfig)) {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.LastUpdated).EqualVT((*timestamppb.Timestamp)(that.LastUpdated)) {
+		return false
+	}
+	if this.ConfigStatus != that.ConfigStatus {
+		return false
+	}
+	if this.ClientStatus != that.ClientStatus {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorState).(interface {
+		EqualVT(*v32.UpdateFailureState) bool
+	}); ok {
+		if !equal.EqualVT(that.ErrorState) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorState, that.ErrorState) {
+		return false
+	}
+	if this.IsStaticResource != that.IsStaticResource {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientConfig_GenericXdsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientConfig_GenericXdsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClientConfig) EqualVT(that *ClientConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*v31.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if len(this.XdsConfig) != len(that.XdsConfig) {
+		return false
+	}
+	for i, vx := range this.XdsConfig {
+		vy := that.XdsConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PerXdsConfig{}
+			}
+			if q == nil {
+				q = &PerXdsConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.GenericXdsConfigs) != len(that.GenericXdsConfigs) {
+		return false
+	}
+	for i, vx := range this.GenericXdsConfigs {
+		vy := that.GenericXdsConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClientConfig_GenericXdsConfig{}
+			}
+			if q == nil {
+				q = &ClientConfig_GenericXdsConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ClientScope != that.ClientScope {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClientStatusResponse) EqualVT(that *ClientStatusResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Config) != len(that.Config) {
+		return false
+	}
+	for i, vx := range this.Config {
+		vy := that.Config[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClientConfig{}
+			}
+			if q == nil {
+				q = &ClientConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientStatusResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientStatusResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClientStatusRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

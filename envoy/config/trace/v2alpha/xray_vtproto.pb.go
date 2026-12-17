@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,41 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *XRayConfig) EqualVT(that *XRayConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DaemonEndpoint).(interface {
+		EqualVT(*core.SocketAddress) bool
+	}); ok {
+		if !equal.EqualVT(that.DaemonEndpoint) {
+			return false
+		}
+	} else if !proto.Equal(this.DaemonEndpoint, that.DaemonEndpoint) {
+		return false
+	}
+	if this.SegmentName != that.SegmentName {
+		return false
+	}
+	if equal, ok := interface{}(this.SamplingRuleManifest).(interface{ EqualVT(*core.DataSource) bool }); ok {
+		if !equal.EqualVT(that.SamplingRuleManifest) {
+			return false
+		}
+	} else if !proto.Equal(this.SamplingRuleManifest, that.SamplingRuleManifest) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *XRayConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*XRayConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *XRayConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

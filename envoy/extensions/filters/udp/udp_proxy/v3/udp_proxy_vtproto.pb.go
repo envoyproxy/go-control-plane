@@ -8,12 +8,16 @@
 package udp_proxyv3
 
 import (
+	v32 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +26,505 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *UdpProxyConfig_HashPolicy) EqualVT(that *UdpProxyConfig_HashPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PolicySpecifier == nil && that.PolicySpecifier != nil {
+		return false
+	} else if this.PolicySpecifier != nil {
+		if that.PolicySpecifier == nil {
+			return false
+		}
+		if !this.PolicySpecifier.(interface {
+			EqualVT(isUdpProxyConfig_HashPolicy_PolicySpecifier) bool
+		}).EqualVT(that.PolicySpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_HashPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_HashPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_HashPolicy_SourceIp) EqualVT(thatIface isUdpProxyConfig_HashPolicy_PolicySpecifier) bool {
+	that, ok := thatIface.(*UdpProxyConfig_HashPolicy_SourceIp)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.SourceIp != that.SourceIp {
+		return false
+	}
+	return true
+}
+
+func (this *UdpProxyConfig_HashPolicy_Key) EqualVT(thatIface isUdpProxyConfig_HashPolicy_PolicySpecifier) bool {
+	that, ok := thatIface.(*UdpProxyConfig_HashPolicy_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *UdpProxyConfig_SessionFilter) EqualVT(that *UdpProxyConfig_SessionFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isUdpProxyConfig_SessionFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_SessionFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_SessionFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_SessionFilter_TypedConfig) EqualVT(thatIface isUdpProxyConfig_SessionFilter_ConfigType) bool {
+	that, ok := thatIface.(*UdpProxyConfig_SessionFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *UdpProxyConfig_SessionFilter_ConfigDiscovery) EqualVT(thatIface isUdpProxyConfig_SessionFilter_ConfigType) bool {
+	that, ok := thatIface.(*UdpProxyConfig_SessionFilter_ConfigDiscovery)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ConfigDiscovery, that.ConfigDiscovery; p != q {
+		if p == nil {
+			p = &v3.ExtensionConfigSource{}
+		}
+		if q == nil {
+			q = &v3.ExtensionConfigSource{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.ExtensionConfigSource) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *UdpProxyConfig_UdpTunnelingConfig_BufferOptions) EqualVT(that *UdpProxyConfig_UdpTunnelingConfig_BufferOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxBufferedDatagrams).EqualVT((*wrapperspb.UInt32Value)(that.MaxBufferedDatagrams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxBufferedBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxBufferedBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_UdpTunnelingConfig_BufferOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_UdpTunnelingConfig_BufferOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_UdpTunnelingConfig_RetryOptions) EqualVT(that *UdpProxyConfig_UdpTunnelingConfig_RetryOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConnectAttempts).EqualVT((*wrapperspb.UInt32Value)(that.MaxConnectAttempts)) {
+		return false
+	}
+	if equal, ok := interface{}(this.BackoffOptions).(interface {
+		EqualVT(*v3.BackoffStrategy) bool
+	}); ok {
+		if !equal.EqualVT(that.BackoffOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.BackoffOptions, that.BackoffOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_UdpTunnelingConfig_RetryOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_UdpTunnelingConfig_RetryOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_UdpTunnelingConfig) EqualVT(that *UdpProxyConfig_UdpTunnelingConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProxyHost != that.ProxyHost {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ProxyPort).EqualVT((*wrapperspb.UInt32Value)(that.ProxyPort)) {
+		return false
+	}
+	if this.TargetHost != that.TargetHost {
+		return false
+	}
+	if this.DefaultTargetPort != that.DefaultTargetPort {
+		return false
+	}
+	if this.UsePost != that.UsePost {
+		return false
+	}
+	if this.PostPath != that.PostPath {
+		return false
+	}
+	if !this.RetryOptions.EqualVT(that.RetryOptions) {
+		return false
+	}
+	if len(this.HeadersToAdd) != len(that.HeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.HeadersToAdd {
+		vy := that.HeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.BufferOptions.EqualVT(that.BufferOptions) {
+		return false
+	}
+	if this.PropagateResponseHeaders != that.PropagateResponseHeaders {
+		return false
+	}
+	if this.PropagateResponseTrailers != that.PropagateResponseTrailers {
+		return false
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_UdpTunnelingConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_UdpTunnelingConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_UdpAccessLogOptions) EqualVT(that *UdpProxyConfig_UdpAccessLogOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AccessLogFlushInterval).EqualVT((*durationpb.Duration)(that.AccessLogFlushInterval)) {
+		return false
+	}
+	if this.FlushAccessLogOnTunnelConnected != that.FlushAccessLogOnTunnelConnected {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig_UdpAccessLogOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig_UdpAccessLogOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig) EqualVT(that *UdpProxyConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RouteSpecifier == nil && that.RouteSpecifier != nil {
+		return false
+	} else if this.RouteSpecifier != nil {
+		if that.RouteSpecifier == nil {
+			return false
+		}
+		if !this.RouteSpecifier.(interface {
+			EqualVT(isUdpProxyConfig_RouteSpecifier) bool
+		}).EqualVT(that.RouteSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if this.UseOriginalSrcIp != that.UseOriginalSrcIp {
+		return false
+	}
+	if len(this.HashPolicies) != len(that.HashPolicies) {
+		return false
+	}
+	for i, vx := range this.HashPolicies {
+		vy := that.HashPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UdpProxyConfig_HashPolicy{}
+			}
+			if q == nil {
+				q = &UdpProxyConfig_HashPolicy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.UpstreamSocketConfig).(interface {
+		EqualVT(*v3.UdpSocketConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.UpstreamSocketConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamSocketConfig, that.UpstreamSocketConfig) {
+		return false
+	}
+	if this.UsePerPacketLoadBalancing != that.UsePerPacketLoadBalancing {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ProxyAccessLog) != len(that.ProxyAccessLog) {
+		return false
+	}
+	for i, vx := range this.ProxyAccessLog {
+		vy := that.ProxyAccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.SessionFilters) != len(that.SessionFilters) {
+		return false
+	}
+	for i, vx := range this.SessionFilters {
+		vy := that.SessionFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UdpProxyConfig_SessionFilter{}
+			}
+			if q == nil {
+				q = &UdpProxyConfig_SessionFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.TunnelingConfig.EqualVT(that.TunnelingConfig) {
+		return false
+	}
+	if !this.AccessLogOptions.EqualVT(that.AccessLogOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamPacketWriterConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.UpstreamPacketWriterConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamPacketWriterConfig, that.UpstreamPacketWriterConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_Cluster) EqualVT(thatIface isUdpProxyConfig_RouteSpecifier) bool {
+	that, ok := thatIface.(*UdpProxyConfig_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
+
+func (this *UdpProxyConfig_Matcher) EqualVT(thatIface isUdpProxyConfig_RouteSpecifier) bool {
+	that, ok := thatIface.(*UdpProxyConfig_Matcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Matcher, that.Matcher; p != q {
+		if p == nil {
+			p = &v32.Matcher{}
+		}
+		if q == nil {
+			q = &v32.Matcher{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v32.Matcher) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *UdpProxyConfig_HashPolicy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -163,7 +666,7 @@ func (m *UdpProxyConfig_SessionFilter_TypedConfig) MarshalToVTStrict(dAtA []byte
 func (m *UdpProxyConfig_SessionFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -876,7 +1379,7 @@ func (m *UdpProxyConfig_SessionFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

@@ -8,6 +8,8 @@
 package rbacv3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/rbac/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,78 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RBAC) EqualVT(that *RBAC) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Rules).(interface{ EqualVT(*v3.RBAC) bool }); ok {
+		if !equal.EqualVT(that.Rules) {
+			return false
+		}
+	} else if !proto.Equal(this.Rules, that.Rules) {
+		return false
+	}
+	if equal, ok := interface{}(this.ShadowRules).(interface{ EqualVT(*v3.RBAC) bool }); ok {
+		if !equal.EqualVT(that.ShadowRules) {
+			return false
+		}
+	} else if !proto.Equal(this.ShadowRules, that.ShadowRules) {
+		return false
+	}
+	if this.ShadowRulesStatPrefix != that.ShadowRulesStatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.Matcher).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Matcher) {
+			return false
+		}
+	} else if !proto.Equal(this.Matcher, that.Matcher) {
+		return false
+	}
+	if equal, ok := interface{}(this.ShadowMatcher).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.ShadowMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.ShadowMatcher, that.ShadowMatcher) {
+		return false
+	}
+	if this.RulesStatPrefix != that.RulesStatPrefix {
+		return false
+	}
+	if this.TrackPerRuleStats != that.TrackPerRuleStats {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RBAC) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RBAC)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RBACPerRoute) EqualVT(that *RBACPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Rbac.EqualVT(that.Rbac) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RBACPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RBACPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RBAC) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

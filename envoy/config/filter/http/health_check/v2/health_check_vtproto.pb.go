@@ -8,6 +8,8 @@
 package health_checkv2
 
 import (
+	route "github.com/envoyproxy/go-control-plane/envoy/api/v2/route"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +24,75 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HealthCheck) EqualVT(that *HealthCheck) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.PassThroughMode).EqualVT((*wrapperspb.BoolValue)(that.PassThroughMode)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CacheTime).EqualVT((*durationpb.Duration)(that.CacheTime)) {
+		return false
+	}
+	if len(this.ClusterMinHealthyPercentages) != len(that.ClusterMinHealthyPercentages) {
+		return false
+	}
+	for i, vx := range this.ClusterMinHealthyPercentages {
+		vy, ok := that.ClusterMinHealthyPercentages[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &_type.Percent{}
+			}
+			if q == nil {
+				q = &_type.Percent{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*_type.Percent) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &route.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &route.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*route.HeaderMatcher) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheck) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheck)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HealthCheck) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

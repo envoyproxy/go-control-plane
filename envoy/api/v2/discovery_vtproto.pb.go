@@ -8,10 +8,13 @@
 package apiv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
+	status "google.golang.org/genproto/googleapis/rpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -21,6 +24,257 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DiscoveryRequest) EqualVT(that *DiscoveryRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if len(this.ResourceNames) != len(that.ResourceNames) {
+		return false
+	}
+	for i, vx := range this.ResourceNames {
+		vy := that.ResourceNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.TypeUrl != that.TypeUrl {
+		return false
+	}
+	if this.ResponseNonce != that.ResponseNonce {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorDetail).(interface{ EqualVT(*status.Status) bool }); ok {
+		if !equal.EqualVT(that.ErrorDetail) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorDetail, that.ErrorDetail) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DiscoveryRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DiscoveryRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DiscoveryResponse) EqualVT(that *DiscoveryResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VersionInfo != that.VersionInfo {
+		return false
+	}
+	if len(this.Resources) != len(that.Resources) {
+		return false
+	}
+	for i, vx := range this.Resources {
+		vy := that.Resources[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if this.Canary != that.Canary {
+		return false
+	}
+	if this.TypeUrl != that.TypeUrl {
+		return false
+	}
+	if this.Nonce != that.Nonce {
+		return false
+	}
+	if equal, ok := interface{}(this.ControlPlane).(interface{ EqualVT(*core.ControlPlane) bool }); ok {
+		if !equal.EqualVT(that.ControlPlane) {
+			return false
+		}
+	} else if !proto.Equal(this.ControlPlane, that.ControlPlane) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DiscoveryResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DiscoveryResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DeltaDiscoveryRequest) EqualVT(that *DeltaDiscoveryRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if this.TypeUrl != that.TypeUrl {
+		return false
+	}
+	if len(this.ResourceNamesSubscribe) != len(that.ResourceNamesSubscribe) {
+		return false
+	}
+	for i, vx := range this.ResourceNamesSubscribe {
+		vy := that.ResourceNamesSubscribe[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ResourceNamesUnsubscribe) != len(that.ResourceNamesUnsubscribe) {
+		return false
+	}
+	for i, vx := range this.ResourceNamesUnsubscribe {
+		vy := that.ResourceNamesUnsubscribe[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.InitialResourceVersions) != len(that.InitialResourceVersions) {
+		return false
+	}
+	for i, vx := range this.InitialResourceVersions {
+		vy, ok := that.InitialResourceVersions[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ResponseNonce != that.ResponseNonce {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorDetail).(interface{ EqualVT(*status.Status) bool }); ok {
+		if !equal.EqualVT(that.ErrorDetail) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorDetail, that.ErrorDetail) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DeltaDiscoveryRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DeltaDiscoveryRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DeltaDiscoveryResponse) EqualVT(that *DeltaDiscoveryResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SystemVersionInfo != that.SystemVersionInfo {
+		return false
+	}
+	if len(this.Resources) != len(that.Resources) {
+		return false
+	}
+	for i, vx := range this.Resources {
+		vy := that.Resources[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Resource{}
+			}
+			if q == nil {
+				q = &Resource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.TypeUrl != that.TypeUrl {
+		return false
+	}
+	if this.Nonce != that.Nonce {
+		return false
+	}
+	if len(this.RemovedResources) != len(that.RemovedResources) {
+		return false
+	}
+	for i, vx := range this.RemovedResources {
+		vy := that.RemovedResources[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DeltaDiscoveryResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DeltaDiscoveryResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Resource) EqualVT(that *Resource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Version != that.Version {
+		return false
+	}
+	if !(*anypb1.Any)(this.Resource).EqualVT((*anypb1.Any)(that.Resource)) {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Aliases) != len(that.Aliases) {
+		return false
+	}
+	for i, vx := range this.Aliases {
+		vy := that.Aliases[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Resource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Resource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DiscoveryRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -206,7 +460,7 @@ func (m *DiscoveryResponse) MarshalToSizedBufferVTStrict(dAtA []byte) (int, erro
 	}
 	if len(m.Resources) > 0 {
 		for iNdEx := len(m.Resources) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.Resources[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.Resources[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -476,7 +730,7 @@ func (m *Resource) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		dAtA[i] = 0x1a
 	}
 	if m.Resource != nil {
-		size, err := (*anypb.Any)(m.Resource).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.Resource).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -555,7 +809,7 @@ func (m *DiscoveryResponse) SizeVT() (n int) {
 	}
 	if len(m.Resources) > 0 {
 		for _, e := range m.Resources {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
@@ -687,7 +941,7 @@ func (m *Resource) SizeVT() (n int) {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	if m.Resource != nil {
-		l = (*anypb.Any)(m.Resource).SizeVT()
+		l = (*anypb1.Any)(m.Resource).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	l = len(m.Name)

@@ -10,6 +10,7 @@ package corev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UdpSocketConfig) EqualVT(that *UdpSocketConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxRxDatagramSize).EqualVT((*wrapperspb.UInt64Value)(that.MaxRxDatagramSize)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.PreferGro).EqualVT((*wrapperspb.BoolValue)(that.PreferGro)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpSocketConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpSocketConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UdpSocketConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

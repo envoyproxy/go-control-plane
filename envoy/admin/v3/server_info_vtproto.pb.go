@@ -8,6 +8,7 @@
 package adminv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,198 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ServerInfo) EqualVT(that *ServerInfo) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Version != that.Version {
+		return false
+	}
+	if this.State != that.State {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UptimeCurrentEpoch).EqualVT((*durationpb.Duration)(that.UptimeCurrentEpoch)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UptimeAllEpochs).EqualVT((*durationpb.Duration)(that.UptimeAllEpochs)) {
+		return false
+	}
+	if this.HotRestartVersion != that.HotRestartVersion {
+		return false
+	}
+	if !this.CommandLineOptions.EqualVT(that.CommandLineOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*v3.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if this.HotRestartInitializing != that.HotRestartInitializing {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ServerInfo) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ServerInfo)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommandLineOptions) EqualVT(that *CommandLineOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BaseId != that.BaseId {
+		return false
+	}
+	if this.Concurrency != that.Concurrency {
+		return false
+	}
+	if this.ConfigPath != that.ConfigPath {
+		return false
+	}
+	if this.ConfigYaml != that.ConfigYaml {
+		return false
+	}
+	if this.AllowUnknownStaticFields != that.AllowUnknownStaticFields {
+		return false
+	}
+	if this.AdminAddressPath != that.AdminAddressPath {
+		return false
+	}
+	if this.LocalAddressIpVersion != that.LocalAddressIpVersion {
+		return false
+	}
+	if this.LogLevel != that.LogLevel {
+		return false
+	}
+	if this.ComponentLogLevel != that.ComponentLogLevel {
+		return false
+	}
+	if this.LogFormat != that.LogFormat {
+		return false
+	}
+	if this.LogPath != that.LogPath {
+		return false
+	}
+	if this.ServiceCluster != that.ServiceCluster {
+		return false
+	}
+	if this.ServiceNode != that.ServiceNode {
+		return false
+	}
+	if this.ServiceZone != that.ServiceZone {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FileFlushInterval).EqualVT((*durationpb.Duration)(that.FileFlushInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DrainTime).EqualVT((*durationpb.Duration)(that.DrainTime)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ParentShutdownTime).EqualVT((*durationpb.Duration)(that.ParentShutdownTime)) {
+		return false
+	}
+	if this.Mode != that.Mode {
+		return false
+	}
+	if this.DisableHotRestart != that.DisableHotRestart {
+		return false
+	}
+	if this.EnableMutexTracing != that.EnableMutexTracing {
+		return false
+	}
+	if this.RestartEpoch != that.RestartEpoch {
+		return false
+	}
+	if this.CpusetThreads != that.CpusetThreads {
+		return false
+	}
+	if this.RejectUnknownDynamicFields != that.RejectUnknownDynamicFields {
+		return false
+	}
+	if this.LogFormatEscaped != that.LogFormatEscaped {
+		return false
+	}
+	if len(this.DisabledExtensions) != len(that.DisabledExtensions) {
+		return false
+	}
+	for i, vx := range this.DisabledExtensions {
+		vy := that.DisabledExtensions[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.IgnoreUnknownDynamicFields != that.IgnoreUnknownDynamicFields {
+		return false
+	}
+	if this.UseDynamicBaseId != that.UseDynamicBaseId {
+		return false
+	}
+	if this.BaseIdPath != that.BaseIdPath {
+		return false
+	}
+	if this.DrainStrategy != that.DrainStrategy {
+		return false
+	}
+	if this.EnableFineGrainLogging != that.EnableFineGrainLogging {
+		return false
+	}
+	if this.SocketPath != that.SocketPath {
+		return false
+	}
+	if this.SocketMode != that.SocketMode {
+		return false
+	}
+	if this.EnableCoreDump != that.EnableCoreDump {
+		return false
+	}
+	if len(this.StatsTag) != len(that.StatsTag) {
+		return false
+	}
+	for i, vx := range this.StatsTag {
+		vy := that.StatsTag[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.SkipHotRestartOnNoParent != that.SkipHotRestartOnNoParent {
+		return false
+	}
+	if this.SkipHotRestartParentStats != that.SkipHotRestartParentStats {
+		return false
+	}
+	if this.SkipDeprecatedLogs != that.SkipDeprecatedLogs {
+		return false
+	}
+	if this.FileFlushMinSize != that.FileFlushMinSize {
+		return false
+	}
+	if this.LogStacktraceSingleEntry != that.LogStacktraceSingleEntry {
+		return false
+	}
+	if this.FileBufferMaxSize != that.FileBufferMaxSize {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommandLineOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommandLineOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ServerInfo) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

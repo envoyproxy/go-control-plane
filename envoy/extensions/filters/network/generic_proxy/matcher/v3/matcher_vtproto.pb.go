@@ -8,6 +8,7 @@
 package matcherv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,185 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ServiceMatchInput) EqualVT(that *ServiceMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ServiceMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ServiceMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HostMatchInput) EqualVT(that *HostMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HostMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HostMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PathMatchInput) EqualVT(that *PathMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MethodMatchInput) EqualVT(that *MethodMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MethodMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MethodMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PropertyMatchInput) EqualVT(that *PropertyMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PropertyName != that.PropertyName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PropertyMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PropertyMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestMatchInput) EqualVT(that *RequestMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *KeyValueMatchEntry) EqualVT(that *KeyValueMatchEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.StringMatch).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.StringMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.StringMatch, that.StringMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KeyValueMatchEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KeyValueMatchEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestMatcher) EqualVT(that *RequestMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Host).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Host) {
+			return false
+		}
+	} else if !proto.Equal(this.Host, that.Host) {
+		return false
+	}
+	if equal, ok := interface{}(this.Path).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Path) {
+			return false
+		}
+	} else if !proto.Equal(this.Path, that.Path) {
+		return false
+	}
+	if equal, ok := interface{}(this.Method).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Method) {
+			return false
+		}
+	} else if !proto.Equal(this.Method, that.Method) {
+		return false
+	}
+	if len(this.Properties) != len(that.Properties) {
+		return false
+	}
+	for i, vx := range this.Properties {
+		vy := that.Properties[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &KeyValueMatchEntry{}
+			}
+			if q == nil {
+				q = &KeyValueMatchEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ServiceMatchInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

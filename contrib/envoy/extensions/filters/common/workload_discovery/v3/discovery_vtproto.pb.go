@@ -9,6 +9,7 @@ package workload
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,350 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Workload) EqualVT(that *Workload) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Namespace != that.Namespace {
+		return false
+	}
+	if len(this.Addresses) != len(that.Addresses) {
+		return false
+	}
+	for i, vx := range this.Addresses {
+		vy := that.Addresses[i]
+		if string(vx) != string(vy) {
+			return false
+		}
+	}
+	if this.Network != that.Network {
+		return false
+	}
+	if this.TunnelProtocol != that.TunnelProtocol {
+		return false
+	}
+	if this.TrustDomain != that.TrustDomain {
+		return false
+	}
+	if this.ServiceAccount != that.ServiceAccount {
+		return false
+	}
+	if !this.Waypoint.EqualVT(that.Waypoint) {
+		return false
+	}
+	if this.Node != that.Node {
+		return false
+	}
+	if this.CanonicalName != that.CanonicalName {
+		return false
+	}
+	if this.CanonicalRevision != that.CanonicalRevision {
+		return false
+	}
+	if this.WorkloadType != that.WorkloadType {
+		return false
+	}
+	if this.WorkloadName != that.WorkloadName {
+		return false
+	}
+	if this.NativeTunnel != that.NativeTunnel {
+		return false
+	}
+	if len(this.AuthorizationPolicies) != len(that.AuthorizationPolicies) {
+		return false
+	}
+	for i, vx := range this.AuthorizationPolicies {
+		vy := that.AuthorizationPolicies[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Status != that.Status {
+		return false
+	}
+	if this.ClusterId != that.ClusterId {
+		return false
+	}
+	if !this.NetworkGateway.EqualVT(that.NetworkGateway) {
+		return false
+	}
+	if this.Uid != that.Uid {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	if len(this.Services) != len(that.Services) {
+		return false
+	}
+	for i, vx := range this.Services {
+		vy, ok := that.Services[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PortList{}
+			}
+			if q == nil {
+				q = &PortList{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.ApplicationTunnel.EqualVT(that.ApplicationTunnel) {
+		return false
+	}
+	if !this.Locality.EqualVT(that.Locality) {
+		return false
+	}
+	if this.NetworkMode != that.NetworkMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Workload) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Workload)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Locality) EqualVT(that *Locality) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.Zone != that.Zone {
+		return false
+	}
+	if this.Subzone != that.Subzone {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Locality) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Locality)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PortList) EqualVT(that *PortList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Ports) != len(that.Ports) {
+		return false
+	}
+	for i, vx := range this.Ports {
+		vy := that.Ports[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Port{}
+			}
+			if q == nil {
+				q = &Port{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PortList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PortList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Port) EqualVT(that *Port) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServicePort != that.ServicePort {
+		return false
+	}
+	if this.TargetPort != that.TargetPort {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Port) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Port)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ApplicationTunnel) EqualVT(that *ApplicationTunnel) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if this.Port != that.Port {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApplicationTunnel) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApplicationTunnel)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GatewayAddress) EqualVT(that *GatewayAddress) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Destination == nil && that.Destination != nil {
+		return false
+	} else if this.Destination != nil {
+		if that.Destination == nil {
+			return false
+		}
+		if !this.Destination.(interface {
+			EqualVT(isGatewayAddress_Destination) bool
+		}).EqualVT(that.Destination) {
+			return false
+		}
+	}
+	if this.HboneMtlsPort != that.HboneMtlsPort {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GatewayAddress) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GatewayAddress)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GatewayAddress_Hostname) EqualVT(thatIface isGatewayAddress_Destination) bool {
+	that, ok := thatIface.(*GatewayAddress_Hostname)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Hostname, that.Hostname; p != q {
+		if p == nil {
+			p = &NamespacedHostname{}
+		}
+		if q == nil {
+			q = &NamespacedHostname{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GatewayAddress_Address) EqualVT(thatIface isGatewayAddress_Destination) bool {
+	that, ok := thatIface.(*GatewayAddress_Address)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Address, that.Address; p != q {
+		if p == nil {
+			p = &NetworkAddress{}
+		}
+		if q == nil {
+			q = &NetworkAddress{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *NetworkAddress) EqualVT(that *NetworkAddress) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Network != that.Network {
+		return false
+	}
+	if string(this.Address) != string(that.Address) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NetworkAddress) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NetworkAddress)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *NamespacedHostname) EqualVT(that *NamespacedHostname) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Namespace != that.Namespace {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NamespacedHostname) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NamespacedHostname)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Workload) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

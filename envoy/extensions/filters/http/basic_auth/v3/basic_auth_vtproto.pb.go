@@ -8,6 +8,7 @@
 package basic_authv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,70 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BasicAuth) EqualVT(that *BasicAuth) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Users).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Users) {
+			return false
+		}
+	} else if !proto.Equal(this.Users, that.Users) {
+		return false
+	}
+	if this.ForwardUsernameHeader != that.ForwardUsernameHeader {
+		return false
+	}
+	if this.AuthenticationHeader != that.AuthenticationHeader {
+		return false
+	}
+	if this.AllowMissing != that.AllowMissing {
+		return false
+	}
+	if this.EmitDynamicMetadata != that.EmitDynamicMetadata {
+		return false
+	}
+	if this.Realm != that.Realm {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BasicAuth) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BasicAuth)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BasicAuthPerRoute) EqualVT(that *BasicAuthPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Users).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Users) {
+			return false
+		}
+	} else if !proto.Equal(this.Users, that.Users) {
+		return false
+	}
+	if this.Realm != that.Realm {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BasicAuthPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BasicAuthPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BasicAuth) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

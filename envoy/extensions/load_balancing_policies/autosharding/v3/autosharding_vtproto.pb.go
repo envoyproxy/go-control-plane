@@ -8,6 +8,7 @@
 package autoshardingv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,41 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Autosharding) EqualVT(that *Autosharding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.AutoshardingTarget != that.AutoshardingTarget {
+		return false
+	}
+	if this.KeyHeaderName != that.KeyHeaderName {
+		return false
+	}
+	if this.EnableFallback != that.EnableFallback {
+		return false
+	}
+	if !(*durationpb.Duration)(this.InitialAssignmentTimeout).EqualVT((*durationpb.Duration)(that.InitialAssignmentTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Autosharding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Autosharding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Autosharding) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package tls_inspectorv2
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TlsInspector) EqualVT(that *TlsInspector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TlsInspector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TlsInspector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TlsInspector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

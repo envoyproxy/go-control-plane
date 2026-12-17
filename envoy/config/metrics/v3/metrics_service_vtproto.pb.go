@@ -8,6 +8,7 @@
 package metricsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *MetricsServiceConfig) EqualVT(that *MetricsServiceConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ReportCountersAsDeltas).EqualVT((*wrapperspb.BoolValue)(that.ReportCountersAsDeltas)) {
+		return false
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	if this.EmitTagsAsLabels != that.EmitTagsAsLabels {
+		return false
+	}
+	if this.HistogramEmitMode != that.HistogramEmitMode {
+		return false
+	}
+	if this.BatchSize != that.BatchSize {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MetricsServiceConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MetricsServiceConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *MetricsServiceConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

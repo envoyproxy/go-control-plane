@@ -9,6 +9,7 @@ package _type
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpStatus) EqualVT(that *HttpStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Code != that.Code {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpStatus) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

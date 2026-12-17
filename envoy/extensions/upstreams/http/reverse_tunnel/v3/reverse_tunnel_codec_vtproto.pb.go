@@ -8,6 +8,7 @@
 package reverse_tunnelv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ReverseTunnelUpstreamCodecOptions) EqualVT(that *ReverseTunnelUpstreamCodecOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EnableDrainWithGoaway != that.EnableDrainWithGoaway {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReverseTunnelUpstreamCodecOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReverseTunnelUpstreamCodecOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ReverseTunnelUpstreamCodecOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

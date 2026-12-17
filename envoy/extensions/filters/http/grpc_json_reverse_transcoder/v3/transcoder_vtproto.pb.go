@@ -10,6 +10,7 @@ package grpc_json_reverse_transcoderv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,65 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GrpcJsonReverseTranscoder_PrintOptions) EqualVT(that *GrpcJsonReverseTranscoder_PrintOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AlwaysPrintPrimitiveFields != that.AlwaysPrintPrimitiveFields {
+		return false
+	}
+	if this.AlwaysPrintEnumsAsInts != that.AlwaysPrintEnumsAsInts {
+		return false
+	}
+	if this.UseCanonicalFieldNames != that.UseCanonicalFieldNames {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcJsonReverseTranscoder_PrintOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcJsonReverseTranscoder_PrintOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcJsonReverseTranscoder) EqualVT(that *GrpcJsonReverseTranscoder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DescriptorPath != that.DescriptorPath {
+		return false
+	}
+	if string(this.DescriptorBinary) != string(that.DescriptorBinary) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxResponseBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxResponseBodySize)) {
+		return false
+	}
+	if this.ApiVersionHeader != that.ApiVersionHeader {
+		return false
+	}
+	if !this.RequestJsonPrintOptions.EqualVT(that.RequestJsonPrintOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcJsonReverseTranscoder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcJsonReverseTranscoder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GrpcJsonReverseTranscoder_PrintOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

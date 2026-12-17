@@ -9,6 +9,7 @@ package _type
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,75 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HashPolicy_SourceIp) EqualVT(that *HashPolicy_SourceIp) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HashPolicy_SourceIp) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HashPolicy_SourceIp)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HashPolicy) EqualVT(that *HashPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PolicySpecifier == nil && that.PolicySpecifier != nil {
+		return false
+	} else if this.PolicySpecifier != nil {
+		if that.PolicySpecifier == nil {
+			return false
+		}
+		if !this.PolicySpecifier.(interface {
+			EqualVT(isHashPolicy_PolicySpecifier) bool
+		}).EqualVT(that.PolicySpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HashPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HashPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HashPolicy_SourceIp_) EqualVT(thatIface isHashPolicy_PolicySpecifier) bool {
+	that, ok := thatIface.(*HashPolicy_SourceIp_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SourceIp, that.SourceIp; p != q {
+		if p == nil {
+			p = &HashPolicy_SourceIp{}
+		}
+		if q == nil {
+			q = &HashPolicy_SourceIp{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *HashPolicy_SourceIp) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

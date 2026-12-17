@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/rbac/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PostgresProxy) EqualVT(that *PostgresProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableSqlParsing).EqualVT((*wrapperspb.BoolValue)(that.EnableSqlParsing)) {
+		return false
+	}
+	if this.TerminateSsl != that.TerminateSsl {
+		return false
+	}
+	if this.UpstreamSsl != that.UpstreamSsl {
+		return false
+	}
+	if this.DownstreamSsl != that.DownstreamSsl {
+		return false
+	}
+	if equal, ok := interface{}(this.Rules).(interface{ EqualVT(*v3.RBAC) bool }); ok {
+		if !equal.EqualVT(that.Rules) {
+			return false
+		}
+	} else if !proto.Equal(this.Rules, that.Rules) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PostgresProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PostgresProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PostgresProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -10,6 +10,7 @@ package request_infov3
 import (
 	binary "encoding/binary"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	math "math"
 )
@@ -21,6 +22,47 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RequestInfo_TokenEstimation) EqualVT(that *RequestInfo_TokenEstimation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TokensPerByte != that.TokensPerByte {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestInfo_TokenEstimation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestInfo_TokenEstimation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestInfo) EqualVT(that *RequestInfo) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if !this.TokenEstimation.EqualVT(that.TokenEstimation) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestInfo) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestInfo)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RequestInfo_TokenEstimation) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

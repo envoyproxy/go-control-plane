@@ -10,6 +10,7 @@ package _type
 import (
 	binary "encoding/binary"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	math "math"
 )
@@ -21,6 +22,72 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Int64Range) EqualVT(that *Int64Range) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Start != that.Start {
+		return false
+	}
+	if this.End != that.End {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Int64Range) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Int64Range)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Int32Range) EqualVT(that *Int32Range) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Start != that.Start {
+		return false
+	}
+	if this.End != that.End {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Int32Range) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Int32Range)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DoubleRange) EqualVT(that *DoubleRange) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Start != that.Start {
+		return false
+	}
+	if this.End != that.End {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DoubleRange) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DoubleRange)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Int64Range) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

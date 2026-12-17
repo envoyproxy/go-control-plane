@@ -9,9 +9,12 @@ package v2alpha1
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -21,6 +24,154 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ThriftProxy) EqualVT(that *ThriftProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if !this.RouteConfig.EqualVT(that.RouteConfig) {
+		return false
+	}
+	if len(this.ThriftFilters) != len(that.ThriftFilters) {
+		return false
+	}
+	for i, vx := range this.ThriftFilters {
+		vy := that.ThriftFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ThriftFilter{}
+			}
+			if q == nil {
+				q = &ThriftFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftFilter) EqualVT(that *ThriftFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isThriftFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftFilter_Config) EqualVT(thatIface isThriftFilter_ConfigType) bool {
+	that, ok := thatIface.(*ThriftFilter_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ThriftFilter_TypedConfig) EqualVT(thatIface isThriftFilter_ConfigType) bool {
+	that, ok := thatIface.(*ThriftFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ThriftProtocolOptions) EqualVT(that *ThriftProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ThriftProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -155,7 +306,7 @@ func (m *ThriftFilter_Config) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *ThriftFilter_Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Config != nil {
-		size, err := (*structpb.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -178,7 +329,7 @@ func (m *ThriftFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *ThriftFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -290,7 +441,7 @@ func (m *ThriftFilter_Config) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Config != nil {
-		l = (*structpb.Struct)(m.Config).SizeVT()
+		l = (*structpb1.Struct)(m.Config).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -304,7 +455,7 @@ func (m *ThriftFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

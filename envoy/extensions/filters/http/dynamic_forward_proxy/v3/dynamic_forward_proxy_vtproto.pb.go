@@ -8,6 +8,7 @@
 package dynamic_forward_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/dynamic_forward_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,175 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ImplementationSpecifier == nil && that.ImplementationSpecifier != nil {
+		return false
+	} else if this.ImplementationSpecifier != nil {
+		if that.ImplementationSpecifier == nil {
+			return false
+		}
+		if !this.ImplementationSpecifier.(interface {
+			EqualVT(isFilterConfig_ImplementationSpecifier) bool
+		}).EqualVT(that.ImplementationSpecifier) {
+			return false
+		}
+	}
+	if this.SaveUpstreamAddress != that.SaveUpstreamAddress {
+		return false
+	}
+	if this.AllowDynamicHostFromFilterState != that.AllowDynamicHostFromFilterState {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig_DnsCacheConfig) EqualVT(thatIface isFilterConfig_ImplementationSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_DnsCacheConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DnsCacheConfig, that.DnsCacheConfig; p != q {
+		if p == nil {
+			p = &v3.DnsCacheConfig{}
+		}
+		if q == nil {
+			q = &v3.DnsCacheConfig{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DnsCacheConfig) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FilterConfig_SubClusterConfig) EqualVT(thatIface isFilterConfig_ImplementationSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_SubClusterConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SubClusterConfig, that.SubClusterConfig; p != q {
+		if p == nil {
+			p = &SubClusterConfig{}
+		}
+		if q == nil {
+			q = &SubClusterConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PerRouteConfig) EqualVT(that *PerRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HostRewriteSpecifier == nil && that.HostRewriteSpecifier != nil {
+		return false
+	} else if this.HostRewriteSpecifier != nil {
+		if that.HostRewriteSpecifier == nil {
+			return false
+		}
+		if !this.HostRewriteSpecifier.(interface {
+			EqualVT(isPerRouteConfig_HostRewriteSpecifier) bool
+		}).EqualVT(that.HostRewriteSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig_HostRewriteLiteral) EqualVT(thatIface isPerRouteConfig_HostRewriteSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_HostRewriteLiteral)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HostRewriteLiteral != that.HostRewriteLiteral {
+		return false
+	}
+	return true
+}
+
+func (this *PerRouteConfig_HostRewriteHeader) EqualVT(thatIface isPerRouteConfig_HostRewriteSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_HostRewriteHeader)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HostRewriteHeader != that.HostRewriteHeader {
+		return false
+	}
+	return true
+}
+
+func (this *SubClusterConfig) EqualVT(that *SubClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ClusterInitTimeout).EqualVT((*durationpb.Duration)(that.ClusterInitTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

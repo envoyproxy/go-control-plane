@@ -10,6 +10,7 @@ package v2alpha
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,57 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *UdpProxyConfig) EqualVT(that *UdpProxyConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RouteSpecifier == nil && that.RouteSpecifier != nil {
+		return false
+	} else if this.RouteSpecifier != nil {
+		if that.RouteSpecifier == nil {
+			return false
+		}
+		if !this.RouteSpecifier.(interface {
+			EqualVT(isUdpProxyConfig_RouteSpecifier) bool
+		}).EqualVT(that.RouteSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UdpProxyConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UdpProxyConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UdpProxyConfig_Cluster) EqualVT(thatIface isUdpProxyConfig_RouteSpecifier) bool {
+	that, ok := thatIface.(*UdpProxyConfig_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
 
 func (m *UdpProxyConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

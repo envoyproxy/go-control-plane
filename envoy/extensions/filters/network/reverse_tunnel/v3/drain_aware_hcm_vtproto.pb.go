@@ -8,6 +8,7 @@
 package reverse_tunnelv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DrainAwareHttpConnectionManager) EqualVT(that *DrainAwareHttpConnectionManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HcmConfig).(interface {
+		EqualVT(*v3.HttpConnectionManager) bool
+	}); ok {
+		if !equal.EqualVT(that.HcmConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.HcmConfig, that.HcmConfig) {
+		return false
+	}
+	if this.EnableDrainWithGoaway != that.EnableDrainWithGoaway {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MetadataDelay).EqualVT((*durationpb.Duration)(that.MetadataDelay)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ShutdownNoticeDelay).EqualVT((*durationpb.Duration)(that.ShutdownNoticeDelay)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DrainAwareHttpConnectionManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DrainAwareHttpConnectionManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DrainAwareHttpConnectionManager) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

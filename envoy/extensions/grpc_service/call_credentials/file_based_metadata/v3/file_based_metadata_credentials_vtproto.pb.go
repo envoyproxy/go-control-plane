@@ -8,6 +8,7 @@
 package file_based_metadatav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,35 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FileBasedMetadataCallCredentials) EqualVT(that *FileBasedMetadataCallCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SecretData).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.SecretData) {
+			return false
+		}
+	} else if !proto.Equal(this.SecretData, that.SecretData) {
+		return false
+	}
+	if this.HeaderKey != that.HeaderKey {
+		return false
+	}
+	if this.HeaderPrefix != that.HeaderPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileBasedMetadataCallCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileBasedMetadataCallCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FileBasedMetadataCallCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

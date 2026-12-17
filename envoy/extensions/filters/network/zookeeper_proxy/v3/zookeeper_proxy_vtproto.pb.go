@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,85 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ZooKeeperProxy) EqualVT(that *ZooKeeperProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.AccessLog != that.AccessLog {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPacketBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxPacketBytes)) {
+		return false
+	}
+	if this.EnableLatencyThresholdMetrics != that.EnableLatencyThresholdMetrics {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DefaultLatencyThreshold).EqualVT((*durationpb.Duration)(that.DefaultLatencyThreshold)) {
+		return false
+	}
+	if len(this.LatencyThresholdOverrides) != len(that.LatencyThresholdOverrides) {
+		return false
+	}
+	for i, vx := range this.LatencyThresholdOverrides {
+		vy := that.LatencyThresholdOverrides[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LatencyThresholdOverride{}
+			}
+			if q == nil {
+				q = &LatencyThresholdOverride{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.EnablePerOpcodeRequestBytesMetrics != that.EnablePerOpcodeRequestBytesMetrics {
+		return false
+	}
+	if this.EnablePerOpcodeResponseBytesMetrics != that.EnablePerOpcodeResponseBytesMetrics {
+		return false
+	}
+	if this.EnablePerOpcodeDecoderErrorMetrics != that.EnablePerOpcodeDecoderErrorMetrics {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ZooKeeperProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ZooKeeperProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LatencyThresholdOverride) EqualVT(that *LatencyThresholdOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Opcode != that.Opcode {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Threshold).EqualVT((*durationpb.Duration)(that.Threshold)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LatencyThresholdOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LatencyThresholdOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ZooKeeperProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

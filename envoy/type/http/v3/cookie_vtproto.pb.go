@@ -10,6 +10,7 @@ package httpv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,70 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Cookie) EqualVT(that *Cookie) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Ttl).EqualVT((*durationpb.Duration)(that.Ttl)) {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if len(this.Attributes) != len(that.Attributes) {
+		return false
+	}
+	for i, vx := range this.Attributes {
+		vy := that.Attributes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CookieAttribute{}
+			}
+			if q == nil {
+				q = &CookieAttribute{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cookie) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cookie)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CookieAttribute) EqualVT(that *CookieAttribute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CookieAttribute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CookieAttribute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Cookie) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package clusterv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Filter) EqualVT(that *Filter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigDiscovery).(interface {
+		EqualVT(*v3.ExtensionConfigSource) bool
+	}); ok {
+		if !equal.EqualVT(that.ConfigDiscovery) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigDiscovery, that.ConfigDiscovery) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Filter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Filter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Filter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

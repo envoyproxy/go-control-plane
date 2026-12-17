@@ -8,11 +8,14 @@
 package thrift_proxyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -22,6 +25,188 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Trds) EqualVT(that *Trds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if this.RouteConfigName != that.RouteConfigName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Trds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Trds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftProxy) EqualVT(that *ThriftProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if !this.RouteConfig.EqualVT(that.RouteConfig) {
+		return false
+	}
+	if len(this.ThriftFilters) != len(that.ThriftFilters) {
+		return false
+	}
+	for i, vx := range this.ThriftFilters {
+		vy := that.ThriftFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ThriftFilter{}
+			}
+			if q == nil {
+				q = &ThriftFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.PayloadPassthrough != that.PayloadPassthrough {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestsPerConnection).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestsPerConnection)) {
+		return false
+	}
+	if !this.Trds.EqualVT(that.Trds) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.HeaderKeysPreserveCase != that.HeaderKeysPreserveCase {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftFilter) EqualVT(that *ThriftFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isThriftFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ThriftFilter_TypedConfig) EqualVT(thatIface isThriftFilter_ConfigType) bool {
+	that, ok := thatIface.(*ThriftFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ThriftProtocolOptions) EqualVT(that *ThriftProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThriftProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThriftProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Trds) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -275,7 +460,7 @@ func (m *ThriftFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *ThriftFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -437,7 +622,7 @@ func (m *ThriftFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

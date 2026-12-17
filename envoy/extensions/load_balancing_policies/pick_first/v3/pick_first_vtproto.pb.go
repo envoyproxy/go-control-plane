@@ -8,6 +8,7 @@
 package pick_firstv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PickFirst) EqualVT(that *PickFirst) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ShuffleAddressList != that.ShuffleAddressList {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PickFirst) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PickFirst)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PickFirst) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

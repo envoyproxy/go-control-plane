@@ -8,6 +8,8 @@
 package adaptive_concurrencyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -21,6 +23,171 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *GradientControllerConfig_ConcurrencyLimitCalculationParams) EqualVT(that *GradientControllerConfig_ConcurrencyLimitCalculationParams) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConcurrencyLimit).EqualVT((*wrapperspb.UInt32Value)(that.MaxConcurrencyLimit)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ConcurrencyUpdateInterval).EqualVT((*durationpb.Duration)(that.ConcurrencyUpdateInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinConcurrencyLimit).EqualVT((*wrapperspb.UInt32Value)(that.MinConcurrencyLimit)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GradientControllerConfig_ConcurrencyLimitCalculationParams) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GradientControllerConfig_ConcurrencyLimitCalculationParams)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GradientControllerConfig_MinimumRTTCalculationParams) EqualVT(that *GradientControllerConfig_MinimumRTTCalculationParams) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Interval).EqualVT((*durationpb.Duration)(that.Interval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.RequestCount).EqualVT((*wrapperspb.UInt32Value)(that.RequestCount)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Jitter).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.Jitter) {
+			return false
+		}
+	} else if !proto.Equal(this.Jitter, that.Jitter) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinConcurrency).EqualVT((*wrapperspb.UInt32Value)(that.MinConcurrency)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Buffer).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.Buffer) {
+			return false
+		}
+	} else if !proto.Equal(this.Buffer, that.Buffer) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FixedValue).EqualVT((*durationpb.Duration)(that.FixedValue)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GradientControllerConfig_MinimumRTTCalculationParams) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GradientControllerConfig_MinimumRTTCalculationParams)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GradientControllerConfig) EqualVT(that *GradientControllerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SampleAggregatePercentile).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.SampleAggregatePercentile) {
+			return false
+		}
+	} else if !proto.Equal(this.SampleAggregatePercentile, that.SampleAggregatePercentile) {
+		return false
+	}
+	if !this.ConcurrencyLimitParams.EqualVT(that.ConcurrencyLimitParams) {
+		return false
+	}
+	if !this.MinRttCalcParams.EqualVT(that.MinRttCalcParams) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GradientControllerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GradientControllerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdaptiveConcurrency) EqualVT(that *AdaptiveConcurrency) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConcurrencyControllerConfig == nil && that.ConcurrencyControllerConfig != nil {
+		return false
+	} else if this.ConcurrencyControllerConfig != nil {
+		if that.ConcurrencyControllerConfig == nil {
+			return false
+		}
+		if !this.ConcurrencyControllerConfig.(interface {
+			EqualVT(isAdaptiveConcurrency_ConcurrencyControllerConfig) bool
+		}).EqualVT(that.ConcurrencyControllerConfig) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Enabled).(interface {
+		EqualVT(*v31.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.Enabled) {
+			return false
+		}
+	} else if !proto.Equal(this.Enabled, that.Enabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.ConcurrencyLimitExceededStatus).(interface{ EqualVT(*v3.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.ConcurrencyLimitExceededStatus) {
+			return false
+		}
+	} else if !proto.Equal(this.ConcurrencyLimitExceededStatus, that.ConcurrencyLimitExceededStatus) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdaptiveConcurrency) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdaptiveConcurrency)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AdaptiveConcurrency_GradientControllerConfig) EqualVT(thatIface isAdaptiveConcurrency_ConcurrencyControllerConfig) bool {
+	that, ok := thatIface.(*AdaptiveConcurrency_GradientControllerConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GradientControllerConfig, that.GradientControllerConfig; p != q {
+		if p == nil {
+			p = &GradientControllerConfig{}
+		}
+		if q == nil {
+			q = &GradientControllerConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *GradientControllerConfig_ConcurrencyLimitCalculationParams) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

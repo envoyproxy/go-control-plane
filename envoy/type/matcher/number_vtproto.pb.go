@@ -9,6 +9,7 @@ package matcher
 
 import (
 	binary "encoding/binary"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -21,6 +22,80 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *DoubleMatcher) EqualVT(that *DoubleMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchPattern == nil && that.MatchPattern != nil {
+		return false
+	} else if this.MatchPattern != nil {
+		if that.MatchPattern == nil {
+			return false
+		}
+		if !this.MatchPattern.(interface {
+			EqualVT(isDoubleMatcher_MatchPattern) bool
+		}).EqualVT(that.MatchPattern) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DoubleMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DoubleMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DoubleMatcher_Range) EqualVT(thatIface isDoubleMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*DoubleMatcher_Range)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Range, that.Range; p != q {
+		if p == nil {
+			p = &_type.DoubleRange{}
+		}
+		if q == nil {
+			q = &_type.DoubleRange{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*_type.DoubleRange) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DoubleMatcher_Exact) EqualVT(thatIface isDoubleMatcher_MatchPattern) bool {
+	that, ok := thatIface.(*DoubleMatcher_Exact)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Exact != that.Exact {
+		return false
+	}
+	return true
+}
 
 func (m *DoubleMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

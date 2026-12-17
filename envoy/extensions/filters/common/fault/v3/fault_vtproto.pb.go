@@ -8,10 +8,12 @@
 package faultv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	durationpb1 "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 )
 
 const (
@@ -20,6 +22,231 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FaultDelay_HeaderDelay) EqualVT(that *FaultDelay_HeaderDelay) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultDelay_HeaderDelay) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultDelay_HeaderDelay)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultDelay) EqualVT(that *FaultDelay) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FaultDelaySecifier == nil && that.FaultDelaySecifier != nil {
+		return false
+	} else if this.FaultDelaySecifier != nil {
+		if that.FaultDelaySecifier == nil {
+			return false
+		}
+		if !this.FaultDelaySecifier.(interface {
+			EqualVT(isFaultDelay_FaultDelaySecifier) bool
+		}).EqualVT(that.FaultDelaySecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Percentage).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.Percentage) {
+			return false
+		}
+	} else if !proto.Equal(this.Percentage, that.Percentage) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultDelay) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultDelay)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultDelay_FixedDelay) EqualVT(thatIface isFaultDelay_FaultDelaySecifier) bool {
+	that, ok := thatIface.(*FaultDelay_FixedDelay)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FixedDelay, that.FixedDelay; p != q {
+		if p == nil {
+			p = &durationpb.Duration{}
+		}
+		if q == nil {
+			q = &durationpb.Duration{}
+		}
+		if !(*durationpb1.Duration)(p).EqualVT((*durationpb1.Duration)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FaultDelay_HeaderDelay_) EqualVT(thatIface isFaultDelay_FaultDelaySecifier) bool {
+	that, ok := thatIface.(*FaultDelay_HeaderDelay_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeaderDelay, that.HeaderDelay; p != q {
+		if p == nil {
+			p = &FaultDelay_HeaderDelay{}
+		}
+		if q == nil {
+			q = &FaultDelay_HeaderDelay{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FaultRateLimit_FixedLimit) EqualVT(that *FaultRateLimit_FixedLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LimitKbps != that.LimitKbps {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultRateLimit_FixedLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultRateLimit_FixedLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultRateLimit_HeaderLimit) EqualVT(that *FaultRateLimit_HeaderLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultRateLimit_HeaderLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultRateLimit_HeaderLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultRateLimit) EqualVT(that *FaultRateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LimitType == nil && that.LimitType != nil {
+		return false
+	} else if this.LimitType != nil {
+		if that.LimitType == nil {
+			return false
+		}
+		if !this.LimitType.(interface {
+			EqualVT(isFaultRateLimit_LimitType) bool
+		}).EqualVT(that.LimitType) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Percentage).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.Percentage) {
+			return false
+		}
+	} else if !proto.Equal(this.Percentage, that.Percentage) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultRateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultRateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultRateLimit_FixedLimit_) EqualVT(thatIface isFaultRateLimit_LimitType) bool {
+	that, ok := thatIface.(*FaultRateLimit_FixedLimit_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FixedLimit, that.FixedLimit; p != q {
+		if p == nil {
+			p = &FaultRateLimit_FixedLimit{}
+		}
+		if q == nil {
+			q = &FaultRateLimit_FixedLimit{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FaultRateLimit_HeaderLimit_) EqualVT(thatIface isFaultRateLimit_LimitType) bool {
+	that, ok := thatIface.(*FaultRateLimit_HeaderLimit_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeaderLimit, that.HeaderLimit; p != q {
+		if p == nil {
+			p = &FaultRateLimit_HeaderLimit{}
+		}
+		if q == nil {
+			q = &FaultRateLimit_HeaderLimit{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *FaultDelay_HeaderDelay) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -131,7 +358,7 @@ func (m *FaultDelay_FixedDelay) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *FaultDelay_FixedDelay) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.FixedDelay != nil {
-		size, err := (*durationpb.Duration)(m.FixedDelay).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*durationpb1.Duration)(m.FixedDelay).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -395,7 +622,7 @@ func (m *FaultDelay_FixedDelay) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.FixedDelay != nil {
-		l = (*durationpb.Duration)(m.FixedDelay).SizeVT()
+		l = (*durationpb1.Duration)(m.FixedDelay).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

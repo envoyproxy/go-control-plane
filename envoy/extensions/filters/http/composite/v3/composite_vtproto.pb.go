@@ -8,6 +8,8 @@
 package compositev3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,182 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Composite) EqualVT(that *Composite) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.NamedFilterChains) != len(that.NamedFilterChains) {
+		return false
+	}
+	for i, vx := range this.NamedFilterChains {
+		vy, ok := that.NamedFilterChains[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &FilterChainConfiguration{}
+			}
+			if q == nil {
+				q = &FilterChainConfiguration{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Matcher).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Matcher) {
+			return false
+		}
+	} else if !proto.Equal(this.Matcher, that.Matcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Composite) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Composite)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CompositePerRoute) EqualVT(that *CompositePerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Matcher).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Matcher) {
+			return false
+		}
+	} else if !proto.Equal(this.Matcher, that.Matcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CompositePerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CompositePerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterChainConfiguration) EqualVT(that *FilterChainConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.TypedConfig) != len(that.TypedConfig) {
+		return false
+	}
+	for i, vx := range this.TypedConfig {
+		vy := that.TypedConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v31.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterChainConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterChainConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicConfig) EqualVT(that *DynamicConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigDiscovery).(interface {
+		EqualVT(*v31.ExtensionConfigSource) bool
+	}); ok {
+		if !equal.EqualVT(that.ConfigDiscovery) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigDiscovery, that.ConfigDiscovery) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExecuteFilterAction) EqualVT(that *ExecuteFilterAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.TypedConfig).(interface {
+		EqualVT(*v31.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.TypedConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.TypedConfig, that.TypedConfig) {
+		return false
+	}
+	if !this.DynamicConfig.EqualVT(that.DynamicConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.SamplePercent).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.SamplePercent) {
+			return false
+		}
+	} else if !proto.Equal(this.SamplePercent, that.SamplePercent) {
+		return false
+	}
+	if !this.FilterChain.EqualVT(that.FilterChain) {
+		return false
+	}
+	if this.FilterChainName != that.FilterChainName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExecuteFilterAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExecuteFilterAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Composite) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

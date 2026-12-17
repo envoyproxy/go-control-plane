@@ -8,6 +8,7 @@
 package subsetv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/cluster/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,112 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Subset_LbSubsetSelector) EqualVT(that *Subset_LbSubsetSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Keys) != len(that.Keys) {
+		return false
+	}
+	for i, vx := range this.Keys {
+		vy := that.Keys[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.FallbackPolicy != that.FallbackPolicy {
+		return false
+	}
+	if len(this.FallbackKeysSubset) != len(that.FallbackKeysSubset) {
+		return false
+	}
+	for i, vx := range this.FallbackKeysSubset {
+		vy := that.FallbackKeysSubset[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.SingleHostPerSubset != that.SingleHostPerSubset {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Subset_LbSubsetSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Subset_LbSubsetSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Subset) EqualVT(that *Subset) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FallbackPolicy != that.FallbackPolicy {
+		return false
+	}
+	if !(*structpb.Struct)(this.DefaultSubset).EqualVT((*structpb.Struct)(that.DefaultSubset)) {
+		return false
+	}
+	if len(this.SubsetSelectors) != len(that.SubsetSelectors) {
+		return false
+	}
+	for i, vx := range this.SubsetSelectors {
+		vy := that.SubsetSelectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Subset_LbSubsetSelector{}
+			}
+			if q == nil {
+				q = &Subset_LbSubsetSelector{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.LocalityWeightAware != that.LocalityWeightAware {
+		return false
+	}
+	if this.ScaleLocalityWeight != that.ScaleLocalityWeight {
+		return false
+	}
+	if this.PanicModeAny != that.PanicModeAny {
+		return false
+	}
+	if this.ListAsAny != that.ListAsAny {
+		return false
+	}
+	if this.MetadataFallbackPolicy != that.MetadataFallbackPolicy {
+		return false
+	}
+	if equal, ok := interface{}(this.SubsetLbPolicy).(interface {
+		EqualVT(*v3.LoadBalancingPolicy) bool
+	}); ok {
+		if !equal.EqualVT(that.SubsetLbPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.SubsetLbPolicy, that.SubsetLbPolicy) {
+		return false
+	}
+	if this.AllowRedundantKeys != that.AllowRedundantKeys {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Subset) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Subset)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Subset_LbSubsetSelector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

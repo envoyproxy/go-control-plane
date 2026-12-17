@@ -8,6 +8,7 @@
 package stateful_sessionv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,110 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *StatefulSession) EqualVT(that *StatefulSession) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SessionState).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.SessionState) {
+			return false
+		}
+	} else if !proto.Equal(this.SessionState, that.SessionState) {
+		return false
+	}
+	if this.Strict != that.Strict {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.StatusOnStrictDestinationNotFound != that.StatusOnStrictDestinationNotFound {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatefulSession) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatefulSession)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatefulSessionPerRoute) EqualVT(that *StatefulSessionPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isStatefulSessionPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StatefulSessionPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StatefulSessionPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StatefulSessionPerRoute_Disabled) EqualVT(thatIface isStatefulSessionPerRoute_Override) bool {
+	that, ok := thatIface.(*StatefulSessionPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *StatefulSessionPerRoute_StatefulSession) EqualVT(thatIface isStatefulSessionPerRoute_Override) bool {
+	that, ok := thatIface.(*StatefulSessionPerRoute_StatefulSession)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StatefulSession, that.StatefulSession; p != q {
+		if p == nil {
+			p = &StatefulSession{}
+		}
+		if q == nil {
+			q = &StatefulSession{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *StatefulSession) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

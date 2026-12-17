@@ -8,6 +8,7 @@
 package grpc_field_extractionv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,133 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *GrpcFieldExtractionConfig) EqualVT(that *GrpcFieldExtractionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DescriptorSet).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.DescriptorSet) {
+			return false
+		}
+	} else if !proto.Equal(this.DescriptorSet, that.DescriptorSet) {
+		return false
+	}
+	if len(this.ExtractionsByMethod) != len(that.ExtractionsByMethod) {
+		return false
+	}
+	for i, vx := range this.ExtractionsByMethod {
+		vy, ok := that.ExtractionsByMethod[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &FieldExtractions{}
+			}
+			if q == nil {
+				q = &FieldExtractions{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcFieldExtractionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcFieldExtractionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FieldExtractions) EqualVT(that *FieldExtractions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestFieldExtractions) != len(that.RequestFieldExtractions) {
+		return false
+	}
+	for i, vx := range this.RequestFieldExtractions {
+		vy, ok := that.RequestFieldExtractions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RequestFieldValueDisposition{}
+			}
+			if q == nil {
+				q = &RequestFieldValueDisposition{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FieldExtractions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FieldExtractions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestFieldValueDisposition) EqualVT(that *RequestFieldValueDisposition) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Disposition == nil && that.Disposition != nil {
+		return false
+	} else if this.Disposition != nil {
+		if that.Disposition == nil {
+			return false
+		}
+		if !this.Disposition.(interface {
+			EqualVT(isRequestFieldValueDisposition_Disposition) bool
+		}).EqualVT(that.Disposition) {
+			return false
+		}
+	}
+	if this.MetadataKey != that.MetadataKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestFieldValueDisposition) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestFieldValueDisposition)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequestFieldValueDisposition_DynamicMetadata) EqualVT(thatIface isRequestFieldValueDisposition_Disposition) bool {
+	that, ok := thatIface.(*RequestFieldValueDisposition_DynamicMetadata)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.DynamicMetadata != that.DynamicMetadata {
+		return false
+	}
+	return true
+}
 
 func (m *GrpcFieldExtractionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

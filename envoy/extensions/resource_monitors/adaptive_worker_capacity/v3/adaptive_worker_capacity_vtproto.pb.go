@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,34 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AdaptiveWorkerCapacityConfig) EqualVT(that *AdaptiveWorkerCapacityConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BucketSize).EqualVT((*durationpb.Duration)(that.BucketSize)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RefillRateAdaptationTime).EqualVT((*durationpb.Duration)(that.RefillRateAdaptationTime)) {
+		return false
+	}
+	if !(*wrapperspb.DoubleValue)(this.TargetWorkerUtilization).EqualVT((*wrapperspb.DoubleValue)(that.TargetWorkerUtilization)) {
+		return false
+	}
+	if !(*wrapperspb.DoubleValue)(this.MinBucketUtilizationForRateIncrease).EqualVT((*wrapperspb.DoubleValue)(that.MinBucketUtilizationForRateIncrease)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AdaptiveWorkerCapacityConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AdaptiveWorkerCapacityConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AdaptiveWorkerCapacityConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

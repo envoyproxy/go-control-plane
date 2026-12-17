@@ -8,6 +8,7 @@
 package ip_taggingv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,82 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *IPTagging_IPTag) EqualVT(that *IPTagging_IPTag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.IpTagName != that.IpTagName {
+		return false
+	}
+	if len(this.IpList) != len(that.IpList) {
+		return false
+	}
+	for i, vx := range this.IpList {
+		vy := that.IpList[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.CidrRange{}
+			}
+			if q == nil {
+				q = &core.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IPTagging_IPTag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IPTagging_IPTag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *IPTagging) EqualVT(that *IPTagging) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestType != that.RequestType {
+		return false
+	}
+	if len(this.IpTags) != len(that.IpTags) {
+		return false
+	}
+	for i, vx := range this.IpTags {
+		vy := that.IpTags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &IPTagging_IPTag{}
+			}
+			if q == nil {
+				q = &IPTagging_IPTag{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IPTagging) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IPTagging)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *IPTagging_IPTag) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,10 @@
 package local_ratelimitv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/ratelimit/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +25,183 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LocalRateLimit) EqualVT(that *LocalRateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.Status).(interface{ EqualVT(*v3.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.Status) {
+			return false
+		}
+	} else if !proto.Equal(this.Status, that.Status) {
+		return false
+	}
+	if equal, ok := interface{}(this.TokenBucket).(interface{ EqualVT(*v3.TokenBucket) bool }); ok {
+		if !equal.EqualVT(that.TokenBucket) {
+			return false
+		}
+	} else if !proto.Equal(this.TokenBucket, that.TokenBucket) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnforced).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnforced) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnforced, that.FilterEnforced) {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v31.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Descriptors) != len(that.Descriptors) {
+		return false
+	}
+	for i, vx := range this.Descriptors {
+		vy := that.Descriptors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.LocalRateLimitDescriptor{}
+			}
+			if q == nil {
+				q = &v32.LocalRateLimitDescriptor{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v32.LocalRateLimitDescriptor) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.Stage != that.Stage {
+		return false
+	}
+	if len(this.RequestHeadersToAddWhenNotEnforced) != len(that.RequestHeadersToAddWhenNotEnforced) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAddWhenNotEnforced {
+		vy := that.RequestHeadersToAddWhenNotEnforced[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v31.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.LocalRateLimitPerDownstreamConnection != that.LocalRateLimitPerDownstreamConnection {
+		return false
+	}
+	if this.EnableXRatelimitHeaders != that.EnableXRatelimitHeaders {
+		return false
+	}
+	if this.VhRateLimits != that.VhRateLimits {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AlwaysConsumeDefaultTokenBucket).EqualVT((*wrapperspb.BoolValue)(that.AlwaysConsumeDefaultTokenBucket)) {
+		return false
+	}
+	if this.RateLimitedAsResourceExhausted != that.RateLimitedAsResourceExhausted {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalClusterRateLimit).(interface {
+		EqualVT(*v32.LocalClusterRateLimit) bool
+	}); ok {
+		if !equal.EqualVT(that.LocalClusterRateLimit) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalClusterRateLimit, that.LocalClusterRateLimit) {
+		return false
+	}
+	if len(this.RateLimits) != len(that.RateLimits) {
+		return false
+	}
+	for i, vx := range this.RateLimits {
+		vy := that.RateLimits[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.RateLimit{}
+			}
+			if q == nil {
+				q = &v33.RateLimit{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.RateLimit) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxDynamicDescriptors).EqualVT((*wrapperspb.UInt32Value)(that.MaxDynamicDescriptors)) {
+		return false
+	}
+	if this.EnableRetryAfterHeader != that.EnableRetryAfterHeader {
+		return false
+	}
+	if this.RateLimitsOverrideOption != that.RateLimitsOverrideOption {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalRateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalRateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LocalRateLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

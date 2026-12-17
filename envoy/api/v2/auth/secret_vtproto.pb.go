@@ -8,6 +8,7 @@
 package auth
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,184 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *GenericSecret) EqualVT(that *GenericSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Secret).(interface{ EqualVT(*core.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Secret) {
+			return false
+		}
+	} else if !proto.Equal(this.Secret, that.Secret) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GenericSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GenericSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SdsSecretConfig) EqualVT(that *SdsSecretConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.SdsConfig).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.SdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.SdsConfig, that.SdsConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SdsSecretConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SdsSecretConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Secret) EqualVT(that *Secret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type == nil && that.Type != nil {
+		return false
+	} else if this.Type != nil {
+		if that.Type == nil {
+			return false
+		}
+		if !this.Type.(interface{ EqualVT(isSecret_Type) bool }).EqualVT(that.Type) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Secret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Secret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Secret_TlsCertificate) EqualVT(thatIface isSecret_Type) bool {
+	that, ok := thatIface.(*Secret_TlsCertificate)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TlsCertificate, that.TlsCertificate; p != q {
+		if p == nil {
+			p = &TlsCertificate{}
+		}
+		if q == nil {
+			q = &TlsCertificate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Secret_SessionTicketKeys) EqualVT(thatIface isSecret_Type) bool {
+	that, ok := thatIface.(*Secret_SessionTicketKeys)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SessionTicketKeys, that.SessionTicketKeys; p != q {
+		if p == nil {
+			p = &TlsSessionTicketKeys{}
+		}
+		if q == nil {
+			q = &TlsSessionTicketKeys{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Secret_ValidationContext) EqualVT(thatIface isSecret_Type) bool {
+	that, ok := thatIface.(*Secret_ValidationContext)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ValidationContext, that.ValidationContext; p != q {
+		if p == nil {
+			p = &CertificateValidationContext{}
+		}
+		if q == nil {
+			q = &CertificateValidationContext{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Secret_GenericSecret) EqualVT(thatIface isSecret_Type) bool {
+	that, ok := thatIface.(*Secret_GenericSecret)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GenericSecret, that.GenericSecret; p != q {
+		if p == nil {
+			p = &GenericSecret{}
+		}
+		if q == nil {
+			q = &GenericSecret{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *GenericSecret) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

@@ -8,6 +8,7 @@
 package custom_headerv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,35 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CustomHeaderConfig) EqualVT(that *CustomHeaderConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	if this.AllowExtensionToSetAddressAsTrusted != that.AllowExtensionToSetAddressAsTrusted {
+		return false
+	}
+	if equal, ok := interface{}(this.RejectWithStatus).(interface{ EqualVT(*v3.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.RejectWithStatus) {
+			return false
+		}
+	} else if !proto.Equal(this.RejectWithStatus, that.RejectWithStatus) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomHeaderConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomHeaderConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CustomHeaderConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,9 @@
 package redis_proxyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/aws/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/dynamic_forward_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +25,497 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RedisProxy_ConnPoolSettings) EqualVT(that *RedisProxy_ConnPoolSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.OpTimeout).EqualVT((*durationpb.Duration)(that.OpTimeout)) {
+		return false
+	}
+	if this.EnableHashtagging != that.EnableHashtagging {
+		return false
+	}
+	if this.EnableRedirection != that.EnableRedirection {
+		return false
+	}
+	if this.MaxBufferSizeBeforeFlush != that.MaxBufferSizeBeforeFlush {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BufferFlushTimeout).EqualVT((*durationpb.Duration)(that.BufferFlushTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxUpstreamUnknownConnections).EqualVT((*wrapperspb.UInt32Value)(that.MaxUpstreamUnknownConnections)) {
+		return false
+	}
+	if this.ReadPolicy != that.ReadPolicy {
+		return false
+	}
+	if this.EnableCommandStats != that.EnableCommandStats {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsCacheConfig).(interface{ EqualVT(*v3.DnsCacheConfig) bool }); ok {
+		if !equal.EqualVT(that.DnsCacheConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsCacheConfig, that.DnsCacheConfig) {
+		return false
+	}
+	if !this.ConnectionRateLimit.EqualVT(that.ConnectionRateLimit) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_ConnPoolSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_ConnPoolSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy) EqualVT(that *RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeFraction).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeFraction) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeFraction, that.RuntimeFraction) {
+		return false
+	}
+	if this.ExcludeReadCommands != that.ExcludeReadCommands {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_PrefixRoutes_Route_ReadCommandPolicy) EqualVT(that *RedisProxy_PrefixRoutes_Route_ReadCommandPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_PrefixRoutes_Route_ReadCommandPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_PrefixRoutes_Route_ReadCommandPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_PrefixRoutes_Route) EqualVT(that *RedisProxy_PrefixRoutes_Route) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if this.RemovePrefix != that.RemovePrefix {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if len(this.RequestMirrorPolicy) != len(that.RequestMirrorPolicy) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicy {
+		vy := that.RequestMirrorPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &RedisProxy_PrefixRoutes_Route_RequestMirrorPolicy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.KeyFormatter != that.KeyFormatter {
+		return false
+	}
+	if !this.ReadCommandPolicy.EqualVT(that.ReadCommandPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_PrefixRoutes_Route) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_PrefixRoutes_Route)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_PrefixRoutes) EqualVT(that *RedisProxy_PrefixRoutes) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Routes) != len(that.Routes) {
+		return false
+	}
+	for i, vx := range this.Routes {
+		vy := that.Routes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RedisProxy_PrefixRoutes_Route{}
+			}
+			if q == nil {
+				q = &RedisProxy_PrefixRoutes_Route{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.CaseInsensitive != that.CaseInsensitive {
+		return false
+	}
+	if !this.CatchAllRoute.EqualVT(that.CatchAllRoute) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_PrefixRoutes) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_PrefixRoutes)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_RedisFault) EqualVT(that *RedisProxy_RedisFault) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FaultType != that.FaultType {
+		return false
+	}
+	if equal, ok := interface{}(this.FaultEnabled).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FaultEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FaultEnabled, that.FaultEnabled) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Delay).EqualVT((*durationpb.Duration)(that.Delay)) {
+		return false
+	}
+	if len(this.Commands) != len(that.Commands) {
+		return false
+	}
+	for i, vx := range this.Commands {
+		vy := that.Commands[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_RedisFault) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_RedisFault)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy_ConnectionRateLimit) EqualVT(that *RedisProxy_ConnectionRateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConnectionRateLimitPerSec != that.ConnectionRateLimitPerSec {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy_ConnectionRateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy_ConnectionRateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProxy) EqualVT(that *RedisProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.Settings.EqualVT(that.Settings) {
+		return false
+	}
+	if this.LatencyInMicros != that.LatencyInMicros {
+		return false
+	}
+	if !this.PrefixRoutes.EqualVT(that.PrefixRoutes) {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamAuthPassword).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.DownstreamAuthPassword) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamAuthPassword, that.DownstreamAuthPassword) {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamAuthUsername).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.DownstreamAuthUsername) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamAuthUsername, that.DownstreamAuthUsername) {
+		return false
+	}
+	if len(this.Faults) != len(that.Faults) {
+		return false
+	}
+	for i, vx := range this.Faults {
+		vy := that.Faults[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RedisProxy_RedisFault{}
+			}
+			if q == nil {
+				q = &RedisProxy_RedisFault{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DownstreamAuthPasswords) != len(that.DownstreamAuthPasswords) {
+		return false
+	}
+	for i, vx := range this.DownstreamAuthPasswords {
+		vy := that.DownstreamAuthPasswords[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.DataSource{}
+			}
+			if q == nil {
+				q = &v31.DataSource{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.ExternalAuthProvider.EqualVT(that.ExternalAuthProvider) {
+		return false
+	}
+	if len(this.CustomCommands) != len(that.CustomCommands) {
+		return false
+	}
+	for i, vx := range this.CustomCommands {
+		vy := that.CustomCommands[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ProtocolVersion != that.ProtocolVersion {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProtocolOptions_Credential) EqualVT(that *RedisProtocolOptions_Credential) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v31.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if equal, ok := interface{}(this.AuthPassword).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.AuthPassword) {
+			return false
+		}
+	} else if !proto.Equal(this.AuthPassword, that.AuthPassword) {
+		return false
+	}
+	if equal, ok := interface{}(this.AuthUsername).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.AuthUsername) {
+			return false
+		}
+	} else if !proto.Equal(this.AuthUsername, that.AuthUsername) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProtocolOptions_Credential) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProtocolOptions_Credential)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisProtocolOptions) EqualVT(that *RedisProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AuthPassword).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.AuthPassword) {
+			return false
+		}
+	} else if !proto.Equal(this.AuthPassword, that.AuthPassword) {
+		return false
+	}
+	if equal, ok := interface{}(this.AuthUsername).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.AuthUsername) {
+			return false
+		}
+	} else if !proto.Equal(this.AuthUsername, that.AuthUsername) {
+		return false
+	}
+	if !this.AwsIam.EqualVT(that.AwsIam) {
+		return false
+	}
+	if len(this.Credentials) != len(that.Credentials) {
+		return false
+	}
+	for i, vx := range this.Credentials {
+		vy := that.Credentials[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RedisProtocolOptions_Credential{}
+			}
+			if q == nil {
+				q = &RedisProtocolOptions_Credential{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsIam) EqualVT(that *AwsIam) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CredentialProvider).(interface {
+		EqualVT(*v32.AwsCredentialProvider) bool
+	}); ok {
+		if !equal.EqualVT(that.CredentialProvider) {
+			return false
+		}
+	} else if !proto.Equal(this.CredentialProvider, that.CredentialProvider) {
+		return false
+	}
+	if this.CacheName != that.CacheName {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ExpirationTime).EqualVT((*durationpb.Duration)(that.ExpirationTime)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsIam) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsIam)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedisExternalAuthProvider) EqualVT(that *RedisExternalAuthProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*v31.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.EnableAuthExpiration != that.EnableAuthExpiration {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedisExternalAuthProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedisExternalAuthProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RedisProxy_ConnPoolSettings) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,9 @@
 package tcp_proxyv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/filter/accesslog/v2"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -21,6 +24,327 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *TcpProxy_DeprecatedV1_TCPRoute) EqualVT(that *TcpProxy_DeprecatedV1_TCPRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if len(this.DestinationIpList) != len(that.DestinationIpList) {
+		return false
+	}
+	for i, vx := range this.DestinationIpList {
+		vy := that.DestinationIpList[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.CidrRange{}
+			}
+			if q == nil {
+				q = &core.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.DestinationPorts != that.DestinationPorts {
+		return false
+	}
+	if len(this.SourceIpList) != len(that.SourceIpList) {
+		return false
+	}
+	for i, vx := range this.SourceIpList {
+		vy := that.SourceIpList[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.CidrRange{}
+			}
+			if q == nil {
+				q = &core.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.SourcePorts != that.SourcePorts {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy_DeprecatedV1_TCPRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy_DeprecatedV1_TCPRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy_DeprecatedV1) EqualVT(that *TcpProxy_DeprecatedV1) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Routes) != len(that.Routes) {
+		return false
+	}
+	for i, vx := range this.Routes {
+		vy := that.Routes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TcpProxy_DeprecatedV1_TCPRoute{}
+			}
+			if q == nil {
+				q = &TcpProxy_DeprecatedV1_TCPRoute{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy_DeprecatedV1) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy_DeprecatedV1)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy_WeightedCluster_ClusterWeight) EqualVT(that *TcpProxy_WeightedCluster_ClusterWeight) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Weight != that.Weight {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*core.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy_WeightedCluster_ClusterWeight) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy_WeightedCluster_ClusterWeight)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy_WeightedCluster) EqualVT(that *TcpProxy_WeightedCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TcpProxy_WeightedCluster_ClusterWeight{}
+			}
+			if q == nil {
+				q = &TcpProxy_WeightedCluster_ClusterWeight{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy_WeightedCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy_WeightedCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy_TunnelingConfig) EqualVT(that *TcpProxy_TunnelingConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Hostname != that.Hostname {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy_TunnelingConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy_TunnelingConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy) EqualVT(that *TcpProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterSpecifier == nil && that.ClusterSpecifier != nil {
+		return false
+	} else if this.ClusterSpecifier != nil {
+		if that.ClusterSpecifier == nil {
+			return false
+		}
+		if !this.ClusterSpecifier.(interface {
+			EqualVT(isTcpProxy_ClusterSpecifier) bool
+		}).EqualVT(that.ClusterSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DownstreamIdleTimeout).EqualVT((*durationpb.Duration)(that.DownstreamIdleTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UpstreamIdleTimeout).EqualVT((*durationpb.Duration)(that.UpstreamIdleTimeout)) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.AccessLog{}
+			}
+			if q == nil {
+				q = &v2.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v2.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.DeprecatedV1.EqualVT(that.DeprecatedV1) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConnectAttempts).EqualVT((*wrapperspb.UInt32Value)(that.MaxConnectAttempts)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*core.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	if len(this.HashPolicy) != len(that.HashPolicy) {
+		return false
+	}
+	for i, vx := range this.HashPolicy {
+		vy := that.HashPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &_type.HashPolicy{}
+			}
+			if q == nil {
+				q = &_type.HashPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*_type.HashPolicy) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.TunnelingConfig.EqualVT(that.TunnelingConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TcpProxy_Cluster) EqualVT(thatIface isTcpProxy_ClusterSpecifier) bool {
+	that, ok := thatIface.(*TcpProxy_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
+
+func (this *TcpProxy_WeightedClusters) EqualVT(thatIface isTcpProxy_ClusterSpecifier) bool {
+	that, ok := thatIface.(*TcpProxy_WeightedClusters)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.WeightedClusters, that.WeightedClusters; p != q {
+		if p == nil {
+			p = &TcpProxy_WeightedCluster{}
+		}
+		if q == nil {
+			q = &TcpProxy_WeightedCluster{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *TcpProxy_DeprecatedV1_TCPRoute) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

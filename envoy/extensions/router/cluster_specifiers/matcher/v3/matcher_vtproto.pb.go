@@ -8,6 +8,7 @@
 package matcherv3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,48 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterAction) EqualVT(that *ClusterAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MatcherClusterSpecifier) EqualVT(that *MatcherClusterSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ClusterMatcher).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.ClusterMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.ClusterMatcher, that.ClusterMatcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MatcherClusterSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MatcherClusterSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterAction) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

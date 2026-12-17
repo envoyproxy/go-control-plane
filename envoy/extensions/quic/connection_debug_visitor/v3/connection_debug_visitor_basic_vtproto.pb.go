@@ -8,6 +8,7 @@
 package connection_debug_visitorv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BasicConfig) EqualVT(that *BasicConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BasicConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BasicConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BasicConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

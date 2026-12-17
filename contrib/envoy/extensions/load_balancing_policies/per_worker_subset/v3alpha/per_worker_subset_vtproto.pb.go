@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/load_balancing_policies/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PerWorkerSubset) EqualVT(that *PerWorkerSubset) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SubsetSize != that.SubsetSize {
+		return false
+	}
+	if this.PartitioningStrategy != that.PartitioningStrategy {
+		return false
+	}
+	if this.HostSelectionStrategy != that.HostSelectionStrategy {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.FallbackThreshold).EqualVT((*wrapperspb.UInt32Value)(that.FallbackThreshold)) {
+		return false
+	}
+	if equal, ok := interface{}(this.SlowStartConfig).(interface {
+		EqualVT(*v3.SlowStartConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.SlowStartConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.SlowStartConfig, that.SlowStartConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerWorkerSubset) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerWorkerSubset)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PerWorkerSubset) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

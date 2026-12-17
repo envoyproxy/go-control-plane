@@ -8,6 +8,7 @@
 package original_dstv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OriginalDstCluster) EqualVT(that *OriginalDstCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UseHttpHeader != that.UseHttpHeader {
+		return false
+	}
+	if this.HttpHeaderName != that.HttpHeaderName {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.UpstreamPortOverride).EqualVT((*wrapperspb.UInt32Value)(that.UpstreamPortOverride)) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataKey).(interface{ EqualVT(*v3.MetadataKey) bool }); ok {
+		if !equal.EqualVT(that.MetadataKey) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataKey, that.MetadataKey) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OriginalDstCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OriginalDstCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OriginalDstCluster) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

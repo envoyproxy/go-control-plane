@@ -10,6 +10,7 @@ package v3alpha
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Qatzstd) EqualVT(that *Qatzstd) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.CompressionLevel).EqualVT((*wrapperspb.UInt32Value)(that.CompressionLevel)) {
+		return false
+	}
+	if this.EnableChecksum != that.EnableChecksum {
+		return false
+	}
+	if this.Strategy != that.Strategy {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChunkSize).EqualVT((*wrapperspb.UInt32Value)(that.ChunkSize)) {
+		return false
+	}
+	if this.EnableQatZstd != that.EnableQatZstd {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.QatZstdFallbackThreshold).EqualVT((*wrapperspb.UInt32Value)(that.QatZstdFallbackThreshold)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Qatzstd) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Qatzstd)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Qatzstd) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

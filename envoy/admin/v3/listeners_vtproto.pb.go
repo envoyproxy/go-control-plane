@@ -8,6 +8,7 @@
 package adminv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,86 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Listeners) EqualVT(that *Listeners) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ListenerStatuses) != len(that.ListenerStatuses) {
+		return false
+	}
+	for i, vx := range this.ListenerStatuses {
+		vy := that.ListenerStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ListenerStatus{}
+			}
+			if q == nil {
+				q = &ListenerStatus{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Listeners) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Listeners)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerStatus) EqualVT(that *ListenerStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalAddress).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.LocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalAddress, that.LocalAddress) {
+		return false
+	}
+	if len(this.AdditionalLocalAddresses) != len(that.AdditionalLocalAddresses) {
+		return false
+	}
+	for i, vx := range this.AdditionalLocalAddresses {
+		vy := that.AdditionalLocalAddresses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.Address{}
+			}
+			if q == nil {
+				q = &v3.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenerStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenerStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Listeners) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

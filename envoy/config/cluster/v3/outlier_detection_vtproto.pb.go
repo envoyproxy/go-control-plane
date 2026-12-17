@@ -8,6 +8,7 @@
 package clusterv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,120 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OutlierDetection) EqualVT(that *OutlierDetection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Consecutive_5Xx).EqualVT((*wrapperspb.UInt32Value)(that.Consecutive_5Xx)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Interval).EqualVT((*durationpb.Duration)(that.Interval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BaseEjectionTime).EqualVT((*durationpb.Duration)(that.BaseEjectionTime)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxEjectionPercent).EqualVT((*wrapperspb.UInt32Value)(that.MaxEjectionPercent)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingConsecutive_5Xx).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingConsecutive_5Xx)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingSuccessRate).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingSuccessRate)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SuccessRateMinimumHosts).EqualVT((*wrapperspb.UInt32Value)(that.SuccessRateMinimumHosts)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SuccessRateRequestVolume).EqualVT((*wrapperspb.UInt32Value)(that.SuccessRateRequestVolume)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.SuccessRateStdevFactor).EqualVT((*wrapperspb.UInt32Value)(that.SuccessRateStdevFactor)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ConsecutiveGatewayFailure).EqualVT((*wrapperspb.UInt32Value)(that.ConsecutiveGatewayFailure)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingConsecutiveGatewayFailure).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingConsecutiveGatewayFailure)) {
+		return false
+	}
+	if this.SplitExternalLocalOriginErrors != that.SplitExternalLocalOriginErrors {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ConsecutiveLocalOriginFailure).EqualVT((*wrapperspb.UInt32Value)(that.ConsecutiveLocalOriginFailure)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingConsecutiveLocalOriginFailure).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingConsecutiveLocalOriginFailure)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingLocalOriginSuccessRate).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingLocalOriginSuccessRate)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.FailurePercentageThreshold).EqualVT((*wrapperspb.UInt32Value)(that.FailurePercentageThreshold)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingFailurePercentage).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingFailurePercentage)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.EnforcingFailurePercentageLocalOrigin).EqualVT((*wrapperspb.UInt32Value)(that.EnforcingFailurePercentageLocalOrigin)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.FailurePercentageMinimumHosts).EqualVT((*wrapperspb.UInt32Value)(that.FailurePercentageMinimumHosts)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.FailurePercentageRequestVolume).EqualVT((*wrapperspb.UInt32Value)(that.FailurePercentageRequestVolume)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxEjectionTime).EqualVT((*durationpb.Duration)(that.MaxEjectionTime)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxEjectionTimeJitter).EqualVT((*durationpb.Duration)(that.MaxEjectionTimeJitter)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.SuccessfulActiveHealthCheckUnejectHost).EqualVT((*wrapperspb.BoolValue)(that.SuccessfulActiveHealthCheckUnejectHost)) {
+		return false
+	}
+	if len(this.Monitors) != len(that.Monitors) {
+		return false
+	}
+	for i, vx := range this.Monitors {
+		vy := that.Monitors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.AlwaysEjectOneHost).EqualVT((*wrapperspb.BoolValue)(that.AlwaysEjectOneHost)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DetectDegradedHosts).EqualVT((*wrapperspb.BoolValue)(that.DetectDegradedHosts)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutlierDetection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutlierDetection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OutlierDetection) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

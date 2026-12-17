@@ -8,13 +8,21 @@
 package http_connection_managerv2
 
 import (
+	v23 "github.com/envoyproxy/go-control-plane/envoy/api/v2"
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	v22 "github.com/envoyproxy/go-control-plane/envoy/config/filter/accesslog/v2"
+	v21 "github.com/envoyproxy/go-control-plane/envoy/config/trace/v2"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
+	v2 "github.com/envoyproxy/go-control-plane/envoy/type/tracing/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -24,6 +32,910 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpConnectionManager_Tracing) EqualVT(that *HttpConnectionManager_Tracing) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OperationName != that.OperationName {
+		return false
+	}
+	if len(this.RequestHeadersForTags) != len(that.RequestHeadersForTags) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersForTags {
+		vy := that.RequestHeadersForTags[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.ClientSampling).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.ClientSampling) {
+			return false
+		}
+	} else if !proto.Equal(this.ClientSampling, that.ClientSampling) {
+		return false
+	}
+	if equal, ok := interface{}(this.RandomSampling).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.RandomSampling) {
+			return false
+		}
+	} else if !proto.Equal(this.RandomSampling, that.RandomSampling) {
+		return false
+	}
+	if equal, ok := interface{}(this.OverallSampling).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.OverallSampling) {
+			return false
+		}
+	} else if !proto.Equal(this.OverallSampling, that.OverallSampling) {
+		return false
+	}
+	if this.Verbose != that.Verbose {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPathTagLength).EqualVT((*wrapperspb.UInt32Value)(that.MaxPathTagLength)) {
+		return false
+	}
+	if len(this.CustomTags) != len(that.CustomTags) {
+		return false
+	}
+	for i, vx := range this.CustomTags {
+		vy := that.CustomTags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.CustomTag{}
+			}
+			if q == nil {
+				q = &v2.CustomTag{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v2.CustomTag) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Provider).(interface{ EqualVT(*v21.Tracing_Http) bool }); ok {
+		if !equal.EqualVT(that.Provider) {
+			return false
+		}
+	} else if !proto.Equal(this.Provider, that.Provider) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpConnectionManager_Tracing) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpConnectionManager_Tracing)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpConnectionManager_InternalAddressConfig) EqualVT(that *HttpConnectionManager_InternalAddressConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UnixSockets != that.UnixSockets {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpConnectionManager_InternalAddressConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpConnectionManager_InternalAddressConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpConnectionManager_SetCurrentClientCertDetails) EqualVT(that *HttpConnectionManager_SetCurrentClientCertDetails) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Subject).EqualVT((*wrapperspb.BoolValue)(that.Subject)) {
+		return false
+	}
+	if this.Cert != that.Cert {
+		return false
+	}
+	if this.Dns != that.Dns {
+		return false
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	if this.Chain != that.Chain {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpConnectionManager_SetCurrentClientCertDetails) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpConnectionManager_SetCurrentClientCertDetails)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpConnectionManager_UpgradeConfig) EqualVT(that *HttpConnectionManager_UpgradeConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UpgradeType != that.UpgradeType {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpFilter{}
+			}
+			if q == nil {
+				q = &HttpFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.Enabled).EqualVT((*wrapperspb.BoolValue)(that.Enabled)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpConnectionManager_UpgradeConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpConnectionManager_UpgradeConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpConnectionManager) EqualVT(that *HttpConnectionManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RouteSpecifier == nil && that.RouteSpecifier != nil {
+		return false
+	} else if this.RouteSpecifier != nil {
+		if that.RouteSpecifier == nil {
+			return false
+		}
+		if !this.RouteSpecifier.(interface {
+			EqualVT(isHttpConnectionManager_RouteSpecifier) bool
+		}).EqualVT(that.RouteSpecifier) {
+			return false
+		}
+	}
+	if this.CodecType != that.CodecType {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if len(this.HttpFilters) != len(that.HttpFilters) {
+		return false
+	}
+	for i, vx := range this.HttpFilters {
+		vy := that.HttpFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpFilter{}
+			}
+			if q == nil {
+				q = &HttpFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.AddUserAgent).EqualVT((*wrapperspb.BoolValue)(that.AddUserAgent)) {
+		return false
+	}
+	if !this.Tracing.EqualVT(that.Tracing) {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpProtocolOptions).(interface {
+		EqualVT(*core.Http1ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.HttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpProtocolOptions, that.HttpProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http2ProtocolOptions).(interface {
+		EqualVT(*core.Http2ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http2ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http2ProtocolOptions, that.Http2ProtocolOptions) {
+		return false
+	}
+	if this.ServerName != that.ServerName {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DrainTimeout).EqualVT((*durationpb.Duration)(that.DrainTimeout)) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v22.AccessLog{}
+			}
+			if q == nil {
+				q = &v22.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v22.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.UseRemoteAddress).EqualVT((*wrapperspb.BoolValue)(that.UseRemoteAddress)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.GenerateRequestId).EqualVT((*wrapperspb.BoolValue)(that.GenerateRequestId)) {
+		return false
+	}
+	if this.ForwardClientCertDetails != that.ForwardClientCertDetails {
+		return false
+	}
+	if !this.SetCurrentClientCertDetails.EqualVT(that.SetCurrentClientCertDetails) {
+		return false
+	}
+	if this.Proxy_100Continue != that.Proxy_100Continue {
+		return false
+	}
+	if this.XffNumTrustedHops != that.XffNumTrustedHops {
+		return false
+	}
+	if this.RepresentIpv4RemoteAddressAsIpv4MappedIpv6 != that.RepresentIpv4RemoteAddressAsIpv4MappedIpv6 {
+		return false
+	}
+	if this.SkipXffAppend != that.SkipXffAppend {
+		return false
+	}
+	if this.Via != that.Via {
+		return false
+	}
+	if len(this.UpgradeConfigs) != len(that.UpgradeConfigs) {
+		return false
+	}
+	for i, vx := range this.UpgradeConfigs {
+		vy := that.UpgradeConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpConnectionManager_UpgradeConfig{}
+			}
+			if q == nil {
+				q = &HttpConnectionManager_UpgradeConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.StreamIdleTimeout).EqualVT((*durationpb.Duration)(that.StreamIdleTimeout)) {
+		return false
+	}
+	if !this.InternalAddressConfig.EqualVT(that.InternalAddressConfig) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DelayedCloseTimeout).EqualVT((*durationpb.Duration)(that.DelayedCloseTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RequestTimeout).EqualVT((*durationpb.Duration)(that.RequestTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestHeadersKb).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestHeadersKb)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.NormalizePath).EqualVT((*wrapperspb.BoolValue)(that.NormalizePath)) {
+		return false
+	}
+	if this.PreserveExternalRequestId != that.PreserveExternalRequestId {
+		return false
+	}
+	if this.MergeSlashes != that.MergeSlashes {
+		return false
+	}
+	if this.ServerHeaderTransformation != that.ServerHeaderTransformation {
+		return false
+	}
+	if equal, ok := interface{}(this.CommonHttpProtocolOptions).(interface {
+		EqualVT(*core.HttpProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonHttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonHttpProtocolOptions, that.CommonHttpProtocolOptions) {
+		return false
+	}
+	if !this.RequestIdExtension.EqualVT(that.RequestIdExtension) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpConnectionManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpConnectionManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpConnectionManager_Rds) EqualVT(thatIface isHttpConnectionManager_RouteSpecifier) bool {
+	that, ok := thatIface.(*HttpConnectionManager_Rds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Rds, that.Rds; p != q {
+		if p == nil {
+			p = &Rds{}
+		}
+		if q == nil {
+			q = &Rds{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpConnectionManager_RouteConfig) EqualVT(thatIface isHttpConnectionManager_RouteSpecifier) bool {
+	that, ok := thatIface.(*HttpConnectionManager_RouteConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RouteConfig, that.RouteConfig; p != q {
+		if p == nil {
+			p = &v23.RouteConfiguration{}
+		}
+		if q == nil {
+			q = &v23.RouteConfiguration{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v23.RouteConfiguration) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpConnectionManager_ScopedRoutes) EqualVT(thatIface isHttpConnectionManager_RouteSpecifier) bool {
+	that, ok := thatIface.(*HttpConnectionManager_ScopedRoutes)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ScopedRoutes, that.ScopedRoutes; p != q {
+		if p == nil {
+			p = &ScopedRoutes{}
+		}
+		if q == nil {
+			q = &ScopedRoutes{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Rds) EqualVT(that *Rds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if this.RouteConfigName != that.RouteConfigName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Rds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Rds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRouteConfigurationsList) EqualVT(that *ScopedRouteConfigurationsList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ScopedRouteConfigurations) != len(that.ScopedRouteConfigurations) {
+		return false
+	}
+	for i, vx := range this.ScopedRouteConfigurations {
+		vy := that.ScopedRouteConfigurations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v23.ScopedRouteConfiguration{}
+			}
+			if q == nil {
+				q = &v23.ScopedRouteConfiguration{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v23.ScopedRouteConfiguration) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRouteConfigurationsList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRouteConfigurationsList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement) EqualVT(that *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Separator != that.Separator {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor) EqualVT(that *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExtractType == nil && that.ExtractType != nil {
+		return false
+	} else if this.ExtractType != nil {
+		if that.ExtractType == nil {
+			return false
+		}
+		if !this.ExtractType.(interface {
+			EqualVT(isScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_ExtractType) bool
+		}).EqualVT(that.ExtractType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.ElementSeparator != that.ElementSeparator {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_Index) EqualVT(thatIface isScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_ExtractType) bool {
+	that, ok := thatIface.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_Index)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Index != that.Index {
+		return false
+	}
+	return true
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_Element) EqualVT(thatIface isScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_ExtractType) bool {
+	that, ok := thatIface.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_Element)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Element, that.Element; p != q {
+		if p == nil {
+			p = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement{}
+		}
+		if q == nil {
+			q = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_KvElement{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder) EqualVT(that *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type == nil && that.Type != nil {
+		return false
+	} else if this.Type != nil {
+		if that.Type == nil {
+			return false
+		}
+		if !this.Type.(interface {
+			EqualVT(isScopedRoutes_ScopeKeyBuilder_FragmentBuilder_Type) bool
+		}).EqualVT(that.Type) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_) EqualVT(thatIface isScopedRoutes_ScopeKeyBuilder_FragmentBuilder_Type) bool {
+	that, ok := thatIface.(*ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeaderValueExtractor, that.HeaderValueExtractor; p != q {
+		if p == nil {
+			p = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor{}
+		}
+		if q == nil {
+			q = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder_HeaderValueExtractor{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder) EqualVT(that *ScopedRoutes_ScopeKeyBuilder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Fragments) != len(that.Fragments) {
+		return false
+	}
+	for i, vx := range this.Fragments {
+		vy := that.Fragments[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder{}
+			}
+			if q == nil {
+				q = &ScopedRoutes_ScopeKeyBuilder_FragmentBuilder{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutes_ScopeKeyBuilder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutes_ScopeKeyBuilder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes) EqualVT(that *ScopedRoutes) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigSpecifier == nil && that.ConfigSpecifier != nil {
+		return false
+	} else if this.ConfigSpecifier != nil {
+		if that.ConfigSpecifier == nil {
+			return false
+		}
+		if !this.ConfigSpecifier.(interface {
+			EqualVT(isScopedRoutes_ConfigSpecifier) bool
+		}).EqualVT(that.ConfigSpecifier) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.ScopeKeyBuilder.EqualVT(that.ScopeKeyBuilder) {
+		return false
+	}
+	if equal, ok := interface{}(this.RdsConfigSource).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.RdsConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.RdsConfigSource, that.RdsConfigSource) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRoutes) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRoutes)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ScopedRoutes_ScopedRouteConfigurationsList) EqualVT(thatIface isScopedRoutes_ConfigSpecifier) bool {
+	that, ok := thatIface.(*ScopedRoutes_ScopedRouteConfigurationsList)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ScopedRouteConfigurationsList, that.ScopedRouteConfigurationsList; p != q {
+		if p == nil {
+			p = &ScopedRouteConfigurationsList{}
+		}
+		if q == nil {
+			q = &ScopedRouteConfigurationsList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScopedRoutes_ScopedRds) EqualVT(thatIface isScopedRoutes_ConfigSpecifier) bool {
+	that, ok := thatIface.(*ScopedRoutes_ScopedRds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ScopedRds, that.ScopedRds; p != q {
+		if p == nil {
+			p = &ScopedRds{}
+		}
+		if q == nil {
+			q = &ScopedRds{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ScopedRds) EqualVT(that *ScopedRds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ScopedRdsConfigSource).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ScopedRdsConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ScopedRdsConfigSource, that.ScopedRdsConfigSource) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ScopedRds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ScopedRds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpFilter) EqualVT(that *HttpFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isHttpFilter_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpFilter_Config) EqualVT(thatIface isHttpFilter_ConfigType) bool {
+	that, ok := thatIface.(*HttpFilter_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpFilter_TypedConfig) EqualVT(thatIface isHttpFilter_ConfigType) bool {
+	that, ok := thatIface.(*HttpFilter_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RequestIDExtension) EqualVT(that *RequestIDExtension) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*anypb1.Any)(this.TypedConfig).EqualVT((*anypb1.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestIDExtension) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestIDExtension)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpConnectionManager_Tracing) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -1532,7 +2444,7 @@ func (m *HttpFilter_Config) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *HttpFilter_Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Config != nil {
-		size, err := (*structpb.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1555,7 +2467,7 @@ func (m *HttpFilter_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *HttpFilter_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1601,7 +2513,7 @@ func (m *RequestIDExtension) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 		copy(dAtA[i:], m.unknownFields)
 	}
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -2218,7 +3130,7 @@ func (m *HttpFilter_Config) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Config != nil {
-		l = (*structpb.Struct)(m.Config).SizeVT()
+		l = (*structpb1.Struct)(m.Config).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -2232,7 +3144,7 @@ func (m *HttpFilter_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -2246,7 +3158,7 @@ func (m *RequestIDExtension) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

@@ -9,6 +9,7 @@ package filev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HealthCheckEventFileSink) EqualVT(that *HealthCheckEventFileSink) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EventLogPath != that.EventLogPath {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckEventFileSink) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckEventFileSink)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HealthCheckEventFileSink) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

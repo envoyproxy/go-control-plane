@@ -9,6 +9,7 @@ package google_iamv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GoogleIamCredentials) EqualVT(that *GoogleIamCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AuthorizationToken != that.AuthorizationToken {
+		return false
+	}
+	if this.AuthoritySelector != that.AuthoritySelector {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GoogleIamCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GoogleIamCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GoogleIamCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,35 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FileBasedMetadataConfig) EqualVT(that *FileBasedMetadataConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SecretData).(interface{ EqualVT(*core.DataSource) bool }); ok {
+		if !equal.EqualVT(that.SecretData) {
+			return false
+		}
+	} else if !proto.Equal(this.SecretData, that.SecretData) {
+		return false
+	}
+	if this.HeaderKey != that.HeaderKey {
+		return false
+	}
+	if this.HeaderPrefix != that.HeaderPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileBasedMetadataConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileBasedMetadataConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FileBasedMetadataConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

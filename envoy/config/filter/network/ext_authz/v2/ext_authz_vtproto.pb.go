@@ -8,6 +8,7 @@
 package ext_authzv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ExtAuthz) EqualVT(that *ExtAuthz) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcService).(interface{ EqualVT(*core.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.GrpcService) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcService, that.GrpcService) {
+		return false
+	}
+	if this.FailureModeAllow != that.FailureModeAllow {
+		return false
+	}
+	if this.IncludePeerCertificate != that.IncludePeerCertificate {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtAuthz) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtAuthz)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ExtAuthz) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

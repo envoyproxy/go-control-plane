@@ -8,6 +8,10 @@
 package apiv2
 
 import (
+	auth "github.com/envoyproxy/go-control-plane/envoy/api/v2/auth"
+	cluster "github.com/envoyproxy/go-control-plane/envoy/api/v2/cluster"
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
@@ -15,6 +19,8 @@ import (
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb1 "google.golang.org/protobuf/types/known/anypb"
+	structpb1 "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -24,6 +30,978 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Cluster_TransportSocketMatch) EqualVT(that *Cluster_TransportSocketMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*structpb.Struct)(this.Match).EqualVT((*structpb.Struct)(that.Match)) {
+		return false
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*core.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_TransportSocketMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_TransportSocketMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CustomClusterType) EqualVT(that *Cluster_CustomClusterType) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_CustomClusterType) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_CustomClusterType)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_EdsClusterConfig) EqualVT(that *Cluster_EdsClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.EdsConfig).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.EdsConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.EdsConfig, that.EdsConfig) {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_EdsClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_EdsClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_LbSubsetConfig_LbSubsetSelector) EqualVT(that *Cluster_LbSubsetConfig_LbSubsetSelector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Keys) != len(that.Keys) {
+		return false
+	}
+	for i, vx := range this.Keys {
+		vy := that.Keys[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.FallbackPolicy != that.FallbackPolicy {
+		return false
+	}
+	if len(this.FallbackKeysSubset) != len(that.FallbackKeysSubset) {
+		return false
+	}
+	for i, vx := range this.FallbackKeysSubset {
+		vy := that.FallbackKeysSubset[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_LbSubsetConfig_LbSubsetSelector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_LbSubsetConfig_LbSubsetSelector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_LbSubsetConfig) EqualVT(that *Cluster_LbSubsetConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FallbackPolicy != that.FallbackPolicy {
+		return false
+	}
+	if !(*structpb.Struct)(this.DefaultSubset).EqualVT((*structpb.Struct)(that.DefaultSubset)) {
+		return false
+	}
+	if len(this.SubsetSelectors) != len(that.SubsetSelectors) {
+		return false
+	}
+	for i, vx := range this.SubsetSelectors {
+		vy := that.SubsetSelectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Cluster_LbSubsetConfig_LbSubsetSelector{}
+			}
+			if q == nil {
+				q = &Cluster_LbSubsetConfig_LbSubsetSelector{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.LocalityWeightAware != that.LocalityWeightAware {
+		return false
+	}
+	if this.ScaleLocalityWeight != that.ScaleLocalityWeight {
+		return false
+	}
+	if this.PanicModeAny != that.PanicModeAny {
+		return false
+	}
+	if this.ListAsAny != that.ListAsAny {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_LbSubsetConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_LbSubsetConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_LeastRequestLbConfig) EqualVT(that *Cluster_LeastRequestLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChoiceCount).EqualVT((*wrapperspb.UInt32Value)(that.ChoiceCount)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_LeastRequestLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_LeastRequestLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_RingHashLbConfig) EqualVT(that *Cluster_RingHashLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MinimumRingSize).EqualVT((*wrapperspb.UInt64Value)(that.MinimumRingSize)) {
+		return false
+	}
+	if this.HashFunction != that.HashFunction {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaximumRingSize).EqualVT((*wrapperspb.UInt64Value)(that.MaximumRingSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_RingHashLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_RingHashLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_OriginalDstLbConfig) EqualVT(that *Cluster_OriginalDstLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UseHttpHeader != that.UseHttpHeader {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_OriginalDstLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_OriginalDstLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CommonLbConfig_ZoneAwareLbConfig) EqualVT(that *Cluster_CommonLbConfig_ZoneAwareLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RoutingEnabled).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.RoutingEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RoutingEnabled, that.RoutingEnabled) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MinClusterSize).EqualVT((*wrapperspb.UInt64Value)(that.MinClusterSize)) {
+		return false
+	}
+	if this.FailTrafficOnPanic != that.FailTrafficOnPanic {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_CommonLbConfig_ZoneAwareLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_CommonLbConfig_ZoneAwareLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CommonLbConfig_LocalityWeightedLbConfig) EqualVT(that *Cluster_CommonLbConfig_LocalityWeightedLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_CommonLbConfig_LocalityWeightedLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_CommonLbConfig_LocalityWeightedLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CommonLbConfig_ConsistentHashingLbConfig) EqualVT(that *Cluster_CommonLbConfig_ConsistentHashingLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UseHostnameForHashing != that.UseHostnameForHashing {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_CommonLbConfig_ConsistentHashingLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_CommonLbConfig_ConsistentHashingLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CommonLbConfig) EqualVT(that *Cluster_CommonLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LocalityConfigSpecifier == nil && that.LocalityConfigSpecifier != nil {
+		return false
+	} else if this.LocalityConfigSpecifier != nil {
+		if that.LocalityConfigSpecifier == nil {
+			return false
+		}
+		if !this.LocalityConfigSpecifier.(interface {
+			EqualVT(isCluster_CommonLbConfig_LocalityConfigSpecifier) bool
+		}).EqualVT(that.LocalityConfigSpecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.HealthyPanicThreshold).(interface{ EqualVT(*_type.Percent) bool }); ok {
+		if !equal.EqualVT(that.HealthyPanicThreshold) {
+			return false
+		}
+	} else if !proto.Equal(this.HealthyPanicThreshold, that.HealthyPanicThreshold) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.UpdateMergeWindow).EqualVT((*durationpb.Duration)(that.UpdateMergeWindow)) {
+		return false
+	}
+	if this.IgnoreNewHostsUntilFirstHc != that.IgnoreNewHostsUntilFirstHc {
+		return false
+	}
+	if this.CloseConnectionsOnHostSetChange != that.CloseConnectionsOnHostSetChange {
+		return false
+	}
+	if !this.ConsistentHashingLbConfig.EqualVT(that.ConsistentHashingLbConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_CommonLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_CommonLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_CommonLbConfig_ZoneAwareLbConfig_) EqualVT(thatIface isCluster_CommonLbConfig_LocalityConfigSpecifier) bool {
+	that, ok := thatIface.(*Cluster_CommonLbConfig_ZoneAwareLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ZoneAwareLbConfig, that.ZoneAwareLbConfig; p != q {
+		if p == nil {
+			p = &Cluster_CommonLbConfig_ZoneAwareLbConfig{}
+		}
+		if q == nil {
+			q = &Cluster_CommonLbConfig_ZoneAwareLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Cluster_CommonLbConfig_LocalityWeightedLbConfig_) EqualVT(thatIface isCluster_CommonLbConfig_LocalityConfigSpecifier) bool {
+	that, ok := thatIface.(*Cluster_CommonLbConfig_LocalityWeightedLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LocalityWeightedLbConfig, that.LocalityWeightedLbConfig; p != q {
+		if p == nil {
+			p = &Cluster_CommonLbConfig_LocalityWeightedLbConfig{}
+		}
+		if q == nil {
+			q = &Cluster_CommonLbConfig_LocalityWeightedLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Cluster_RefreshRate) EqualVT(that *Cluster_RefreshRate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.BaseInterval).EqualVT((*durationpb.Duration)(that.BaseInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxInterval).EqualVT((*durationpb.Duration)(that.MaxInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster_RefreshRate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster_RefreshRate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster) EqualVT(that *Cluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterDiscoveryType == nil && that.ClusterDiscoveryType != nil {
+		return false
+	} else if this.ClusterDiscoveryType != nil {
+		if that.ClusterDiscoveryType == nil {
+			return false
+		}
+		if !this.ClusterDiscoveryType.(interface {
+			EqualVT(isCluster_ClusterDiscoveryType) bool
+		}).EqualVT(that.ClusterDiscoveryType) {
+			return false
+		}
+	}
+	if this.LbConfig == nil && that.LbConfig != nil {
+		return false
+	} else if this.LbConfig != nil {
+		if that.LbConfig == nil {
+			return false
+		}
+		if !this.LbConfig.(interface{ EqualVT(isCluster_LbConfig) bool }).EqualVT(that.LbConfig) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.EdsClusterConfig.EqualVT(that.EdsClusterConfig) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ConnectTimeout).EqualVT((*durationpb.Duration)(that.ConnectTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PerConnectionBufferLimitBytes).EqualVT((*wrapperspb.UInt32Value)(that.PerConnectionBufferLimitBytes)) {
+		return false
+	}
+	if this.LbPolicy != that.LbPolicy {
+		return false
+	}
+	if len(this.Hosts) != len(that.Hosts) {
+		return false
+	}
+	for i, vx := range this.Hosts {
+		vy := that.Hosts[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.Address{}
+			}
+			if q == nil {
+				q = &core.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.HealthChecks) != len(that.HealthChecks) {
+		return false
+	}
+	for i, vx := range this.HealthChecks {
+		vy := that.HealthChecks[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HealthCheck{}
+			}
+			if q == nil {
+				q = &core.HealthCheck{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.HealthCheck) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestsPerConnection).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestsPerConnection)) {
+		return false
+	}
+	if equal, ok := interface{}(this.CircuitBreakers).(interface {
+		EqualVT(*cluster.CircuitBreakers) bool
+	}); ok {
+		if !equal.EqualVT(that.CircuitBreakers) {
+			return false
+		}
+	} else if !proto.Equal(this.CircuitBreakers, that.CircuitBreakers) {
+		return false
+	}
+	if equal, ok := interface{}(this.TlsContext).(interface {
+		EqualVT(*auth.UpstreamTlsContext) bool
+	}); ok {
+		if !equal.EqualVT(that.TlsContext) {
+			return false
+		}
+	} else if !proto.Equal(this.TlsContext, that.TlsContext) {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpProtocolOptions).(interface {
+		EqualVT(*core.Http1ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.HttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpProtocolOptions, that.HttpProtocolOptions) {
+		return false
+	}
+	if equal, ok := interface{}(this.Http2ProtocolOptions).(interface {
+		EqualVT(*core.Http2ProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.Http2ProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.Http2ProtocolOptions, that.Http2ProtocolOptions) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsRefreshRate).EqualVT((*durationpb.Duration)(that.DnsRefreshRate)) {
+		return false
+	}
+	if this.DnsLookupFamily != that.DnsLookupFamily {
+		return false
+	}
+	if len(this.DnsResolvers) != len(that.DnsResolvers) {
+		return false
+	}
+	for i, vx := range this.DnsResolvers {
+		vy := that.DnsResolvers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.Address{}
+			}
+			if q == nil {
+				q = &core.Address{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.Address) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.OutlierDetection).(interface {
+		EqualVT(*cluster.OutlierDetection) bool
+	}); ok {
+		if !equal.EqualVT(that.OutlierDetection) {
+			return false
+		}
+	} else if !proto.Equal(this.OutlierDetection, that.OutlierDetection) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CleanupInterval).EqualVT((*durationpb.Duration)(that.CleanupInterval)) {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamBindConfig).(interface{ EqualVT(*core.BindConfig) bool }); ok {
+		if !equal.EqualVT(that.UpstreamBindConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamBindConfig, that.UpstreamBindConfig) {
+		return false
+	}
+	if !this.LbSubsetConfig.EqualVT(that.LbSubsetConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*core.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*core.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if this.ProtocolSelection != that.ProtocolSelection {
+		return false
+	}
+	if !this.CommonLbConfig.EqualVT(that.CommonLbConfig) {
+		return false
+	}
+	if this.AltStatName != that.AltStatName {
+		return false
+	}
+	if equal, ok := interface{}(this.CommonHttpProtocolOptions).(interface {
+		EqualVT(*core.HttpProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.CommonHttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.CommonHttpProtocolOptions, that.CommonHttpProtocolOptions) {
+		return false
+	}
+	if !this.UpstreamConnectionOptions.EqualVT(that.UpstreamConnectionOptions) {
+		return false
+	}
+	if this.CloseConnectionsOnHostHealthFailure != that.CloseConnectionsOnHostHealthFailure {
+		return false
+	}
+	if this.DrainConnectionsOnHostRemoval != that.DrainConnectionsOnHostRemoval {
+		return false
+	}
+	if !this.LoadAssignment.EqualVT(that.LoadAssignment) {
+		return false
+	}
+	if len(this.ExtensionProtocolOptions) != len(that.ExtensionProtocolOptions) {
+		return false
+	}
+	for i, vx := range this.ExtensionProtocolOptions {
+		vy, ok := that.ExtensionProtocolOptions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &structpb1.Struct{}
+			}
+			if q == nil {
+				q = &structpb1.Struct{}
+			}
+			if !(*structpb.Struct)(p).EqualVT((*structpb.Struct)(q)) {
+				return false
+			}
+		}
+	}
+	if len(this.TypedExtensionProtocolOptions) != len(that.TypedExtensionProtocolOptions) {
+		return false
+	}
+	for i, vx := range this.TypedExtensionProtocolOptions {
+		vy, ok := that.TypedExtensionProtocolOptions[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb1.Any{}
+			}
+			if q == nil {
+				q = &anypb1.Any{}
+			}
+			if !(*anypb.Any)(p).EqualVT((*anypb.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if this.RespectDnsTtl != that.RespectDnsTtl {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &cluster.Filter{}
+			}
+			if q == nil {
+				q = &cluster.Filter{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*cluster.Filter) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.LoadBalancingPolicy.EqualVT(that.LoadBalancingPolicy) {
+		return false
+	}
+	if equal, ok := interface{}(this.LrsServer).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.LrsServer) {
+			return false
+		}
+	} else if !proto.Equal(this.LrsServer, that.LrsServer) {
+		return false
+	}
+	if len(this.TransportSocketMatches) != len(that.TransportSocketMatches) {
+		return false
+	}
+	for i, vx := range this.TransportSocketMatches {
+		vy := that.TransportSocketMatches[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Cluster_TransportSocketMatch{}
+			}
+			if q == nil {
+				q = &Cluster_TransportSocketMatch{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.DnsFailureRefreshRate.EqualVT(that.DnsFailureRefreshRate) {
+		return false
+	}
+	if this.UseTcpForDnsLookups != that.UseTcpForDnsLookups {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamHttpProtocolOptions).(interface {
+		EqualVT(*core.UpstreamHttpProtocolOptions) bool
+	}); ok {
+		if !equal.EqualVT(that.UpstreamHttpProtocolOptions) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamHttpProtocolOptions, that.UpstreamHttpProtocolOptions) {
+		return false
+	}
+	if this.TrackTimeoutBudgets != that.TrackTimeoutBudgets {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Cluster_Type) EqualVT(thatIface isCluster_ClusterDiscoveryType) bool {
+	that, ok := thatIface.(*Cluster_Type)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return true
+}
+
+func (this *Cluster_RingHashLbConfig_) EqualVT(thatIface isCluster_LbConfig) bool {
+	that, ok := thatIface.(*Cluster_RingHashLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RingHashLbConfig, that.RingHashLbConfig; p != q {
+		if p == nil {
+			p = &Cluster_RingHashLbConfig{}
+		}
+		if q == nil {
+			q = &Cluster_RingHashLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Cluster_OriginalDstLbConfig_) EqualVT(thatIface isCluster_LbConfig) bool {
+	that, ok := thatIface.(*Cluster_OriginalDstLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OriginalDstLbConfig, that.OriginalDstLbConfig; p != q {
+		if p == nil {
+			p = &Cluster_OriginalDstLbConfig{}
+		}
+		if q == nil {
+			q = &Cluster_OriginalDstLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Cluster_LeastRequestLbConfig_) EqualVT(thatIface isCluster_LbConfig) bool {
+	that, ok := thatIface.(*Cluster_LeastRequestLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LeastRequestLbConfig, that.LeastRequestLbConfig; p != q {
+		if p == nil {
+			p = &Cluster_LeastRequestLbConfig{}
+		}
+		if q == nil {
+			q = &Cluster_LeastRequestLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Cluster_ClusterType) EqualVT(thatIface isCluster_ClusterDiscoveryType) bool {
+	that, ok := thatIface.(*Cluster_ClusterType)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ClusterType, that.ClusterType; p != q {
+		if p == nil {
+			p = &Cluster_CustomClusterType{}
+		}
+		if q == nil {
+			q = &Cluster_CustomClusterType{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LoadBalancingPolicy_Policy) EqualVT(that *LoadBalancingPolicy_Policy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*structpb.Struct)(this.Config).EqualVT((*structpb.Struct)(that.Config)) {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LoadBalancingPolicy_Policy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LoadBalancingPolicy_Policy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LoadBalancingPolicy) EqualVT(that *LoadBalancingPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Policies) != len(that.Policies) {
+		return false
+	}
+	for i, vx := range this.Policies {
+		vy := that.Policies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &LoadBalancingPolicy_Policy{}
+			}
+			if q == nil {
+				q = &LoadBalancingPolicy_Policy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LoadBalancingPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LoadBalancingPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamBindConfig) EqualVT(that *UpstreamBindConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SourceAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.SourceAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.SourceAddress, that.SourceAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamBindConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamBindConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamConnectionOptions) EqualVT(that *UpstreamConnectionOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.TcpKeepalive).(interface{ EqualVT(*core.TcpKeepalive) bool }); ok {
+		if !equal.EqualVT(that.TcpKeepalive) {
+			return false
+		}
+	} else if !proto.Equal(this.TcpKeepalive, that.TcpKeepalive) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamConnectionOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamConnectionOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Cluster_TransportSocketMatch) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

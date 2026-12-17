@@ -9,6 +9,7 @@ package adminv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Memory) EqualVT(that *Memory) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Allocated != that.Allocated {
+		return false
+	}
+	if this.HeapSize != that.HeapSize {
+		return false
+	}
+	if this.PageheapUnmapped != that.PageheapUnmapped {
+		return false
+	}
+	if this.PageheapFree != that.PageheapFree {
+		return false
+	}
+	if this.TotalThreadCache != that.TotalThreadCache {
+		return false
+	}
+	if this.TotalPhysicalBytes != that.TotalPhysicalBytes {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Memory) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Memory)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Memory) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

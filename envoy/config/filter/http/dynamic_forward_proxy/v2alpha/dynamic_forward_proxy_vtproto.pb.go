@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	v2alpha "github.com/envoyproxy/go-control-plane/envoy/config/common/dynamic_forward_proxy/v2alpha"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,93 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsCacheConfig).(interface {
+		EqualVT(*v2alpha.DnsCacheConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsCacheConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsCacheConfig, that.DnsCacheConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig) EqualVT(that *PerRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HostRewriteSpecifier == nil && that.HostRewriteSpecifier != nil {
+		return false
+	} else if this.HostRewriteSpecifier != nil {
+		if that.HostRewriteSpecifier == nil {
+			return false
+		}
+		if !this.HostRewriteSpecifier.(interface {
+			EqualVT(isPerRouteConfig_HostRewriteSpecifier) bool
+		}).EqualVT(that.HostRewriteSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig_HostRewrite) EqualVT(thatIface isPerRouteConfig_HostRewriteSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_HostRewrite)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HostRewrite != that.HostRewrite {
+		return false
+	}
+	return true
+}
+
+func (this *PerRouteConfig_AutoHostRewriteHeader) EqualVT(thatIface isPerRouteConfig_HostRewriteSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_AutoHostRewriteHeader)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.AutoHostRewriteHeader != that.AutoHostRewriteHeader {
+		return false
+	}
+	return true
+}
 
 func (m *FilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

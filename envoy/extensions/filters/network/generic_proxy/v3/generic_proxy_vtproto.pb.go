@@ -8,6 +8,9 @@
 package generic_proxyv3
 
 import (
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +23,175 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GenericProxy) EqualVT(that *GenericProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RouteSpecifier == nil && that.RouteSpecifier != nil {
+		return false
+	} else if this.RouteSpecifier != nil {
+		if that.RouteSpecifier == nil {
+			return false
+		}
+		if !this.RouteSpecifier.(interface {
+			EqualVT(isGenericProxy_RouteSpecifier) bool
+		}).EqualVT(that.RouteSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.CodecConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CodecConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.CodecConfig, that.CodecConfig) {
+		return false
+	}
+	if len(this.Filters) != len(that.Filters) {
+		return false
+	}
+	for i, vx := range this.Filters {
+		vy := that.Filters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v3.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Tracing).(interface {
+		EqualVT(*v31.HttpConnectionManager_Tracing) bool
+	}); ok {
+		if !equal.EqualVT(that.Tracing) {
+			return false
+		}
+	} else if !proto.Equal(this.Tracing, that.Tracing) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.AccessLog{}
+			}
+			if q == nil {
+				q = &v32.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v32.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GenericProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GenericProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GenericProxy_GenericRds) EqualVT(thatIface isGenericProxy_RouteSpecifier) bool {
+	that, ok := thatIface.(*GenericProxy_GenericRds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GenericRds, that.GenericRds; p != q {
+		if p == nil {
+			p = &GenericRds{}
+		}
+		if q == nil {
+			q = &GenericRds{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GenericProxy_RouteConfig) EqualVT(thatIface isGenericProxy_RouteSpecifier) bool {
+	that, ok := thatIface.(*GenericProxy_RouteConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RouteConfig, that.RouteConfig; p != q {
+		if p == nil {
+			p = &RouteConfiguration{}
+		}
+		if q == nil {
+			q = &RouteConfiguration{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GenericRds) EqualVT(that *GenericRds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if this.RouteConfigName != that.RouteConfigName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GenericRds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GenericRds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GenericProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package tcpv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TcpConnectionPoolProto) EqualVT(that *TcpConnectionPoolProto) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpConnectionPoolProto) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpConnectionPoolProto)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TcpConnectionPoolProto) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

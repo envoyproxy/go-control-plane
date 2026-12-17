@@ -8,6 +8,8 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	v2alpha "github.com/envoyproxy/go-control-plane/envoy/data/tap/v2alpha"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,79 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StreamTapsRequest_Identifier) EqualVT(that *StreamTapsRequest_Identifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if this.TapId != that.TapId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamTapsRequest_Identifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamTapsRequest_Identifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamTapsRequest) EqualVT(that *StreamTapsRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Identifier.EqualVT(that.Identifier) {
+		return false
+	}
+	if this.TraceId != that.TraceId {
+		return false
+	}
+	if equal, ok := interface{}(this.Trace).(interface {
+		EqualVT(*v2alpha.TraceWrapper) bool
+	}); ok {
+		if !equal.EqualVT(that.Trace) {
+			return false
+		}
+	} else if !proto.Equal(this.Trace, that.Trace) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamTapsRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamTapsRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamTapsResponse) EqualVT(that *StreamTapsResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamTapsResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamTapsResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StreamTapsRequest_Identifier) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

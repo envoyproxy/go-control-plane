@@ -8,6 +8,7 @@
 package decompressorv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,106 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Decompressor_CommonDirectionConfig) EqualVT(that *Decompressor_CommonDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Enabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.Enabled) {
+			return false
+		}
+	} else if !proto.Equal(this.Enabled, that.Enabled) {
+		return false
+	}
+	if this.IgnoreNoTransformHeader != that.IgnoreNoTransformHeader {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Decompressor_CommonDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Decompressor_CommonDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Decompressor_RequestDirectionConfig) EqualVT(that *Decompressor_RequestDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AdvertiseAcceptEncoding).EqualVT((*wrapperspb.BoolValue)(that.AdvertiseAcceptEncoding)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Decompressor_RequestDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Decompressor_RequestDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Decompressor_ResponseDirectionConfig) EqualVT(that *Decompressor_ResponseDirectionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonConfig.EqualVT(that.CommonConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Decompressor_ResponseDirectionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Decompressor_ResponseDirectionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Decompressor) EqualVT(that *Decompressor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DecompressorLibrary).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DecompressorLibrary) {
+			return false
+		}
+	} else if !proto.Equal(this.DecompressorLibrary, that.DecompressorLibrary) {
+		return false
+	}
+	if !this.RequestDirectionConfig.EqualVT(that.RequestDirectionConfig) {
+		return false
+	}
+	if !this.ResponseDirectionConfig.EqualVT(that.ResponseDirectionConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Decompressor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Decompressor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Decompressor_CommonDirectionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

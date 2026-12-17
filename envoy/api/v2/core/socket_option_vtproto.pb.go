@@ -9,6 +9,7 @@ package core
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,80 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *SocketOption) EqualVT(that *SocketOption) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value == nil && that.Value != nil {
+		return false
+	} else if this.Value != nil {
+		if that.Value == nil {
+			return false
+		}
+		if !this.Value.(interface {
+			EqualVT(isSocketOption_Value) bool
+		}).EqualVT(that.Value) {
+			return false
+		}
+	}
+	if this.Description != that.Description {
+		return false
+	}
+	if this.Level != that.Level {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.State != that.State {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketOption) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketOption)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketOption_IntValue) EqualVT(thatIface isSocketOption_Value) bool {
+	that, ok := thatIface.(*SocketOption_IntValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.IntValue != that.IntValue {
+		return false
+	}
+	return true
+}
+
+func (this *SocketOption_BufValue) EqualVT(thatIface isSocketOption_Value) bool {
+	that, ok := thatIface.(*SocketOption_BufValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.BufValue) != string(that.BufValue) {
+		return false
+	}
+	return true
+}
 
 func (m *SocketOption) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

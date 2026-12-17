@@ -8,6 +8,7 @@
 package credential_injectorv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CredentialInjector) EqualVT(that *CredentialInjector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Overwrite != that.Overwrite {
+		return false
+	}
+	if this.AllowRequestWithoutCredential != that.AllowRequestWithoutCredential {
+		return false
+	}
+	if equal, ok := interface{}(this.Credential).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Credential) {
+			return false
+		}
+	} else if !proto.Equal(this.Credential, that.Credential) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CredentialInjector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CredentialInjector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CredentialInjector) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

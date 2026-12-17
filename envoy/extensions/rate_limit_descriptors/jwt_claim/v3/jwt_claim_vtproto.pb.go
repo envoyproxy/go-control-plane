@@ -9,6 +9,7 @@ package jwt_claimv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Descriptor) EqualVT(that *Descriptor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DescriptorKey != that.DescriptorKey {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	if this.ValuePrefix != that.ValuePrefix {
+		return false
+	}
+	if this.ClaimName != that.ClaimName {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	if this.SkipIfAbsent != that.SkipIfAbsent {
+		return false
+	}
+	if this.Cookie != that.Cookie {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Descriptor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Descriptor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Descriptor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

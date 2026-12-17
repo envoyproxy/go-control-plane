@@ -10,6 +10,7 @@ package grpc_json_transcoderv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,245 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GrpcJsonTranscoder_PrintOptions) EqualVT(that *GrpcJsonTranscoder_PrintOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AddWhitespace != that.AddWhitespace {
+		return false
+	}
+	if this.AlwaysPrintPrimitiveFields != that.AlwaysPrintPrimitiveFields {
+		return false
+	}
+	if this.AlwaysPrintEnumsAsInts != that.AlwaysPrintEnumsAsInts {
+		return false
+	}
+	if this.PreserveProtoFieldNames != that.PreserveProtoFieldNames {
+		return false
+	}
+	if this.StreamNewlineDelimited != that.StreamNewlineDelimited {
+		return false
+	}
+	if this.StreamSseStyleDelimited != that.StreamSseStyleDelimited {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcJsonTranscoder_PrintOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcJsonTranscoder_PrintOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcJsonTranscoder_RequestValidationOptions) EqualVT(that *GrpcJsonTranscoder_RequestValidationOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RejectUnknownMethod != that.RejectUnknownMethod {
+		return false
+	}
+	if this.RejectUnknownQueryParameters != that.RejectUnknownQueryParameters {
+		return false
+	}
+	if this.RejectBindingBodyFieldCollisions != that.RejectBindingBodyFieldCollisions {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcJsonTranscoder_RequestValidationOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcJsonTranscoder_RequestValidationOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcJsonTranscoder) EqualVT(that *GrpcJsonTranscoder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DescriptorSet == nil && that.DescriptorSet != nil {
+		return false
+	} else if this.DescriptorSet != nil {
+		if that.DescriptorSet == nil {
+			return false
+		}
+		if !this.DescriptorSet.(interface {
+			EqualVT(isGrpcJsonTranscoder_DescriptorSet) bool
+		}).EqualVT(that.DescriptorSet) {
+			return false
+		}
+	}
+	if len(this.Services) != len(that.Services) {
+		return false
+	}
+	for i, vx := range this.Services {
+		vy := that.Services[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !this.PrintOptions.EqualVT(that.PrintOptions) {
+		return false
+	}
+	if this.MatchIncomingRequestRoute != that.MatchIncomingRequestRoute {
+		return false
+	}
+	if len(this.IgnoredQueryParameters) != len(that.IgnoredQueryParameters) {
+		return false
+	}
+	for i, vx := range this.IgnoredQueryParameters {
+		vy := that.IgnoredQueryParameters[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.AutoMapping != that.AutoMapping {
+		return false
+	}
+	if this.IgnoreUnknownQueryParameters != that.IgnoreUnknownQueryParameters {
+		return false
+	}
+	if this.ConvertGrpcStatus != that.ConvertGrpcStatus {
+		return false
+	}
+	if this.UrlUnescapeSpec != that.UrlUnescapeSpec {
+		return false
+	}
+	if !this.RequestValidationOptions.EqualVT(that.RequestValidationOptions) {
+		return false
+	}
+	if this.QueryParamUnescapePlus != that.QueryParamUnescapePlus {
+		return false
+	}
+	if this.MatchUnregisteredCustomVerb != that.MatchUnregisteredCustomVerb {
+		return false
+	}
+	if this.CaseInsensitiveEnumParsing != that.CaseInsensitiveEnumParsing {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxResponseBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxResponseBodySize)) {
+		return false
+	}
+	if this.CaptureUnknownQueryParameters != that.CaptureUnknownQueryParameters {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcJsonTranscoder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcJsonTranscoder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcJsonTranscoder_ProtoDescriptor) EqualVT(thatIface isGrpcJsonTranscoder_DescriptorSet) bool {
+	that, ok := thatIface.(*GrpcJsonTranscoder_ProtoDescriptor)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ProtoDescriptor != that.ProtoDescriptor {
+		return false
+	}
+	return true
+}
+
+func (this *GrpcJsonTranscoder_ProtoDescriptorBin) EqualVT(thatIface isGrpcJsonTranscoder_DescriptorSet) bool {
+	that, ok := thatIface.(*GrpcJsonTranscoder_ProtoDescriptorBin)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.ProtoDescriptorBin) != string(that.ProtoDescriptorBin) {
+		return false
+	}
+	return true
+}
+
+func (this *UnknownQueryParams_Values) EqualVT(that *UnknownQueryParams_Values) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Values) != len(that.Values) {
+		return false
+	}
+	for i, vx := range this.Values {
+		vy := that.Values[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UnknownQueryParams_Values) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UnknownQueryParams_Values)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UnknownQueryParams) EqualVT(that *UnknownQueryParams) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Key) != len(that.Key) {
+		return false
+	}
+	for i, vx := range this.Key {
+		vy, ok := that.Key[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UnknownQueryParams_Values{}
+			}
+			if q == nil {
+				q = &UnknownQueryParams_Values{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UnknownQueryParams) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UnknownQueryParams)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GrpcJsonTranscoder_PrintOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

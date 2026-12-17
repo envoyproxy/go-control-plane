@@ -8,11 +8,15 @@
 package jwt_authnv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
-	emptypb "github.com/planetscale/vtprotobuf/types/known/emptypb"
+	emptypb1 "github.com/planetscale/vtprotobuf/types/known/emptypb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 const (
@@ -22,6 +26,960 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *JwtProvider_NormalizePayload) EqualVT(that *JwtProvider_NormalizePayload) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.SpaceDelimitedClaims) != len(that.SpaceDelimitedClaims) {
+		return false
+	}
+	for i, vx := range this.SpaceDelimitedClaims {
+		vy := that.SpaceDelimitedClaims[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtProvider_NormalizePayload) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtProvider_NormalizePayload)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtProvider) EqualVT(that *JwtProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.JwksSourceSpecifier == nil && that.JwksSourceSpecifier != nil {
+		return false
+	} else if this.JwksSourceSpecifier != nil {
+		if that.JwksSourceSpecifier == nil {
+			return false
+		}
+		if !this.JwksSourceSpecifier.(interface {
+			EqualVT(isJwtProvider_JwksSourceSpecifier) bool
+		}).EqualVT(that.JwksSourceSpecifier) {
+			return false
+		}
+	}
+	if this.Issuer != that.Issuer {
+		return false
+	}
+	if len(this.Audiences) != len(that.Audiences) {
+		return false
+	}
+	for i, vx := range this.Audiences {
+		vy := that.Audiences[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Forward != that.Forward {
+		return false
+	}
+	if len(this.FromHeaders) != len(that.FromHeaders) {
+		return false
+	}
+	for i, vx := range this.FromHeaders {
+		vy := that.FromHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtHeader{}
+			}
+			if q == nil {
+				q = &JwtHeader{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.FromParams) != len(that.FromParams) {
+		return false
+	}
+	for i, vx := range this.FromParams {
+		vy := that.FromParams[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ForwardPayloadHeader != that.ForwardPayloadHeader {
+		return false
+	}
+	if this.PayloadInMetadata != that.PayloadInMetadata {
+		return false
+	}
+	if this.ClockSkewSeconds != that.ClockSkewSeconds {
+		return false
+	}
+	if this.PadForwardPayloadHeader != that.PadForwardPayloadHeader {
+		return false
+	}
+	if !this.JwtCacheConfig.EqualVT(that.JwtCacheConfig) {
+		return false
+	}
+	if len(this.FromCookies) != len(that.FromCookies) {
+		return false
+	}
+	for i, vx := range this.FromCookies {
+		vy := that.FromCookies[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.HeaderInMetadata != that.HeaderInMetadata {
+		return false
+	}
+	if len(this.ClaimToHeaders) != len(that.ClaimToHeaders) {
+		return false
+	}
+	for i, vx := range this.ClaimToHeaders {
+		vy := that.ClaimToHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtClaimToHeader{}
+			}
+			if q == nil {
+				q = &JwtClaimToHeader{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.FailedStatusInMetadata != that.FailedStatusInMetadata {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	if !this.NormalizePayloadInMetadata.EqualVT(that.NormalizePayloadInMetadata) {
+		return false
+	}
+	if equal, ok := interface{}(this.Subjects).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+		if !equal.EqualVT(that.Subjects) {
+			return false
+		}
+	} else if !proto.Equal(this.Subjects, that.Subjects) {
+		return false
+	}
+	if this.RequireExpiration != that.RequireExpiration {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxLifetime).EqualVT((*durationpb.Duration)(that.MaxLifetime)) {
+		return false
+	}
+	if len(this.AllowedAlgorithms) != len(that.AllowedAlgorithms) {
+		return false
+	}
+	for i, vx := range this.AllowedAlgorithms {
+		vy := that.AllowedAlgorithms[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtProvider_RemoteJwks) EqualVT(thatIface isJwtProvider_JwksSourceSpecifier) bool {
+	that, ok := thatIface.(*JwtProvider_RemoteJwks)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RemoteJwks, that.RemoteJwks; p != q {
+		if p == nil {
+			p = &RemoteJwks{}
+		}
+		if q == nil {
+			q = &RemoteJwks{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtProvider_LocalJwks) EqualVT(thatIface isJwtProvider_JwksSourceSpecifier) bool {
+	that, ok := thatIface.(*JwtProvider_LocalJwks)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LocalJwks, that.LocalJwks; p != q {
+		if p == nil {
+			p = &v31.DataSource{}
+		}
+		if q == nil {
+			q = &v31.DataSource{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtCacheConfig) EqualVT(that *JwtCacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.JwtCacheSize != that.JwtCacheSize {
+		return false
+	}
+	if this.JwtMaxTokenSize != that.JwtMaxTokenSize {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtCacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtCacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RemoteJwks) EqualVT(that *RemoteJwks) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpUri).(interface{ EqualVT(*v31.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.HttpUri) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpUri, that.HttpUri) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CacheDuration).EqualVT((*durationpb.Duration)(that.CacheDuration)) {
+		return false
+	}
+	if !this.AsyncFetch.EqualVT(that.AsyncFetch) {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v31.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RemoteJwks) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RemoteJwks)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwksAsyncFetch) EqualVT(that *JwksAsyncFetch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FastListener != that.FastListener {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FailedRefetchDuration).EqualVT((*durationpb.Duration)(that.FailedRefetchDuration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwksAsyncFetch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwksAsyncFetch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtHeader) EqualVT(that *JwtHeader) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.ValuePrefix != that.ValuePrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtHeader) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtHeader)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProviderWithAudiences) EqualVT(that *ProviderWithAudiences) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ProviderName != that.ProviderName {
+		return false
+	}
+	if len(this.Audiences) != len(that.Audiences) {
+		return false
+	}
+	for i, vx := range this.Audiences {
+		vy := that.Audiences[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProviderWithAudiences) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProviderWithAudiences)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtRequirement) EqualVT(that *JwtRequirement) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequiresType == nil && that.RequiresType != nil {
+		return false
+	} else if this.RequiresType != nil {
+		if that.RequiresType == nil {
+			return false
+		}
+		if !this.RequiresType.(interface {
+			EqualVT(isJwtRequirement_RequiresType) bool
+		}).EqualVT(that.RequiresType) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtRequirement) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtRequirement)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtRequirement_ProviderName) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_ProviderName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ProviderName != that.ProviderName {
+		return false
+	}
+	return true
+}
+
+func (this *JwtRequirement_ProviderAndAudiences) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_ProviderAndAudiences)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ProviderAndAudiences, that.ProviderAndAudiences; p != q {
+		if p == nil {
+			p = &ProviderWithAudiences{}
+		}
+		if q == nil {
+			q = &ProviderWithAudiences{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtRequirement_RequiresAny) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_RequiresAny)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequiresAny, that.RequiresAny; p != q {
+		if p == nil {
+			p = &JwtRequirementOrList{}
+		}
+		if q == nil {
+			q = &JwtRequirementOrList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtRequirement_RequiresAll) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_RequiresAll)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequiresAll, that.RequiresAll; p != q {
+		if p == nil {
+			p = &JwtRequirementAndList{}
+		}
+		if q == nil {
+			q = &JwtRequirementAndList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtRequirement_AllowMissingOrFailed) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_AllowMissingOrFailed)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AllowMissingOrFailed, that.AllowMissingOrFailed; p != q {
+		if p == nil {
+			p = &emptypb.Empty{}
+		}
+		if q == nil {
+			q = &emptypb.Empty{}
+		}
+		if !(*emptypb1.Empty)(p).EqualVT((*emptypb1.Empty)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtRequirement_AllowMissing) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_AllowMissing)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AllowMissing, that.AllowMissing; p != q {
+		if p == nil {
+			p = &emptypb.Empty{}
+		}
+		if q == nil {
+			q = &emptypb.Empty{}
+		}
+		if !(*emptypb1.Empty)(p).EqualVT((*emptypb1.Empty)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtRequirement_ExtractOnlyWithoutValidation) EqualVT(thatIface isJwtRequirement_RequiresType) bool {
+	that, ok := thatIface.(*JwtRequirement_ExtractOnlyWithoutValidation)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExtractOnlyWithoutValidation, that.ExtractOnlyWithoutValidation; p != q {
+		if p == nil {
+			p = &ExtractOnlyWithoutValidation{}
+		}
+		if q == nil {
+			q = &ExtractOnlyWithoutValidation{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ExtractOnlyWithoutValidation) EqualVT(that *ExtractOnlyWithoutValidation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VerificationStatusHeader != that.VerificationStatusHeader {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtractOnlyWithoutValidation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtractOnlyWithoutValidation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtRequirementOrList) EqualVT(that *JwtRequirementOrList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Requirements) != len(that.Requirements) {
+		return false
+	}
+	for i, vx := range this.Requirements {
+		vy := that.Requirements[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtRequirement{}
+			}
+			if q == nil {
+				q = &JwtRequirement{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtRequirementOrList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtRequirementOrList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtRequirementAndList) EqualVT(that *JwtRequirementAndList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Requirements) != len(that.Requirements) {
+		return false
+	}
+	for i, vx := range this.Requirements {
+		vy := that.Requirements[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtRequirement{}
+			}
+			if q == nil {
+				q = &JwtRequirement{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtRequirementAndList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtRequirementAndList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequirementRule) EqualVT(that *RequirementRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequirementType == nil && that.RequirementType != nil {
+		return false
+	} else if this.RequirementType != nil {
+		if that.RequirementType == nil {
+			return false
+		}
+		if !this.RequirementType.(interface {
+			EqualVT(isRequirementRule_RequirementType) bool
+		}).EqualVT(that.RequirementType) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Match).(interface{ EqualVT(*v32.RouteMatch) bool }); ok {
+		if !equal.EqualVT(that.Match) {
+			return false
+		}
+	} else if !proto.Equal(this.Match, that.Match) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequirementRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequirementRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RequirementRule_Requires) EqualVT(thatIface isRequirementRule_RequirementType) bool {
+	that, ok := thatIface.(*RequirementRule_Requires)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Requires, that.Requires; p != q {
+		if p == nil {
+			p = &JwtRequirement{}
+		}
+		if q == nil {
+			q = &JwtRequirement{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RequirementRule_RequirementName) EqualVT(thatIface isRequirementRule_RequirementType) bool {
+	that, ok := thatIface.(*RequirementRule_RequirementName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.RequirementName != that.RequirementName {
+		return false
+	}
+	return true
+}
+
+func (this *FilterStateRule) EqualVT(that *FilterStateRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Requires) != len(that.Requires) {
+		return false
+	}
+	for i, vx := range this.Requires {
+		vy, ok := that.Requires[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtRequirement{}
+			}
+			if q == nil {
+				q = &JwtRequirement{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtAuthentication) EqualVT(that *JwtAuthentication) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Providers) != len(that.Providers) {
+		return false
+	}
+	for i, vx := range this.Providers {
+		vy, ok := that.Providers[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtProvider{}
+			}
+			if q == nil {
+				q = &JwtProvider{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RequirementRule{}
+			}
+			if q == nil {
+				q = &RequirementRule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.FilterStateRules.EqualVT(that.FilterStateRules) {
+		return false
+	}
+	if this.BypassCorsPreflight != that.BypassCorsPreflight {
+		return false
+	}
+	if len(this.RequirementMap) != len(that.RequirementMap) {
+		return false
+	}
+	for i, vx := range this.RequirementMap {
+		vy, ok := that.RequirementMap[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtRequirement{}
+			}
+			if q == nil {
+				q = &JwtRequirement{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.StripFailureResponse != that.StripFailureResponse {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtAuthentication) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtAuthentication)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig) EqualVT(that *PerRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequirementSpecifier == nil && that.RequirementSpecifier != nil {
+		return false
+	} else if this.RequirementSpecifier != nil {
+		if that.RequirementSpecifier == nil {
+			return false
+		}
+		if !this.RequirementSpecifier.(interface {
+			EqualVT(isPerRouteConfig_RequirementSpecifier) bool
+		}).EqualVT(that.RequirementSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig_Disabled) EqualVT(thatIface isPerRouteConfig_RequirementSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *PerRouteConfig_RequirementName) EqualVT(thatIface isPerRouteConfig_RequirementSpecifier) bool {
+	that, ok := thatIface.(*PerRouteConfig_RequirementName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.RequirementName != that.RequirementName {
+		return false
+	}
+	return true
+}
+
+func (this *JwtClaimToHeader_PathSegment) EqualVT(that *JwtClaimToHeader_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtClaimToHeader_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtClaimToHeader_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtClaimToHeader) EqualVT(that *JwtClaimToHeader) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	if this.ClaimName != that.ClaimName {
+		return false
+	}
+	if len(this.ClaimPath) != len(that.ClaimPath) {
+		return false
+	}
+	for i, vx := range this.ClaimPath {
+		vy := that.ClaimPath[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JwtClaimToHeader_PathSegment{}
+			}
+			if q == nil {
+				q = &JwtClaimToHeader_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtClaimToHeader) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtClaimToHeader)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *JwtProvider_NormalizePayload) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -849,7 +1807,7 @@ func (m *JwtRequirement_AllowMissingOrFailed) MarshalToVTStrict(dAtA []byte) (in
 func (m *JwtRequirement_AllowMissingOrFailed) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.AllowMissingOrFailed != nil {
-		size, err := (*emptypb.Empty)(m.AllowMissingOrFailed).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*emptypb1.Empty)(m.AllowMissingOrFailed).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -872,7 +1830,7 @@ func (m *JwtRequirement_AllowMissing) MarshalToVTStrict(dAtA []byte) (int, error
 func (m *JwtRequirement_AllowMissing) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.AllowMissing != nil {
-		size, err := (*emptypb.Empty)(m.AllowMissing).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*emptypb1.Empty)(m.AllowMissing).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -1849,7 +2807,7 @@ func (m *JwtRequirement_AllowMissingOrFailed) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.AllowMissingOrFailed != nil {
-		l = (*emptypb.Empty)(m.AllowMissingOrFailed).SizeVT()
+		l = (*emptypb1.Empty)(m.AllowMissingOrFailed).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1863,7 +2821,7 @@ func (m *JwtRequirement_AllowMissing) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.AllowMissing != nil {
-		l = (*emptypb.Empty)(m.AllowMissing).SizeVT()
+		l = (*emptypb1.Empty)(m.AllowMissing).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

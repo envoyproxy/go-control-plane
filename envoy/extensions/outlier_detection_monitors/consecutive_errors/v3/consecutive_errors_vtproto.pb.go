@@ -8,6 +8,7 @@
 package consecutive_errorsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/outlier_detection_monitors/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ConsecutiveErrors) EqualVT(that *ConsecutiveErrors) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Threshold).EqualVT((*wrapperspb.UInt32Value)(that.Threshold)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Enforcing).EqualVT((*wrapperspb.UInt32Value)(that.Enforcing)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ErrorBuckets).(interface{ EqualVT(*v3.ErrorBuckets) bool }); ok {
+		if !equal.EqualVT(that.ErrorBuckets) {
+			return false
+		}
+	} else if !proto.Equal(this.ErrorBuckets, that.ErrorBuckets) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConsecutiveErrors) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConsecutiveErrors)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ConsecutiveErrors) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

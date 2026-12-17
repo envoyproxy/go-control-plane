@@ -8,6 +8,7 @@
 package custom_responsev3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,29 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CustomResponse) EqualVT(that *CustomResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CustomResponseMatcher).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.CustomResponseMatcher) {
+			return false
+		}
+	} else if !proto.Equal(this.CustomResponseMatcher, that.CustomResponseMatcher) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CustomResponse) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package set_filter_statev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/common/set_filter_state/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,91 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.OnNewConnection) != len(that.OnNewConnection) {
+		return false
+	}
+	for i, vx := range this.OnNewConnection {
+		vy := that.OnNewConnection[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.FilterStateValue{}
+			}
+			if q == nil {
+				q = &v3.FilterStateValue{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.FilterStateValue) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.OnDownstreamTlsHandshake) != len(that.OnDownstreamTlsHandshake) {
+		return false
+	}
+	for i, vx := range this.OnDownstreamTlsHandshake {
+		vy := that.OnDownstreamTlsHandshake[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.FilterStateValue{}
+			}
+			if q == nil {
+				q = &v3.FilterStateValue{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.FilterStateValue) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.OnDownstreamData) != len(that.OnDownstreamData) {
+		return false
+	}
+	for i, vx := range this.OnDownstreamData {
+		vy := that.OnDownstreamData[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.FilterStateValue{}
+			}
+			if q == nil {
+				q = &v3.FilterStateValue{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.FilterStateValue) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

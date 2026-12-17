@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Squash) EqualVT(that *Squash) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if !(*structpb.Struct)(this.AttachmentTemplate).EqualVT((*structpb.Struct)(that.AttachmentTemplate)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RequestTimeout).EqualVT((*durationpb.Duration)(that.RequestTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AttachmentTimeout).EqualVT((*durationpb.Duration)(that.AttachmentTimeout)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.AttachmentPollPeriod).EqualVT((*durationpb.Duration)(that.AttachmentPollPeriod)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Squash) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Squash)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Squash) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

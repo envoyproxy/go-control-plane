@@ -8,6 +8,8 @@
 package rate_limitv2
 
 import (
+	ratelimit "github.com/envoyproxy/go-control-plane/envoy/api/v2/ratelimit"
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/ratelimit/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,66 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimit) EqualVT(that *RateLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if len(this.Descriptors) != len(that.Descriptors) {
+		return false
+	}
+	for i, vx := range this.Descriptors {
+		vy := that.Descriptors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ratelimit.RateLimitDescriptor{}
+			}
+			if q == nil {
+				q = &ratelimit.RateLimitDescriptor{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*ratelimit.RateLimitDescriptor) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if this.FailureModeDeny != that.FailureModeDeny {
+		return false
+	}
+	if equal, ok := interface{}(this.RateLimitService).(interface {
+		EqualVT(*v2.RateLimitServiceConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.RateLimitService) {
+			return false
+		}
+	} else if !proto.Equal(this.RateLimitService, that.RateLimitService) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

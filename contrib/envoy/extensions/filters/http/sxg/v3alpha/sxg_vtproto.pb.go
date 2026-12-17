@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SXG) EqualVT(that *SXG) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Certificate).(interface {
+		EqualVT(*v3.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Certificate) {
+			return false
+		}
+	} else if !proto.Equal(this.Certificate, that.Certificate) {
+		return false
+	}
+	if equal, ok := interface{}(this.PrivateKey).(interface {
+		EqualVT(*v3.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.PrivateKey) {
+			return false
+		}
+	} else if !proto.Equal(this.PrivateKey, that.PrivateKey) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Duration).EqualVT((*durationpb.Duration)(that.Duration)) {
+		return false
+	}
+	if this.MiRecordSize != that.MiRecordSize {
+		return false
+	}
+	if this.CborUrl != that.CborUrl {
+		return false
+	}
+	if this.ValidityUrl != that.ValidityUrl {
+		return false
+	}
+	if this.ClientCanAcceptSxgHeader != that.ClientCanAcceptSxgHeader {
+		return false
+	}
+	if this.ShouldEncodeSxgHeader != that.ShouldEncodeSxgHeader {
+		return false
+	}
+	if len(this.HeaderPrefixFilters) != len(that.HeaderPrefixFilters) {
+		return false
+	}
+	for i, vx := range this.HeaderPrefixFilters {
+		vy := that.HeaderPrefixFilters[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SXG) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SXG)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SXG) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

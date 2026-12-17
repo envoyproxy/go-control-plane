@@ -8,6 +8,7 @@
 package wasmv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,263 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ReloadConfig) EqualVT(that *ReloadConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Backoff).(interface {
+		EqualVT(*v3.BackoffStrategy) bool
+	}); ok {
+		if !equal.EqualVT(that.Backoff) {
+			return false
+		}
+	} else if !proto.Equal(this.Backoff, that.Backoff) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReloadConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReloadConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CapabilityRestrictionConfig) EqualVT(that *CapabilityRestrictionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.AllowedCapabilities) != len(that.AllowedCapabilities) {
+		return false
+	}
+	for i, vx := range this.AllowedCapabilities {
+		vy, ok := that.AllowedCapabilities[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SanitizationConfig{}
+			}
+			if q == nil {
+				q = &SanitizationConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CapabilityRestrictionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CapabilityRestrictionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SanitizationConfig) EqualVT(that *SanitizationConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SanitizationConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SanitizationConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *VmConfig) EqualVT(that *VmConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VmId != that.VmId {
+		return false
+	}
+	if this.Runtime != that.Runtime {
+		return false
+	}
+	if equal, ok := interface{}(this.Code).(interface {
+		EqualVT(*v3.AsyncDataSource) bool
+	}); ok {
+		if !equal.EqualVT(that.Code) {
+			return false
+		}
+	} else if !proto.Equal(this.Code, that.Code) {
+		return false
+	}
+	if !(*anypb.Any)(this.Configuration).EqualVT((*anypb.Any)(that.Configuration)) {
+		return false
+	}
+	if this.AllowPrecompiled != that.AllowPrecompiled {
+		return false
+	}
+	if this.NackOnCodeCacheMiss != that.NackOnCodeCacheMiss {
+		return false
+	}
+	if !this.EnvironmentVariables.EqualVT(that.EnvironmentVariables) {
+		return false
+	}
+	if !this.CapabilityRestrictionConfig.EqualVT(that.CapabilityRestrictionConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *VmConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*VmConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EnvironmentVariables) EqualVT(that *EnvironmentVariables) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.HostEnvKeys) != len(that.HostEnvKeys) {
+		return false
+	}
+	for i, vx := range this.HostEnvKeys {
+		vy := that.HostEnvKeys[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.KeyValues) != len(that.KeyValues) {
+		return false
+	}
+	for i, vx := range this.KeyValues {
+		vy, ok := that.KeyValues[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EnvironmentVariables) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EnvironmentVariables)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PluginConfig) EqualVT(that *PluginConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Vm == nil && that.Vm != nil {
+		return false
+	} else if this.Vm != nil {
+		if that.Vm == nil {
+			return false
+		}
+		if !this.Vm.(interface{ EqualVT(isPluginConfig_Vm) bool }).EqualVT(that.Vm) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.RootId != that.RootId {
+		return false
+	}
+	if !(*anypb.Any)(this.Configuration).EqualVT((*anypb.Any)(that.Configuration)) {
+		return false
+	}
+	if this.FailOpen != that.FailOpen {
+		return false
+	}
+	if !this.CapabilityRestrictionConfig.EqualVT(that.CapabilityRestrictionConfig) {
+		return false
+	}
+	if this.FailurePolicy != that.FailurePolicy {
+		return false
+	}
+	if !this.ReloadConfig.EqualVT(that.ReloadConfig) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowOnHeadersStopIteration).EqualVT((*wrapperspb.BoolValue)(that.AllowOnHeadersStopIteration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PluginConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PluginConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PluginConfig_VmConfig) EqualVT(thatIface isPluginConfig_Vm) bool {
+	that, ok := thatIface.(*PluginConfig_VmConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.VmConfig, that.VmConfig; p != q {
+		if p == nil {
+			p = &VmConfig{}
+		}
+		if q == nil {
+			q = &VmConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *WasmService) EqualVT(that *WasmService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Config.EqualVT(that.Config) {
+		return false
+	}
+	if this.Singleton != that.Singleton {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *WasmService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*WasmService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ReloadConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

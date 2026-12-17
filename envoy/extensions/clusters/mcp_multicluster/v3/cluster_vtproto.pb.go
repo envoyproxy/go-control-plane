@@ -8,6 +8,7 @@
 package mcp_multiclusterv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,129 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterConfig_McpCluster) EqualVT(that *ClusterConfig_McpCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if this.HostRewriteLiteral != that.HostRewriteLiteral {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig_McpCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig_McpCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterConfig_HeaderForwarding) EqualVT(that *ClusterConfig_HeaderForwarding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ForwardAll != that.ForwardAll {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedHeaders).(interface {
+		EqualVT(*v3.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedHeaders, that.AllowedHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.DisallowedHeaders).(interface {
+		EqualVT(*v3.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.DisallowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.DisallowedHeaders, that.DisallowedHeaders) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig_HeaderForwarding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig_HeaderForwarding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterConfig_McpBackend) EqualVT(that *ClusterConfig_McpBackend) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.McpCluster.EqualVT(that.McpCluster) {
+		return false
+	}
+	if !this.HeaderForwarding.EqualVT(that.HeaderForwarding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig_McpBackend) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig_McpBackend)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ClusterConfig) EqualVT(that *ClusterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Servers) != len(that.Servers) {
+		return false
+	}
+	for i, vx := range this.Servers {
+		vy := that.Servers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterConfig_McpBackend{}
+			}
+			if q == nil {
+				q = &ClusterConfig_McpBackend{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterConfig_McpCluster) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

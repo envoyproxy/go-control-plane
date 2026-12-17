@@ -8,6 +8,7 @@
 package maglevv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/load_balancing_policies/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Maglev) EqualVT(that *Maglev) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.TableSize).EqualVT((*wrapperspb.UInt64Value)(that.TableSize)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ConsistentHashingLbConfig).(interface {
+		EqualVT(*v3.ConsistentHashingLbConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ConsistentHashingLbConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ConsistentHashingLbConfig, that.ConsistentHashingLbConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalityWeightedLbConfig).(interface {
+		EqualVT(*v3.LocalityLbConfig_LocalityWeightedLbConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.LocalityWeightedLbConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalityWeightedLbConfig, that.LocalityWeightedLbConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Maglev) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Maglev)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Maglev) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

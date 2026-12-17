@@ -9,8 +9,10 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -19,6 +21,146 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *JsonFormatOptions) EqualVT(that *JsonFormatOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SortProperties != that.SortProperties {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonFormatOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonFormatOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubstitutionFormatString) EqualVT(that *SubstitutionFormatString) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Format == nil && that.Format != nil {
+		return false
+	} else if this.Format != nil {
+		if that.Format == nil {
+			return false
+		}
+		if !this.Format.(interface {
+			EqualVT(isSubstitutionFormatString_Format) bool
+		}).EqualVT(that.Format) {
+			return false
+		}
+	}
+	if this.OmitEmptyValues != that.OmitEmptyValues {
+		return false
+	}
+	if this.ContentType != that.ContentType {
+		return false
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &TypedExtensionConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.JsonFormatOptions.EqualVT(that.JsonFormatOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SubstitutionFormatString) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SubstitutionFormatString)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SubstitutionFormatString_TextFormat) EqualVT(thatIface isSubstitutionFormatString_Format) bool {
+	that, ok := thatIface.(*SubstitutionFormatString_TextFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.TextFormat != that.TextFormat {
+		return false
+	}
+	return true
+}
+
+func (this *SubstitutionFormatString_JsonFormat) EqualVT(thatIface isSubstitutionFormatString_Format) bool {
+	that, ok := thatIface.(*SubstitutionFormatString_JsonFormat)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.JsonFormat, that.JsonFormat; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SubstitutionFormatString_TextFormatSource) EqualVT(thatIface isSubstitutionFormatString_Format) bool {
+	that, ok := thatIface.(*SubstitutionFormatString_TextFormatSource)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TextFormatSource, that.TextFormatSource; p != q {
+		if p == nil {
+			p = &DataSource{}
+		}
+		if q == nil {
+			q = &DataSource{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *JsonFormatOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -178,7 +320,7 @@ func (m *SubstitutionFormatString_JsonFormat) MarshalToVTStrict(dAtA []byte) (in
 func (m *SubstitutionFormatString_JsonFormat) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.JsonFormat != nil {
-		size, err := (*structpb.Struct)(m.JsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.JsonFormat).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -276,7 +418,7 @@ func (m *SubstitutionFormatString_JsonFormat) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.JsonFormat != nil {
-		l = (*structpb.Struct)(m.JsonFormat).SizeVT()
+		l = (*structpb1.Struct)(m.JsonFormat).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

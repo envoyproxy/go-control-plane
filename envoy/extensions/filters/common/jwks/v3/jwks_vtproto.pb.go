@@ -8,6 +8,7 @@
 package jwksv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RemoteJwks) EqualVT(that *RemoteJwks) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpUri).(interface{ EqualVT(*v3.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.HttpUri) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpUri, that.HttpUri) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.CacheDuration).EqualVT((*durationpb.Duration)(that.CacheDuration)) {
+		return false
+	}
+	if !this.AsyncFetch.EqualVT(that.AsyncFetch) {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RemoteJwks) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RemoteJwks)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwksAsyncFetch) EqualVT(that *JwksAsyncFetch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FastListener != that.FastListener {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FailedRefetchDuration).EqualVT((*durationpb.Duration)(that.FailedRefetchDuration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwksAsyncFetch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwksAsyncFetch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RemoteJwks) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

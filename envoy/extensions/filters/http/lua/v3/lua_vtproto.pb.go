@@ -8,6 +8,7 @@
 package luav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -21,6 +22,204 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Lua) EqualVT(that *Lua) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.InlineCode != that.InlineCode {
+		return false
+	}
+	if len(this.SourceCodes) != len(that.SourceCodes) {
+		return false
+	}
+	for i, vx := range this.SourceCodes {
+		vy, ok := that.SourceCodes[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.DataSource{}
+			}
+			if q == nil {
+				q = &v3.DataSource{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.DefaultSourceCode).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.DefaultSourceCode) {
+			return false
+		}
+	} else if !proto.Equal(this.DefaultSourceCode, that.DefaultSourceCode) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ClearRouteCache).EqualVT((*wrapperspb.BoolValue)(that.ClearRouteCache)) {
+		return false
+	}
+	if !(*structpb.Struct)(this.FilterContext).EqualVT((*structpb.Struct)(that.FilterContext)) {
+		return false
+	}
+	if len(this.PackagePaths) != len(that.PackagePaths) {
+		return false
+	}
+	for i, vx := range this.PackagePaths {
+		vy := that.PackagePaths[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.PackageCpaths) != len(that.PackageCpaths) {
+		return false
+	}
+	for i, vx := range this.PackageCpaths {
+		vy := that.PackageCpaths[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.SharedVmId != that.SharedVmId {
+		return false
+	}
+	if this.FailurePolicy != that.FailurePolicy {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Lua) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Lua)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LuaPerRoute) EqualVT(that *LuaPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isLuaPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	if !(*structpb.Struct)(this.FilterContext).EqualVT((*structpb.Struct)(that.FilterContext)) {
+		return false
+	}
+	if len(this.PackagePaths) != len(that.PackagePaths) {
+		return false
+	}
+	for i, vx := range this.PackagePaths {
+		vy := that.PackagePaths[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.PackageCpaths) != len(that.PackageCpaths) {
+		return false
+	}
+	for i, vx := range this.PackageCpaths {
+		vy := that.PackageCpaths[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.SharedVmId != that.SharedVmId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LuaPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LuaPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LuaPerRoute_Disabled) EqualVT(thatIface isLuaPerRoute_Override) bool {
+	that, ok := thatIface.(*LuaPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *LuaPerRoute_Name) EqualVT(thatIface isLuaPerRoute_Override) bool {
+	that, ok := thatIface.(*LuaPerRoute_Name)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return true
+}
+
+func (this *LuaPerRoute_SourceCode) EqualVT(thatIface isLuaPerRoute_Override) bool {
+	that, ok := thatIface.(*LuaPerRoute_SourceCode)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SourceCode, that.SourceCode; p != q {
+		if p == nil {
+			p = &v3.DataSource{}
+		}
+		if q == nil {
+			q = &v3.DataSource{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Lua) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

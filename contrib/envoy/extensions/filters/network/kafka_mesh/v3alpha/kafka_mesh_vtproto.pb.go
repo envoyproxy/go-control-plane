@@ -9,6 +9,7 @@ package v3alpha
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,162 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *KafkaMesh) EqualVT(that *KafkaMesh) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AdvertisedHost != that.AdvertisedHost {
+		return false
+	}
+	if this.AdvertisedPort != that.AdvertisedPort {
+		return false
+	}
+	if len(this.UpstreamClusters) != len(that.UpstreamClusters) {
+		return false
+	}
+	for i, vx := range this.UpstreamClusters {
+		vy := that.UpstreamClusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &KafkaClusterDefinition{}
+			}
+			if q == nil {
+				q = &KafkaClusterDefinition{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ForwardingRules) != len(that.ForwardingRules) {
+		return false
+	}
+	for i, vx := range this.ForwardingRules {
+		vy := that.ForwardingRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ForwardingRule{}
+			}
+			if q == nil {
+				q = &ForwardingRule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ConsumerProxyMode != that.ConsumerProxyMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KafkaMesh) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KafkaMesh)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *KafkaClusterDefinition) EqualVT(that *KafkaClusterDefinition) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if this.BootstrapServers != that.BootstrapServers {
+		return false
+	}
+	if this.PartitionCount != that.PartitionCount {
+		return false
+	}
+	if len(this.ProducerConfig) != len(that.ProducerConfig) {
+		return false
+	}
+	for i, vx := range this.ProducerConfig {
+		vy, ok := that.ProducerConfig[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ConsumerConfig) != len(that.ConsumerConfig) {
+		return false
+	}
+	for i, vx := range this.ConsumerConfig {
+		vy, ok := that.ConsumerConfig[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KafkaClusterDefinition) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KafkaClusterDefinition)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ForwardingRule) EqualVT(that *ForwardingRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Trigger == nil && that.Trigger != nil {
+		return false
+	} else if this.Trigger != nil {
+		if that.Trigger == nil {
+			return false
+		}
+		if !this.Trigger.(interface {
+			EqualVT(isForwardingRule_Trigger) bool
+		}).EqualVT(that.Trigger) {
+			return false
+		}
+	}
+	if this.TargetCluster != that.TargetCluster {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ForwardingRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ForwardingRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ForwardingRule_TopicPrefix) EqualVT(thatIface isForwardingRule_Trigger) bool {
+	that, ok := thatIface.(*ForwardingRule_TopicPrefix)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.TopicPrefix != that.TopicPrefix {
+		return false
+	}
+	return true
+}
 
 func (m *KafkaMesh) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

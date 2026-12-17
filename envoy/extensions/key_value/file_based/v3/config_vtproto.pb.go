@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FileBasedKeyValueStoreConfig) EqualVT(that *FileBasedKeyValueStoreConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Filename != that.Filename {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FlushInterval).EqualVT((*durationpb.Duration)(that.FlushInterval)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxEntries).EqualVT((*wrapperspb.UInt32Value)(that.MaxEntries)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileBasedKeyValueStoreConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileBasedKeyValueStoreConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FileBasedKeyValueStoreConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

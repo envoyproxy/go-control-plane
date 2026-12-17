@@ -8,6 +8,8 @@
 package redirect_policyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +22,140 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *RedirectPolicy) EqualVT(that *RedirectPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RedirectActionSpecifier == nil && that.RedirectActionSpecifier != nil {
+		return false
+	} else if this.RedirectActionSpecifier != nil {
+		if that.RedirectActionSpecifier == nil {
+			return false
+		}
+		if !this.RedirectActionSpecifier.(interface {
+			EqualVT(isRedirectPolicy_RedirectActionSpecifier) bool
+		}).EqualVT(that.RedirectActionSpecifier) {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.StatusCode).EqualVT((*wrapperspb.UInt32Value)(that.StatusCode)) {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.ModifyRequestHeadersAction).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ModifyRequestHeadersAction) {
+			return false
+		}
+	} else if !proto.Equal(this.ModifyRequestHeadersAction, that.ModifyRequestHeadersAction) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RedirectPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RedirectPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RedirectPolicy_Uri) EqualVT(thatIface isRedirectPolicy_RedirectActionSpecifier) bool {
+	that, ok := thatIface.(*RedirectPolicy_Uri)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Uri != that.Uri {
+		return false
+	}
+	return true
+}
+
+func (this *RedirectPolicy_RedirectAction) EqualVT(thatIface isRedirectPolicy_RedirectActionSpecifier) bool {
+	that, ok := thatIface.(*RedirectPolicy_RedirectAction)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RedirectAction, that.RedirectAction; p != q {
+		if p == nil {
+			p = &v31.RedirectAction{}
+		}
+		if q == nil {
+			q = &v31.RedirectAction{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v31.RedirectAction) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *RedirectPolicy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

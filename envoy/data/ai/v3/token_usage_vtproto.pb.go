@@ -10,6 +10,7 @@ package aiv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,93 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TokenUsage) EqualVT(that *TokenUsage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LlmProtocol != that.LlmProtocol {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.InputTokens).EqualVT((*wrapperspb.UInt64Value)(that.InputTokens)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.OutputTokens).EqualVT((*wrapperspb.UInt64Value)(that.OutputTokens)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.TotalTokens).EqualVT((*wrapperspb.UInt64Value)(that.TotalTokens)) {
+		return false
+	}
+	if !this.InputTokenDetails.EqualVT(that.InputTokenDetails) {
+		return false
+	}
+	if !this.OutputTokenDetails.EqualVT(that.OutputTokenDetails) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ProviderTotalTokens).EqualVT((*wrapperspb.UInt64Value)(that.ProviderTotalTokens)) {
+		return false
+	}
+	if this.ExtractionStatus != that.ExtractionStatus {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TokenUsage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TokenUsage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *InputTokenDetails) EqualVT(that *InputTokenDetails) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.CachedTokens).EqualVT((*wrapperspb.UInt64Value)(that.CachedTokens)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.CacheCreationTokens).EqualVT((*wrapperspb.UInt64Value)(that.CacheCreationTokens)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ToolUseTokens).EqualVT((*wrapperspb.UInt64Value)(that.ToolUseTokens)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InputTokenDetails) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InputTokenDetails)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OutputTokenDetails) EqualVT(that *OutputTokenDetails) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ReasoningTokens).EqualVT((*wrapperspb.UInt64Value)(that.ReasoningTokens)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutputTokenDetails) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutputTokenDetails)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TokenUsage) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,8 @@
 package header_mutationv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,193 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Mutations) EqualVT(that *Mutations) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestMutations) != len(that.RequestMutations) {
+		return false
+	}
+	for i, vx := range this.RequestMutations {
+		vy := that.RequestMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseMutations) != len(that.ResponseMutations) {
+		return false
+	}
+	for i, vx := range this.ResponseMutations {
+		vy := that.ResponseMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.QueryParameterMutations) != len(that.QueryParameterMutations) {
+		return false
+	}
+	for i, vx := range this.QueryParameterMutations {
+		vy := that.QueryParameterMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.KeyValueMutation{}
+			}
+			if q == nil {
+				q = &v31.KeyValueMutation{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.KeyValueMutation) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseTrailersMutations) != len(that.ResponseTrailersMutations) {
+		return false
+	}
+	for i, vx := range this.ResponseTrailersMutations {
+		vy := that.ResponseTrailersMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.RequestTrailersMutations) != len(that.RequestTrailersMutations) {
+		return false
+	}
+	for i, vx := range this.RequestTrailersMutations {
+		vy := that.RequestTrailersMutations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMutation{}
+			}
+			if q == nil {
+				q = &v3.HeaderMutation{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.Formatters) != len(that.Formatters) {
+		return false
+	}
+	for i, vx := range this.Formatters {
+		vy := that.Formatters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.TypedExtensionConfig{}
+			}
+			if q == nil {
+				q = &v31.TypedExtensionConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.TypedExtensionConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Mutations) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Mutations)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutationPerRoute) EqualVT(that *HeaderMutationPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Mutations.EqualVT(that.Mutations) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutationPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutationPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderMutation) EqualVT(that *HeaderMutation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Mutations.EqualVT(that.Mutations) {
+		return false
+	}
+	if this.MostSpecificHeaderMutationsWins != that.MostSpecificHeaderMutationsWins {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderMutation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderMutation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Mutations) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

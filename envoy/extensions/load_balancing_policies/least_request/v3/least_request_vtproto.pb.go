@@ -8,6 +8,8 @@
 package least_requestv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/load_balancing_policies/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,56 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LeastRequest) EqualVT(that *LeastRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChoiceCount).EqualVT((*wrapperspb.UInt32Value)(that.ChoiceCount)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ActiveRequestBias).(interface{ EqualVT(*v3.RuntimeDouble) bool }); ok {
+		if !equal.EqualVT(that.ActiveRequestBias) {
+			return false
+		}
+	} else if !proto.Equal(this.ActiveRequestBias, that.ActiveRequestBias) {
+		return false
+	}
+	if equal, ok := interface{}(this.SlowStartConfig).(interface {
+		EqualVT(*v31.SlowStartConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.SlowStartConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.SlowStartConfig, that.SlowStartConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalityLbConfig).(interface {
+		EqualVT(*v31.LocalityLbConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.LocalityLbConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalityLbConfig, that.LocalityLbConfig) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableFullScan).EqualVT((*wrapperspb.BoolValue)(that.EnableFullScan)) {
+		return false
+	}
+	if this.SelectionMethod != that.SelectionMethod {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LeastRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LeastRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LeastRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

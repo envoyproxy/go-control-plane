@@ -8,6 +8,7 @@
 package generic_proxyv3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,84 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *VirtualHost) EqualVT(that *VirtualHost) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Hosts) != len(that.Hosts) {
+		return false
+	}
+	for i, vx := range this.Hosts {
+		vy := that.Hosts[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Routes).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Routes) {
+			return false
+		}
+	} else if !proto.Equal(this.Routes, that.Routes) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *VirtualHost) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*VirtualHost)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteConfiguration) EqualVT(that *RouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.Routes).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Routes) {
+			return false
+		}
+	} else if !proto.Equal(this.Routes, that.Routes) {
+		return false
+	}
+	if len(this.VirtualHosts) != len(that.VirtualHosts) {
+		return false
+	}
+	for i, vx := range this.VirtualHosts {
+		vy := that.VirtualHosts[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &VirtualHost{}
+			}
+			if q == nil {
+				q = &VirtualHost{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *VirtualHost) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package networkv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,269 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DestinationIPInput) EqualVT(that *DestinationIPInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DestinationIPInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DestinationIPInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DestinationPortInput) EqualVT(that *DestinationPortInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DestinationPortInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DestinationPortInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SourceIPInput) EqualVT(that *SourceIPInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SourceIPInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SourceIPInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SourcePortInput) EqualVT(that *SourcePortInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SourcePortInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SourcePortInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DirectSourceIPInput) EqualVT(that *DirectSourceIPInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DirectSourceIPInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DirectSourceIPInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SourceTypeInput) EqualVT(that *SourceTypeInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SourceTypeInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SourceTypeInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ServerNameInput) EqualVT(that *ServerNameInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ServerNameInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ServerNameInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TransportProtocolInput) EqualVT(that *TransportProtocolInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TransportProtocolInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TransportProtocolInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ApplicationProtocolInput) EqualVT(that *ApplicationProtocolInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ApplicationProtocolInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ApplicationProtocolInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterStateInput) EqualVT(that *FilterStateInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Field != that.Field {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicMetadataInput_PathSegment) EqualVT(that *DynamicMetadataInput_PathSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Segment == nil && that.Segment != nil {
+		return false
+	} else if this.Segment != nil {
+		if that.Segment == nil {
+			return false
+		}
+		if !this.Segment.(interface {
+			EqualVT(isDynamicMetadataInput_PathSegment_Segment) bool
+		}).EqualVT(that.Segment) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicMetadataInput_PathSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicMetadataInput_PathSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicMetadataInput_PathSegment_Key) EqualVT(thatIface isDynamicMetadataInput_PathSegment_Segment) bool {
+	that, ok := thatIface.(*DynamicMetadataInput_PathSegment_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *DynamicMetadataInput) EqualVT(that *DynamicMetadataInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Filter != that.Filter {
+		return false
+	}
+	if len(this.Path) != len(that.Path) {
+		return false
+	}
+	for i, vx := range this.Path {
+		vy := that.Path[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DynamicMetadataInput_PathSegment{}
+			}
+			if q == nil {
+				q = &DynamicMetadataInput_PathSegment{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicMetadataInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicMetadataInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *NetworkNamespaceInput) EqualVT(that *NetworkNamespaceInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NetworkNamespaceInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NetworkNamespaceInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DestinationIPInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

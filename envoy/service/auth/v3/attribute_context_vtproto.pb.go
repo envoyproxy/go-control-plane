@@ -8,6 +8,7 @@
 package authv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,213 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AttributeContext_Peer) EqualVT(that *AttributeContext_Peer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Address).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Address) {
+			return false
+		}
+	} else if !proto.Equal(this.Address, that.Address) {
+		return false
+	}
+	if this.Service != that.Service {
+		return false
+	}
+	if len(this.Labels) != len(that.Labels) {
+		return false
+	}
+	for i, vx := range this.Labels {
+		vy, ok := that.Labels[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Principal != that.Principal {
+		return false
+	}
+	if this.Certificate != that.Certificate {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AttributeContext_Peer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AttributeContext_Peer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AttributeContext_Request) EqualVT(that *AttributeContext_Request) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.Time).EqualVT((*timestamppb.Timestamp)(that.Time)) {
+		return false
+	}
+	if !this.Http.EqualVT(that.Http) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AttributeContext_Request) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AttributeContext_Request)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AttributeContext_HttpRequest) EqualVT(that *AttributeContext_HttpRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	if this.Method != that.Method {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy, ok := that.Headers[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.Host != that.Host {
+		return false
+	}
+	if this.Scheme != that.Scheme {
+		return false
+	}
+	if this.Query != that.Query {
+		return false
+	}
+	if this.Fragment != that.Fragment {
+		return false
+	}
+	if this.Size != that.Size {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if this.Body != that.Body {
+		return false
+	}
+	if string(this.RawBody) != string(that.RawBody) {
+		return false
+	}
+	if equal, ok := interface{}(this.HeaderMap).(interface{ EqualVT(*v3.HeaderMap) bool }); ok {
+		if !equal.EqualVT(that.HeaderMap) {
+			return false
+		}
+	} else if !proto.Equal(this.HeaderMap, that.HeaderMap) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AttributeContext_HttpRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AttributeContext_HttpRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AttributeContext_TLSSession) EqualVT(that *AttributeContext_TLSSession) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Sni != that.Sni {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AttributeContext_TLSSession) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AttributeContext_TLSSession)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AttributeContext) EqualVT(that *AttributeContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Source.EqualVT(that.Source) {
+		return false
+	}
+	if !this.Destination.EqualVT(that.Destination) {
+		return false
+	}
+	if !this.Request.EqualVT(that.Request) {
+		return false
+	}
+	if len(this.ContextExtensions) != len(that.ContextExtensions) {
+		return false
+	}
+	for i, vx := range this.ContextExtensions {
+		vy, ok := that.ContextExtensions[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.MetadataContext).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataContext) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataContext, that.MetadataContext) {
+		return false
+	}
+	if !this.TlsSession.EqualVT(that.TlsSession) {
+		return false
+	}
+	if equal, ok := interface{}(this.RouteMetadataContext).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.RouteMetadataContext) {
+			return false
+		}
+	} else if !proto.Equal(this.RouteMetadataContext, that.RouteMetadataContext) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AttributeContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AttributeContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AttributeContext_Peer) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

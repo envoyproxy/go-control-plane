@@ -8,6 +8,8 @@
 package model_routerv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/ai/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,195 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Provider) EqualVT(that *Provider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.LlmProtocol != that.LlmProtocol {
+		return false
+	}
+	if this.HostAndPort != that.HostAndPort {
+		return false
+	}
+	if equal, ok := interface{}(this.Binding).(interface{ EqualVT(*v3.LLMBinding) bool }); ok {
+		if !equal.EqualVT(that.Binding) {
+			return false
+		}
+	} else if !proto.Equal(this.Binding, that.Binding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Provider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Provider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Model) EqualVT(that *Model) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.Provider != that.Provider {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	if equal, ok := interface{}(this.ApiKey).(interface{ EqualVT(*v31.DataSource) bool }); ok {
+		if !equal.EqualVT(that.ApiKey) {
+			return false
+		}
+	} else if !proto.Equal(this.ApiKey, that.ApiKey) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Model) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Model)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RoutingTarget) EqualVT(that *RoutingTarget) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoutingTarget) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoutingTarget)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RoutingEntry) EqualVT(that *RoutingEntry) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestedModel != that.RequestedModel {
+		return false
+	}
+	if len(this.Targets) != len(that.Targets) {
+		return false
+	}
+	for i, vx := range this.Targets {
+		vy := that.Targets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RoutingTarget{}
+			}
+			if q == nil {
+				q = &RoutingTarget{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoutingEntry) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoutingEntry)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ModelRouter) EqualVT(that *ModelRouter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Providers) != len(that.Providers) {
+		return false
+	}
+	for i, vx := range this.Providers {
+		vy := that.Providers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Provider{}
+			}
+			if q == nil {
+				q = &Provider{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Models) != len(that.Models) {
+		return false
+	}
+	for i, vx := range this.Models {
+		vy := that.Models[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Model{}
+			}
+			if q == nil {
+				q = &Model{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Routes) != len(that.Routes) {
+		return false
+	}
+	for i, vx := range this.Routes {
+		vy := that.Routes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RoutingEntry{}
+			}
+			if q == nil {
+				q = &RoutingEntry{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ModelRouter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ModelRouter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Provider) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

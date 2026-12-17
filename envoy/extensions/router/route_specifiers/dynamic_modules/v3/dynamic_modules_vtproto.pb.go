@@ -8,6 +8,10 @@
 package dynamic_modulesv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
@@ -23,6 +27,323 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteTemplate) EqualVT(that *RouteTemplate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TemplateId != that.TemplateId {
+		return false
+	}
+	if equal, ok := interface{}(this.Route).(interface{ EqualVT(*v3.Route) bool }); ok {
+		if !equal.EqualVT(that.Route) {
+			return false
+		}
+	} else if !proto.Equal(this.Route, that.Route) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteTemplate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteTemplate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteOverride) EqualVT(that *RouteOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OverrideId != that.OverrideId {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	if len(this.RequestMirrorPolicies) != len(that.RequestMirrorPolicies) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicies {
+		vy := that.RequestMirrorPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RouteAction_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &v3.RouteAction_RequestMirrorPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RouteAction_RequestMirrorPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.HashPolicy) != len(that.HashPolicy) {
+		return false
+	}
+	for i, vx := range this.HashPolicy {
+		vy := that.HashPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RouteAction_HashPolicy{}
+			}
+			if q == nil {
+				q = &v3.RouteAction_HashPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RouteAction_HashPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.HedgePolicy).(interface{ EqualVT(*v3.HedgePolicy) bool }); ok {
+		if !equal.EqualVT(that.HedgePolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.HedgePolicy, that.HedgePolicy) {
+		return false
+	}
+	if len(this.RateLimits) != len(that.RateLimits) {
+		return false
+	}
+	for i, vx := range this.RateLimits {
+		vy := that.RateLimits[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RateLimit{}
+			}
+			if q == nil {
+				q = &v3.RateLimit{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.RateLimit) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Cors).(interface{ EqualVT(*v3.CorsPolicy) bool }); ok {
+		if !equal.EqualVT(that.Cors) {
+			return false
+		}
+	} else if !proto.Equal(this.Cors, that.Cors) {
+		return false
+	}
+	if equal, ok := interface{}(this.RegexRewrite).(interface {
+		EqualVT(*v32.RegexMatchAndSubstitute) bool
+	}); ok {
+		if !equal.EqualVT(that.RegexRewrite) {
+			return false
+		}
+	} else if !proto.Equal(this.RegexRewrite, that.RegexRewrite) {
+		return false
+	}
+	if equal, ok := interface{}(this.Tracing).(interface{ EqualVT(*v3.Tracing) bool }); ok {
+		if !equal.EqualVT(that.Tracing) {
+			return false
+		}
+	} else if !proto.Equal(this.Tracing, that.Tracing) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BuiltRouteCache) EqualVT(that *BuiltRouteCache) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxEntriesPerWorker != that.MaxEntriesPerWorker {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxIdleTime).EqualVT((*durationpb.Duration)(that.MaxIdleTime)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.VerifyOneIn).EqualVT((*wrapperspb.UInt32Value)(that.VerifyOneIn)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BuiltRouteCache) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BuiltRouteCache)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *VirtualClusterOverride) EqualVT(that *VirtualClusterOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.VirtualHostName != that.VirtualHostName {
+		return false
+	}
+	if len(this.Names) != len(that.Names) {
+		return false
+	}
+	for i, vx := range this.Names {
+		vy := that.Names[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.PreferSelection != that.PreferSelection {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.VerifyOneIn).EqualVT((*wrapperspb.UInt32Value)(that.VerifyOneIn)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *VirtualClusterOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*VirtualClusterOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicModuleRouteSpecifier) EqualVT(that *DynamicModuleRouteSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v33.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.SpecifierName != that.SpecifierName {
+		return false
+	}
+	if !(*anypb.Any)(this.SpecifierConfig).EqualVT((*anypb.Any)(that.SpecifierConfig)) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if len(this.RouteTemplates) != len(that.RouteTemplates) {
+		return false
+	}
+	for i, vx := range this.RouteTemplates {
+		vy := that.RouteTemplates[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteTemplate{}
+			}
+			if q == nil {
+				q = &RouteTemplate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.RouteOverrides) != len(that.RouteOverrides) {
+		return false
+	}
+	for i, vx := range this.RouteOverrides {
+		vy := that.RouteOverrides[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteOverride{}
+			}
+			if q == nil {
+				q = &RouteOverride{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.RuntimeFraction).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeFraction) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeFraction, that.RuntimeFraction) {
+		return false
+	}
+	if this.FailurePolicy != that.FailurePolicy {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ValidateClusters).EqualVT((*wrapperspb.BoolValue)(that.ValidateClusters)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRewrittenPathBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxRewrittenPathBytes)) {
+		return false
+	}
+	if this.SpecifierInstanceId != that.SpecifierInstanceId {
+		return false
+	}
+	if !this.BuiltRouteCache.EqualVT(that.BuiltRouteCache) {
+		return false
+	}
+	if !this.VirtualClusterOverride.EqualVT(that.VirtualClusterOverride) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleRouteSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleRouteSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteTemplate) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

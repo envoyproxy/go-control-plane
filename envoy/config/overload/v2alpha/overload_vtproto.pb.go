@@ -10,10 +10,13 @@ package v2alpha
 import (
 	binary "encoding/binary"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	math "math"
 )
 
@@ -24,6 +27,251 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ResourceMonitor) EqualVT(that *ResourceMonitor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isResourceMonitor_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResourceMonitor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResourceMonitor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ResourceMonitor_Config) EqualVT(thatIface isResourceMonitor_ConfigType) bool {
+	that, ok := thatIface.(*ResourceMonitor_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &structpb.Struct{}
+		}
+		if q == nil {
+			q = &structpb.Struct{}
+		}
+		if !(*structpb1.Struct)(p).EqualVT((*structpb1.Struct)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ResourceMonitor_TypedConfig) EqualVT(thatIface isResourceMonitor_ConfigType) bool {
+	that, ok := thatIface.(*ResourceMonitor_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ThresholdTrigger) EqualVT(that *ThresholdTrigger) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ThresholdTrigger) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ThresholdTrigger)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Trigger) EqualVT(that *Trigger) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TriggerOneof == nil && that.TriggerOneof != nil {
+		return false
+	} else if this.TriggerOneof != nil {
+		if that.TriggerOneof == nil {
+			return false
+		}
+		if !this.TriggerOneof.(interface {
+			EqualVT(isTrigger_TriggerOneof) bool
+		}).EqualVT(that.TriggerOneof) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Trigger) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Trigger)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Trigger_Threshold) EqualVT(thatIface isTrigger_TriggerOneof) bool {
+	that, ok := thatIface.(*Trigger_Threshold)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Threshold, that.Threshold; p != q {
+		if p == nil {
+			p = &ThresholdTrigger{}
+		}
+		if q == nil {
+			q = &ThresholdTrigger{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *OverloadAction) EqualVT(that *OverloadAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Triggers) != len(that.Triggers) {
+		return false
+	}
+	for i, vx := range this.Triggers {
+		vy := that.Triggers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Trigger{}
+			}
+			if q == nil {
+				q = &Trigger{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverloadAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverloadAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OverloadManager) EqualVT(that *OverloadManager) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RefreshInterval).EqualVT((*durationpb.Duration)(that.RefreshInterval)) {
+		return false
+	}
+	if len(this.ResourceMonitors) != len(that.ResourceMonitors) {
+		return false
+	}
+	for i, vx := range this.ResourceMonitors {
+		vy := that.ResourceMonitors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ResourceMonitor{}
+			}
+			if q == nil {
+				q = &ResourceMonitor{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Actions) != len(that.Actions) {
+		return false
+	}
+	for i, vx := range this.Actions {
+		vy := that.Actions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &OverloadAction{}
+			}
+			if q == nil {
+				q = &OverloadAction{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OverloadManager) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OverloadManager)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ResourceMonitor) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -86,7 +334,7 @@ func (m *ResourceMonitor_Config) MarshalToVTStrict(dAtA []byte) (int, error) {
 func (m *ResourceMonitor_Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Config != nil {
-		size, err := (*structpb.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Struct)(m.Config).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -109,7 +357,7 @@ func (m *ResourceMonitor_TypedConfig) MarshalToVTStrict(dAtA []byte) (int, error
 func (m *ResourceMonitor_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -376,7 +624,7 @@ func (m *ResourceMonitor_Config) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Config != nil {
-		l = (*structpb.Struct)(m.Config).SizeVT()
+		l = (*structpb1.Struct)(m.Config).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -390,7 +638,7 @@ func (m *ResourceMonitor_TypedConfig) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

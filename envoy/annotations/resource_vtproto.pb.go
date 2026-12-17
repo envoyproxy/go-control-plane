@@ -9,6 +9,7 @@ package annotations
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ResourceAnnotation) EqualVT(that *ResourceAnnotation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResourceAnnotation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResourceAnnotation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ResourceAnnotation) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

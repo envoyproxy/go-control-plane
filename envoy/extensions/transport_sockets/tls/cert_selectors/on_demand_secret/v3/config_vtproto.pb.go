@@ -8,6 +8,7 @@
 package on_demand_secretv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,56 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	if equal, ok := interface{}(this.CertificateMapper).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CertificateMapper) {
+			return false
+		}
+	} else if !proto.Equal(this.CertificateMapper, that.CertificateMapper) {
+		return false
+	}
+	if len(this.PrefetchSecretNames) != len(that.PrefetchSecretNames) {
+		return false
+	}
+	for i, vx := range this.PrefetchSecretNames {
+		vy := that.PrefetchSecretNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxActiveSecrets).EqualVT((*wrapperspb.UInt32Value)(that.MaxActiveSecrets)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPendingSecrets).EqualVT((*wrapperspb.UInt32Value)(that.MaxPendingSecrets)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

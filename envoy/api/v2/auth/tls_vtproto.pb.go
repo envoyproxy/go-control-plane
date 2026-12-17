@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,312 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *UpstreamTlsContext) EqualVT(that *UpstreamTlsContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CommonTlsContext.EqualVT(that.CommonTlsContext) {
+		return false
+	}
+	if this.Sni != that.Sni {
+		return false
+	}
+	if this.AllowRenegotiation != that.AllowRenegotiation {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxSessionKeys).EqualVT((*wrapperspb.UInt32Value)(that.MaxSessionKeys)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamTlsContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamTlsContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DownstreamTlsContext) EqualVT(that *DownstreamTlsContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SessionTicketKeysType == nil && that.SessionTicketKeysType != nil {
+		return false
+	} else if this.SessionTicketKeysType != nil {
+		if that.SessionTicketKeysType == nil {
+			return false
+		}
+		if !this.SessionTicketKeysType.(interface {
+			EqualVT(isDownstreamTlsContext_SessionTicketKeysType) bool
+		}).EqualVT(that.SessionTicketKeysType) {
+			return false
+		}
+	}
+	if !this.CommonTlsContext.EqualVT(that.CommonTlsContext) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RequireClientCertificate).EqualVT((*wrapperspb.BoolValue)(that.RequireClientCertificate)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.RequireSni).EqualVT((*wrapperspb.BoolValue)(that.RequireSni)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SessionTimeout).EqualVT((*durationpb.Duration)(that.SessionTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DownstreamTlsContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DownstreamTlsContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DownstreamTlsContext_SessionTicketKeys) EqualVT(thatIface isDownstreamTlsContext_SessionTicketKeysType) bool {
+	that, ok := thatIface.(*DownstreamTlsContext_SessionTicketKeys)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SessionTicketKeys, that.SessionTicketKeys; p != q {
+		if p == nil {
+			p = &TlsSessionTicketKeys{}
+		}
+		if q == nil {
+			q = &TlsSessionTicketKeys{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DownstreamTlsContext_SessionTicketKeysSdsSecretConfig) EqualVT(thatIface isDownstreamTlsContext_SessionTicketKeysType) bool {
+	that, ok := thatIface.(*DownstreamTlsContext_SessionTicketKeysSdsSecretConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SessionTicketKeysSdsSecretConfig, that.SessionTicketKeysSdsSecretConfig; p != q {
+		if p == nil {
+			p = &SdsSecretConfig{}
+		}
+		if q == nil {
+			q = &SdsSecretConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *DownstreamTlsContext_DisableStatelessSessionResumption) EqualVT(thatIface isDownstreamTlsContext_SessionTicketKeysType) bool {
+	that, ok := thatIface.(*DownstreamTlsContext_DisableStatelessSessionResumption)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.DisableStatelessSessionResumption != that.DisableStatelessSessionResumption {
+		return false
+	}
+	return true
+}
+
+func (this *CommonTlsContext_CombinedCertificateValidationContext) EqualVT(that *CommonTlsContext_CombinedCertificateValidationContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.DefaultValidationContext.EqualVT(that.DefaultValidationContext) {
+		return false
+	}
+	if !this.ValidationContextSdsSecretConfig.EqualVT(that.ValidationContextSdsSecretConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonTlsContext_CombinedCertificateValidationContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonTlsContext_CombinedCertificateValidationContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonTlsContext) EqualVT(that *CommonTlsContext) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValidationContextType == nil && that.ValidationContextType != nil {
+		return false
+	} else if this.ValidationContextType != nil {
+		if that.ValidationContextType == nil {
+			return false
+		}
+		if !this.ValidationContextType.(interface {
+			EqualVT(isCommonTlsContext_ValidationContextType) bool
+		}).EqualVT(that.ValidationContextType) {
+			return false
+		}
+	}
+	if !this.TlsParams.EqualVT(that.TlsParams) {
+		return false
+	}
+	if len(this.TlsCertificates) != len(that.TlsCertificates) {
+		return false
+	}
+	for i, vx := range this.TlsCertificates {
+		vy := that.TlsCertificates[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &TlsCertificate{}
+			}
+			if q == nil {
+				q = &TlsCertificate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.AlpnProtocols) != len(that.AlpnProtocols) {
+		return false
+	}
+	for i, vx := range this.AlpnProtocols {
+		vy := that.AlpnProtocols[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.TlsCertificateSdsSecretConfigs) != len(that.TlsCertificateSdsSecretConfigs) {
+		return false
+	}
+	for i, vx := range this.TlsCertificateSdsSecretConfigs {
+		vy := that.TlsCertificateSdsSecretConfigs[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SdsSecretConfig{}
+			}
+			if q == nil {
+				q = &SdsSecretConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CommonTlsContext) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CommonTlsContext)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CommonTlsContext_ValidationContext) EqualVT(thatIface isCommonTlsContext_ValidationContextType) bool {
+	that, ok := thatIface.(*CommonTlsContext_ValidationContext)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ValidationContext, that.ValidationContext; p != q {
+		if p == nil {
+			p = &CertificateValidationContext{}
+		}
+		if q == nil {
+			q = &CertificateValidationContext{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CommonTlsContext_ValidationContextSdsSecretConfig) EqualVT(thatIface isCommonTlsContext_ValidationContextType) bool {
+	that, ok := thatIface.(*CommonTlsContext_ValidationContextSdsSecretConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ValidationContextSdsSecretConfig, that.ValidationContextSdsSecretConfig; p != q {
+		if p == nil {
+			p = &SdsSecretConfig{}
+		}
+		if q == nil {
+			q = &SdsSecretConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CommonTlsContext_CombinedValidationContext) EqualVT(thatIface isCommonTlsContext_ValidationContextType) bool {
+	that, ok := thatIface.(*CommonTlsContext_CombinedValidationContext)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CombinedValidationContext, that.CombinedValidationContext; p != q {
+		if p == nil {
+			p = &CommonTlsContext_CombinedCertificateValidationContext{}
+		}
+		if q == nil {
+			q = &CommonTlsContext_CombinedCertificateValidationContext{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *UpstreamTlsContext) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

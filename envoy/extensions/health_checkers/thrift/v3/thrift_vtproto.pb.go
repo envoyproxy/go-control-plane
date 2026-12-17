@@ -9,6 +9,7 @@ package thriftv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Thrift) EqualVT(that *Thrift) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MethodName != that.MethodName {
+		return false
+	}
+	if this.Transport != that.Transport {
+		return false
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Thrift) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Thrift)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Thrift) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

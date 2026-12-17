@@ -9,6 +9,7 @@ package ext_procv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProcessingMode) EqualVT(that *ProcessingMode) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestHeaderMode != that.RequestHeaderMode {
+		return false
+	}
+	if this.ResponseHeaderMode != that.ResponseHeaderMode {
+		return false
+	}
+	if this.RequestBodyMode != that.RequestBodyMode {
+		return false
+	}
+	if this.ResponseBodyMode != that.ResponseBodyMode {
+		return false
+	}
+	if this.RequestTrailerMode != that.RequestTrailerMode {
+		return false
+	}
+	if this.ResponseTrailerMode != that.ResponseTrailerMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProcessingMode) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProcessingMode)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProcessingMode) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

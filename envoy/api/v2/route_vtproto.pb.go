@@ -8,6 +8,8 @@
 package apiv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	route "github.com/envoyproxy/go-control-plane/envoy/api/v2/route"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,151 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteConfiguration) EqualVT(that *RouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.VirtualHosts) != len(that.VirtualHosts) {
+		return false
+	}
+	for i, vx := range this.VirtualHosts {
+		vy := that.VirtualHosts[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &route.VirtualHost{}
+			}
+			if q == nil {
+				q = &route.VirtualHost{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*route.VirtualHost) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.InternalOnlyHeaders) != len(that.InternalOnlyHeaders) {
+		return false
+	}
+	for i, vx := range this.InternalOnlyHeaders {
+		vy := that.InternalOnlyHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &core.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*core.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseHeadersToRemove) != len(that.ResponseHeadersToRemove) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToRemove {
+		vy := that.ResponseHeadersToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.RequestHeadersToAdd) != len(that.RequestHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAdd {
+		vy := that.RequestHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &core.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*core.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.ValidateClusters).EqualVT((*wrapperspb.BoolValue)(that.ValidateClusters)) {
+		return false
+	}
+	if len(this.RequestHeadersToRemove) != len(that.RequestHeadersToRemove) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToRemove {
+		vy := that.RequestHeadersToRemove[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !this.Vhds.EqualVT(that.Vhds) {
+		return false
+	}
+	if this.MostSpecificHeaderMutationsWins != that.MostSpecificHeaderMutationsWins {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Vhds) EqualVT(that *Vhds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ConfigSource).(interface{ EqualVT(*core.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.ConfigSource) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfigSource, that.ConfigSource) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Vhds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Vhds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteConfiguration) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

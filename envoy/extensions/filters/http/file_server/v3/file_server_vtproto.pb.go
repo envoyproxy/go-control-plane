@@ -8,6 +8,7 @@
 package file_serverv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/async_files/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,140 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FileServerConfig_PathMapping) EqualVT(that *FileServerConfig_PathMapping) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestPathPrefix != that.RequestPathPrefix {
+		return false
+	}
+	if this.FilePathPrefix != that.FilePathPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileServerConfig_PathMapping) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileServerConfig_PathMapping)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FileServerConfig_DirectoryBehavior_List) EqualVT(that *FileServerConfig_DirectoryBehavior_List) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileServerConfig_DirectoryBehavior_List) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileServerConfig_DirectoryBehavior_List)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FileServerConfig_DirectoryBehavior) EqualVT(that *FileServerConfig_DirectoryBehavior) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultFile != that.DefaultFile {
+		return false
+	}
+	if !this.List.EqualVT(that.List) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileServerConfig_DirectoryBehavior) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileServerConfig_DirectoryBehavior)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FileServerConfig) EqualVT(that *FileServerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ManagerConfig).(interface {
+		EqualVT(*v3.AsyncFileManagerConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ManagerConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ManagerConfig, that.ManagerConfig) {
+		return false
+	}
+	if len(this.PathMappings) != len(that.PathMappings) {
+		return false
+	}
+	for i, vx := range this.PathMappings {
+		vy := that.PathMappings[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &FileServerConfig_PathMapping{}
+			}
+			if q == nil {
+				q = &FileServerConfig_PathMapping{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ContentTypes) != len(that.ContentTypes) {
+		return false
+	}
+	for i, vx := range this.ContentTypes {
+		vy, ok := that.ContentTypes[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.DefaultContentType != that.DefaultContentType {
+		return false
+	}
+	if len(this.DirectoryBehaviors) != len(that.DirectoryBehaviors) {
+		return false
+	}
+	for i, vx := range this.DirectoryBehaviors {
+		vy := that.DirectoryBehaviors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &FileServerConfig_DirectoryBehavior{}
+			}
+			if q == nil {
+				q = &FileServerConfig_DirectoryBehavior{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileServerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileServerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FileServerConfig_PathMapping) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

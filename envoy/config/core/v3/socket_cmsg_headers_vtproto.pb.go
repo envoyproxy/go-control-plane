@@ -10,6 +10,7 @@ package corev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SocketCmsgHeaders) EqualVT(that *SocketCmsgHeaders) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Level).EqualVT((*wrapperspb.UInt32Value)(that.Level)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Type).EqualVT((*wrapperspb.UInt32Value)(that.Type)) {
+		return false
+	}
+	if this.ExpectedSize != that.ExpectedSize {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketCmsgHeaders) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketCmsgHeaders)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SocketCmsgHeaders) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

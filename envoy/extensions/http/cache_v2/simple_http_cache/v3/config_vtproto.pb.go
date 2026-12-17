@@ -8,6 +8,7 @@
 package simple_http_cachev3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SimpleHttpCacheV2Config) EqualVT(that *SimpleHttpCacheV2Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SimpleHttpCacheV2Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SimpleHttpCacheV2Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SimpleHttpCacheV2Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

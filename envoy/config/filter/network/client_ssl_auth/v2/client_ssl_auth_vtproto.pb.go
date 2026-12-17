@@ -8,6 +8,7 @@
 package client_ssl_authv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,52 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClientSSLAuth) EqualVT(that *ClientSSLAuth) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AuthApiCluster != that.AuthApiCluster {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*durationpb.Duration)(this.RefreshDelay).EqualVT((*durationpb.Duration)(that.RefreshDelay)) {
+		return false
+	}
+	if len(this.IpWhiteList) != len(that.IpWhiteList) {
+		return false
+	}
+	for i, vx := range this.IpWhiteList {
+		vy := that.IpWhiteList[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.CidrRange{}
+			}
+			if q == nil {
+				q = &core.CidrRange{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClientSSLAuth) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClientSSLAuth)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClientSSLAuth) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

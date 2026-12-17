@@ -8,6 +8,7 @@
 package awsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,279 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AwsCredentialProvider) EqualVT(that *AwsCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.AssumeRoleWithWebIdentityProvider.EqualVT(that.AssumeRoleWithWebIdentityProvider) {
+		return false
+	}
+	if !this.InlineCredential.EqualVT(that.InlineCredential) {
+		return false
+	}
+	if !this.CredentialsFileProvider.EqualVT(that.CredentialsFileProvider) {
+		return false
+	}
+	if this.CustomCredentialProviderChain != that.CustomCredentialProviderChain {
+		return false
+	}
+	if !this.IamRolesAnywhereCredentialProvider.EqualVT(that.IamRolesAnywhereCredentialProvider) {
+		return false
+	}
+	if !this.ConfigCredentialProvider.EqualVT(that.ConfigCredentialProvider) {
+		return false
+	}
+	if !this.ContainerCredentialProvider.EqualVT(that.ContainerCredentialProvider) {
+		return false
+	}
+	if !this.EnvironmentCredentialProvider.EqualVT(that.EnvironmentCredentialProvider) {
+		return false
+	}
+	if !this.InstanceProfileCredentialProvider.EqualVT(that.InstanceProfileCredentialProvider) {
+		return false
+	}
+	if !this.AssumeRoleCredentialProvider.EqualVT(that.AssumeRoleCredentialProvider) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *InlineCredentialProvider) EqualVT(that *InlineCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessKeyId != that.AccessKeyId {
+		return false
+	}
+	if this.SecretAccessKey != that.SecretAccessKey {
+		return false
+	}
+	if this.SessionToken != that.SessionToken {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InlineCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InlineCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AssumeRoleWithWebIdentityCredentialProvider) EqualVT(that *AssumeRoleWithWebIdentityCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.WebIdentityTokenDataSource).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.WebIdentityTokenDataSource) {
+			return false
+		}
+	} else if !proto.Equal(this.WebIdentityTokenDataSource, that.WebIdentityTokenDataSource) {
+		return false
+	}
+	if this.RoleArn != that.RoleArn {
+		return false
+	}
+	if this.RoleSessionName != that.RoleSessionName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AssumeRoleWithWebIdentityCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AssumeRoleWithWebIdentityCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CredentialsFileCredentialProvider) EqualVT(that *CredentialsFileCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.CredentialsDataSource).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.CredentialsDataSource) {
+			return false
+		}
+	} else if !proto.Equal(this.CredentialsDataSource, that.CredentialsDataSource) {
+		return false
+	}
+	if this.Profile != that.Profile {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CredentialsFileCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CredentialsFileCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *IAMRolesAnywhereCredentialProvider) EqualVT(that *IAMRolesAnywhereCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RoleArn != that.RoleArn {
+		return false
+	}
+	if equal, ok := interface{}(this.Certificate).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Certificate) {
+			return false
+		}
+	} else if !proto.Equal(this.Certificate, that.Certificate) {
+		return false
+	}
+	if equal, ok := interface{}(this.CertificateChain).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.CertificateChain) {
+			return false
+		}
+	} else if !proto.Equal(this.CertificateChain, that.CertificateChain) {
+		return false
+	}
+	if equal, ok := interface{}(this.PrivateKey).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.PrivateKey) {
+			return false
+		}
+	} else if !proto.Equal(this.PrivateKey, that.PrivateKey) {
+		return false
+	}
+	if this.TrustAnchorArn != that.TrustAnchorArn {
+		return false
+	}
+	if this.ProfileArn != that.ProfileArn {
+		return false
+	}
+	if this.RoleSessionName != that.RoleSessionName {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SessionDuration).EqualVT((*durationpb.Duration)(that.SessionDuration)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IAMRolesAnywhereCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IAMRolesAnywhereCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ConfigCredentialProvider) EqualVT(that *ConfigCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConfigCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConfigCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ContainerCredentialProvider) EqualVT(that *ContainerCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ContainerCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ContainerCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EnvironmentCredentialProvider) EqualVT(that *EnvironmentCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EnvironmentCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EnvironmentCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *InstanceProfileCredentialProvider) EqualVT(that *InstanceProfileCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InstanceProfileCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InstanceProfileCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AssumeRoleCredentialProvider) EqualVT(that *AssumeRoleCredentialProvider) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RoleArn != that.RoleArn {
+		return false
+	}
+	if this.RoleSessionName != that.RoleSessionName {
+		return false
+	}
+	if this.ExternalId != that.ExternalId {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SessionDuration).EqualVT((*durationpb.Duration)(that.SessionDuration)) {
+		return false
+	}
+	if !this.CredentialProvider.EqualVT(that.CredentialProvider) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AssumeRoleCredentialProvider) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AssumeRoleCredentialProvider)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AwsCredentialProvider) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

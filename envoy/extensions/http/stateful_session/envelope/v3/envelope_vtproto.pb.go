@@ -9,6 +9,7 @@ package envelopev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,44 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *EnvelopeSessionState_Header) EqualVT(that *EnvelopeSessionState_Header) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EnvelopeSessionState_Header) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EnvelopeSessionState_Header)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EnvelopeSessionState) EqualVT(that *EnvelopeSessionState) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Header.EqualVT(that.Header) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EnvelopeSessionState) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EnvelopeSessionState)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *EnvelopeSessionState_Header) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

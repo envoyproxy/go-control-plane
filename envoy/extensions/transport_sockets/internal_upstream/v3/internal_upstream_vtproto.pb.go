@@ -8,6 +8,8 @@
 package internal_upstreamv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,74 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *InternalUpstreamTransport_MetadataValueSource) EqualVT(that *InternalUpstreamTransport_MetadataValueSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Kind).(interface{ EqualVT(*v3.MetadataKind) bool }); ok {
+		if !equal.EqualVT(that.Kind) {
+			return false
+		}
+	} else if !proto.Equal(this.Kind, that.Kind) {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InternalUpstreamTransport_MetadataValueSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InternalUpstreamTransport_MetadataValueSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *InternalUpstreamTransport) EqualVT(that *InternalUpstreamTransport) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.PassthroughMetadata) != len(that.PassthroughMetadata) {
+		return false
+	}
+	for i, vx := range this.PassthroughMetadata {
+		vy := that.PassthroughMetadata[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &InternalUpstreamTransport_MetadataValueSource{}
+			}
+			if q == nil {
+				q = &InternalUpstreamTransport_MetadataValueSource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*v31.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *InternalUpstreamTransport) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*InternalUpstreamTransport)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *InternalUpstreamTransport_MetadataValueSource) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

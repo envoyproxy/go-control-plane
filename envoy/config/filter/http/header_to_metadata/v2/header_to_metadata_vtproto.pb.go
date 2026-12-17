@@ -9,6 +9,7 @@ package header_to_metadatav2
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,115 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config_KeyValuePair) EqualVT(that *Config_KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.Encode != that.Encode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Rule) EqualVT(that *Config_Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if !this.OnHeaderPresent.EqualVT(that.OnHeaderPresent) {
+		return false
+	}
+	if !this.OnHeaderMissing.EqualVT(that.OnHeaderMissing) {
+		return false
+	}
+	if this.Remove != that.Remove {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestRules) != len(that.RequestRules) {
+		return false
+	}
+	for i, vx := range this.RequestRules {
+		vy := that.RequestRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Rule{}
+			}
+			if q == nil {
+				q = &Config_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.ResponseRules) != len(that.ResponseRules) {
+		return false
+	}
+	for i, vx := range this.ResponseRules {
+		vy := that.ResponseRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Rule{}
+			}
+			if q == nil {
+				q = &Config_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config_KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

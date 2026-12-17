@@ -8,6 +8,7 @@
 package proxy_protocolv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,113 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ProxyProtocol_KeyValuePair) EqualVT(that *ProxyProtocol_KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.ValueStringEncoding != that.ValueStringEncoding {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProxyProtocol_KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProxyProtocol_KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProxyProtocol_Rule) EqualVT(that *ProxyProtocol_Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TlvType != that.TlvType {
+		return false
+	}
+	if !this.OnTlvPresent.EqualVT(that.OnTlvPresent) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProxyProtocol_Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProxyProtocol_Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ProxyProtocol) EqualVT(that *ProxyProtocol) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ProxyProtocol_Rule{}
+			}
+			if q == nil {
+				q = &ProxyProtocol_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.AllowRequestsWithoutProxyProtocol != that.AllowRequestsWithoutProxyProtocol {
+		return false
+	}
+	if equal, ok := interface{}(this.PassThroughTlvs).(interface {
+		EqualVT(*v3.ProxyProtocolPassThroughTLVs) bool
+	}); ok {
+		if !equal.EqualVT(that.PassThroughTlvs) {
+			return false
+		}
+	} else if !proto.Equal(this.PassThroughTlvs, that.PassThroughTlvs) {
+		return false
+	}
+	if len(this.DisallowedVersions) != len(that.DisallowedVersions) {
+		return false
+	}
+	for i, vx := range this.DisallowedVersions {
+		vy := that.DisallowedVersions[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.TlvLocation != that.TlvLocation {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ProxyProtocol) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ProxyProtocol)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ProxyProtocol_KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

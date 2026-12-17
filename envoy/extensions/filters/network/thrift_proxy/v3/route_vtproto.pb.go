@@ -8,6 +8,8 @@
 package thrift_proxyv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,378 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteConfiguration) EqualVT(that *RouteConfiguration) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Routes) != len(that.Routes) {
+		return false
+	}
+	for i, vx := range this.Routes {
+		vy := that.Routes[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Route{}
+			}
+			if q == nil {
+				q = &Route{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.BoolValue)(this.ValidateClusters).EqualVT((*wrapperspb.BoolValue)(that.ValidateClusters)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteConfiguration) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteConfiguration)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Route) EqualVT(that *Route) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Match.EqualVT(that.Match) {
+		return false
+	}
+	if !this.Route.EqualVT(that.Route) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Route) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Route)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteMatch) EqualVT(that *RouteMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchSpecifier == nil && that.MatchSpecifier != nil {
+		return false
+	} else if this.MatchSpecifier != nil {
+		if that.MatchSpecifier == nil {
+			return false
+		}
+		if !this.MatchSpecifier.(interface {
+			EqualVT(isRouteMatch_MatchSpecifier) bool
+		}).EqualVT(that.MatchSpecifier) {
+			return false
+		}
+	}
+	if this.Invert != that.Invert {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v3.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteMatch_MethodName) EqualVT(thatIface isRouteMatch_MatchSpecifier) bool {
+	that, ok := thatIface.(*RouteMatch_MethodName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.MethodName != that.MethodName {
+		return false
+	}
+	return true
+}
+
+func (this *RouteMatch_ServiceName) EqualVT(thatIface isRouteMatch_MatchSpecifier) bool {
+	that, ok := thatIface.(*RouteMatch_ServiceName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	return true
+}
+
+func (this *RouteAction_RequestMirrorPolicy) EqualVT(that *RouteAction_RequestMirrorPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeFraction).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeFraction) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeFraction, that.RuntimeFraction) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteAction_RequestMirrorPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteAction_RequestMirrorPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteAction) EqualVT(that *RouteAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterSpecifier == nil && that.ClusterSpecifier != nil {
+		return false
+	} else if this.ClusterSpecifier != nil {
+		if that.ClusterSpecifier == nil {
+			return false
+		}
+		if !this.ClusterSpecifier.(interface {
+			EqualVT(isRouteAction_ClusterSpecifier) bool
+		}).EqualVT(that.ClusterSpecifier) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	if len(this.RateLimits) != len(that.RateLimits) {
+		return false
+	}
+	for i, vx := range this.RateLimits {
+		vy := that.RateLimits[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RateLimit{}
+			}
+			if q == nil {
+				q = &v3.RateLimit{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.RateLimit) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.StripServiceName != that.StripServiceName {
+		return false
+	}
+	if len(this.RequestMirrorPolicies) != len(that.RequestMirrorPolicies) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicies {
+		vy := that.RequestMirrorPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteAction_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &RouteAction_RequestMirrorPolicy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteAction_Cluster) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_Cluster)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	return true
+}
+
+func (this *RouteAction_WeightedClusters) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_WeightedClusters)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.WeightedClusters, that.WeightedClusters; p != q {
+		if p == nil {
+			p = &WeightedCluster{}
+		}
+		if q == nil {
+			q = &WeightedCluster{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RouteAction_ClusterHeader) EqualVT(thatIface isRouteAction_ClusterSpecifier) bool {
+	that, ok := thatIface.(*RouteAction_ClusterHeader)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.ClusterHeader != that.ClusterHeader {
+		return false
+	}
+	return true
+}
+
+func (this *WeightedCluster_ClusterWeight) EqualVT(that *WeightedCluster_ClusterWeight) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Weight).EqualVT((*wrapperspb.UInt32Value)(that.Weight)) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *WeightedCluster_ClusterWeight) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*WeightedCluster_ClusterWeight)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *WeightedCluster) EqualVT(that *WeightedCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &WeightedCluster_ClusterWeight{}
+			}
+			if q == nil {
+				q = &WeightedCluster_ClusterWeight{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *WeightedCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*WeightedCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteConfiguration) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

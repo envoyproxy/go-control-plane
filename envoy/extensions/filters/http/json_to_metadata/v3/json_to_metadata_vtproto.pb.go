@@ -8,10 +8,12 @@
 package json_to_metadatav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
+	structpb1 "github.com/planetscale/vtprotobuf/types/known/structpb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 const (
@@ -21,6 +23,232 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *JsonToMetadata_KeyValuePair) EqualVT(that *JsonToMetadata_KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValueType == nil && that.ValueType != nil {
+		return false
+	} else if this.ValueType != nil {
+		if that.ValueType == nil {
+			return false
+		}
+		if !this.ValueType.(interface {
+			EqualVT(isJsonToMetadata_KeyValuePair_ValueType) bool
+		}).EqualVT(that.ValueType) {
+			return false
+		}
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.PreserveExistingMetadataValue != that.PreserveExistingMetadataValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonToMetadata_KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonToMetadata_KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JsonToMetadata_KeyValuePair_Value) EqualVT(thatIface isJsonToMetadata_KeyValuePair_ValueType) bool {
+	that, ok := thatIface.(*JsonToMetadata_KeyValuePair_Value)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Value, that.Value; p != q {
+		if p == nil {
+			p = &structpb.Value{}
+		}
+		if q == nil {
+			q = &structpb.Value{}
+		}
+		if !(*structpb1.Value)(p).EqualVT((*structpb1.Value)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JsonToMetadata_Selector) EqualVT(that *JsonToMetadata_Selector) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Selector == nil && that.Selector != nil {
+		return false
+	} else if this.Selector != nil {
+		if that.Selector == nil {
+			return false
+		}
+		if !this.Selector.(interface {
+			EqualVT(isJsonToMetadata_Selector_Selector) bool
+		}).EqualVT(that.Selector) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonToMetadata_Selector) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonToMetadata_Selector)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JsonToMetadata_Selector_Key) EqualVT(thatIface isJsonToMetadata_Selector_Selector) bool {
+	that, ok := thatIface.(*JsonToMetadata_Selector_Key)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return true
+}
+
+func (this *JsonToMetadata_Rule) EqualVT(that *JsonToMetadata_Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Selectors) != len(that.Selectors) {
+		return false
+	}
+	for i, vx := range this.Selectors {
+		vy := that.Selectors[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JsonToMetadata_Selector{}
+			}
+			if q == nil {
+				q = &JsonToMetadata_Selector{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.OnPresent.EqualVT(that.OnPresent) {
+		return false
+	}
+	if !this.OnMissing.EqualVT(that.OnMissing) {
+		return false
+	}
+	if !this.OnError.EqualVT(that.OnError) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonToMetadata_Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonToMetadata_Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JsonToMetadata_MatchRules) EqualVT(that *JsonToMetadata_MatchRules) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JsonToMetadata_Rule{}
+			}
+			if q == nil {
+				q = &JsonToMetadata_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.AllowContentTypes) != len(that.AllowContentTypes) {
+		return false
+	}
+	for i, vx := range this.AllowContentTypes {
+		vy := that.AllowContentTypes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.AllowEmptyContentType != that.AllowEmptyContentType {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowContentTypesRegex).(interface{ EqualVT(*v3.RegexMatcher) bool }); ok {
+		if !equal.EqualVT(that.AllowContentTypesRegex) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowContentTypesRegex, that.AllowContentTypesRegex) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonToMetadata_MatchRules) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonToMetadata_MatchRules)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JsonToMetadata) EqualVT(that *JsonToMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RequestRules.EqualVT(that.RequestRules) {
+		return false
+	}
+	if !this.ResponseRules.EqualVT(that.ResponseRules) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonToMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonToMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *JsonToMetadata_KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -98,7 +326,7 @@ func (m *JsonToMetadata_KeyValuePair_Value) MarshalToVTStrict(dAtA []byte) (int,
 func (m *JsonToMetadata_KeyValuePair_Value) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.Value != nil {
-		size, err := (*structpb.Value)(m.Value).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*structpb1.Value)(m.Value).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -415,7 +643,7 @@ func (m *JsonToMetadata_KeyValuePair_Value) SizeVT() (n int) {
 	var l int
 	_ = l
 	if m.Value != nil {
-		l = (*structpb.Value)(m.Value).SizeVT()
+		l = (*structpb1.Value)(m.Value).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

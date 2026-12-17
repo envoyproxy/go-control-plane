@@ -8,6 +8,7 @@
 package tracingv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,251 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *CustomTag_Literal) EqualVT(that *CustomTag_Literal) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomTag_Literal) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomTag_Literal)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomTag_Environment) EqualVT(that *CustomTag_Environment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomTag_Environment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomTag_Environment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomTag_Header) EqualVT(that *CustomTag_Header) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomTag_Header) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomTag_Header)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomTag_Metadata) EqualVT(that *CustomTag_Metadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Kind).(interface{ EqualVT(*v3.MetadataKind) bool }); ok {
+		if !equal.EqualVT(that.Kind) {
+			return false
+		}
+	} else if !proto.Equal(this.Kind, that.Kind) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataKey).(interface{ EqualVT(*v3.MetadataKey) bool }); ok {
+		if !equal.EqualVT(that.MetadataKey) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataKey, that.MetadataKey) {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomTag_Metadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomTag_Metadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomTag) EqualVT(that *CustomTag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type == nil && that.Type != nil {
+		return false
+	} else if this.Type != nil {
+		if that.Type == nil {
+			return false
+		}
+		if !this.Type.(interface{ EqualVT(isCustomTag_Type) bool }).EqualVT(that.Type) {
+			return false
+		}
+	}
+	if this.Tag != that.Tag {
+		return false
+	}
+	if this.ValueType != that.ValueType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CustomTag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CustomTag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CustomTag_Literal_) EqualVT(thatIface isCustomTag_Type) bool {
+	that, ok := thatIface.(*CustomTag_Literal_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Literal, that.Literal; p != q {
+		if p == nil {
+			p = &CustomTag_Literal{}
+		}
+		if q == nil {
+			q = &CustomTag_Literal{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CustomTag_Environment_) EqualVT(thatIface isCustomTag_Type) bool {
+	that, ok := thatIface.(*CustomTag_Environment_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Environment, that.Environment; p != q {
+		if p == nil {
+			p = &CustomTag_Environment{}
+		}
+		if q == nil {
+			q = &CustomTag_Environment{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CustomTag_RequestHeader) EqualVT(thatIface isCustomTag_Type) bool {
+	that, ok := thatIface.(*CustomTag_RequestHeader)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestHeader, that.RequestHeader; p != q {
+		if p == nil {
+			p = &CustomTag_Header{}
+		}
+		if q == nil {
+			q = &CustomTag_Header{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CustomTag_Metadata_) EqualVT(thatIface isCustomTag_Type) bool {
+	that, ok := thatIface.(*CustomTag_Metadata_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Metadata, that.Metadata; p != q {
+		if p == nil {
+			p = &CustomTag_Metadata{}
+		}
+		if q == nil {
+			q = &CustomTag_Metadata{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CustomTag_Value) EqualVT(thatIface isCustomTag_Type) bool {
+	that, ok := thatIface.(*CustomTag_Value)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return true
+}
 
 func (m *CustomTag_Literal) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

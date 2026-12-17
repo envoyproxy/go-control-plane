@@ -8,6 +8,8 @@
 package upstream_socket_interfacev3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UpstreamReverseConnectionSocketInterface) EqualVT(that *UpstreamReverseConnectionSocketInterface) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PingFailureThreshold).EqualVT((*wrapperspb.UInt32Value)(that.PingFailureThreshold)) {
+		return false
+	}
+	if this.EnableDetailedStats != that.EnableDetailedStats {
+		return false
+	}
+	if equal, ok := interface{}(this.ReporterConfig).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ReporterConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ReporterConfig, that.ReporterConfig) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableTenantIsolation).EqualVT((*wrapperspb.BoolValue)(that.EnableTenantIsolation)) {
+		return false
+	}
+	if len(this.AccessLog) != len(that.AccessLog) {
+		return false
+	}
+	for i, vx := range this.AccessLog {
+		vy := that.AccessLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.AccessLog{}
+			}
+			if q == nil {
+				q = &v31.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.MaxConnectionsPerNode != that.MaxConnectionsPerNode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamReverseConnectionSocketInterface) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamReverseConnectionSocketInterface)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UpstreamReverseConnectionSocketInterface) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

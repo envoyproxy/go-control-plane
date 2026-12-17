@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ChecksumConfig_Checksum) EqualVT(that *ChecksumConfig_Checksum) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Matcher == nil && that.Matcher != nil {
+		return false
+	} else if this.Matcher != nil {
+		if that.Matcher == nil {
+			return false
+		}
+		if !this.Matcher.(interface {
+			EqualVT(isChecksumConfig_Checksum_Matcher) bool
+		}).EqualVT(that.Matcher) {
+			return false
+		}
+	}
+	if this.Sha256 != that.Sha256 {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ChecksumConfig_Checksum) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ChecksumConfig_Checksum)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ChecksumConfig_Checksum_PathMatcher) EqualVT(thatIface isChecksumConfig_Checksum_Matcher) bool {
+	that, ok := thatIface.(*ChecksumConfig_Checksum_PathMatcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.PathMatcher, that.PathMatcher; p != q {
+		if p == nil {
+			p = &v3.StringMatcher{}
+		}
+		if q == nil {
+			q = &v3.StringMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ChecksumConfig) EqualVT(that *ChecksumConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Checksums) != len(that.Checksums) {
+		return false
+	}
+	for i, vx := range this.Checksums {
+		vy := that.Checksums[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ChecksumConfig_Checksum{}
+			}
+			if q == nil {
+				q = &ChecksumConfig_Checksum{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.RejectUnmatched != that.RejectUnmatched {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ChecksumConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ChecksumConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ChecksumConfig_Checksum) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

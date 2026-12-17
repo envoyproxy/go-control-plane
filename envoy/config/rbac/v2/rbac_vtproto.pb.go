@@ -8,7 +8,11 @@
 package rbacv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	route "github.com/envoyproxy/go-control-plane/envoy/api/v2/route"
+	matcher "github.com/envoyproxy/go-control-plane/envoy/type/matcher"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	v1alpha1 "google.golang.org/genproto/googleapis/api/expr/v1alpha1"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -19,6 +23,806 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *RBAC) EqualVT(that *RBAC) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Action != that.Action {
+		return false
+	}
+	if len(this.Policies) != len(that.Policies) {
+		return false
+	}
+	for i, vx := range this.Policies {
+		vy, ok := that.Policies[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Policy{}
+			}
+			if q == nil {
+				q = &Policy{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RBAC) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RBAC)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Policy) EqualVT(that *Policy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Permissions) != len(that.Permissions) {
+		return false
+	}
+	for i, vx := range this.Permissions {
+		vy := that.Permissions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Permission{}
+			}
+			if q == nil {
+				q = &Permission{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Principals) != len(that.Principals) {
+		return false
+	}
+	for i, vx := range this.Principals {
+		vy := that.Principals[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Principal{}
+			}
+			if q == nil {
+				q = &Principal{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.Condition).(interface{ EqualVT(*v1alpha1.Expr) bool }); ok {
+		if !equal.EqualVT(that.Condition) {
+			return false
+		}
+	} else if !proto.Equal(this.Condition, that.Condition) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Policy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Policy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Permission_Set) EqualVT(that *Permission_Set) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Permission{}
+			}
+			if q == nil {
+				q = &Permission{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Permission_Set) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Permission_Set)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Permission) EqualVT(that *Permission) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Rule == nil && that.Rule != nil {
+		return false
+	} else if this.Rule != nil {
+		if that.Rule == nil {
+			return false
+		}
+		if !this.Rule.(interface{ EqualVT(isPermission_Rule) bool }).EqualVT(that.Rule) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Permission) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Permission)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Permission_AndRules) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_AndRules)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndRules, that.AndRules; p != q {
+		if p == nil {
+			p = &Permission_Set{}
+		}
+		if q == nil {
+			q = &Permission_Set{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_OrRules) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_OrRules)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrRules, that.OrRules; p != q {
+		if p == nil {
+			p = &Permission_Set{}
+		}
+		if q == nil {
+			q = &Permission_Set{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_Any) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_Any)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Any != that.Any {
+		return false
+	}
+	return true
+}
+
+func (this *Permission_Header) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_Header)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Header, that.Header; p != q {
+		if p == nil {
+			p = &route.HeaderMatcher{}
+		}
+		if q == nil {
+			q = &route.HeaderMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*route.HeaderMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_DestinationIp) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_DestinationIp)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DestinationIp, that.DestinationIp; p != q {
+		if p == nil {
+			p = &core.CidrRange{}
+		}
+		if q == nil {
+			q = &core.CidrRange{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_DestinationPort) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_DestinationPort)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.DestinationPort != that.DestinationPort {
+		return false
+	}
+	return true
+}
+
+func (this *Permission_Metadata) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_Metadata)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Metadata, that.Metadata; p != q {
+		if p == nil {
+			p = &matcher.MetadataMatcher{}
+		}
+		if q == nil {
+			q = &matcher.MetadataMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*matcher.MetadataMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_NotRule) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_NotRule)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotRule, that.NotRule; p != q {
+		if p == nil {
+			p = &Permission{}
+		}
+		if q == nil {
+			q = &Permission{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_RequestedServerName) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_RequestedServerName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestedServerName, that.RequestedServerName; p != q {
+		if p == nil {
+			p = &matcher.StringMatcher{}
+		}
+		if q == nil {
+			q = &matcher.StringMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*matcher.StringMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Permission_UrlPath) EqualVT(thatIface isPermission_Rule) bool {
+	that, ok := thatIface.(*Permission_UrlPath)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UrlPath, that.UrlPath; p != q {
+		if p == nil {
+			p = &matcher.PathMatcher{}
+		}
+		if q == nil {
+			q = &matcher.PathMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*matcher.PathMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_Set) EqualVT(that *Principal_Set) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Ids) != len(that.Ids) {
+		return false
+	}
+	for i, vx := range this.Ids {
+		vy := that.Ids[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Principal{}
+			}
+			if q == nil {
+				q = &Principal{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Principal_Set) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Principal_Set)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Principal_Authenticated) EqualVT(that *Principal_Authenticated) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.PrincipalName).(interface {
+		EqualVT(*matcher.StringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.PrincipalName) {
+			return false
+		}
+	} else if !proto.Equal(this.PrincipalName, that.PrincipalName) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Principal_Authenticated) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Principal_Authenticated)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Principal) EqualVT(that *Principal) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Identifier == nil && that.Identifier != nil {
+		return false
+	} else if this.Identifier != nil {
+		if that.Identifier == nil {
+			return false
+		}
+		if !this.Identifier.(interface {
+			EqualVT(isPrincipal_Identifier) bool
+		}).EqualVT(that.Identifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Principal) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Principal)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Principal_AndIds) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_AndIds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndIds, that.AndIds; p != q {
+		if p == nil {
+			p = &Principal_Set{}
+		}
+		if q == nil {
+			q = &Principal_Set{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_OrIds) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_OrIds)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrIds, that.OrIds; p != q {
+		if p == nil {
+			p = &Principal_Set{}
+		}
+		if q == nil {
+			q = &Principal_Set{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_Any) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_Any)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Any != that.Any {
+		return false
+	}
+	return true
+}
+
+func (this *Principal_Authenticated_) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_Authenticated_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Authenticated, that.Authenticated; p != q {
+		if p == nil {
+			p = &Principal_Authenticated{}
+		}
+		if q == nil {
+			q = &Principal_Authenticated{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_SourceIp) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_SourceIp)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SourceIp, that.SourceIp; p != q {
+		if p == nil {
+			p = &core.CidrRange{}
+		}
+		if q == nil {
+			q = &core.CidrRange{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_Header) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_Header)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Header, that.Header; p != q {
+		if p == nil {
+			p = &route.HeaderMatcher{}
+		}
+		if q == nil {
+			q = &route.HeaderMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*route.HeaderMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_Metadata) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_Metadata)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Metadata, that.Metadata; p != q {
+		if p == nil {
+			p = &matcher.MetadataMatcher{}
+		}
+		if q == nil {
+			q = &matcher.MetadataMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*matcher.MetadataMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_NotId) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_NotId)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotId, that.NotId; p != q {
+		if p == nil {
+			p = &Principal{}
+		}
+		if q == nil {
+			q = &Principal{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_UrlPath) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_UrlPath)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UrlPath, that.UrlPath; p != q {
+		if p == nil {
+			p = &matcher.PathMatcher{}
+		}
+		if q == nil {
+			q = &matcher.PathMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*matcher.PathMatcher) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_DirectRemoteIp) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_DirectRemoteIp)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DirectRemoteIp, that.DirectRemoteIp; p != q {
+		if p == nil {
+			p = &core.CidrRange{}
+		}
+		if q == nil {
+			q = &core.CidrRange{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Principal_RemoteIp) EqualVT(thatIface isPrincipal_Identifier) bool {
+	that, ok := thatIface.(*Principal_RemoteIp)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RemoteIp, that.RemoteIp; p != q {
+		if p == nil {
+			p = &core.CidrRange{}
+		}
+		if q == nil {
+			q = &core.CidrRange{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.CidrRange) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *RBAC) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

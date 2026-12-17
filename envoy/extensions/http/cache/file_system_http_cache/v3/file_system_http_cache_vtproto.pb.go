@@ -9,6 +9,7 @@ package file_system_http_cachev3
 
 import (
 	binary "encoding/binary"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/async_files/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -24,6 +25,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FileSystemHttpCacheConfig) EqualVT(that *FileSystemHttpCacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ManagerConfig).(interface {
+		EqualVT(*v3.AsyncFileManagerConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ManagerConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ManagerConfig, that.ManagerConfig) {
+		return false
+	}
+	if this.CachePath != that.CachePath {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxCacheSizeBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxCacheSizeBytes)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxIndividualCacheEntrySizeBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxIndividualCacheEntrySizeBytes)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxCacheEntryCount).EqualVT((*wrapperspb.UInt64Value)(that.MaxCacheEntryCount)) {
+		return false
+	}
+	if this.CacheSubdivisions != that.CacheSubdivisions {
+		return false
+	}
+	if this.EvictFraction != that.EvictFraction {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxEvictionPeriod).EqualVT((*durationpb.Duration)(that.MaxEvictionPeriod)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MinEvictionPeriod).EqualVT((*durationpb.Duration)(that.MinEvictionPeriod)) {
+		return false
+	}
+	if this.CreateCachePath != that.CreateCachePath {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileSystemHttpCacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileSystemHttpCacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FileSystemHttpCacheConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

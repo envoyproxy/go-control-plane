@@ -8,6 +8,7 @@
 package tapv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,99 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Body) EqualVT(that *Body) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BodyType == nil && that.BodyType != nil {
+		return false
+	} else if this.BodyType != nil {
+		if that.BodyType == nil {
+			return false
+		}
+		if !this.BodyType.(interface{ EqualVT(isBody_BodyType) bool }).EqualVT(that.BodyType) {
+			return false
+		}
+	}
+	if this.Truncated != that.Truncated {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Body) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Body)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Body_AsBytes) EqualVT(thatIface isBody_BodyType) bool {
+	that, ok := thatIface.(*Body_AsBytes)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.AsBytes) != string(that.AsBytes) {
+		return false
+	}
+	return true
+}
+
+func (this *Body_AsString) EqualVT(thatIface isBody_BodyType) bool {
+	that, ok := thatIface.(*Body_AsString)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.AsString != that.AsString {
+		return false
+	}
+	return true
+}
+
+func (this *Connection) EqualVT(that *Connection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalAddress).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.LocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalAddress, that.LocalAddress) {
+		return false
+	}
+	if equal, ok := interface{}(this.RemoteAddress).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.RemoteAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.RemoteAddress, that.RemoteAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Connection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Connection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Body) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

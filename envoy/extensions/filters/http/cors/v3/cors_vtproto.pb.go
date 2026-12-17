@@ -8,6 +8,8 @@
 package corsv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,98 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Cors) EqualVT(that *Cors) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Cors) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Cors)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CorsPolicy) EqualVT(that *CorsPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.AllowOriginStringMatch) != len(that.AllowOriginStringMatch) {
+		return false
+	}
+	for i, vx := range this.AllowOriginStringMatch {
+		vy := that.AllowOriginStringMatch[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.AllowMethods != that.AllowMethods {
+		return false
+	}
+	if this.AllowHeaders != that.AllowHeaders {
+		return false
+	}
+	if this.ExposeHeaders != that.ExposeHeaders {
+		return false
+	}
+	if this.MaxAge != that.MaxAge {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowCredentials).EqualVT((*wrapperspb.BoolValue)(that.AllowCredentials)) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.ShadowEnabled).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.ShadowEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.ShadowEnabled, that.ShadowEnabled) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowPrivateNetworkAccess).EqualVT((*wrapperspb.BoolValue)(that.AllowPrivateNetworkAccess)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ForwardNotMatchingPreflights).EqualVT((*wrapperspb.BoolValue)(that.ForwardNotMatchingPreflights)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CorsPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CorsPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Cors) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

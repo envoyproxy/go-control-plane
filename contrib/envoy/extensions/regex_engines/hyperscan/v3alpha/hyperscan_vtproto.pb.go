@@ -8,6 +8,7 @@
 package v3alpha
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Hyperscan) EqualVT(that *Hyperscan) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Hyperscan) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Hyperscan)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Hyperscan) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

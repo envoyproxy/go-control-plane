@@ -9,6 +9,7 @@ package httpv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,149 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PathTransformation_Operation_NormalizePathRFC3986) EqualVT(that *PathTransformation_Operation_NormalizePathRFC3986) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathTransformation_Operation_NormalizePathRFC3986) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathTransformation_Operation_NormalizePathRFC3986)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PathTransformation_Operation_MergeSlashes) EqualVT(that *PathTransformation_Operation_MergeSlashes) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathTransformation_Operation_MergeSlashes) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathTransformation_Operation_MergeSlashes)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PathTransformation_Operation) EqualVT(that *PathTransformation_Operation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OperationSpecifier == nil && that.OperationSpecifier != nil {
+		return false
+	} else if this.OperationSpecifier != nil {
+		if that.OperationSpecifier == nil {
+			return false
+		}
+		if !this.OperationSpecifier.(interface {
+			EqualVT(isPathTransformation_Operation_OperationSpecifier) bool
+		}).EqualVT(that.OperationSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathTransformation_Operation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathTransformation_Operation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PathTransformation_Operation_NormalizePathRfc_3986) EqualVT(thatIface isPathTransformation_Operation_OperationSpecifier) bool {
+	that, ok := thatIface.(*PathTransformation_Operation_NormalizePathRfc_3986)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NormalizePathRfc_3986, that.NormalizePathRfc_3986; p != q {
+		if p == nil {
+			p = &PathTransformation_Operation_NormalizePathRFC3986{}
+		}
+		if q == nil {
+			q = &PathTransformation_Operation_NormalizePathRFC3986{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PathTransformation_Operation_MergeSlashes_) EqualVT(thatIface isPathTransformation_Operation_OperationSpecifier) bool {
+	that, ok := thatIface.(*PathTransformation_Operation_MergeSlashes_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MergeSlashes, that.MergeSlashes; p != q {
+		if p == nil {
+			p = &PathTransformation_Operation_MergeSlashes{}
+		}
+		if q == nil {
+			q = &PathTransformation_Operation_MergeSlashes{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PathTransformation) EqualVT(that *PathTransformation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Operations) != len(that.Operations) {
+		return false
+	}
+	for i, vx := range this.Operations {
+		vy := that.Operations[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PathTransformation_Operation{}
+			}
+			if q == nil {
+				q = &PathTransformation_Operation{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PathTransformation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PathTransformation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PathTransformation_Operation_NormalizePathRFC3986) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

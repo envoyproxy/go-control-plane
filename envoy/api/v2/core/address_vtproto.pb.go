@@ -10,6 +10,7 @@ package core
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,264 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Pipe) EqualVT(that *Pipe) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.Mode != that.Mode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Pipe) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Pipe)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketAddress) EqualVT(that *SocketAddress) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PortSpecifier == nil && that.PortSpecifier != nil {
+		return false
+	} else if this.PortSpecifier != nil {
+		if that.PortSpecifier == nil {
+			return false
+		}
+		if !this.PortSpecifier.(interface {
+			EqualVT(isSocketAddress_PortSpecifier) bool
+		}).EqualVT(that.PortSpecifier) {
+			return false
+		}
+	}
+	if this.Protocol != that.Protocol {
+		return false
+	}
+	if this.Address != that.Address {
+		return false
+	}
+	if this.ResolverName != that.ResolverName {
+		return false
+	}
+	if this.Ipv4Compat != that.Ipv4Compat {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketAddress) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketAddress)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketAddress_PortValue) EqualVT(thatIface isSocketAddress_PortSpecifier) bool {
+	that, ok := thatIface.(*SocketAddress_PortValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.PortValue != that.PortValue {
+		return false
+	}
+	return true
+}
+
+func (this *SocketAddress_NamedPort) EqualVT(thatIface isSocketAddress_PortSpecifier) bool {
+	that, ok := thatIface.(*SocketAddress_NamedPort)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.NamedPort != that.NamedPort {
+		return false
+	}
+	return true
+}
+
+func (this *TcpKeepalive) EqualVT(that *TcpKeepalive) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.KeepaliveProbes).EqualVT((*wrapperspb.UInt32Value)(that.KeepaliveProbes)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.KeepaliveTime).EqualVT((*wrapperspb.UInt32Value)(that.KeepaliveTime)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.KeepaliveInterval).EqualVT((*wrapperspb.UInt32Value)(that.KeepaliveInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpKeepalive) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpKeepalive)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BindConfig) EqualVT(that *BindConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.SourceAddress.EqualVT(that.SourceAddress) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.Freebind).EqualVT((*wrapperspb.BoolValue)(that.Freebind)) {
+		return false
+	}
+	if len(this.SocketOptions) != len(that.SocketOptions) {
+		return false
+	}
+	for i, vx := range this.SocketOptions {
+		vy := that.SocketOptions[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SocketOption{}
+			}
+			if q == nil {
+				q = &SocketOption{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BindConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BindConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Address) EqualVT(that *Address) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Address == nil && that.Address != nil {
+		return false
+	} else if this.Address != nil {
+		if that.Address == nil {
+			return false
+		}
+		if !this.Address.(interface{ EqualVT(isAddress_Address) bool }).EqualVT(that.Address) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Address) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Address)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Address_SocketAddress) EqualVT(thatIface isAddress_Address) bool {
+	that, ok := thatIface.(*Address_SocketAddress)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SocketAddress, that.SocketAddress; p != q {
+		if p == nil {
+			p = &SocketAddress{}
+		}
+		if q == nil {
+			q = &SocketAddress{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Address_Pipe) EqualVT(thatIface isAddress_Address) bool {
+	that, ok := thatIface.(*Address_Pipe)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Pipe, that.Pipe; p != q {
+		if p == nil {
+			p = &Pipe{}
+		}
+		if q == nil {
+			q = &Pipe{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CidrRange) EqualVT(that *CidrRange) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AddressPrefix != that.AddressPrefix {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PrefixLen).EqualVT((*wrapperspb.UInt32Value)(that.PrefixLen)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CidrRange) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CidrRange)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Pipe) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

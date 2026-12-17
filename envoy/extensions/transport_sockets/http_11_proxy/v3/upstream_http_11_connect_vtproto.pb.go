@@ -8,6 +8,7 @@
 package http_11_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,38 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Http11ProxyUpstreamTransport) EqualVT(that *Http11ProxyUpstreamTransport) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.TransportSocket).(interface {
+		EqualVT(*v3.TransportSocket) bool
+	}); ok {
+		if !equal.EqualVT(that.TransportSocket) {
+			return false
+		}
+	} else if !proto.Equal(this.TransportSocket, that.TransportSocket) {
+		return false
+	}
+	if equal, ok := interface{}(this.DefaultProxyAddress).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.DefaultProxyAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.DefaultProxyAddress, that.DefaultProxyAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http11ProxyUpstreamTransport) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http11ProxyUpstreamTransport)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Http11ProxyUpstreamTransport) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

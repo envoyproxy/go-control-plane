@@ -8,6 +8,7 @@
 package routerv2
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/config/filter/accesslog/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Router) EqualVT(that *Router) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.DynamicStats).EqualVT((*wrapperspb.BoolValue)(that.DynamicStats)) {
+		return false
+	}
+	if this.StartChildSpan != that.StartChildSpan {
+		return false
+	}
+	if len(this.UpstreamLog) != len(that.UpstreamLog) {
+		return false
+	}
+	for i, vx := range this.UpstreamLog {
+		vy := that.UpstreamLog[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.AccessLog{}
+			}
+			if q == nil {
+				q = &v2.AccessLog{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v2.AccessLog) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.SuppressEnvoyHeaders != that.SuppressEnvoyHeaders {
+		return false
+	}
+	if len(this.StrictCheckHeaders) != len(that.StrictCheckHeaders) {
+		return false
+	}
+	for i, vx := range this.StrictCheckHeaders {
+		vy := that.StrictCheckHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.RespectExpectedRqTimeout != that.RespectExpectedRqTimeout {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Router) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Router)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Router) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -10,6 +10,7 @@ package grpc_client
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GrpcClientConfig) EqualVT(that *GrpcClientConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DefaultSendInterval).EqualVT((*durationpb.Duration)(that.DefaultSendInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ConnectRetryInterval).EqualVT((*durationpb.Duration)(that.ConnectRetryInterval)) {
+		return false
+	}
+	if this.MaxRetries != that.MaxRetries {
+		return false
+	}
+	if this.MaxBufferCount != that.MaxBufferCount {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcClientConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcClientConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GrpcClientConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

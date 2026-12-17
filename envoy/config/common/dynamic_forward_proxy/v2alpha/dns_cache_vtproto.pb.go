@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	v2 "github.com/envoyproxy/go-control-plane/envoy/api/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,46 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DnsCacheConfig) EqualVT(that *DnsCacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.DnsLookupFamily != that.DnsLookupFamily {
+		return false
+	}
+	if !(*durationpb.Duration)(this.DnsRefreshRate).EqualVT((*durationpb.Duration)(that.DnsRefreshRate)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.HostTtl).EqualVT((*durationpb.Duration)(that.HostTtl)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHosts).EqualVT((*wrapperspb.UInt32Value)(that.MaxHosts)) {
+		return false
+	}
+	if equal, ok := interface{}(this.DnsFailureRefreshRate).(interface {
+		EqualVT(*v2.Cluster_RefreshRate) bool
+	}); ok {
+		if !equal.EqualVT(that.DnsFailureRefreshRate) {
+			return false
+		}
+	} else if !proto.Equal(this.DnsFailureRefreshRate, that.DnsFailureRefreshRate) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DnsCacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DnsCacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DnsCacheConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,7 @@
 package tcp_bandwidth_limitv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,43 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TcpBandwidthLimit) EqualVT(that *TcpBandwidthLimit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ReadLimitKbps).EqualVT((*wrapperspb.UInt64Value)(that.ReadLimitKbps)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.WriteLimitKbps).EqualVT((*wrapperspb.UInt64Value)(that.WriteLimitKbps)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.FillInterval).EqualVT((*durationpb.Duration)(that.FillInterval)) {
+		return false
+	}
+	if equal, ok := interface{}(this.RuntimeEnabled).(interface {
+		EqualVT(*v3.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.RuntimeEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RuntimeEnabled, that.RuntimeEnabled) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpBandwidthLimit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpBandwidthLimit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TcpBandwidthLimit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

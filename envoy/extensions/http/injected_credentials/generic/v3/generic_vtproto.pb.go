@@ -8,6 +8,7 @@
 package genericv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Generic) EqualVT(that *Generic) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Credential).(interface {
+		EqualVT(*v3.SdsSecretConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Credential) {
+			return false
+		}
+	} else if !proto.Equal(this.Credential, that.Credential) {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if this.HeaderValuePrefix != that.HeaderValuePrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Generic) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Generic)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Generic) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

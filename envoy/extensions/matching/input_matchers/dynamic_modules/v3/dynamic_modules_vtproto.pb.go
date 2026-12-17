@@ -8,6 +8,7 @@
 package dynamic_modulesv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DynamicModuleMatcher) EqualVT(that *DynamicModuleMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v3.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.MatcherName != that.MatcherName {
+		return false
+	}
+	if !(*anypb.Any)(this.MatcherConfig).EqualVT((*anypb.Any)(that.MatcherConfig)) {
+		return false
+	}
+	if this.OnError != that.OnError {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DynamicModuleMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

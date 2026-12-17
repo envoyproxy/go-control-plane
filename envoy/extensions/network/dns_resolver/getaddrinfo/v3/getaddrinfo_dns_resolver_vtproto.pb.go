@@ -10,6 +10,7 @@ package getaddrinfov3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GetAddrInfoDnsResolverConfig) EqualVT(that *GetAddrInfoDnsResolverConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.NumRetries).EqualVT((*wrapperspb.UInt32Value)(that.NumRetries)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.NumResolverThreads).EqualVT((*wrapperspb.UInt32Value)(that.NumResolverThreads)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GetAddrInfoDnsResolverConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GetAddrInfoDnsResolverConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GetAddrInfoDnsResolverConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

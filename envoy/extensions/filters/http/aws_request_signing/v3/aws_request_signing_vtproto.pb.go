@@ -8,6 +8,8 @@
 package aws_request_signingv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/aws/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,132 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AwsRequestSigning_QueryString) EqualVT(that *AwsRequestSigning_QueryString) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ExpirationTime).EqualVT((*durationpb.Duration)(that.ExpirationTime)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsRequestSigning_QueryString) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsRequestSigning_QueryString)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsRequestSigning) EqualVT(that *AwsRequestSigning) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.Region != that.Region {
+		return false
+	}
+	if this.HostRewrite != that.HostRewrite {
+		return false
+	}
+	if this.UseUnsignedPayload != that.UseUnsignedPayload {
+		return false
+	}
+	if len(this.MatchExcludedHeaders) != len(that.MatchExcludedHeaders) {
+		return false
+	}
+	for i, vx := range this.MatchExcludedHeaders {
+		vy := that.MatchExcludedHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if this.SigningAlgorithm != that.SigningAlgorithm {
+		return false
+	}
+	if !this.QueryString.EqualVT(that.QueryString) {
+		return false
+	}
+	if equal, ok := interface{}(this.CredentialProvider).(interface {
+		EqualVT(*v31.AwsCredentialProvider) bool
+	}); ok {
+		if !equal.EqualVT(that.CredentialProvider) {
+			return false
+		}
+	} else if !proto.Equal(this.CredentialProvider, that.CredentialProvider) {
+		return false
+	}
+	if len(this.MatchIncludedHeaders) != len(that.MatchIncludedHeaders) {
+		return false
+	}
+	for i, vx := range this.MatchIncludedHeaders {
+		vy := that.MatchIncludedHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsRequestSigning) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsRequestSigning)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsRequestSigningPerRoute) EqualVT(that *AwsRequestSigningPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.AwsRequestSigning.EqualVT(that.AwsRequestSigning) {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsRequestSigningPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsRequestSigningPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AwsRequestSigning_QueryString) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

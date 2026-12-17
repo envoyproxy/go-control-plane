@@ -10,6 +10,7 @@ package v2alpha1
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,87 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DubboProxy) EqualVT(that *DubboProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.ProtocolType != that.ProtocolType {
+		return false
+	}
+	if this.SerializationType != that.SerializationType {
+		return false
+	}
+	if len(this.RouteConfig) != len(that.RouteConfig) {
+		return false
+	}
+	for i, vx := range this.RouteConfig {
+		vy := that.RouteConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteConfiguration{}
+			}
+			if q == nil {
+				q = &RouteConfiguration{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DubboFilters) != len(that.DubboFilters) {
+		return false
+	}
+	for i, vx := range this.DubboFilters {
+		vy := that.DubboFilters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &DubboFilter{}
+			}
+			if q == nil {
+				q = &DubboFilter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DubboProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DubboProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DubboFilter) EqualVT(that *DubboFilter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.Config).EqualVT((*anypb.Any)(that.Config)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DubboFilter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DubboFilter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DubboProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

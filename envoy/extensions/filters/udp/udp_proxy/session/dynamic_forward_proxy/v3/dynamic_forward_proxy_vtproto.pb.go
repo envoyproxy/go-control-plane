@@ -8,6 +8,7 @@
 package dynamic_forward_proxyv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/dynamic_forward_proxy/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +21,91 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FilterConfig_BufferOptions) EqualVT(that *FilterConfig_BufferOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxBufferedDatagrams).EqualVT((*wrapperspb.UInt32Value)(that.MaxBufferedDatagrams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MaxBufferedBytes).EqualVT((*wrapperspb.UInt64Value)(that.MaxBufferedBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig_BufferOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig_BufferOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ImplementationSpecifier == nil && that.ImplementationSpecifier != nil {
+		return false
+	} else if this.ImplementationSpecifier != nil {
+		if that.ImplementationSpecifier == nil {
+			return false
+		}
+		if !this.ImplementationSpecifier.(interface {
+			EqualVT(isFilterConfig_ImplementationSpecifier) bool
+		}).EqualVT(that.ImplementationSpecifier) {
+			return false
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.BufferOptions.EqualVT(that.BufferOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig_DnsCacheConfig) EqualVT(thatIface isFilterConfig_ImplementationSpecifier) bool {
+	that, ok := thatIface.(*FilterConfig_DnsCacheConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DnsCacheConfig, that.DnsCacheConfig; p != q {
+		if p == nil {
+			p = &v3.DnsCacheConfig{}
+		}
+		if q == nil {
+			q = &v3.DnsCacheConfig{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DnsCacheConfig) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *FilterConfig_BufferOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

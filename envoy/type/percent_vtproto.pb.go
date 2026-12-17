@@ -10,6 +10,7 @@ package _type
 import (
 	binary "encoding/binary"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	math "math"
 )
@@ -21,6 +22,47 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Percent) EqualVT(that *Percent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Percent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Percent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FractionalPercent) EqualVT(that *FractionalPercent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Numerator != that.Numerator {
+		return false
+	}
+	if this.Denominator != that.Denominator {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FractionalPercent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FractionalPercent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Percent) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

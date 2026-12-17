@@ -9,6 +9,7 @@ package adminv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *UnreadyTargetsDumps_UnreadyTargetsDump) EqualVT(that *UnreadyTargetsDumps_UnreadyTargetsDump) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.TargetNames) != len(that.TargetNames) {
+		return false
+	}
+	for i, vx := range this.TargetNames {
+		vy := that.TargetNames[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UnreadyTargetsDumps_UnreadyTargetsDump) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UnreadyTargetsDumps_UnreadyTargetsDump)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UnreadyTargetsDumps) EqualVT(that *UnreadyTargetsDumps) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.UnreadyTargetsDumps) != len(that.UnreadyTargetsDumps) {
+		return false
+	}
+	for i, vx := range this.UnreadyTargetsDumps {
+		vy := that.UnreadyTargetsDumps[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &UnreadyTargetsDumps_UnreadyTargetsDump{}
+			}
+			if q == nil {
+				q = &UnreadyTargetsDumps_UnreadyTargetsDump{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UnreadyTargetsDumps) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UnreadyTargetsDumps)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *UnreadyTargetsDumps_UnreadyTargetsDump) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

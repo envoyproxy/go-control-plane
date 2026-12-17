@@ -10,6 +10,7 @@ package matcher
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,103 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RegexMatcher_GoogleRE2) EqualVT(that *RegexMatcher_GoogleRE2) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxProgramSize).EqualVT((*wrapperspb.UInt32Value)(that.MaxProgramSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RegexMatcher_GoogleRE2) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RegexMatcher_GoogleRE2)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RegexMatcher) EqualVT(that *RegexMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EngineType == nil && that.EngineType != nil {
+		return false
+	} else if this.EngineType != nil {
+		if that.EngineType == nil {
+			return false
+		}
+		if !this.EngineType.(interface {
+			EqualVT(isRegexMatcher_EngineType) bool
+		}).EqualVT(that.EngineType) {
+			return false
+		}
+	}
+	if this.Regex != that.Regex {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RegexMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RegexMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RegexMatcher_GoogleRe2) EqualVT(thatIface isRegexMatcher_EngineType) bool {
+	that, ok := thatIface.(*RegexMatcher_GoogleRe2)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GoogleRe2, that.GoogleRe2; p != q {
+		if p == nil {
+			p = &RegexMatcher_GoogleRE2{}
+		}
+		if q == nil {
+			q = &RegexMatcher_GoogleRE2{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RegexMatchAndSubstitute) EqualVT(that *RegexMatchAndSubstitute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Pattern.EqualVT(that.Pattern) {
+		return false
+	}
+	if this.Substitution != that.Substitution {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RegexMatchAndSubstitute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RegexMatchAndSubstitute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RegexMatcher_GoogleRE2) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

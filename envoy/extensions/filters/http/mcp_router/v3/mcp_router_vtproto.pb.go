@@ -8,6 +8,9 @@
 package mcp_routerv3
 
 import (
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +24,247 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HeaderSource) EqualVT(that *HeaderSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicMetadataSource) EqualVT(that *DynamicMetadataSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Key).(interface{ EqualVT(*v3.MetadataKey) bool }); ok {
+		if !equal.EqualVT(that.Key) {
+			return false
+		}
+	} else if !proto.Equal(this.Key, that.Key) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicMetadataSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicMetadataSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *IdentityExtractor) EqualVT(that *IdentityExtractor) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Header.EqualVT(that.Header) {
+		return false
+	}
+	if !this.DynamicMetadata.EqualVT(that.DynamicMetadata) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *IdentityExtractor) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*IdentityExtractor)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ValidationPolicy) EqualVT(that *ValidationPolicy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Mode != that.Mode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ValidationPolicy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ValidationPolicy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SessionIdentity) EqualVT(that *SessionIdentity) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Identity.EqualVT(that.Identity) {
+		return false
+	}
+	if !this.Validation.EqualVT(that.Validation) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SessionIdentity) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SessionIdentity)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpRouter_McpBackend) EqualVT(that *McpRouter_McpBackend) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.McpCluster.EqualVT(that.McpCluster) {
+		return false
+	}
+	if !this.HeaderForwarding.EqualVT(that.HeaderForwarding) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpRouter_McpBackend) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpRouter_McpBackend)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpRouter_McpCluster) EqualVT(that *McpRouter_McpCluster) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Cluster != that.Cluster {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if this.HostRewriteLiteral != that.HostRewriteLiteral {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpRouter_McpCluster) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpRouter_McpCluster)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpRouter_HeaderForwarding) EqualVT(that *McpRouter_HeaderForwarding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ForwardAll != that.ForwardAll {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedHeaders).(interface {
+		EqualVT(*v31.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedHeaders, that.AllowedHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.DisallowedHeaders).(interface {
+		EqualVT(*v31.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.DisallowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.DisallowedHeaders, that.DisallowedHeaders) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpRouter_HeaderForwarding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpRouter_HeaderForwarding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpRouter) EqualVT(that *McpRouter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Servers) != len(that.Servers) {
+		return false
+	}
+	for i, vx := range this.Servers {
+		vy := that.Servers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &McpRouter_McpBackend{}
+			}
+			if q == nil {
+				q = &McpRouter_McpBackend{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.SessionIdentity.EqualVT(that.SessionIdentity) {
+		return false
+	}
+	if this.LazyInitialization != that.LazyInitialization {
+		return false
+	}
+	if equal, ok := interface{}(this.SessionSigningKey).(interface{ EqualVT(*v32.DataSource) bool }); ok {
+		if !equal.EqualVT(that.SessionSigningKey) {
+			return false
+		}
+	} else if !proto.Equal(this.SessionSigningKey, that.SessionSigningKey) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpRouter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpRouter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HeaderSource) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

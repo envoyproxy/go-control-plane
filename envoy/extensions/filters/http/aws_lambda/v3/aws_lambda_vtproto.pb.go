@@ -8,6 +8,7 @@
 package aws_lambdav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,126 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Arn != that.Arn {
+		return false
+	}
+	if this.PayloadPassthrough != that.PayloadPassthrough {
+		return false
+	}
+	if this.InvocationMode != that.InvocationMode {
+		return false
+	}
+	if this.HostRewrite != that.HostRewrite {
+		return false
+	}
+	if this.CredentialsProfile != that.CredentialsProfile {
+		return false
+	}
+	if !this.Credentials.EqualVT(that.Credentials) {
+		return false
+	}
+	if len(this.MatchExcludedHeaders) != len(that.MatchExcludedHeaders) {
+		return false
+	}
+	for i, vx := range this.MatchExcludedHeaders {
+		vy := that.MatchExcludedHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.MatchIncludedHeaders) != len(that.MatchIncludedHeaders) {
+		return false
+	}
+	for i, vx := range this.MatchIncludedHeaders {
+		vy := that.MatchIncludedHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.StringMatcher{}
+			}
+			if q == nil {
+				q = &v3.StringMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.StringMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Credentials) EqualVT(that *Credentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AccessKeyId != that.AccessKeyId {
+		return false
+	}
+	if this.SecretAccessKey != that.SecretAccessKey {
+		return false
+	}
+	if this.SessionToken != that.SessionToken {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Credentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Credentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig) EqualVT(that *PerRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.InvokeConfig.EqualVT(that.InvokeConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

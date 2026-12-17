@@ -8,6 +8,7 @@
 package tapv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,143 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *TraceWrapper) EqualVT(that *TraceWrapper) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Trace == nil && that.Trace != nil {
+		return false
+	} else if this.Trace != nil {
+		if that.Trace == nil {
+			return false
+		}
+		if !this.Trace.(interface {
+			EqualVT(isTraceWrapper_Trace) bool
+		}).EqualVT(that.Trace) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.ConfiguredSampleRate).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.ConfiguredSampleRate) {
+			return false
+		}
+	} else if !proto.Equal(this.ConfiguredSampleRate, that.ConfiguredSampleRate) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraceWrapper) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraceWrapper)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraceWrapper_HttpBufferedTrace) EqualVT(thatIface isTraceWrapper_Trace) bool {
+	that, ok := thatIface.(*TraceWrapper_HttpBufferedTrace)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpBufferedTrace, that.HttpBufferedTrace; p != q {
+		if p == nil {
+			p = &HttpBufferedTrace{}
+		}
+		if q == nil {
+			q = &HttpBufferedTrace{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraceWrapper_HttpStreamedTraceSegment) EqualVT(thatIface isTraceWrapper_Trace) bool {
+	that, ok := thatIface.(*TraceWrapper_HttpStreamedTraceSegment)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpStreamedTraceSegment, that.HttpStreamedTraceSegment; p != q {
+		if p == nil {
+			p = &HttpStreamedTraceSegment{}
+		}
+		if q == nil {
+			q = &HttpStreamedTraceSegment{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraceWrapper_SocketBufferedTrace) EqualVT(thatIface isTraceWrapper_Trace) bool {
+	that, ok := thatIface.(*TraceWrapper_SocketBufferedTrace)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SocketBufferedTrace, that.SocketBufferedTrace; p != q {
+		if p == nil {
+			p = &SocketBufferedTrace{}
+		}
+		if q == nil {
+			q = &SocketBufferedTrace{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *TraceWrapper_SocketStreamedTraceSegment) EqualVT(thatIface isTraceWrapper_Trace) bool {
+	that, ok := thatIface.(*TraceWrapper_SocketStreamedTraceSegment)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SocketStreamedTraceSegment, that.SocketStreamedTraceSegment; p != q {
+		if p == nil {
+			p = &SocketStreamedTraceSegment{}
+		}
+		if q == nil {
+			q = &SocketStreamedTraceSegment{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *TraceWrapper) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

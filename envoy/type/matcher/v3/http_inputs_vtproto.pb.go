@@ -9,6 +9,7 @@ package matcherv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,101 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HttpRequestHeaderMatchInput) EqualVT(that *HttpRequestHeaderMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRequestHeaderMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRequestHeaderMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpRequestTrailerMatchInput) EqualVT(that *HttpRequestTrailerMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRequestTrailerMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRequestTrailerMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpResponseHeaderMatchInput) EqualVT(that *HttpResponseHeaderMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpResponseHeaderMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpResponseHeaderMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpResponseTrailerMatchInput) EqualVT(that *HttpResponseTrailerMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpResponseTrailerMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpResponseTrailerMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpRequestQueryParamMatchInput) EqualVT(that *HttpRequestQueryParamMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.QueryParam != that.QueryParam {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRequestQueryParamMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRequestQueryParamMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpRequestHeaderMatchInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

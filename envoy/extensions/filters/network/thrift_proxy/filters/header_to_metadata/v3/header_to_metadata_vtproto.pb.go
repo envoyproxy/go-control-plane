@@ -8,6 +8,7 @@
 package header_to_metadatav3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,155 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HeaderToMetadata_KeyValuePair) EqualVT(that *HeaderToMetadata_KeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValueType == nil && that.ValueType != nil {
+		return false
+	} else if this.ValueType != nil {
+		if that.ValueType == nil {
+			return false
+		}
+		if !this.ValueType.(interface {
+			EqualVT(isHeaderToMetadata_KeyValuePair_ValueType) bool
+		}).EqualVT(that.ValueType) {
+			return false
+		}
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.Encode != that.Encode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderToMetadata_KeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderToMetadata_KeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderToMetadata_KeyValuePair_Value) EqualVT(thatIface isHeaderToMetadata_KeyValuePair_ValueType) bool {
+	that, ok := thatIface.(*HeaderToMetadata_KeyValuePair_Value)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Value != that.Value {
+		return false
+	}
+	return true
+}
+
+func (this *HeaderToMetadata_KeyValuePair_RegexValueRewrite) EqualVT(thatIface isHeaderToMetadata_KeyValuePair_ValueType) bool {
+	that, ok := thatIface.(*HeaderToMetadata_KeyValuePair_RegexValueRewrite)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RegexValueRewrite, that.RegexValueRewrite; p != q {
+		if p == nil {
+			p = &v3.RegexMatchAndSubstitute{}
+		}
+		if q == nil {
+			q = &v3.RegexMatchAndSubstitute{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.RegexMatchAndSubstitute) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HeaderToMetadata_Rule) EqualVT(that *HeaderToMetadata_Rule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Header != that.Header {
+		return false
+	}
+	if !this.OnPresent.EqualVT(that.OnPresent) {
+		return false
+	}
+	if !this.OnMissing.EqualVT(that.OnMissing) {
+		return false
+	}
+	if this.Remove != that.Remove {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderToMetadata_Rule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderToMetadata_Rule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HeaderToMetadata) EqualVT(that *HeaderToMetadata) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.RequestRules) != len(that.RequestRules) {
+		return false
+	}
+	for i, vx := range this.RequestRules {
+		vy := that.RequestRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderToMetadata_Rule{}
+			}
+			if q == nil {
+				q = &HeaderToMetadata_Rule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HeaderToMetadata) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HeaderToMetadata)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HeaderToMetadata_KeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

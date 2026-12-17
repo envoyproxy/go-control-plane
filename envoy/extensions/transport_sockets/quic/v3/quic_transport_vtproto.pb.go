@@ -8,6 +8,7 @@
 package quicv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,68 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *QuicDownstreamTransport) EqualVT(that *QuicDownstreamTransport) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DownstreamTlsContext).(interface {
+		EqualVT(*v3.DownstreamTlsContext) bool
+	}); ok {
+		if !equal.EqualVT(that.DownstreamTlsContext) {
+			return false
+		}
+	} else if !proto.Equal(this.DownstreamTlsContext, that.DownstreamTlsContext) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableEarlyData).EqualVT((*wrapperspb.BoolValue)(that.EnableEarlyData)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableResumption).EqualVT((*wrapperspb.BoolValue)(that.EnableResumption)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableJa3Fingerprinting).EqualVT((*wrapperspb.BoolValue)(that.EnableJa3Fingerprinting)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableJa4Fingerprinting).EqualVT((*wrapperspb.BoolValue)(that.EnableJa4Fingerprinting)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicDownstreamTransport) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicDownstreamTransport)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *QuicUpstreamTransport) EqualVT(that *QuicUpstreamTransport) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.UpstreamTlsContext).(interface {
+		EqualVT(*v3.UpstreamTlsContext) bool
+	}); ok {
+		if !equal.EqualVT(that.UpstreamTlsContext) {
+			return false
+		}
+	} else if !proto.Equal(this.UpstreamTlsContext, that.UpstreamTlsContext) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *QuicUpstreamTransport) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*QuicUpstreamTransport)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *QuicDownstreamTransport) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package save_processing_responsev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,62 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SaveProcessingResponse_SaveOptions) EqualVT(that *SaveProcessingResponse_SaveOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SaveResponse != that.SaveResponse {
+		return false
+	}
+	if this.SaveOnError != that.SaveOnError {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SaveProcessingResponse_SaveOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SaveProcessingResponse_SaveOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SaveProcessingResponse) EqualVT(that *SaveProcessingResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FilterStateNameSuffix != that.FilterStateNameSuffix {
+		return false
+	}
+	if !this.SaveRequestHeaders.EqualVT(that.SaveRequestHeaders) {
+		return false
+	}
+	if !this.SaveResponseHeaders.EqualVT(that.SaveResponseHeaders) {
+		return false
+	}
+	if !this.SaveRequestTrailers.EqualVT(that.SaveRequestTrailers) {
+		return false
+	}
+	if !this.SaveResponseTrailers.EqualVT(that.SaveResponseTrailers) {
+		return false
+	}
+	if !this.SaveImmediateResponse.EqualVT(that.SaveImmediateResponse) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SaveProcessingResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SaveProcessingResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SaveProcessingResponse_SaveOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package async_filesv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,81 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *AsyncFileManagerConfig_ThreadPool) EqualVT(that *AsyncFileManagerConfig_ThreadPool) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ThreadCount != that.ThreadCount {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AsyncFileManagerConfig_ThreadPool) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AsyncFileManagerConfig_ThreadPool)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AsyncFileManagerConfig) EqualVT(that *AsyncFileManagerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ManagerType == nil && that.ManagerType != nil {
+		return false
+	} else if this.ManagerType != nil {
+		if that.ManagerType == nil {
+			return false
+		}
+		if !this.ManagerType.(interface {
+			EqualVT(isAsyncFileManagerConfig_ManagerType) bool
+		}).EqualVT(that.ManagerType) {
+			return false
+		}
+	}
+	if this.Id != that.Id {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AsyncFileManagerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AsyncFileManagerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AsyncFileManagerConfig_ThreadPool_) EqualVT(thatIface isAsyncFileManagerConfig_ManagerType) bool {
+	that, ok := thatIface.(*AsyncFileManagerConfig_ThreadPool_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ThreadPool, that.ThreadPool; p != q {
+		if p == nil {
+			p = &AsyncFileManagerConfig_ThreadPool{}
+		}
+		if q == nil {
+			q = &AsyncFileManagerConfig_ThreadPool{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *AsyncFileManagerConfig_ThreadPool) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

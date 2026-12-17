@@ -9,6 +9,7 @@ package core
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,59 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *EventServiceConfig) EqualVT(that *EventServiceConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigSourceSpecifier == nil && that.ConfigSourceSpecifier != nil {
+		return false
+	} else if this.ConfigSourceSpecifier != nil {
+		if that.ConfigSourceSpecifier == nil {
+			return false
+		}
+		if !this.ConfigSourceSpecifier.(interface {
+			EqualVT(isEventServiceConfig_ConfigSourceSpecifier) bool
+		}).EqualVT(that.ConfigSourceSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EventServiceConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EventServiceConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *EventServiceConfig_GrpcService) EqualVT(thatIface isEventServiceConfig_ConfigSourceSpecifier) bool {
+	that, ok := thatIface.(*EventServiceConfig_GrpcService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcService, that.GrpcService; p != q {
+		if p == nil {
+			p = &GrpcService{}
+		}
+		if q == nil {
+			q = &GrpcService{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *EventServiceConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

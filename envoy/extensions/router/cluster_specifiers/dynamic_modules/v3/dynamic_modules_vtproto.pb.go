@@ -8,6 +8,9 @@
 package dynamic_modulesv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/dynamic_modules/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +24,133 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RouteActionOverride) EqualVT(that *RouteActionOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v3.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	if equal, ok := interface{}(this.MetadataMatch).(interface{ EqualVT(*v31.Metadata) bool }); ok {
+		if !equal.EqualVT(that.MetadataMatch) {
+			return false
+		}
+	} else if !proto.Equal(this.MetadataMatch, that.MetadataMatch) {
+		return false
+	}
+	if len(this.RequestMirrorPolicies) != len(that.RequestMirrorPolicies) {
+		return false
+	}
+	for i, vx := range this.RequestMirrorPolicies {
+		vy := that.RequestMirrorPolicies[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RouteAction_RequestMirrorPolicy{}
+			}
+			if q == nil {
+				q = &v3.RouteAction_RequestMirrorPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RouteAction_RequestMirrorPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.HashPolicy) != len(that.HashPolicy) {
+		return false
+	}
+	for i, vx := range this.HashPolicy {
+		vy := that.HashPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RouteAction_HashPolicy{}
+			}
+			if q == nil {
+				q = &v3.RouteAction_HashPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RouteAction_HashPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteActionOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteActionOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DynamicModuleClusterSpecifier) EqualVT(that *DynamicModuleClusterSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicModuleConfig).(interface {
+		EqualVT(*v32.DynamicModuleConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicModuleConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicModuleConfig, that.DynamicModuleConfig) {
+		return false
+	}
+	if this.SpecifierName != that.SpecifierName {
+		return false
+	}
+	if !(*anypb.Any)(this.SpecifierConfig).EqualVT((*anypb.Any)(that.SpecifierConfig)) {
+		return false
+	}
+	if len(this.RouteActionOverrides) != len(that.RouteActionOverrides) {
+		return false
+	}
+	for i, vx := range this.RouteActionOverrides {
+		vy, ok := that.RouteActionOverrides[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouteActionOverride{}
+			}
+			if q == nil {
+				q = &RouteActionOverride{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DynamicModuleClusterSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DynamicModuleClusterSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RouteActionOverride) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,9 @@
 package matcherv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +23,1079 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Matcher_OnMatch) EqualVT(that *Matcher_OnMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.OnMatch == nil && that.OnMatch != nil {
+		return false
+	} else if this.OnMatch != nil {
+		if that.OnMatch == nil {
+			return false
+		}
+		if !this.OnMatch.(interface {
+			EqualVT(isMatcher_OnMatch_OnMatch) bool
+		}).EqualVT(that.OnMatch) {
+			return false
+		}
+	}
+	if this.KeepMatching != that.KeepMatching {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_OnMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_OnMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_OnMatch_Matcher) EqualVT(thatIface isMatcher_OnMatch_OnMatch) bool {
+	that, ok := thatIface.(*Matcher_OnMatch_Matcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Matcher, that.Matcher; p != q {
+		if p == nil {
+			p = &Matcher{}
+		}
+		if q == nil {
+			q = &Matcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_OnMatch_Action) EqualVT(thatIface isMatcher_OnMatch_OnMatch) bool {
+	that, ok := thatIface.(*Matcher_OnMatch_Action)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Action, that.Action; p != q {
+		if p == nil {
+			p = &v3.TypedExtensionConfig{}
+		}
+		if q == nil {
+			q = &v3.TypedExtensionConfig{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.TypedExtensionConfig) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_SinglePredicate) EqualVT(that *Matcher_MatcherList_Predicate_SinglePredicate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Matcher == nil && that.Matcher != nil {
+		return false
+	} else if this.Matcher != nil {
+		if that.Matcher == nil {
+			return false
+		}
+		if !this.Matcher.(interface {
+			EqualVT(isMatcher_MatcherList_Predicate_SinglePredicate_Matcher) bool
+		}).EqualVT(that.Matcher) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Input).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Input) {
+			return false
+		}
+	} else if !proto.Equal(this.Input, that.Input) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherList_Predicate_SinglePredicate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherList_Predicate_SinglePredicate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherList_Predicate_SinglePredicate_ValueMatch) EqualVT(thatIface isMatcher_MatcherList_Predicate_SinglePredicate_Matcher) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_SinglePredicate_ValueMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ValueMatch, that.ValueMatch; p != q {
+		if p == nil {
+			p = &v31.StringMatcher{}
+		}
+		if q == nil {
+			q = &v31.StringMatcher{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.StringMatcher) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_SinglePredicate_CustomMatch) EqualVT(thatIface isMatcher_MatcherList_Predicate_SinglePredicate_Matcher) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_SinglePredicate_CustomMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CustomMatch, that.CustomMatch; p != q {
+		if p == nil {
+			p = &v3.TypedExtensionConfig{}
+		}
+		if q == nil {
+			q = &v3.TypedExtensionConfig{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.TypedExtensionConfig) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_PredicateList) EqualVT(that *Matcher_MatcherList_Predicate_PredicateList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Predicate) != len(that.Predicate) {
+		return false
+	}
+	for i, vx := range this.Predicate {
+		vy := that.Predicate[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Matcher_MatcherList_Predicate{}
+			}
+			if q == nil {
+				q = &Matcher_MatcherList_Predicate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherList_Predicate_PredicateList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherList_Predicate_PredicateList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherList_Predicate) EqualVT(that *Matcher_MatcherList_Predicate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatchType == nil && that.MatchType != nil {
+		return false
+	} else if this.MatchType != nil {
+		if that.MatchType == nil {
+			return false
+		}
+		if !this.MatchType.(interface {
+			EqualVT(isMatcher_MatcherList_Predicate_MatchType) bool
+		}).EqualVT(that.MatchType) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherList_Predicate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherList_Predicate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherList_Predicate_SinglePredicate_) EqualVT(thatIface isMatcher_MatcherList_Predicate_MatchType) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_SinglePredicate_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SinglePredicate, that.SinglePredicate; p != q {
+		if p == nil {
+			p = &Matcher_MatcherList_Predicate_SinglePredicate{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherList_Predicate_SinglePredicate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_OrMatcher) EqualVT(thatIface isMatcher_MatcherList_Predicate_MatchType) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_OrMatcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrMatcher, that.OrMatcher; p != q {
+		if p == nil {
+			p = &Matcher_MatcherList_Predicate_PredicateList{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherList_Predicate_PredicateList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_AndMatcher) EqualVT(thatIface isMatcher_MatcherList_Predicate_MatchType) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_AndMatcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndMatcher, that.AndMatcher; p != q {
+		if p == nil {
+			p = &Matcher_MatcherList_Predicate_PredicateList{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherList_Predicate_PredicateList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_Predicate_NotMatcher) EqualVT(thatIface isMatcher_MatcherList_Predicate_MatchType) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_Predicate_NotMatcher)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotMatcher, that.NotMatcher; p != q {
+		if p == nil {
+			p = &Matcher_MatcherList_Predicate{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherList_Predicate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherList_FieldMatcher) EqualVT(that *Matcher_MatcherList_FieldMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Predicate.EqualVT(that.Predicate) {
+		return false
+	}
+	if !this.OnMatch.EqualVT(that.OnMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherList_FieldMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherList_FieldMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherList) EqualVT(that *Matcher_MatcherList) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Matchers) != len(that.Matchers) {
+		return false
+	}
+	for i, vx := range this.Matchers {
+		vy := that.Matchers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Matcher_MatcherList_FieldMatcher{}
+			}
+			if q == nil {
+				q = &Matcher_MatcherList_FieldMatcher{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherList) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherList)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherTree_MatchMap) EqualVT(that *Matcher_MatcherTree_MatchMap) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Map) != len(that.Map) {
+		return false
+	}
+	for i, vx := range this.Map {
+		vy, ok := that.Map[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Matcher_OnMatch{}
+			}
+			if q == nil {
+				q = &Matcher_OnMatch{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherTree_MatchMap) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherTree_MatchMap)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherTree) EqualVT(that *Matcher_MatcherTree) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TreeType == nil && that.TreeType != nil {
+		return false
+	} else if this.TreeType != nil {
+		if that.TreeType == nil {
+			return false
+		}
+		if !this.TreeType.(interface {
+			EqualVT(isMatcher_MatcherTree_TreeType) bool
+		}).EqualVT(that.TreeType) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Input).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.Input) {
+			return false
+		}
+	} else if !proto.Equal(this.Input, that.Input) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher_MatcherTree) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher_MatcherTree)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherTree_ExactMatchMap) EqualVT(thatIface isMatcher_MatcherTree_TreeType) bool {
+	that, ok := thatIface.(*Matcher_MatcherTree_ExactMatchMap)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ExactMatchMap, that.ExactMatchMap; p != q {
+		if p == nil {
+			p = &Matcher_MatcherTree_MatchMap{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherTree_MatchMap{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherTree_PrefixMatchMap) EqualVT(thatIface isMatcher_MatcherTree_TreeType) bool {
+	that, ok := thatIface.(*Matcher_MatcherTree_PrefixMatchMap)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.PrefixMatchMap, that.PrefixMatchMap; p != q {
+		if p == nil {
+			p = &Matcher_MatcherTree_MatchMap{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherTree_MatchMap{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherTree_CustomMatch) EqualVT(thatIface isMatcher_MatcherTree_TreeType) bool {
+	that, ok := thatIface.(*Matcher_MatcherTree_CustomMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CustomMatch, that.CustomMatch; p != q {
+		if p == nil {
+			p = &v3.TypedExtensionConfig{}
+		}
+		if q == nil {
+			q = &v3.TypedExtensionConfig{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.TypedExtensionConfig) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher) EqualVT(that *Matcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MatcherType == nil && that.MatcherType != nil {
+		return false
+	} else if this.MatcherType != nil {
+		if that.MatcherType == nil {
+			return false
+		}
+		if !this.MatcherType.(interface {
+			EqualVT(isMatcher_MatcherType) bool
+		}).EqualVT(that.MatcherType) {
+			return false
+		}
+	}
+	if !this.OnNoMatch.EqualVT(that.OnNoMatch) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Matcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Matcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Matcher_MatcherList_) EqualVT(thatIface isMatcher_MatcherType) bool {
+	that, ok := thatIface.(*Matcher_MatcherList_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MatcherList, that.MatcherList; p != q {
+		if p == nil {
+			p = &Matcher_MatcherList{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherList{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Matcher_MatcherTree_) EqualVT(thatIface isMatcher_MatcherType) bool {
+	that, ok := thatIface.(*Matcher_MatcherTree_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.MatcherTree, that.MatcherTree; p != q {
+		if p == nil {
+			p = &Matcher_MatcherTree{}
+		}
+		if q == nil {
+			q = &Matcher_MatcherTree{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_MatchSet) EqualVT(that *MatchPredicate_MatchSet) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &MatchPredicate{}
+			}
+			if q == nil {
+				q = &MatchPredicate{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MatchPredicate_MatchSet) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MatchPredicate_MatchSet)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MatchPredicate) EqualVT(that *MatchPredicate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Rule == nil && that.Rule != nil {
+		return false
+	} else if this.Rule != nil {
+		if that.Rule == nil {
+			return false
+		}
+		if !this.Rule.(interface {
+			EqualVT(isMatchPredicate_Rule) bool
+		}).EqualVT(that.Rule) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *MatchPredicate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*MatchPredicate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *MatchPredicate_OrMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_OrMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.OrMatch, that.OrMatch; p != q {
+		if p == nil {
+			p = &MatchPredicate_MatchSet{}
+		}
+		if q == nil {
+			q = &MatchPredicate_MatchSet{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_AndMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_AndMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AndMatch, that.AndMatch; p != q {
+		if p == nil {
+			p = &MatchPredicate_MatchSet{}
+		}
+		if q == nil {
+			q = &MatchPredicate_MatchSet{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_NotMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_NotMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NotMatch, that.NotMatch; p != q {
+		if p == nil {
+			p = &MatchPredicate{}
+		}
+		if q == nil {
+			q = &MatchPredicate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_AnyMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_AnyMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.AnyMatch != that.AnyMatch {
+		return false
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpRequestHeadersMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpRequestHeadersMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpRequestHeadersMatch, that.HttpRequestHeadersMatch; p != q {
+		if p == nil {
+			p = &HttpHeadersMatch{}
+		}
+		if q == nil {
+			q = &HttpHeadersMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpRequestTrailersMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpRequestTrailersMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpRequestTrailersMatch, that.HttpRequestTrailersMatch; p != q {
+		if p == nil {
+			p = &HttpHeadersMatch{}
+		}
+		if q == nil {
+			q = &HttpHeadersMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpResponseHeadersMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpResponseHeadersMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpResponseHeadersMatch, that.HttpResponseHeadersMatch; p != q {
+		if p == nil {
+			p = &HttpHeadersMatch{}
+		}
+		if q == nil {
+			q = &HttpHeadersMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpResponseTrailersMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpResponseTrailersMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpResponseTrailersMatch, that.HttpResponseTrailersMatch; p != q {
+		if p == nil {
+			p = &HttpHeadersMatch{}
+		}
+		if q == nil {
+			q = &HttpHeadersMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpRequestGenericBodyMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpRequestGenericBodyMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpRequestGenericBodyMatch, that.HttpRequestGenericBodyMatch; p != q {
+		if p == nil {
+			p = &HttpGenericBodyMatch{}
+		}
+		if q == nil {
+			q = &HttpGenericBodyMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *MatchPredicate_HttpResponseGenericBodyMatch) EqualVT(thatIface isMatchPredicate_Rule) bool {
+	that, ok := thatIface.(*MatchPredicate_HttpResponseGenericBodyMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpResponseGenericBodyMatch, that.HttpResponseGenericBodyMatch; p != q {
+		if p == nil {
+			p = &HttpGenericBodyMatch{}
+		}
+		if q == nil {
+			q = &HttpGenericBodyMatch{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpHeadersMatch) EqualVT(that *HttpHeadersMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v32.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v32.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpHeadersMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpHeadersMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpGenericBodyMatch_GenericTextMatch) EqualVT(that *HttpGenericBodyMatch_GenericTextMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Rule == nil && that.Rule != nil {
+		return false
+	} else if this.Rule != nil {
+		if that.Rule == nil {
+			return false
+		}
+		if !this.Rule.(interface {
+			EqualVT(isHttpGenericBodyMatch_GenericTextMatch_Rule) bool
+		}).EqualVT(that.Rule) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpGenericBodyMatch_GenericTextMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpGenericBodyMatch_GenericTextMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpGenericBodyMatch_GenericTextMatch_StringMatch) EqualVT(thatIface isHttpGenericBodyMatch_GenericTextMatch_Rule) bool {
+	that, ok := thatIface.(*HttpGenericBodyMatch_GenericTextMatch_StringMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.StringMatch != that.StringMatch {
+		return false
+	}
+	return true
+}
+
+func (this *HttpGenericBodyMatch_GenericTextMatch_BinaryMatch) EqualVT(thatIface isHttpGenericBodyMatch_GenericTextMatch_Rule) bool {
+	that, ok := thatIface.(*HttpGenericBodyMatch_GenericTextMatch_BinaryMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if string(this.BinaryMatch) != string(that.BinaryMatch) {
+		return false
+	}
+	return true
+}
+
+func (this *HttpGenericBodyMatch) EqualVT(that *HttpGenericBodyMatch) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BytesLimit != that.BytesLimit {
+		return false
+	}
+	if len(this.Patterns) != len(that.Patterns) {
+		return false
+	}
+	for i, vx := range this.Patterns {
+		vy := that.Patterns[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpGenericBodyMatch_GenericTextMatch{}
+			}
+			if q == nil {
+				q = &HttpGenericBodyMatch_GenericTextMatch{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpGenericBodyMatch) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpGenericBodyMatch)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Matcher_OnMatch) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

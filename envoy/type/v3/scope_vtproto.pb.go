@@ -10,6 +10,7 @@ package typev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Scope) EqualVT(that *Scope) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxCounters).EqualVT((*wrapperspb.UInt32Value)(that.MaxCounters)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxGauges).EqualVT((*wrapperspb.UInt32Value)(that.MaxGauges)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHistograms).EqualVT((*wrapperspb.UInt32Value)(that.MaxHistograms)) {
+		return false
+	}
+	if this.EnableEviction != that.EnableEviction {
+		return false
+	}
+	if this.Prefix != that.Prefix {
+		return false
+	}
+	if this.SharingName != that.SharingName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Scope) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Scope)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Scope) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,6 +8,9 @@
 package ext_authzv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	_type "github.com/envoyproxy/go-control-plane/envoy/type"
+	matcher "github.com/envoyproxy/go-control-plane/envoy/type/matcher"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +23,369 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ExtAuthz) EqualVT(that *ExtAuthz) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Services == nil && that.Services != nil {
+		return false
+	} else if this.Services != nil {
+		if that.Services == nil {
+			return false
+		}
+		if !this.Services.(interface {
+			EqualVT(isExtAuthz_Services) bool
+		}).EqualVT(that.Services) {
+			return false
+		}
+	}
+	if this.FailureModeAllow != that.FailureModeAllow {
+		return false
+	}
+	if this.UseAlpha != that.UseAlpha {
+		return false
+	}
+	if !this.WithRequestBody.EqualVT(that.WithRequestBody) {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	if equal, ok := interface{}(this.StatusOnError).(interface{ EqualVT(*_type.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.StatusOnError) {
+			return false
+		}
+	} else if !proto.Equal(this.StatusOnError, that.StatusOnError) {
+		return false
+	}
+	if len(this.MetadataContextNamespaces) != len(that.MetadataContextNamespaces) {
+		return false
+	}
+	for i, vx := range this.MetadataContextNamespaces {
+		vy := that.MetadataContextNamespaces[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*core.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if this.IncludePeerCertificate != that.IncludePeerCertificate {
+		return false
+	}
+	if equal, ok := interface{}(this.DenyAtDisable).(interface {
+		EqualVT(*core.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.DenyAtDisable) {
+			return false
+		}
+	} else if !proto.Equal(this.DenyAtDisable, that.DenyAtDisable) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtAuthz) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtAuthz)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthz_GrpcService) EqualVT(thatIface isExtAuthz_Services) bool {
+	that, ok := thatIface.(*ExtAuthz_GrpcService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcService, that.GrpcService; p != q {
+		if p == nil {
+			p = &core.GrpcService{}
+		}
+		if q == nil {
+			q = &core.GrpcService{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.GrpcService) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ExtAuthz_HttpService) EqualVT(thatIface isExtAuthz_Services) bool {
+	that, ok := thatIface.(*ExtAuthz_HttpService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpService, that.HttpService; p != q {
+		if p == nil {
+			p = &HttpService{}
+		}
+		if q == nil {
+			q = &HttpService{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *BufferSettings) EqualVT(that *BufferSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxRequestBytes != that.MaxRequestBytes {
+		return false
+	}
+	if this.AllowPartialMessage != that.AllowPartialMessage {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpService) EqualVT(that *HttpService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ServerUri).(interface{ EqualVT(*core.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.ServerUri) {
+			return false
+		}
+	} else if !proto.Equal(this.ServerUri, that.ServerUri) {
+		return false
+	}
+	if this.PathPrefix != that.PathPrefix {
+		return false
+	}
+	if !this.AuthorizationRequest.EqualVT(that.AuthorizationRequest) {
+		return false
+	}
+	if !this.AuthorizationResponse.EqualVT(that.AuthorizationResponse) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AuthorizationRequest) EqualVT(that *AuthorizationRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedHeaders).(interface {
+		EqualVT(*matcher.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedHeaders, that.AllowedHeaders) {
+		return false
+	}
+	if len(this.HeadersToAdd) != len(that.HeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.HeadersToAdd {
+		vy := that.HeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HeaderValue{}
+			}
+			if q == nil {
+				q = &core.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AuthorizationRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AuthorizationRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AuthorizationResponse) EqualVT(that *AuthorizationResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedUpstreamHeaders).(interface {
+		EqualVT(*matcher.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedUpstreamHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedUpstreamHeaders, that.AllowedUpstreamHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedClientHeaders).(interface {
+		EqualVT(*matcher.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedClientHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedClientHeaders, that.AllowedClientHeaders) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AuthorizationResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AuthorizationResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthzPerRoute) EqualVT(that *ExtAuthzPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isExtAuthzPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtAuthzPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtAuthzPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthzPerRoute_Disabled) EqualVT(thatIface isExtAuthzPerRoute_Override) bool {
+	that, ok := thatIface.(*ExtAuthzPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *ExtAuthzPerRoute_CheckSettings) EqualVT(thatIface isExtAuthzPerRoute_Override) bool {
+	that, ok := thatIface.(*ExtAuthzPerRoute_CheckSettings)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CheckSettings, that.CheckSettings; p != q {
+		if p == nil {
+			p = &CheckSettings{}
+		}
+		if q == nil {
+			q = &CheckSettings{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CheckSettings) EqualVT(that *CheckSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ContextExtensions) != len(that.ContextExtensions) {
+		return false
+	}
+	for i, vx := range this.ContextExtensions {
+		vy, ok := that.ContextExtensions[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CheckSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CheckSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ExtAuthz) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

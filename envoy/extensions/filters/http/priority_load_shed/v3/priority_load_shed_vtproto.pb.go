@@ -8,6 +8,7 @@
 package priority_load_shedv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,71 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *PriorityLoadShed_Bucket) EqualVT(that *PriorityLoadShed_Bucket) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ValueRange).(interface{ EqualVT(*v3.Int32Range) bool }); ok {
+		if !equal.EqualVT(that.ValueRange) {
+			return false
+		}
+	} else if !proto.Equal(this.ValueRange, that.ValueRange) {
+		return false
+	}
+	if this.LoadShedPoint != that.LoadShedPoint {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PriorityLoadShed_Bucket) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PriorityLoadShed_Bucket)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PriorityLoadShed) EqualVT(that *PriorityLoadShed) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	if len(this.Buckets) != len(that.Buckets) {
+		return false
+	}
+	for i, vx := range this.Buckets {
+		vy := that.Buckets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PriorityLoadShed_Bucket{}
+			}
+			if q == nil {
+				q = &PriorityLoadShed_Bucket{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.DefaultLoadShedPoint != that.DefaultLoadShedPoint {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PriorityLoadShed) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PriorityLoadShed)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *PriorityLoadShed_Bucket) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

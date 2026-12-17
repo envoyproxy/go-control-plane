@@ -10,6 +10,7 @@ package tracev3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,56 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DatadogRemoteConfig) EqualVT(that *DatadogRemoteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.PollingInterval).EqualVT((*durationpb.Duration)(that.PollingInterval)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DatadogRemoteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DatadogRemoteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DatadogConfig) EqualVT(that *DatadogConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CollectorCluster != that.CollectorCluster {
+		return false
+	}
+	if this.ServiceName != that.ServiceName {
+		return false
+	}
+	if this.CollectorHostname != that.CollectorHostname {
+		return false
+	}
+	if !this.RemoteConfig.EqualVT(that.RemoteConfig) {
+		return false
+	}
+	if this.ServiceNameOverrideTag != that.ServiceNameOverrideTag {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DatadogConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DatadogConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DatadogRemoteConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

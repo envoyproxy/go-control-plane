@@ -9,6 +9,7 @@ package cdn_loopv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CdnLoopConfig) EqualVT(that *CdnLoopConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CdnId != that.CdnId {
+		return false
+	}
+	if this.MaxAllowedOccurrences != that.MaxAllowedOccurrences {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CdnLoopConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CdnLoopConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CdnLoopConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

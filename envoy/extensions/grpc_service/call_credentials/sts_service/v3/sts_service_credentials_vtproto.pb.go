@@ -9,6 +9,7 @@ package sts_servicev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,49 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StsServiceCredentials) EqualVT(that *StsServiceCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TokenExchangeServiceUri != that.TokenExchangeServiceUri {
+		return false
+	}
+	if this.Resource != that.Resource {
+		return false
+	}
+	if this.Audience != that.Audience {
+		return false
+	}
+	if this.Scope != that.Scope {
+		return false
+	}
+	if this.RequestedTokenType != that.RequestedTokenType {
+		return false
+	}
+	if this.SubjectTokenPath != that.SubjectTokenPath {
+		return false
+	}
+	if this.SubjectTokenType != that.SubjectTokenType {
+		return false
+	}
+	if this.ActorTokenPath != that.ActorTokenPath {
+		return false
+	}
+	if this.ActorTokenType != that.ActorTokenType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StsServiceCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StsServiceCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StsServiceCredentials) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

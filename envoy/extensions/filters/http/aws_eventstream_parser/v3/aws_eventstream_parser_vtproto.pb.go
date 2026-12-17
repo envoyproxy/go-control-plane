@@ -8,6 +8,7 @@
 package aws_eventstream_parserv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,120 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *AwsEventstreamParser_HeaderKeyValuePair) EqualVT(that *AwsEventstreamParser_HeaderKeyValuePair) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MetadataNamespace != that.MetadataNamespace {
+		return false
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	if !(*structpb.Value)(this.Value).EqualVT((*structpb.Value)(that.Value)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsEventstreamParser_HeaderKeyValuePair) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsEventstreamParser_HeaderKeyValuePair)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsEventstreamParser_HeaderRule) EqualVT(that *AwsEventstreamParser_HeaderRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	if !this.OnPresent.EqualVT(that.OnPresent) {
+		return false
+	}
+	if !this.OnMissing.EqualVT(that.OnMissing) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.StopProcessingAfterMatches).EqualVT((*wrapperspb.UInt32Value)(that.StopProcessingAfterMatches)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsEventstreamParser_HeaderRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsEventstreamParser_HeaderRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsEventstreamParser_ProcessingRules) EqualVT(that *AwsEventstreamParser_ProcessingRules) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ContentParser).(interface {
+		EqualVT(*v3.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ContentParser) {
+			return false
+		}
+	} else if !proto.Equal(this.ContentParser, that.ContentParser) {
+		return false
+	}
+	if len(this.HeaderRules) != len(that.HeaderRules) {
+		return false
+	}
+	for i, vx := range this.HeaderRules {
+		vy := that.HeaderRules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &AwsEventstreamParser_HeaderRule{}
+			}
+			if q == nil {
+				q = &AwsEventstreamParser_HeaderRule{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsEventstreamParser_ProcessingRules) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsEventstreamParser_ProcessingRules)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AwsEventstreamParser) EqualVT(that *AwsEventstreamParser) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ResponseRules.EqualVT(that.ResponseRules) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AwsEventstreamParser) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AwsEventstreamParser)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *AwsEventstreamParser_HeaderKeyValuePair) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

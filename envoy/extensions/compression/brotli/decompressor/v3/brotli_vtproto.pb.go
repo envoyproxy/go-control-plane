@@ -10,6 +10,7 @@ package decompressorv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Brotli) EqualVT(that *Brotli) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DisableRingBufferReallocation != that.DisableRingBufferReallocation {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChunkSize).EqualVT((*wrapperspb.UInt32Value)(that.ChunkSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Brotli) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Brotli)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Brotli) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

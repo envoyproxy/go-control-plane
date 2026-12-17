@@ -10,7 +10,9 @@ package priority_groupv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	wrapperspb1 "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 const (
@@ -20,6 +22,187 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ClusterWeight) EqualVT(that *ClusterWeight) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Weight).EqualVT((*wrapperspb.UInt32Value)(that.Weight)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ClusterWeight) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ClusterWeight)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PriorityGroup) EqualVT(that *PriorityGroup) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Clusters) != len(that.Clusters) {
+		return false
+	}
+	for i, vx := range this.Clusters {
+		vy := that.Clusters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ClusterWeight{}
+			}
+			if q == nil {
+				q = &ClusterWeight{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PriorityGroup) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PriorityGroup)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PriorityGroupClusterSpecifier) EqualVT(that *PriorityGroupClusterSpecifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RandomValueSpecifier == nil && that.RandomValueSpecifier != nil {
+		return false
+	} else if this.RandomValueSpecifier != nil {
+		if that.RandomValueSpecifier == nil {
+			return false
+		}
+		if !this.RandomValueSpecifier.(interface {
+			EqualVT(isPriorityGroupClusterSpecifier_RandomValueSpecifier) bool
+		}).EqualVT(that.RandomValueSpecifier) {
+			return false
+		}
+	}
+	if len(this.PriorityGroups) != len(that.PriorityGroups) {
+		return false
+	}
+	for i, vx := range this.PriorityGroups {
+		vy := that.PriorityGroups[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PriorityGroup{}
+			}
+			if q == nil {
+				q = &PriorityGroup{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.OverrideMetadataNamespace != that.OverrideMetadataNamespace {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PriorityGroupClusterSpecifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PriorityGroupClusterSpecifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PriorityGroupClusterSpecifier_HeaderName) EqualVT(thatIface isPriorityGroupClusterSpecifier_RandomValueSpecifier) bool {
+	that, ok := thatIface.(*PriorityGroupClusterSpecifier_HeaderName)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HeaderName != that.HeaderName {
+		return false
+	}
+	return true
+}
+
+func (this *PriorityGroupClusterSpecifier_UseHashPolicy) EqualVT(thatIface isPriorityGroupClusterSpecifier_RandomValueSpecifier) bool {
+	that, ok := thatIface.(*PriorityGroupClusterSpecifier_UseHashPolicy)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UseHashPolicy, that.UseHashPolicy; p != q {
+		if p == nil {
+			p = &wrapperspb1.BoolValue{}
+		}
+		if q == nil {
+			q = &wrapperspb1.BoolValue{}
+		}
+		if !(*wrapperspb.BoolValue)(p).EqualVT((*wrapperspb.BoolValue)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *PriorityGroupsOverride) EqualVT(that *PriorityGroupsOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.PriorityGroups) != len(that.PriorityGroups) {
+		return false
+	}
+	for i, vx := range this.PriorityGroups {
+		vy := that.PriorityGroups[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &PriorityGroup{}
+			}
+			if q == nil {
+				q = &PriorityGroup{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PriorityGroupsOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PriorityGroupsOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ClusterWeight) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

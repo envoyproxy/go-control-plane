@@ -9,6 +9,7 @@ package typev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,123 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *RateLimitStrategy_RequestsPerTimeUnit) EqualVT(that *RateLimitStrategy_RequestsPerTimeUnit) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestsPerTimeUnit != that.RequestsPerTimeUnit {
+		return false
+	}
+	if this.TimeUnit != that.TimeUnit {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitStrategy_RequestsPerTimeUnit) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitStrategy_RequestsPerTimeUnit)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitStrategy) EqualVT(that *RateLimitStrategy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Strategy == nil && that.Strategy != nil {
+		return false
+	} else if this.Strategy != nil {
+		if that.Strategy == nil {
+			return false
+		}
+		if !this.Strategy.(interface {
+			EqualVT(isRateLimitStrategy_Strategy) bool
+		}).EqualVT(that.Strategy) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitStrategy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitStrategy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitStrategy_BlanketRule_) EqualVT(thatIface isRateLimitStrategy_Strategy) bool {
+	that, ok := thatIface.(*RateLimitStrategy_BlanketRule_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.BlanketRule != that.BlanketRule {
+		return false
+	}
+	return true
+}
+
+func (this *RateLimitStrategy_RequestsPerTimeUnit_) EqualVT(thatIface isRateLimitStrategy_Strategy) bool {
+	that, ok := thatIface.(*RateLimitStrategy_RequestsPerTimeUnit_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestsPerTimeUnit, that.RequestsPerTimeUnit; p != q {
+		if p == nil {
+			p = &RateLimitStrategy_RequestsPerTimeUnit{}
+		}
+		if q == nil {
+			q = &RateLimitStrategy_RequestsPerTimeUnit{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitStrategy_TokenBucket) EqualVT(thatIface isRateLimitStrategy_Strategy) bool {
+	that, ok := thatIface.(*RateLimitStrategy_TokenBucket)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TokenBucket, that.TokenBucket; p != q {
+		if p == nil {
+			p = &TokenBucket{}
+		}
+		if q == nil {
+			q = &TokenBucket{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *RateLimitStrategy_RequestsPerTimeUnit) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

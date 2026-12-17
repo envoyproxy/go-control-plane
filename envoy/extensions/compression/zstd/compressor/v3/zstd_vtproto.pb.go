@@ -8,6 +8,7 @@
 package compressorv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,41 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Zstd) EqualVT(that *Zstd) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.CompressionLevel).EqualVT((*wrapperspb.UInt32Value)(that.CompressionLevel)) {
+		return false
+	}
+	if this.EnableChecksum != that.EnableChecksum {
+		return false
+	}
+	if this.Strategy != that.Strategy {
+		return false
+	}
+	if equal, ok := interface{}(this.Dictionary).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+		if !equal.EqualVT(that.Dictionary) {
+			return false
+		}
+	} else if !proto.Equal(this.Dictionary, that.Dictionary) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.ChunkSize).EqualVT((*wrapperspb.UInt32Value)(that.ChunkSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Zstd) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Zstd)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Zstd) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

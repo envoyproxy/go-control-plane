@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,65 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Listeners) EqualVT(that *Listeners) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ListenerStatuses) != len(that.ListenerStatuses) {
+		return false
+	}
+	for i, vx := range this.ListenerStatuses {
+		vy := that.ListenerStatuses[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ListenerStatus{}
+			}
+			if q == nil {
+				q = &ListenerStatus{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Listeners) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Listeners)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ListenerStatus) EqualVT(that *ListenerStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.LocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalAddress, that.LocalAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ListenerStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ListenerStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Listeners) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

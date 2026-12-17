@@ -8,6 +8,8 @@
 package reverse_tunnelv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/common/jwks/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,132 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Validation) EqualVT(that *Validation) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NodeIdFormat != that.NodeIdFormat {
+		return false
+	}
+	if this.ClusterIdFormat != that.ClusterIdFormat {
+		return false
+	}
+	if this.EmitDynamicMetadata != that.EmitDynamicMetadata {
+		return false
+	}
+	if this.DynamicMetadataNamespace != that.DynamicMetadataNamespace {
+		return false
+	}
+	if this.TenantIdFormat != that.TenantIdFormat {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Validation) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Validation)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpHandshakeConfig) EqualVT(that *HttpHandshakeConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestPath != that.RequestPath {
+		return false
+	}
+	if this.RequestMethod != that.RequestMethod {
+		return false
+	}
+	if this.UseHttpUpgrade != that.UseHttpUpgrade {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpHandshakeConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpHandshakeConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ReverseTunnel) EqualVT(that *ReverseTunnel) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.PingInterval).EqualVT((*durationpb.Duration)(that.PingInterval)) {
+		return false
+	}
+	if this.AutoCloseConnections != that.AutoCloseConnections {
+		return false
+	}
+	if this.RequestPath != that.RequestPath {
+		return false
+	}
+	if this.RequestMethod != that.RequestMethod {
+		return false
+	}
+	if !this.Validation.EqualVT(that.Validation) {
+		return false
+	}
+	if this.RequiredClusterName != that.RequiredClusterName {
+		return false
+	}
+	if this.UseHttpUpgrade != that.UseHttpUpgrade {
+		return false
+	}
+	if this.SkipRebalancing != that.SkipRebalancing {
+		return false
+	}
+	if this.EnableConnectionLimit != that.EnableConnectionLimit {
+		return false
+	}
+	if equal, ok := interface{}(this.JwtValidator).(interface {
+		EqualVT(*v3.JwtHandshakeValidator) bool
+	}); ok {
+		if !equal.EqualVT(that.JwtValidator) {
+			return false
+		}
+	} else if !proto.Equal(this.JwtValidator, that.JwtValidator) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.HandshakeTimeout).EqualVT((*durationpb.Duration)(that.HandshakeTimeout)) {
+		return false
+	}
+	if equal, ok := interface{}(this.CustomHandshake).(interface {
+		EqualVT(*v31.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.CustomHandshake) {
+			return false
+		}
+	} else if !proto.Equal(this.CustomHandshake, that.CustomHandshake) {
+		return false
+	}
+	if this.SkipDetailedStats != that.SkipDetailedStats {
+		return false
+	}
+	if this.MaxConnectionsPerNode != that.MaxConnectionsPerNode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ReverseTunnel) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ReverseTunnel)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Validation) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

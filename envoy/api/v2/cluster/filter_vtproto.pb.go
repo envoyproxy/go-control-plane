@@ -10,6 +10,7 @@ package cluster
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Filter) EqualVT(that *Filter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !(*anypb.Any)(this.TypedConfig).EqualVT((*anypb.Any)(that.TypedConfig)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Filter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Filter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Filter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

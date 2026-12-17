@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,481 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *McpJsonRestBridge) EqualVT(that *McpJsonRestBridge) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.ServerInfo.EqualVT(that.ServerInfo) {
+		return false
+	}
+	if !this.ToolConfig.EqualVT(that.ToolConfig) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxRequestBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxRequestBodySize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxResponseBodySize).EqualVT((*wrapperspb.UInt32Value)(that.MaxResponseBodySize)) {
+		return false
+	}
+	if this.RequestStorageMode != that.RequestStorageMode {
+		return false
+	}
+	if !this.TraceContextExtraction.EqualVT(that.TraceContextExtraction) {
+		return false
+	}
+	if this.DisableClearRouteCache != that.DisableClearRouteCache {
+		return false
+	}
+	if this.PerRouteOnly != that.PerRouteOnly {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpJsonRestBridge) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpJsonRestBridge)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *TraceContextExtractionOptions) EqualVT(that *TraceContextExtractionOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TraceContextExtractionOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TraceContextExtractionOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CacheConfig) EqualVT(that *CacheConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Ttl).EqualVT((*durationpb.Duration)(that.Ttl)) {
+		return false
+	}
+	if this.CacheScope != that.CacheScope {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CacheConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CacheConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ServerInfo) EqualVT(that *ServerInfo) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.StringValue)(this.MaxSupportedProtocolVersion).EqualVT((*wrapperspb.StringValue)(that.MaxSupportedProtocolVersion)) {
+		return false
+	}
+	if this.Description != that.Description {
+		return false
+	}
+	if !(*wrapperspb.StringValue)(this.FallbackProtocolVersion).EqualVT((*wrapperspb.StringValue)(that.FallbackProtocolVersion)) {
+		return false
+	}
+	if !this.ServerDiscoveryCacheConfig.EqualVT(that.ServerDiscoveryCacheConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ServerInfo) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ServerInfo)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ToolsListLocal) EqualVT(that *ToolsListLocal) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.CacheConfig.EqualVT(that.CacheConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ToolsListLocal) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ToolsListLocal)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ServerToolConfig) EqualVT(that *ServerToolConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ToolListConfig == nil && that.ToolListConfig != nil {
+		return false
+	} else if this.ToolListConfig != nil {
+		if that.ToolListConfig == nil {
+			return false
+		}
+		if !this.ToolListConfig.(interface {
+			EqualVT(isServerToolConfig_ToolListConfig) bool
+		}).EqualVT(that.ToolListConfig) {
+			return false
+		}
+	}
+	if len(this.Tools) != len(that.Tools) {
+		return false
+	}
+	for i, vx := range this.Tools {
+		vy := that.Tools[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ToolConfig{}
+			}
+			if q == nil {
+				q = &ToolConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ListChanged != that.ListChanged {
+		return false
+	}
+	if !this.DefaultServerInfo.EqualVT(that.DefaultServerInfo) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ServerToolConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ServerToolConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ServerToolConfig_ToolListHttpRule) EqualVT(thatIface isServerToolConfig_ToolListConfig) bool {
+	that, ok := thatIface.(*ServerToolConfig_ToolListHttpRule)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ToolListHttpRule, that.ToolListHttpRule; p != q {
+		if p == nil {
+			p = &HttpRule{}
+		}
+		if q == nil {
+			q = &HttpRule{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ServerToolConfig_ToolListLocal) EqualVT(thatIface isServerToolConfig_ToolListConfig) bool {
+	that, ok := thatIface.(*ServerToolConfig_ToolListLocal)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ToolListLocal, that.ToolListLocal; p != q {
+		if p == nil {
+			p = &ToolsListLocal{}
+		}
+		if q == nil {
+			q = &ToolsListLocal{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ToolsListSpecificConfig) EqualVT(that *ToolsListSpecificConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Title != that.Title {
+		return false
+	}
+	if this.Description != that.Description {
+		return false
+	}
+	if this.InputSchema != that.InputSchema {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ToolsListSpecificConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ToolsListSpecificConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpServerInfo) EqualVT(that *McpServerInfo) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if this.Host != that.Host {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpServerInfo) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpServerInfo)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ToolConfig) EqualVT(that *ToolConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if !this.HttpRule.EqualVT(that.HttpRule) {
+		return false
+	}
+	if !this.ToolListConfig.EqualVT(that.ToolListConfig) {
+		return false
+	}
+	if this.TextContentStreamingEnabled != that.TextContentStreamingEnabled {
+		return false
+	}
+	if len(this.ServerInfo) != len(that.ServerInfo) {
+		return false
+	}
+	for i, vx := range this.ServerInfo {
+		vy := that.ServerInfo[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &McpServerInfo{}
+			}
+			if q == nil {
+				q = &McpServerInfo{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.McpParamHeaders) != len(that.McpParamHeaders) {
+		return false
+	}
+	for i, vx := range this.McpParamHeaders {
+		vy := that.McpParamHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &McpParamHeader{}
+			}
+			if q == nil {
+				q = &McpParamHeader{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ToolConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ToolConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpParamHeader) EqualVT(that *McpParamHeader) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.PropertyPath) != len(that.PropertyPath) {
+		return false
+	}
+	for i, vx := range this.PropertyPath {
+		vy := that.PropertyPath[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpParamHeader) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpParamHeader)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpRule_ParameterBinding) EqualVT(that *HttpRule_ParameterBinding) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.ArgumentPath != that.ArgumentPath {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRule_ParameterBinding) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRule_ParameterBinding)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpRule) EqualVT(that *HttpRule) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Get != that.Get {
+		return false
+	}
+	if this.Put != that.Put {
+		return false
+	}
+	if this.Post != that.Post {
+		return false
+	}
+	if this.Delete != that.Delete {
+		return false
+	}
+	if this.Patch != that.Patch {
+		return false
+	}
+	if this.Body != that.Body {
+		return false
+	}
+	if len(this.Bindings) != len(that.Bindings) {
+		return false
+	}
+	for i, vx := range this.Bindings {
+		vy := that.Bindings[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HttpRule_ParameterBinding{}
+			}
+			if q == nil {
+				q = &HttpRule_ParameterBinding{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRule) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRule)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *McpJsonRestBridgePerRoute) EqualVT(that *McpJsonRestBridgePerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.ToolConfig) != len(that.ToolConfig) {
+		return false
+	}
+	for i, vx := range this.ToolConfig {
+		vy := that.ToolConfig[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ServerToolConfig{}
+			}
+			if q == nil {
+				q = &ServerToolConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *McpJsonRestBridgePerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*McpJsonRestBridgePerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *McpJsonRestBridge) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

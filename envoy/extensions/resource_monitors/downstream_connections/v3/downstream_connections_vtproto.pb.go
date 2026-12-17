@@ -9,6 +9,7 @@ package downstream_connectionsv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *DownstreamConnectionsConfig) EqualVT(that *DownstreamConnectionsConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxActiveDownstreamConnections != that.MaxActiveDownstreamConnections {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DownstreamConnectionsConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DownstreamConnectionsConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *DownstreamConnectionsConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -9,6 +9,7 @@ package transcoderv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,28 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Transcoder) EqualVT(that *Transcoder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestHandling != that.RequestHandling {
+		return false
+	}
+	if this.ResponseHandling != that.ResponseHandling {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Transcoder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Transcoder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Transcoder) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

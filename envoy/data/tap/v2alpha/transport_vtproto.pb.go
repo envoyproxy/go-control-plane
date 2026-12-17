@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	proto "google.golang.org/protobuf/proto"
@@ -20,6 +21,325 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *Connection) EqualVT(that *Connection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.LocalAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalAddress, that.LocalAddress) {
+		return false
+	}
+	if equal, ok := interface{}(this.RemoteAddress).(interface{ EqualVT(*core.Address) bool }); ok {
+		if !equal.EqualVT(that.RemoteAddress) {
+			return false
+		}
+	} else if !proto.Equal(this.RemoteAddress, that.RemoteAddress) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Connection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Connection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketEvent_Read) EqualVT(that *SocketEvent_Read) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Data.EqualVT(that.Data) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketEvent_Read) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketEvent_Read)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketEvent_Write) EqualVT(that *SocketEvent_Write) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Data.EqualVT(that.Data) {
+		return false
+	}
+	if this.EndStream != that.EndStream {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketEvent_Write) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketEvent_Write)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketEvent_Closed) EqualVT(that *SocketEvent_Closed) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketEvent_Closed) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketEvent_Closed)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketEvent) EqualVT(that *SocketEvent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EventSelector == nil && that.EventSelector != nil {
+		return false
+	} else if this.EventSelector != nil {
+		if that.EventSelector == nil {
+			return false
+		}
+		if !this.EventSelector.(interface {
+			EqualVT(isSocketEvent_EventSelector) bool
+		}).EqualVT(that.EventSelector) {
+			return false
+		}
+	}
+	if !(*timestamppb.Timestamp)(this.Timestamp).EqualVT((*timestamppb.Timestamp)(that.Timestamp)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketEvent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketEvent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketEvent_Read_) EqualVT(thatIface isSocketEvent_EventSelector) bool {
+	that, ok := thatIface.(*SocketEvent_Read_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Read, that.Read; p != q {
+		if p == nil {
+			p = &SocketEvent_Read{}
+		}
+		if q == nil {
+			q = &SocketEvent_Read{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SocketEvent_Write_) EqualVT(thatIface isSocketEvent_EventSelector) bool {
+	that, ok := thatIface.(*SocketEvent_Write_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Write, that.Write; p != q {
+		if p == nil {
+			p = &SocketEvent_Write{}
+		}
+		if q == nil {
+			q = &SocketEvent_Write{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SocketEvent_Closed_) EqualVT(thatIface isSocketEvent_EventSelector) bool {
+	that, ok := thatIface.(*SocketEvent_Closed_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Closed, that.Closed; p != q {
+		if p == nil {
+			p = &SocketEvent_Closed{}
+		}
+		if q == nil {
+			q = &SocketEvent_Closed{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SocketBufferedTrace) EqualVT(that *SocketBufferedTrace) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TraceId != that.TraceId {
+		return false
+	}
+	if !this.Connection.EqualVT(that.Connection) {
+		return false
+	}
+	if len(this.Events) != len(that.Events) {
+		return false
+	}
+	for i, vx := range this.Events {
+		vy := that.Events[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &SocketEvent{}
+			}
+			if q == nil {
+				q = &SocketEvent{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.ReadTruncated != that.ReadTruncated {
+		return false
+	}
+	if this.WriteTruncated != that.WriteTruncated {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketBufferedTrace) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketBufferedTrace)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketStreamedTraceSegment) EqualVT(that *SocketStreamedTraceSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MessagePiece == nil && that.MessagePiece != nil {
+		return false
+	} else if this.MessagePiece != nil {
+		if that.MessagePiece == nil {
+			return false
+		}
+		if !this.MessagePiece.(interface {
+			EqualVT(isSocketStreamedTraceSegment_MessagePiece) bool
+		}).EqualVT(that.MessagePiece) {
+			return false
+		}
+	}
+	if this.TraceId != that.TraceId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SocketStreamedTraceSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SocketStreamedTraceSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SocketStreamedTraceSegment_Connection) EqualVT(thatIface isSocketStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*SocketStreamedTraceSegment_Connection)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Connection, that.Connection; p != q {
+		if p == nil {
+			p = &Connection{}
+		}
+		if q == nil {
+			q = &Connection{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SocketStreamedTraceSegment_Event) EqualVT(thatIface isSocketStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*SocketStreamedTraceSegment_Event)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Event, that.Event; p != q {
+		if p == nil {
+			p = &SocketEvent{}
+		}
+		if q == nil {
+			q = &SocketEvent{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *Connection) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

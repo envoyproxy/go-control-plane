@@ -8,6 +8,7 @@
 package v2alpha
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,286 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *HttpBufferedTrace_Message) EqualVT(that *HttpBufferedTrace_Message) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HeaderValue{}
+			}
+			if q == nil {
+				q = &core.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if !this.Body.EqualVT(that.Body) {
+		return false
+	}
+	if len(this.Trailers) != len(that.Trailers) {
+		return false
+	}
+	for i, vx := range this.Trailers {
+		vy := that.Trailers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &core.HeaderValue{}
+			}
+			if q == nil {
+				q = &core.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpBufferedTrace_Message) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpBufferedTrace_Message)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpBufferedTrace) EqualVT(that *HttpBufferedTrace) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Request.EqualVT(that.Request) {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpBufferedTrace) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpBufferedTrace)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpStreamedTraceSegment) EqualVT(that *HttpStreamedTraceSegment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MessagePiece == nil && that.MessagePiece != nil {
+		return false
+	} else if this.MessagePiece != nil {
+		if that.MessagePiece == nil {
+			return false
+		}
+		if !this.MessagePiece.(interface {
+			EqualVT(isHttpStreamedTraceSegment_MessagePiece) bool
+		}).EqualVT(that.MessagePiece) {
+			return false
+		}
+	}
+	if this.TraceId != that.TraceId {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpStreamedTraceSegment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpStreamedTraceSegment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpStreamedTraceSegment_RequestHeaders) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_RequestHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestHeaders, that.RequestHeaders; p != q {
+		if p == nil {
+			p = &core.HeaderMap{}
+		}
+		if q == nil {
+			q = &core.HeaderMap{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderMap) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpStreamedTraceSegment_RequestBodyChunk) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_RequestBodyChunk)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestBodyChunk, that.RequestBodyChunk; p != q {
+		if p == nil {
+			p = &Body{}
+		}
+		if q == nil {
+			q = &Body{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpStreamedTraceSegment_RequestTrailers) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_RequestTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RequestTrailers, that.RequestTrailers; p != q {
+		if p == nil {
+			p = &core.HeaderMap{}
+		}
+		if q == nil {
+			q = &core.HeaderMap{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderMap) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpStreamedTraceSegment_ResponseHeaders) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_ResponseHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseHeaders, that.ResponseHeaders; p != q {
+		if p == nil {
+			p = &core.HeaderMap{}
+		}
+		if q == nil {
+			q = &core.HeaderMap{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderMap) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpStreamedTraceSegment_ResponseBodyChunk) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_ResponseBodyChunk)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseBodyChunk, that.ResponseBodyChunk; p != q {
+		if p == nil {
+			p = &Body{}
+		}
+		if q == nil {
+			q = &Body{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HttpStreamedTraceSegment_ResponseTrailers) EqualVT(thatIface isHttpStreamedTraceSegment_MessagePiece) bool {
+	that, ok := thatIface.(*HttpStreamedTraceSegment_ResponseTrailers)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ResponseTrailers, that.ResponseTrailers; p != q {
+		if p == nil {
+			p = &core.HeaderMap{}
+		}
+		if q == nil {
+			q = &core.HeaderMap{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*core.HeaderMap) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *HttpBufferedTrace_Message) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

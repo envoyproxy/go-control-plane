@@ -9,6 +9,7 @@ package matcherv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,87 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *FilterStateMatcher) EqualVT(that *FilterStateMatcher) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Matcher == nil && that.Matcher != nil {
+		return false
+	} else if this.Matcher != nil {
+		if that.Matcher == nil {
+			return false
+		}
+		if !this.Matcher.(interface {
+			EqualVT(isFilterStateMatcher_Matcher) bool
+		}).EqualVT(that.Matcher) {
+			return false
+		}
+	}
+	if this.Key != that.Key {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterStateMatcher) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterStateMatcher)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterStateMatcher_StringMatch) EqualVT(thatIface isFilterStateMatcher_Matcher) bool {
+	that, ok := thatIface.(*FilterStateMatcher_StringMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StringMatch, that.StringMatch; p != q {
+		if p == nil {
+			p = &StringMatcher{}
+		}
+		if q == nil {
+			q = &StringMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FilterStateMatcher_AddressMatch) EqualVT(thatIface isFilterStateMatcher_Matcher) bool {
+	that, ok := thatIface.(*FilterStateMatcher_AddressMatch)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AddressMatch, that.AddressMatch; p != q {
+		if p == nil {
+			p = &AddressMatcher{}
+		}
+		if q == nil {
+			q = &AddressMatcher{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *FilterStateMatcher) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

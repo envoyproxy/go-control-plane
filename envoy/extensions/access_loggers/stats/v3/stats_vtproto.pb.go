@@ -8,6 +8,8 @@
 package statsv3
 
 import (
+	v3 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +23,270 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config_Tag) EqualVT(that *Config_Tag) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if this.ValueFormat != that.ValueFormat {
+		return false
+	}
+	if equal, ok := interface{}(this.Rules).(interface{ EqualVT(*v3.Matcher) bool }); ok {
+		if !equal.EqualVT(that.Rules) {
+			return false
+		}
+	} else if !proto.Equal(this.Rules, that.Rules) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Tag) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Tag)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Stat) EqualVT(that *Config_Stat) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	if len(this.Tags) != len(that.Tags) {
+		return false
+	}
+	for i, vx := range this.Tags {
+		vy := that.Tags[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Tag{}
+			}
+			if q == nil {
+				q = &Config_Tag{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Stat) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Stat)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Histogram) EqualVT(that *Config_Histogram) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Stat.EqualVT(that.Stat) {
+		return false
+	}
+	if this.Unit != that.Unit {
+		return false
+	}
+	if this.ValueFormat != that.ValueFormat {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Histogram) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Histogram)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Counter) EqualVT(that *Config_Counter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Stat.EqualVT(that.Stat) {
+		return false
+	}
+	if this.ValueFormat != that.ValueFormat {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ValueFixed).EqualVT((*wrapperspb.UInt64Value)(that.ValueFixed)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Counter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Counter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Gauge_Set) EqualVT(that *Config_Gauge_Set) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LogType != that.LogType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Gauge_Set) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Gauge_Set)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Gauge_PairedAddSubtract) EqualVT(that *Config_Gauge_PairedAddSubtract) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AddLogType != that.AddLogType {
+		return false
+	}
+	if this.SubLogType != that.SubLogType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Gauge_PairedAddSubtract) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Gauge_PairedAddSubtract)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_Gauge) EqualVT(that *Config_Gauge) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Stat.EqualVT(that.Stat) {
+		return false
+	}
+	if this.ValueFormat != that.ValueFormat {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.ValueFixed).EqualVT((*wrapperspb.UInt64Value)(that.ValueFixed)) {
+		return false
+	}
+	if !this.AddSubtract.EqualVT(that.AddSubtract) {
+		return false
+	}
+	if !this.Set.EqualVT(that.Set) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Gauge) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Gauge)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if len(this.Histograms) != len(that.Histograms) {
+		return false
+	}
+	for i, vx := range this.Histograms {
+		vy := that.Histograms[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Histogram{}
+			}
+			if q == nil {
+				q = &Config_Histogram{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Counters) != len(that.Counters) {
+		return false
+	}
+	for i, vx := range this.Counters {
+		vy := that.Counters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Counter{}
+			}
+			if q == nil {
+				q = &Config_Counter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.Gauges) != len(that.Gauges) {
+		return false
+	}
+	for i, vx := range this.Gauges {
+		vy := that.Gauges[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_Gauge{}
+			}
+			if q == nil {
+				q = &Config_Gauge{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if equal, ok := interface{}(this.StatsScope).(interface{ EqualVT(*v31.Scope) bool }); ok {
+		if !equal.EqualVT(that.StatsScope) {
+			return false
+		}
+	} else if !proto.Equal(this.StatsScope, that.StatsScope) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config_Tag) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

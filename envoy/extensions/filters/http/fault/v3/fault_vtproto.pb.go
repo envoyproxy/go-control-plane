@@ -8,6 +8,10 @@
 package faultv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/common/fault/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +26,245 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FaultAbort_HeaderAbort) EqualVT(that *FaultAbort_HeaderAbort) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultAbort_HeaderAbort) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultAbort_HeaderAbort)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultAbort) EqualVT(that *FaultAbort) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ErrorType == nil && that.ErrorType != nil {
+		return false
+	} else if this.ErrorType != nil {
+		if that.ErrorType == nil {
+			return false
+		}
+		if !this.ErrorType.(interface {
+			EqualVT(isFaultAbort_ErrorType) bool
+		}).EqualVT(that.ErrorType) {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.Percentage).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.Percentage) {
+			return false
+		}
+	} else if !proto.Equal(this.Percentage, that.Percentage) {
+		return false
+	}
+	if this.ResponseBody != that.ResponseBody {
+		return false
+	}
+	if this.DryRun != that.DryRun {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v31.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FaultAbort) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FaultAbort)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FaultAbort_HttpStatus) EqualVT(thatIface isFaultAbort_ErrorType) bool {
+	that, ok := thatIface.(*FaultAbort_HttpStatus)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.HttpStatus != that.HttpStatus {
+		return false
+	}
+	return true
+}
+
+func (this *FaultAbort_HeaderAbort_) EqualVT(thatIface isFaultAbort_ErrorType) bool {
+	that, ok := thatIface.(*FaultAbort_HeaderAbort_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HeaderAbort, that.HeaderAbort; p != q {
+		if p == nil {
+			p = &FaultAbort_HeaderAbort{}
+		}
+		if q == nil {
+			q = &FaultAbort_HeaderAbort{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *FaultAbort_GrpcStatus) EqualVT(thatIface isFaultAbort_ErrorType) bool {
+	that, ok := thatIface.(*FaultAbort_GrpcStatus)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.GrpcStatus != that.GrpcStatus {
+		return false
+	}
+	return true
+}
+
+func (this *HTTPFault) EqualVT(that *HTTPFault) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Delay).(interface{ EqualVT(*v32.FaultDelay) bool }); ok {
+		if !equal.EqualVT(that.Delay) {
+			return false
+		}
+	} else if !proto.Equal(this.Delay, that.Delay) {
+		return false
+	}
+	if !this.Abort.EqualVT(that.Abort) {
+		return false
+	}
+	if this.UpstreamCluster != that.UpstreamCluster {
+		return false
+	}
+	if len(this.Headers) != len(that.Headers) {
+		return false
+	}
+	for i, vx := range this.Headers {
+		vy := that.Headers[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v33.HeaderMatcher{}
+			}
+			if q == nil {
+				q = &v33.HeaderMatcher{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v33.HeaderMatcher) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	if len(this.DownstreamNodes) != len(that.DownstreamNodes) {
+		return false
+	}
+	for i, vx := range this.DownstreamNodes {
+		vy := that.DownstreamNodes[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxActiveFaults).EqualVT((*wrapperspb.UInt32Value)(that.MaxActiveFaults)) {
+		return false
+	}
+	if equal, ok := interface{}(this.ResponseRateLimit).(interface {
+		EqualVT(*v32.FaultRateLimit) bool
+	}); ok {
+		if !equal.EqualVT(that.ResponseRateLimit) {
+			return false
+		}
+	} else if !proto.Equal(this.ResponseRateLimit, that.ResponseRateLimit) {
+		return false
+	}
+	if this.DelayPercentRuntime != that.DelayPercentRuntime {
+		return false
+	}
+	if this.AbortPercentRuntime != that.AbortPercentRuntime {
+		return false
+	}
+	if this.DelayDurationRuntime != that.DelayDurationRuntime {
+		return false
+	}
+	if this.AbortHttpStatusRuntime != that.AbortHttpStatusRuntime {
+		return false
+	}
+	if this.MaxActiveFaultsRuntime != that.MaxActiveFaultsRuntime {
+		return false
+	}
+	if this.ResponseRateLimitPercentRuntime != that.ResponseRateLimitPercentRuntime {
+		return false
+	}
+	if this.AbortGrpcStatusRuntime != that.AbortGrpcStatusRuntime {
+		return false
+	}
+	if this.DisableDownstreamClusterStats != that.DisableDownstreamClusterStats {
+		return false
+	}
+	if !(*structpb.Struct)(this.FilterMetadata).EqualVT((*structpb.Struct)(that.FilterMetadata)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HTTPFault) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HTTPFault)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FaultAbort_HeaderAbort) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,7 +8,9 @@
 package metricsv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	_go "github.com/prometheus/client_model/go"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -20,6 +22,85 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *StreamMetricsResponse) EqualVT(that *StreamMetricsResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamMetricsResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamMetricsResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamMetricsMessage_Identifier) EqualVT(that *StreamMetricsMessage_Identifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*v3.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamMetricsMessage_Identifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamMetricsMessage_Identifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamMetricsMessage) EqualVT(that *StreamMetricsMessage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Identifier.EqualVT(that.Identifier) {
+		return false
+	}
+	if len(this.EnvoyMetrics) != len(that.EnvoyMetrics) {
+		return false
+	}
+	for i, vx := range this.EnvoyMetrics {
+		vy := that.EnvoyMetrics[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &_go.MetricFamily{}
+			}
+			if q == nil {
+				q = &_go.MetricFamily{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*_go.MetricFamily) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamMetricsMessage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamMetricsMessage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *StreamMetricsResponse) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

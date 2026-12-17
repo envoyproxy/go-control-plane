@@ -8,6 +8,7 @@
 package on_demandv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,73 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OnDemandCds) EqualVT(that *OnDemandCds) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Source).(interface{ EqualVT(*v3.ConfigSource) bool }); ok {
+		if !equal.EqualVT(that.Source) {
+			return false
+		}
+	} else if !proto.Equal(this.Source, that.Source) {
+		return false
+	}
+	if this.ResourcesLocator != that.ResourcesLocator {
+		return false
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OnDemandCds) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OnDemandCds)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OnDemand) EqualVT(that *OnDemand) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Odcds.EqualVT(that.Odcds) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OnDemand) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OnDemand)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *PerRouteConfig) EqualVT(that *PerRouteConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Odcds.EqualVT(that.Odcds) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *PerRouteConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*PerRouteConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OnDemandCds) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

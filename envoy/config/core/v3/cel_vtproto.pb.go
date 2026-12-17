@@ -8,6 +8,7 @@
 package corev3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *CelExpressionConfig) EqualVT(that *CelExpressionConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.EnableStringConversion != that.EnableStringConversion {
+		return false
+	}
+	if this.EnableStringConcat != that.EnableStringConcat {
+		return false
+	}
+	if this.EnableStringFunctions != that.EnableStringFunctions {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CelExpressionConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CelExpressionConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *CelExpressionConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

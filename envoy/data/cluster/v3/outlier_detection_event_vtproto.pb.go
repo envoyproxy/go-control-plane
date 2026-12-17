@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,193 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OutlierDetectionEvent) EqualVT(that *OutlierDetectionEvent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Event == nil && that.Event != nil {
+		return false
+	} else if this.Event != nil {
+		if that.Event == nil {
+			return false
+		}
+		if !this.Event.(interface {
+			EqualVT(isOutlierDetectionEvent_Event) bool
+		}).EqualVT(that.Event) {
+			return false
+		}
+	}
+	if this.Type != that.Type {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.Timestamp).EqualVT((*timestamppb.Timestamp)(that.Timestamp)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.SecsSinceLastAction).EqualVT((*wrapperspb.UInt64Value)(that.SecsSinceLastAction)) {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if this.UpstreamUrl != that.UpstreamUrl {
+		return false
+	}
+	if this.Action != that.Action {
+		return false
+	}
+	if this.NumEjections != that.NumEjections {
+		return false
+	}
+	if this.Enforced != that.Enforced {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutlierDetectionEvent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutlierDetectionEvent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OutlierDetectionEvent_EjectSuccessRateEvent) EqualVT(thatIface isOutlierDetectionEvent_Event) bool {
+	that, ok := thatIface.(*OutlierDetectionEvent_EjectSuccessRateEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EjectSuccessRateEvent, that.EjectSuccessRateEvent; p != q {
+		if p == nil {
+			p = &OutlierEjectSuccessRate{}
+		}
+		if q == nil {
+			q = &OutlierEjectSuccessRate{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *OutlierDetectionEvent_EjectConsecutiveEvent) EqualVT(thatIface isOutlierDetectionEvent_Event) bool {
+	that, ok := thatIface.(*OutlierDetectionEvent_EjectConsecutiveEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EjectConsecutiveEvent, that.EjectConsecutiveEvent; p != q {
+		if p == nil {
+			p = &OutlierEjectConsecutive{}
+		}
+		if q == nil {
+			q = &OutlierEjectConsecutive{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *OutlierDetectionEvent_EjectFailurePercentageEvent) EqualVT(thatIface isOutlierDetectionEvent_Event) bool {
+	that, ok := thatIface.(*OutlierDetectionEvent_EjectFailurePercentageEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EjectFailurePercentageEvent, that.EjectFailurePercentageEvent; p != q {
+		if p == nil {
+			p = &OutlierEjectFailurePercentage{}
+		}
+		if q == nil {
+			q = &OutlierEjectFailurePercentage{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *OutlierEjectSuccessRate) EqualVT(that *OutlierEjectSuccessRate) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HostSuccessRate != that.HostSuccessRate {
+		return false
+	}
+	if this.ClusterAverageSuccessRate != that.ClusterAverageSuccessRate {
+		return false
+	}
+	if this.ClusterSuccessRateEjectionThreshold != that.ClusterSuccessRateEjectionThreshold {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutlierEjectSuccessRate) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutlierEjectSuccessRate)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OutlierEjectConsecutive) EqualVT(that *OutlierEjectConsecutive) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutlierEjectConsecutive) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutlierEjectConsecutive)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OutlierEjectFailurePercentage) EqualVT(that *OutlierEjectFailurePercentage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HostSuccessRate != that.HostSuccessRate {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OutlierEjectFailurePercentage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OutlierEjectFailurePercentage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OutlierDetectionEvent) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

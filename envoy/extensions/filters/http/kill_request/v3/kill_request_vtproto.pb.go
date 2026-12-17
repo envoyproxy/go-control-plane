@@ -8,6 +8,7 @@
 package kill_requestv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *KillRequest) EqualVT(that *KillRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Probability).(interface {
+		EqualVT(*v3.FractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.Probability) {
+			return false
+		}
+	} else if !proto.Equal(this.Probability, that.Probability) {
+		return false
+	}
+	if this.KillRequestHeader != that.KillRequestHeader {
+		return false
+	}
+	if this.Direction != that.Direction {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KillRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KillRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *KillRequest) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

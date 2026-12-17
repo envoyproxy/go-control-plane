@@ -9,6 +9,7 @@ package peer_metadata
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,378 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config_Baggage) EqualVT(that *Config_Baggage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_Baggage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_Baggage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_WorkloadDiscovery) EqualVT(that *Config_WorkloadDiscovery) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_WorkloadDiscovery) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_WorkloadDiscovery)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_IstioHeaders) EqualVT(that *Config_IstioHeaders) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.SkipExternalClusters != that.SkipExternalClusters {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_IstioHeaders) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_IstioHeaders)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_UpstreamFilterState) EqualVT(that *Config_UpstreamFilterState) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PeerMetadataKey != that.PeerMetadataKey {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_UpstreamFilterState) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_UpstreamFilterState)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_DiscoveryMethod) EqualVT(that *Config_DiscoveryMethod) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MethodSpecifier == nil && that.MethodSpecifier != nil {
+		return false
+	} else if this.MethodSpecifier != nil {
+		if that.MethodSpecifier == nil {
+			return false
+		}
+		if !this.MethodSpecifier.(interface {
+			EqualVT(isConfig_DiscoveryMethod_MethodSpecifier) bool
+		}).EqualVT(that.MethodSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_DiscoveryMethod) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_DiscoveryMethod)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_DiscoveryMethod_Baggage) EqualVT(thatIface isConfig_DiscoveryMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_DiscoveryMethod_Baggage)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Baggage, that.Baggage; p != q {
+		if p == nil {
+			p = &Config_Baggage{}
+		}
+		if q == nil {
+			q = &Config_Baggage{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config_DiscoveryMethod_WorkloadDiscovery) EqualVT(thatIface isConfig_DiscoveryMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_DiscoveryMethod_WorkloadDiscovery)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.WorkloadDiscovery, that.WorkloadDiscovery; p != q {
+		if p == nil {
+			p = &Config_WorkloadDiscovery{}
+		}
+		if q == nil {
+			q = &Config_WorkloadDiscovery{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config_DiscoveryMethod_IstioHeaders) EqualVT(thatIface isConfig_DiscoveryMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_DiscoveryMethod_IstioHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.IstioHeaders, that.IstioHeaders; p != q {
+		if p == nil {
+			p = &Config_IstioHeaders{}
+		}
+		if q == nil {
+			q = &Config_IstioHeaders{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config_DiscoveryMethod_UpstreamFilterState) EqualVT(thatIface isConfig_DiscoveryMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_DiscoveryMethod_UpstreamFilterState)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.UpstreamFilterState, that.UpstreamFilterState; p != q {
+		if p == nil {
+			p = &Config_UpstreamFilterState{}
+		}
+		if q == nil {
+			q = &Config_UpstreamFilterState{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config_PropagationMethod) EqualVT(that *Config_PropagationMethod) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MethodSpecifier == nil && that.MethodSpecifier != nil {
+		return false
+	} else if this.MethodSpecifier != nil {
+		if that.MethodSpecifier == nil {
+			return false
+		}
+		if !this.MethodSpecifier.(interface {
+			EqualVT(isConfig_PropagationMethod_MethodSpecifier) bool
+		}).EqualVT(that.MethodSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config_PropagationMethod) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config_PropagationMethod)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Config_PropagationMethod_IstioHeaders) EqualVT(thatIface isConfig_PropagationMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_PropagationMethod_IstioHeaders)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.IstioHeaders, that.IstioHeaders; p != q {
+		if p == nil {
+			p = &Config_IstioHeaders{}
+		}
+		if q == nil {
+			q = &Config_IstioHeaders{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config_PropagationMethod_Baggage) EqualVT(thatIface isConfig_PropagationMethod_MethodSpecifier) bool {
+	that, ok := thatIface.(*Config_PropagationMethod_Baggage)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Baggage, that.Baggage; p != q {
+		if p == nil {
+			p = &Config_Baggage{}
+		}
+		if q == nil {
+			q = &Config_Baggage{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.DownstreamDiscovery) != len(that.DownstreamDiscovery) {
+		return false
+	}
+	for i, vx := range this.DownstreamDiscovery {
+		vy := that.DownstreamDiscovery[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_DiscoveryMethod{}
+			}
+			if q == nil {
+				q = &Config_DiscoveryMethod{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.UpstreamDiscovery) != len(that.UpstreamDiscovery) {
+		return false
+	}
+	for i, vx := range this.UpstreamDiscovery {
+		vy := that.UpstreamDiscovery[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_DiscoveryMethod{}
+			}
+			if q == nil {
+				q = &Config_DiscoveryMethod{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.DownstreamPropagation) != len(that.DownstreamPropagation) {
+		return false
+	}
+	for i, vx := range this.DownstreamPropagation {
+		vy := that.DownstreamPropagation[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_PropagationMethod{}
+			}
+			if q == nil {
+				q = &Config_PropagationMethod{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if len(this.UpstreamPropagation) != len(that.UpstreamPropagation) {
+		return false
+	}
+	for i, vx := range this.UpstreamPropagation {
+		vy := that.UpstreamPropagation[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Config_PropagationMethod{}
+			}
+			if q == nil {
+				q = &Config_PropagationMethod{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.SharedWithUpstream != that.SharedWithUpstream {
+		return false
+	}
+	if len(this.AdditionalLabels) != len(that.AdditionalLabels) {
+		return false
+	}
+	for i, vx := range this.AdditionalLabels {
+		vy := that.AdditionalLabels[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config_Baggage) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

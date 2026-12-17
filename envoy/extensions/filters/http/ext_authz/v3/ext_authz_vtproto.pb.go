@@ -8,6 +8,10 @@
 package ext_authzv3
 
 import (
+	v33 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -21,6 +25,644 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *ExtAuthz) EqualVT(that *ExtAuthz) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Services == nil && that.Services != nil {
+		return false
+	} else if this.Services != nil {
+		if that.Services == nil {
+			return false
+		}
+		if !this.Services.(interface {
+			EqualVT(isExtAuthz_Services) bool
+		}).EqualVT(that.Services) {
+			return false
+		}
+	}
+	if this.FailureModeAllow != that.FailureModeAllow {
+		return false
+	}
+	if !this.WithRequestBody.EqualVT(that.WithRequestBody) {
+		return false
+	}
+	if this.ClearRouteCache != that.ClearRouteCache {
+		return false
+	}
+	if equal, ok := interface{}(this.StatusOnError).(interface{ EqualVT(*v3.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.StatusOnError) {
+			return false
+		}
+	} else if !proto.Equal(this.StatusOnError, that.StatusOnError) {
+		return false
+	}
+	if len(this.MetadataContextNamespaces) != len(that.MetadataContextNamespaces) {
+		return false
+	}
+	for i, vx := range this.MetadataContextNamespaces {
+		vy := that.MetadataContextNamespaces[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v31.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if this.IncludePeerCertificate != that.IncludePeerCertificate {
+		return false
+	}
+	if equal, ok := interface{}(this.DenyAtDisable).(interface {
+		EqualVT(*v31.RuntimeFeatureFlag) bool
+	}); ok {
+		if !equal.EqualVT(that.DenyAtDisable) {
+			return false
+		}
+	} else if !proto.Equal(this.DenyAtDisable, that.DenyAtDisable) {
+		return false
+	}
+	if this.TransportApiVersion != that.TransportApiVersion {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabledMetadata).(interface {
+		EqualVT(*v32.MetadataMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabledMetadata) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabledMetadata, that.FilterEnabledMetadata) {
+		return false
+	}
+	if this.BootstrapMetadataLabelsKey != that.BootstrapMetadataLabelsKey {
+		return false
+	}
+	if len(this.TypedMetadataContextNamespaces) != len(that.TypedMetadataContextNamespaces) {
+		return false
+	}
+	for i, vx := range this.TypedMetadataContextNamespaces {
+		vy := that.TypedMetadataContextNamespaces[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if equal, ok := interface{}(this.AllowedHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedHeaders, that.AllowedHeaders) {
+		return false
+	}
+	if this.IncludeTlsSession != that.IncludeTlsSession {
+		return false
+	}
+	if this.FailureModeAllowHeaderAdd != that.FailureModeAllowHeaderAdd {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ChargeClusterResponseStats).EqualVT((*wrapperspb.BoolValue)(that.ChargeClusterResponseStats)) {
+		return false
+	}
+	if len(this.RouteMetadataContextNamespaces) != len(that.RouteMetadataContextNamespaces) {
+		return false
+	}
+	for i, vx := range this.RouteMetadataContextNamespaces {
+		vy := that.RouteMetadataContextNamespaces[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.RouteTypedMetadataContextNamespaces) != len(that.RouteTypedMetadataContextNamespaces) {
+		return false
+	}
+	for i, vx := range this.RouteTypedMetadataContextNamespaces {
+		vy := that.RouteTypedMetadataContextNamespaces[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.EncodeRawHeaders != that.EncodeRawHeaders {
+		return false
+	}
+	if this.ValidateMutations != that.ValidateMutations {
+		return false
+	}
+	if equal, ok := interface{}(this.DisallowedHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.DisallowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.DisallowedHeaders, that.DisallowedHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.DecoderHeaderMutationRules).(interface {
+		EqualVT(*v33.HeaderMutationRules) bool
+	}); ok {
+		if !equal.EqualVT(that.DecoderHeaderMutationRules) {
+			return false
+		}
+	} else if !proto.Equal(this.DecoderHeaderMutationRules, that.DecoderHeaderMutationRules) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EnableDynamicMetadataIngestion).EqualVT((*wrapperspb.BoolValue)(that.EnableDynamicMetadataIngestion)) {
+		return false
+	}
+	if !(*structpb.Struct)(this.FilterMetadata).EqualVT((*structpb.Struct)(that.FilterMetadata)) {
+		return false
+	}
+	if this.EmitFilterStateStats != that.EmitFilterStateStats {
+		return false
+	}
+	if this.MaxDeniedResponseBodyBytes != that.MaxDeniedResponseBodyBytes {
+		return false
+	}
+	if this.EnforceResponseHeaderLimits != that.EnforceResponseHeaderLimits {
+		return false
+	}
+	if this.ShadowMode != that.ShadowMode {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EmitClientSpan).EqualVT((*wrapperspb.BoolValue)(that.EmitClientSpan)) {
+		return false
+	}
+	if len(this.ClearRouteCacheHeaders) != len(that.ClearRouteCacheHeaders) {
+		return false
+	}
+	for i, vx := range this.ClearRouteCacheHeaders {
+		vy := that.ClearRouteCacheHeaders[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.ReadRawHeaderValue != that.ReadRawHeaderValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtAuthz) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtAuthz)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthz_GrpcService) EqualVT(thatIface isExtAuthz_Services) bool {
+	that, ok := thatIface.(*ExtAuthz_GrpcService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcService, that.GrpcService; p != q {
+		if p == nil {
+			p = &v31.GrpcService{}
+		}
+		if q == nil {
+			q = &v31.GrpcService{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.GrpcService) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ExtAuthz_HttpService) EqualVT(thatIface isExtAuthz_Services) bool {
+	that, ok := thatIface.(*ExtAuthz_HttpService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpService, that.HttpService; p != q {
+		if p == nil {
+			p = &HttpService{}
+		}
+		if q == nil {
+			q = &HttpService{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ShadowDecision) EqualVT(that *ShadowDecision) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CheckResult != that.CheckResult {
+		return false
+	}
+	if this.StatusCode != that.StatusCode {
+		return false
+	}
+	if len(this.ResponseHeaders) != len(that.ResponseHeaders) {
+		return false
+	}
+	for i, vx := range this.ResponseHeaders {
+		vy := that.ResponseHeaders[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValue{}
+			}
+			if q == nil {
+				q = &v31.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ShadowDecision) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ShadowDecision)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferSettings) EqualVT(that *BufferSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.MaxRequestBytes != that.MaxRequestBytes {
+		return false
+	}
+	if this.AllowPartialMessage != that.AllowPartialMessage {
+		return false
+	}
+	if this.PackAsBytes != that.PackAsBytes {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpService) EqualVT(that *HttpService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ServerUri).(interface{ EqualVT(*v31.HttpUri) bool }); ok {
+		if !equal.EqualVT(that.ServerUri) {
+			return false
+		}
+	} else if !proto.Equal(this.ServerUri, that.ServerUri) {
+		return false
+	}
+	if this.PathPrefix != that.PathPrefix {
+		return false
+	}
+	if !this.AuthorizationRequest.EqualVT(that.AuthorizationRequest) {
+		return false
+	}
+	if !this.AuthorizationResponse.EqualVT(that.AuthorizationResponse) {
+		return false
+	}
+	if equal, ok := interface{}(this.RetryPolicy).(interface{ EqualVT(*v31.RetryPolicy) bool }); ok {
+		if !equal.EqualVT(that.RetryPolicy) {
+			return false
+		}
+	} else if !proto.Equal(this.RetryPolicy, that.RetryPolicy) {
+		return false
+	}
+	if this.PathOverride != that.PathOverride {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AuthorizationRequest) EqualVT(that *AuthorizationRequest) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedHeaders, that.AllowedHeaders) {
+		return false
+	}
+	if len(this.HeadersToAdd) != len(that.HeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.HeadersToAdd {
+		vy := that.HeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v31.HeaderValue{}
+			}
+			if q == nil {
+				q = &v31.HeaderValue{}
+			}
+			if equal, ok := interface{}(p).(interface{ EqualVT(*v31.HeaderValue) bool }); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AuthorizationRequest) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AuthorizationRequest)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *AuthorizationResponse) EqualVT(that *AuthorizationResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedUpstreamHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedUpstreamHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedUpstreamHeaders, that.AllowedUpstreamHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedClientHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedClientHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedClientHeaders, that.AllowedClientHeaders) {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedUpstreamHeadersToAppend).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedUpstreamHeadersToAppend) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedUpstreamHeadersToAppend, that.AllowedUpstreamHeadersToAppend) {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedClientHeadersOnSuccess).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedClientHeadersOnSuccess) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedClientHeadersOnSuccess, that.AllowedClientHeadersOnSuccess) {
+		return false
+	}
+	if equal, ok := interface{}(this.DynamicMetadataFromHeaders).(interface {
+		EqualVT(*v32.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.DynamicMetadataFromHeaders) {
+			return false
+		}
+	} else if !proto.Equal(this.DynamicMetadataFromHeaders, that.DynamicMetadataFromHeaders) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *AuthorizationResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*AuthorizationResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthzPerRoute) EqualVT(that *ExtAuthzPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isExtAuthzPerRoute_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ExtAuthzPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ExtAuthzPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ExtAuthzPerRoute_Disabled) EqualVT(thatIface isExtAuthzPerRoute_Override) bool {
+	that, ok := thatIface.(*ExtAuthzPerRoute_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *ExtAuthzPerRoute_CheckSettings) EqualVT(thatIface isExtAuthzPerRoute_Override) bool {
+	that, ok := thatIface.(*ExtAuthzPerRoute_CheckSettings)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CheckSettings, that.CheckSettings; p != q {
+		if p == nil {
+			p = &CheckSettings{}
+		}
+		if q == nil {
+			q = &CheckSettings{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CheckSettings) EqualVT(that *CheckSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ServiceOverride == nil && that.ServiceOverride != nil {
+		return false
+	} else if this.ServiceOverride != nil {
+		if that.ServiceOverride == nil {
+			return false
+		}
+		if !this.ServiceOverride.(interface {
+			EqualVT(isCheckSettings_ServiceOverride) bool
+		}).EqualVT(that.ServiceOverride) {
+			return false
+		}
+	}
+	if len(this.ContextExtensions) != len(that.ContextExtensions) {
+		return false
+	}
+	for i, vx := range this.ContextExtensions {
+		vy, ok := that.ContextExtensions[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if this.DisableRequestBodyBuffering != that.DisableRequestBodyBuffering {
+		return false
+	}
+	if !this.WithRequestBody.EqualVT(that.WithRequestBody) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EmitClientSpan).EqualVT((*wrapperspb.BoolValue)(that.EmitClientSpan)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CheckSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CheckSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CheckSettings_GrpcService) EqualVT(thatIface isCheckSettings_ServiceOverride) bool {
+	that, ok := thatIface.(*CheckSettings_GrpcService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GrpcService, that.GrpcService; p != q {
+		if p == nil {
+			p = &v31.GrpcService{}
+		}
+		if q == nil {
+			q = &v31.GrpcService{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v31.GrpcService) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CheckSettings_HttpService) EqualVT(thatIface isCheckSettings_ServiceOverride) bool {
+	that, ok := thatIface.(*CheckSettings_HttpService)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpService, that.HttpService; p != q {
+		if p == nil {
+			p = &HttpService{}
+		}
+		if q == nil {
+			q = &HttpService{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *ExtAuthz) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

@@ -8,6 +8,7 @@
 package generic_secretv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,48 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *GenericSecret) EqualVT(that *GenericSecret) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.SecretConfigs) != len(that.SecretConfigs) {
+		return false
+	}
+	for i, vx := range this.SecretConfigs {
+		vy, ok := that.SecretConfigs[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.SdsSecretConfig{}
+			}
+			if q == nil {
+				q = &v3.SdsSecretConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.SdsSecretConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GenericSecret) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GenericSecret)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *GenericSecret) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -10,6 +10,7 @@ package kafkav3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *KafkaStatsSinkConfig) EqualVT(that *KafkaStatsSinkConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.BrokerList != that.BrokerList {
+		return false
+	}
+	if this.Topic != that.Topic {
+		return false
+	}
+	if this.BatchSize != that.BatchSize {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.ReportCountersAsDeltas).EqualVT((*wrapperspb.BoolValue)(that.ReportCountersAsDeltas)) {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.EmitTagsAsLabels).EqualVT((*wrapperspb.BoolValue)(that.EmitTagsAsLabels)) {
+		return false
+	}
+	if len(this.ProducerConfig) != len(that.ProducerConfig) {
+		return false
+	}
+	for i, vx := range this.ProducerConfig {
+		vy, ok := that.ProducerConfig[i]
+		if !ok {
+			return false
+		}
+		if vx != vy {
+			return false
+		}
+	}
+	if !(*wrapperspb.UInt32Value)(this.BufferFlushTimeoutMs).EqualVT((*wrapperspb.UInt32Value)(that.BufferFlushTimeoutMs)) {
+		return false
+	}
+	if this.Format != that.Format {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *KafkaStatsSinkConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*KafkaStatsSinkConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *KafkaStatsSinkConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

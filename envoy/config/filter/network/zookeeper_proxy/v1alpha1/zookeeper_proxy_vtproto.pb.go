@@ -10,6 +10,7 @@ package v1alpha1
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ZooKeeperProxy) EqualVT(that *ZooKeeperProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.AccessLog != that.AccessLog {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxPacketBytes).EqualVT((*wrapperspb.UInt32Value)(that.MaxPacketBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ZooKeeperProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ZooKeeperProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ZooKeeperProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

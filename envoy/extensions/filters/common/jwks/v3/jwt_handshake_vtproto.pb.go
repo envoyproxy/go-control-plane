@@ -8,6 +8,7 @@
 package jwksv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +20,112 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *JwtHandshakeValidator) EqualVT(that *JwtHandshakeValidator) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.JwksSourceSpecifier == nil && that.JwksSourceSpecifier != nil {
+		return false
+	} else if this.JwksSourceSpecifier != nil {
+		if that.JwksSourceSpecifier == nil {
+			return false
+		}
+		if !this.JwksSourceSpecifier.(interface {
+			EqualVT(isJwtHandshakeValidator_JwksSourceSpecifier) bool
+		}).EqualVT(that.JwksSourceSpecifier) {
+			return false
+		}
+	}
+	if this.Issuer != that.Issuer {
+		return false
+	}
+	if len(this.Audiences) != len(that.Audiences) {
+		return false
+	}
+	for i, vx := range this.Audiences {
+		vy := that.Audiences[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if this.TokenHeader != that.TokenHeader {
+		return false
+	}
+	if this.ClaimsMetadataNamespace != that.ClaimsMetadataNamespace {
+		return false
+	}
+	if this.AllowMissingOrFailed != that.AllowMissingOrFailed {
+		return false
+	}
+	if this.ClockSkewSeconds != that.ClockSkewSeconds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JwtHandshakeValidator) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JwtHandshakeValidator)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JwtHandshakeValidator_LocalJwks) EqualVT(thatIface isJwtHandshakeValidator_JwksSourceSpecifier) bool {
+	that, ok := thatIface.(*JwtHandshakeValidator_LocalJwks)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LocalJwks, that.LocalJwks; p != q {
+		if p == nil {
+			p = &v3.DataSource{}
+		}
+		if q == nil {
+			q = &v3.DataSource{}
+		}
+		if equal, ok := interface{}(p).(interface{ EqualVT(*v3.DataSource) bool }); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *JwtHandshakeValidator_RemoteJwks) EqualVT(thatIface isJwtHandshakeValidator_JwksSourceSpecifier) bool {
+	that, ok := thatIface.(*JwtHandshakeValidator_RemoteJwks)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.RemoteJwks, that.RemoteJwks; p != q {
+		if p == nil {
+			p = &RemoteJwks{}
+		}
+		if q == nil {
+			q = &RemoteJwks{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *JwtHandshakeValidator) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

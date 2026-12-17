@@ -8,6 +8,8 @@
 package accesslogv2
 
 import (
+	core "github.com/envoyproxy/go-control-plane/envoy/api/v2/core"
+	v2 "github.com/envoyproxy/go-control-plane/envoy/data/accesslog/v2"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -19,6 +21,207 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *StreamAccessLogsResponse) EqualVT(that *StreamAccessLogsResponse) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamAccessLogsResponse) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamAccessLogsResponse)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamAccessLogsMessage_Identifier) EqualVT(that *StreamAccessLogsMessage_Identifier) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Node).(interface{ EqualVT(*core.Node) bool }); ok {
+		if !equal.EqualVT(that.Node) {
+			return false
+		}
+	} else if !proto.Equal(this.Node, that.Node) {
+		return false
+	}
+	if this.LogName != that.LogName {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamAccessLogsMessage_Identifier) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamAccessLogsMessage_Identifier)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamAccessLogsMessage_HTTPAccessLogEntries) EqualVT(that *StreamAccessLogsMessage_HTTPAccessLogEntries) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.LogEntry) != len(that.LogEntry) {
+		return false
+	}
+	for i, vx := range this.LogEntry {
+		vy := that.LogEntry[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.HTTPAccessLogEntry{}
+			}
+			if q == nil {
+				q = &v2.HTTPAccessLogEntry{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v2.HTTPAccessLogEntry) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamAccessLogsMessage_HTTPAccessLogEntries) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamAccessLogsMessage_HTTPAccessLogEntries)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamAccessLogsMessage_TCPAccessLogEntries) EqualVT(that *StreamAccessLogsMessage_TCPAccessLogEntries) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.LogEntry) != len(that.LogEntry) {
+		return false
+	}
+	for i, vx := range this.LogEntry {
+		vy := that.LogEntry[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v2.TCPAccessLogEntry{}
+			}
+			if q == nil {
+				q = &v2.TCPAccessLogEntry{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v2.TCPAccessLogEntry) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamAccessLogsMessage_TCPAccessLogEntries) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamAccessLogsMessage_TCPAccessLogEntries)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamAccessLogsMessage) EqualVT(that *StreamAccessLogsMessage) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LogEntries == nil && that.LogEntries != nil {
+		return false
+	} else if this.LogEntries != nil {
+		if that.LogEntries == nil {
+			return false
+		}
+		if !this.LogEntries.(interface {
+			EqualVT(isStreamAccessLogsMessage_LogEntries) bool
+		}).EqualVT(that.LogEntries) {
+			return false
+		}
+	}
+	if !this.Identifier.EqualVT(that.Identifier) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamAccessLogsMessage) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamAccessLogsMessage)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *StreamAccessLogsMessage_HttpLogs) EqualVT(thatIface isStreamAccessLogsMessage_LogEntries) bool {
+	that, ok := thatIface.(*StreamAccessLogsMessage_HttpLogs)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HttpLogs, that.HttpLogs; p != q {
+		if p == nil {
+			p = &StreamAccessLogsMessage_HTTPAccessLogEntries{}
+		}
+		if q == nil {
+			q = &StreamAccessLogsMessage_HTTPAccessLogEntries{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StreamAccessLogsMessage_TcpLogs) EqualVT(thatIface isStreamAccessLogsMessage_LogEntries) bool {
+	that, ok := thatIface.(*StreamAccessLogsMessage_TcpLogs)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TcpLogs, that.TcpLogs; p != q {
+		if p == nil {
+			p = &StreamAccessLogsMessage_TCPAccessLogEntries{}
+		}
+		if q == nil {
+			q = &StreamAccessLogsMessage_TCPAccessLogEntries{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *StreamAccessLogsResponse) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {

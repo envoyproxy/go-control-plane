@@ -8,9 +8,13 @@
 package rate_limit_quotav3
 
 import (
+	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	status "google.golang.org/genproto/googleapis/rpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -22,6 +26,467 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RateLimitQuotaFilterConfig) EqualVT(that *RateLimitQuotaFilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RlqsServer).(interface{ EqualVT(*v3.GrpcService) bool }); ok {
+		if !equal.EqualVT(that.RlqsServer) {
+			return false
+		}
+	} else if !proto.Equal(this.RlqsServer, that.RlqsServer) {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if equal, ok := interface{}(this.BucketMatchers).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.BucketMatchers) {
+			return false
+		}
+	} else if !proto.Equal(this.BucketMatchers, that.BucketMatchers) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnabled).(interface {
+		EqualVT(*v3.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnabled, that.FilterEnabled) {
+		return false
+	}
+	if equal, ok := interface{}(this.FilterEnforced).(interface {
+		EqualVT(*v3.RuntimeFractionalPercent) bool
+	}); ok {
+		if !equal.EqualVT(that.FilterEnforced) {
+			return false
+		}
+	} else if !proto.Equal(this.FilterEnforced, that.FilterEnforced) {
+		return false
+	}
+	if len(this.RequestHeadersToAddWhenNotEnforced) != len(that.RequestHeadersToAddWhenNotEnforced) {
+		return false
+	}
+	for i, vx := range this.RequestHeadersToAddWhenNotEnforced {
+		vy := that.RequestHeadersToAddWhenNotEnforced[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaFilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaFilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaOverride) EqualVT(that *RateLimitQuotaOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Domain != that.Domain {
+		return false
+	}
+	if equal, ok := interface{}(this.BucketMatchers).(interface{ EqualVT(*v31.Matcher) bool }); ok {
+		if !equal.EqualVT(that.BucketMatchers) {
+			return false
+		}
+	} else if !proto.Equal(this.BucketMatchers, that.BucketMatchers) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_NoAssignmentBehavior) EqualVT(that *RateLimitQuotaBucketSettings_NoAssignmentBehavior) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.NoAssignmentBehavior == nil && that.NoAssignmentBehavior != nil {
+		return false
+	} else if this.NoAssignmentBehavior != nil {
+		if that.NoAssignmentBehavior == nil {
+			return false
+		}
+		if !this.NoAssignmentBehavior.(interface {
+			EqualVT(isRateLimitQuotaBucketSettings_NoAssignmentBehavior_NoAssignmentBehavior) bool
+		}).EqualVT(that.NoAssignmentBehavior) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_NoAssignmentBehavior) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_NoAssignmentBehavior)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_NoAssignmentBehavior_FallbackRateLimit) EqualVT(thatIface isRateLimitQuotaBucketSettings_NoAssignmentBehavior_NoAssignmentBehavior) bool {
+	that, ok := thatIface.(*RateLimitQuotaBucketSettings_NoAssignmentBehavior_FallbackRateLimit)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FallbackRateLimit, that.FallbackRateLimit; p != q {
+		if p == nil {
+			p = &v32.RateLimitStrategy{}
+		}
+		if q == nil {
+			q = &v32.RateLimitStrategy{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.RateLimitStrategy) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment) EqualVT(that *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior) EqualVT(that *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ExpiredAssignmentBehavior == nil && that.ExpiredAssignmentBehavior != nil {
+		return false
+	} else if this.ExpiredAssignmentBehavior != nil {
+		if that.ExpiredAssignmentBehavior == nil {
+			return false
+		}
+		if !this.ExpiredAssignmentBehavior.(interface {
+			EqualVT(isRateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ExpiredAssignmentBehavior) bool
+		}).EqualVT(that.ExpiredAssignmentBehavior) {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.ExpiredAssignmentBehaviorTimeout).EqualVT((*durationpb.Duration)(that.ExpiredAssignmentBehaviorTimeout)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_FallbackRateLimit) EqualVT(thatIface isRateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ExpiredAssignmentBehavior) bool {
+	that, ok := thatIface.(*RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_FallbackRateLimit)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FallbackRateLimit, that.FallbackRateLimit; p != q {
+		if p == nil {
+			p = &v32.RateLimitStrategy{}
+		}
+		if q == nil {
+			q = &v32.RateLimitStrategy{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v32.RateLimitStrategy) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment_) EqualVT(thatIface isRateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ExpiredAssignmentBehavior) bool {
+	that, ok := thatIface.(*RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ReuseLastAssignment, that.ReuseLastAssignment; p != q {
+		if p == nil {
+			p = &RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment{}
+		}
+		if q == nil {
+			q = &RateLimitQuotaBucketSettings_ExpiredAssignmentBehavior_ReuseLastAssignment{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaBucketSettings_DenyResponseSettings) EqualVT(that *RateLimitQuotaBucketSettings_DenyResponseSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.HttpStatus).(interface{ EqualVT(*v32.HttpStatus) bool }); ok {
+		if !equal.EqualVT(that.HttpStatus) {
+			return false
+		}
+	} else if !proto.Equal(this.HttpStatus, that.HttpStatus) {
+		return false
+	}
+	if !(*wrapperspb.BytesValue)(this.HttpBody).EqualVT((*wrapperspb.BytesValue)(that.HttpBody)) {
+		return false
+	}
+	if equal, ok := interface{}(this.GrpcStatus).(interface{ EqualVT(*status.Status) bool }); ok {
+		if !equal.EqualVT(that.GrpcStatus) {
+			return false
+		}
+	} else if !proto.Equal(this.GrpcStatus, that.GrpcStatus) {
+		return false
+	}
+	if len(this.ResponseHeadersToAdd) != len(that.ResponseHeadersToAdd) {
+		return false
+	}
+	for i, vx := range this.ResponseHeadersToAdd {
+		vy := that.ResponseHeadersToAdd[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.HeaderValueOption{}
+			}
+			if q == nil {
+				q = &v3.HeaderValueOption{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.HeaderValueOption) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_DenyResponseSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_DenyResponseSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder) EqualVT(that *RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValueSpecifier == nil && that.ValueSpecifier != nil {
+		return false
+	} else if this.ValueSpecifier != nil {
+		if that.ValueSpecifier == nil {
+			return false
+		}
+		if !this.ValueSpecifier.(interface {
+			EqualVT(isRateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_ValueSpecifier) bool
+		}).EqualVT(that.ValueSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_StringValue) EqualVT(thatIface isRateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_ValueSpecifier) bool {
+	that, ok := thatIface.(*RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_StringValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.StringValue != that.StringValue {
+		return false
+	}
+	return true
+}
+
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_CustomValue) EqualVT(thatIface isRateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_ValueSpecifier) bool {
+	that, ok := thatIface.(*RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder_CustomValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CustomValue, that.CustomValue; p != q {
+		if p == nil {
+			p = &v3.TypedExtensionConfig{}
+		}
+		if q == nil {
+			q = &v3.TypedExtensionConfig{}
+		}
+		if equal, ok := interface{}(p).(interface {
+			EqualVT(*v3.TypedExtensionConfig) bool
+		}); ok {
+			if !equal.EqualVT(q) {
+				return false
+			}
+		} else if !proto.Equal(p, q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder) EqualVT(that *RateLimitQuotaBucketSettings_BucketIdBuilder) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.BucketIdBuilder) != len(that.BucketIdBuilder) {
+		return false
+	}
+	for i, vx := range this.BucketIdBuilder {
+		vy, ok := that.BucketIdBuilder[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder{}
+			}
+			if q == nil {
+				q = &RateLimitQuotaBucketSettings_BucketIdBuilder_ValueBuilder{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings_BucketIdBuilder) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings_BucketIdBuilder)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RateLimitQuotaBucketSettings) EqualVT(that *RateLimitQuotaBucketSettings) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.BucketIdBuilder.EqualVT(that.BucketIdBuilder) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ReportingInterval).EqualVT((*durationpb.Duration)(that.ReportingInterval)) {
+		return false
+	}
+	if !this.DenyResponseSettings.EqualVT(that.DenyResponseSettings) {
+		return false
+	}
+	if !this.NoAssignmentBehavior.EqualVT(that.NoAssignmentBehavior) {
+		return false
+	}
+	if !this.ExpiredAssignmentBehavior.EqualVT(that.ExpiredAssignmentBehavior) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RateLimitQuotaBucketSettings) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RateLimitQuotaBucketSettings)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RateLimitQuotaFilterConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

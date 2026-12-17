@@ -8,6 +8,7 @@
 package corev3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	timestamppb "github.com/planetscale/vtprotobuf/types/known/timestamppb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,328 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *HealthCheckEvent) EqualVT(that *HealthCheckEvent) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Event == nil && that.Event != nil {
+		return false
+	} else if this.Event != nil {
+		if that.Event == nil {
+			return false
+		}
+		if !this.Event.(interface {
+			EqualVT(isHealthCheckEvent_Event) bool
+		}).EqualVT(that.Event) {
+			return false
+		}
+	}
+	if this.HealthCheckerType != that.HealthCheckerType {
+		return false
+	}
+	if equal, ok := interface{}(this.Host).(interface{ EqualVT(*v3.Address) bool }); ok {
+		if !equal.EqualVT(that.Host) {
+			return false
+		}
+	} else if !proto.Equal(this.Host, that.Host) {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if !(*timestamppb.Timestamp)(this.Timestamp).EqualVT((*timestamppb.Timestamp)(that.Timestamp)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Metadata).(interface{ EqualVT(*v3.Metadata) bool }); ok {
+		if !equal.EqualVT(that.Metadata) {
+			return false
+		}
+	} else if !proto.Equal(this.Metadata, that.Metadata) {
+		return false
+	}
+	if equal, ok := interface{}(this.Locality).(interface{ EqualVT(*v3.Locality) bool }); ok {
+		if !equal.EqualVT(that.Locality) {
+			return false
+		}
+	} else if !proto.Equal(this.Locality, that.Locality) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckEvent) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckEvent)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckEvent_EjectUnhealthyEvent) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_EjectUnhealthyEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EjectUnhealthyEvent, that.EjectUnhealthyEvent; p != q {
+		if p == nil {
+			p = &HealthCheckEjectUnhealthy{}
+		}
+		if q == nil {
+			q = &HealthCheckEjectUnhealthy{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEvent_AddHealthyEvent) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_AddHealthyEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.AddHealthyEvent, that.AddHealthyEvent; p != q {
+		if p == nil {
+			p = &HealthCheckAddHealthy{}
+		}
+		if q == nil {
+			q = &HealthCheckAddHealthy{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEvent_HealthCheckFailureEvent) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_HealthCheckFailureEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.HealthCheckFailureEvent, that.HealthCheckFailureEvent; p != q {
+		if p == nil {
+			p = &HealthCheckFailure{}
+		}
+		if q == nil {
+			q = &HealthCheckFailure{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEvent_DegradedHealthyHost) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_DegradedHealthyHost)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.DegradedHealthyHost, that.DegradedHealthyHost; p != q {
+		if p == nil {
+			p = &DegradedHealthyHost{}
+		}
+		if q == nil {
+			q = &DegradedHealthyHost{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEvent_NoLongerDegradedHost) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_NoLongerDegradedHost)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.NoLongerDegradedHost, that.NoLongerDegradedHost; p != q {
+		if p == nil {
+			p = &NoLongerDegradedHost{}
+		}
+		if q == nil {
+			q = &NoLongerDegradedHost{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEvent_SuccessfulHealthCheckEvent) EqualVT(thatIface isHealthCheckEvent_Event) bool {
+	that, ok := thatIface.(*HealthCheckEvent_SuccessfulHealthCheckEvent)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SuccessfulHealthCheckEvent, that.SuccessfulHealthCheckEvent; p != q {
+		if p == nil {
+			p = &HealthCheckSuccessful{}
+		}
+		if q == nil {
+			q = &HealthCheckSuccessful{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *HealthCheckEjectUnhealthy) EqualVT(that *HealthCheckEjectUnhealthy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FailureType != that.FailureType {
+		return false
+	}
+	if this.HttpStatusCode != that.HttpStatusCode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckEjectUnhealthy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckEjectUnhealthy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckAddHealthy) EqualVT(that *HealthCheckAddHealthy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FirstCheck != that.FirstCheck {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckAddHealthy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckAddHealthy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckSuccessful) EqualVT(that *HealthCheckSuccessful) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckSuccessful) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckSuccessful)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HealthCheckFailure) EqualVT(that *HealthCheckFailure) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.FailureType != that.FailureType {
+		return false
+	}
+	if this.FirstCheck != that.FirstCheck {
+		return false
+	}
+	if this.HttpStatusCode != that.HttpStatusCode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HealthCheckFailure) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HealthCheckFailure)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *DegradedHealthyHost) EqualVT(that *DegradedHealthyHost) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *DegradedHealthyHost) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*DegradedHealthyHost)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *NoLongerDegradedHost) EqualVT(that *NoLongerDegradedHost) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *NoLongerDegradedHost) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*NoLongerDegradedHost)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HealthCheckEvent) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

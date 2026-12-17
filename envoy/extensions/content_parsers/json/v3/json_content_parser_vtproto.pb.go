@@ -8,6 +8,7 @@
 package jsonv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/json_to_metadata/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *JsonContentParser_RuleConfig) EqualVT(that *JsonContentParser_RuleConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.Rule).(interface {
+		EqualVT(*v3.JsonToMetadata_Rule) bool
+	}); ok {
+		if !equal.EqualVT(that.Rule) {
+			return false
+		}
+	} else if !proto.Equal(this.Rule, that.Rule) {
+		return false
+	}
+	if this.StopProcessingAfterMatches != that.StopProcessingAfterMatches {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonContentParser_RuleConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonContentParser_RuleConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *JsonContentParser) EqualVT(that *JsonContentParser) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Rules) != len(that.Rules) {
+		return false
+	}
+	for i, vx := range this.Rules {
+		vy := that.Rules[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &JsonContentParser_RuleConfig{}
+			}
+			if q == nil {
+				q = &JsonContentParser_RuleConfig{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *JsonContentParser) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*JsonContentParser)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *JsonContentParser_RuleConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

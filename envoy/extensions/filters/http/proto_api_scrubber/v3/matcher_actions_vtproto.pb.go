@@ -8,6 +8,7 @@
 package proto_api_scrubberv3
 
 import (
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -18,6 +19,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RemoveFieldAction) EqualVT(that *RemoveFieldAction) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RemoveFieldAction) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RemoveFieldAction)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RemoveFieldAction) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

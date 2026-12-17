@@ -8,6 +8,9 @@
 package commonv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
@@ -23,6 +26,260 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *LocalityLbConfig_ZoneAwareLbConfig_ForceLocalZone) EqualVT(that *LocalityLbConfig_ZoneAwareLbConfig_ForceLocalZone) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinSize).EqualVT((*wrapperspb.UInt32Value)(that.MinSize)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbConfig_ZoneAwareLbConfig_ForceLocalZone) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbConfig_ZoneAwareLbConfig_ForceLocalZone)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbConfig_ZoneAwareLbConfig) EqualVT(that *LocalityLbConfig_ZoneAwareLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.RoutingEnabled).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.RoutingEnabled) {
+			return false
+		}
+	} else if !proto.Equal(this.RoutingEnabled, that.RoutingEnabled) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MinClusterSize).EqualVT((*wrapperspb.UInt64Value)(that.MinClusterSize)) {
+		return false
+	}
+	if this.FailTrafficOnPanic != that.FailTrafficOnPanic {
+		return false
+	}
+	if this.ForceLocalityDirectRouting != that.ForceLocalityDirectRouting {
+		return false
+	}
+	if !this.ForceLocalZone.EqualVT(that.ForceLocalZone) {
+		return false
+	}
+	if this.LocalityBasis != that.LocalityBasis {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbConfig_ZoneAwareLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbConfig_ZoneAwareLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbConfig_LocalityWeightedLbConfig) EqualVT(that *LocalityLbConfig_LocalityWeightedLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbConfig_LocalityWeightedLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbConfig_LocalityWeightedLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbConfig) EqualVT(that *LocalityLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LocalityConfigSpecifier == nil && that.LocalityConfigSpecifier != nil {
+		return false
+	} else if this.LocalityConfigSpecifier != nil {
+		if that.LocalityConfigSpecifier == nil {
+			return false
+		}
+		if !this.LocalityConfigSpecifier.(interface {
+			EqualVT(isLocalityLbConfig_LocalityConfigSpecifier) bool
+		}).EqualVT(that.LocalityConfigSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *LocalityLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*LocalityLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *LocalityLbConfig_ZoneAwareLbConfig_) EqualVT(thatIface isLocalityLbConfig_LocalityConfigSpecifier) bool {
+	that, ok := thatIface.(*LocalityLbConfig_ZoneAwareLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ZoneAwareLbConfig, that.ZoneAwareLbConfig; p != q {
+		if p == nil {
+			p = &LocalityLbConfig_ZoneAwareLbConfig{}
+		}
+		if q == nil {
+			q = &LocalityLbConfig_ZoneAwareLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *LocalityLbConfig_LocalityWeightedLbConfig_) EqualVT(thatIface isLocalityLbConfig_LocalityConfigSpecifier) bool {
+	that, ok := thatIface.(*LocalityLbConfig_LocalityWeightedLbConfig_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LocalityWeightedLbConfig, that.LocalityWeightedLbConfig; p != q {
+		if p == nil {
+			p = &LocalityLbConfig_LocalityWeightedLbConfig{}
+		}
+		if q == nil {
+			q = &LocalityLbConfig_LocalityWeightedLbConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *SlowStartConfig) EqualVT(that *SlowStartConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.SlowStartWindow).EqualVT((*durationpb.Duration)(that.SlowStartWindow)) {
+		return false
+	}
+	if equal, ok := interface{}(this.Aggression).(interface{ EqualVT(*v31.RuntimeDouble) bool }); ok {
+		if !equal.EqualVT(that.Aggression) {
+			return false
+		}
+	} else if !proto.Equal(this.Aggression, that.Aggression) {
+		return false
+	}
+	if equal, ok := interface{}(this.MinWeightPercent).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.MinWeightPercent) {
+			return false
+		}
+	} else if !proto.Equal(this.MinWeightPercent, that.MinWeightPercent) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SlowStartConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SlowStartConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ConsistentHashingLbConfig) EqualVT(that *ConsistentHashingLbConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UseHostnameForHashing != that.UseHostnameForHashing {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.HashBalanceFactor).EqualVT((*wrapperspb.UInt32Value)(that.HashBalanceFactor)) {
+		return false
+	}
+	if len(this.HashPolicy) != len(that.HashPolicy) {
+		return false
+	}
+	for i, vx := range this.HashPolicy {
+		vy := that.HashPolicy[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v32.RouteAction_HashPolicy{}
+			}
+			if q == nil {
+				q = &v32.RouteAction_HashPolicy{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v32.RouteAction_HashPolicy) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConsistentHashingLbConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConsistentHashingLbConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *OrcaOobReportingConfig) EqualVT(that *OrcaOobReportingConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.PortValue != that.PortValue {
+		return false
+	}
+	if this.Authority != that.Authority {
+		return false
+	}
+	if !(*structpb.Struct)(this.TransportSocketMatchCriteria).EqualVT((*structpb.Struct)(that.TransportSocketMatchCriteria)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OrcaOobReportingConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OrcaOobReportingConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *LocalityLbConfig_ZoneAwareLbConfig_ForceLocalZone) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

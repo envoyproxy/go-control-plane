@@ -9,6 +9,7 @@ package sniv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,25 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *SNI) EqualVT(that *SNI) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.DefaultValue != that.DefaultValue {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SNI) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SNI)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *SNI) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

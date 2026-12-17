@@ -9,6 +9,7 @@ package v2alpha1
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *FilterConfig_AlpnOverride) EqualVT(that *FilterConfig_AlpnOverride) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.UpstreamProtocol != that.UpstreamProtocol {
+		return false
+	}
+	if len(this.AlpnOverride) != len(that.AlpnOverride) {
+		return false
+	}
+	for i, vx := range this.AlpnOverride {
+		vy := that.AlpnOverride[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig_AlpnOverride) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig_AlpnOverride)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FilterConfig) EqualVT(that *FilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.AlpnOverride) != len(that.AlpnOverride) {
+		return false
+	}
+	for i, vx := range this.AlpnOverride {
+		vy := that.AlpnOverride[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &FilterConfig_AlpnOverride{}
+			}
+			if q == nil {
+				q = &FilterConfig_AlpnOverride{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *FilterConfig_AlpnOverride) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

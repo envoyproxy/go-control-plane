@@ -8,6 +8,7 @@
 package round_robinv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/load_balancing_policies/common/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +21,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RoundRobin) EqualVT(that *RoundRobin) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.SlowStartConfig).(interface {
+		EqualVT(*v3.SlowStartConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.SlowStartConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.SlowStartConfig, that.SlowStartConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.LocalityLbConfig).(interface {
+		EqualVT(*v3.LocalityLbConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.LocalityLbConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.LocalityLbConfig, that.LocalityLbConfig) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RoundRobin) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RoundRobin)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RoundRobin) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

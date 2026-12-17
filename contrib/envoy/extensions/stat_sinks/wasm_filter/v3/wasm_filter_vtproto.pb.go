@@ -8,6 +8,8 @@
 package wasm_filterv3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/metrics/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/wasm/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -20,6 +22,36 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *WasmFilterStatsSinkConfig) EqualVT(that *WasmFilterStatsSinkConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.WasmConfig).(interface{ EqualVT(*v3.PluginConfig) bool }); ok {
+		if !equal.EqualVT(that.WasmConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.WasmConfig, that.WasmConfig) {
+		return false
+	}
+	if equal, ok := interface{}(this.InnerSink).(interface{ EqualVT(*v31.StatsSink) bool }); ok {
+		if !equal.EqualVT(that.InnerSink) {
+			return false
+		}
+	} else if !proto.Equal(this.InnerSink, that.InnerSink) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *WasmFilterStatsSinkConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*WasmFilterStatsSinkConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *WasmFilterStatsSinkConfig) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

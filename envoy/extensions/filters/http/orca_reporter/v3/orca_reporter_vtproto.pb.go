@@ -8,6 +8,7 @@
 package orca_reporterv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
@@ -22,6 +23,241 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *OrcaReporter) EqualVT(that *OrcaReporter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Metrics) != len(that.Metrics) {
+		return false
+	}
+	for i, vx := range this.Metrics {
+		vy := that.Metrics[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Metric{}
+			}
+			if q == nil {
+				q = &Metric{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*durationpb.Duration)(this.RefreshInterval).EqualVT((*durationpb.Duration)(that.RefreshInterval)) {
+		return false
+	}
+	if this.Format != that.Format {
+		return false
+	}
+	if this.OverwriteExistingReport != that.OverwriteExistingReport {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *OrcaReporter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*OrcaReporter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Metric) EqualVT(that *Metric) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Source == nil && that.Source != nil {
+		return false
+	} else if this.Source != nil {
+		if that.Source == nil {
+			return false
+		}
+		if !this.Source.(interface{ EqualVT(isMetric_Source) bool }).EqualVT(that.Source) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Metric) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Metric)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Metric_CgroupCpu) EqualVT(thatIface isMetric_Source) bool {
+	that, ok := thatIface.(*Metric_CgroupCpu)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CgroupCpu, that.CgroupCpu; p != q {
+		if p == nil {
+			p = &CgroupCpu{}
+		}
+		if q == nil {
+			q = &CgroupCpu{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Metric_CgroupMemory) EqualVT(thatIface isMetric_Source) bool {
+	that, ok := thatIface.(*Metric_CgroupMemory)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.CgroupMemory, that.CgroupMemory; p != q {
+		if p == nil {
+			p = &CgroupMemory{}
+		}
+		if q == nil {
+			q = &CgroupMemory{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *CgroupCpu) EqualVT(that *CgroupCpu) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Cgroups) != len(that.Cgroups) {
+		return false
+	}
+	for i, vx := range this.Cgroups {
+		vy := that.Cgroups[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CgroupSource{}
+			}
+			if q == nil {
+				q = &CgroupSource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.DoubleValue)(this.CapacityCores).EqualVT((*wrapperspb.DoubleValue)(that.CapacityCores)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CgroupCpu) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CgroupCpu)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CgroupMemory) EqualVT(that *CgroupMemory) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Cgroups) != len(that.Cgroups) {
+		return false
+	}
+	for i, vx := range this.Cgroups {
+		vy := that.Cgroups[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &CgroupSource{}
+			}
+			if q == nil {
+				q = &CgroupSource{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !(*wrapperspb.UInt64Value)(this.CapacityBytes).EqualVT((*wrapperspb.UInt64Value)(that.CapacityBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CgroupMemory) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CgroupMemory)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *CgroupSource) EqualVT(that *CgroupSource) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Path != that.Path {
+		return false
+	}
+	if len(this.ValueRewrites) != len(that.ValueRewrites) {
+		return false
+	}
+	for i, vx := range this.ValueRewrites {
+		vy := that.ValueRewrites[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.RegexMatchAndSubstitute{}
+			}
+			if q == nil {
+				q = &v3.RegexMatchAndSubstitute{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.RegexMatchAndSubstitute) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *CgroupSource) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*CgroupSource)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *OrcaReporter) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

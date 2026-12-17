@@ -9,12 +9,15 @@ package corev3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
-	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
+	anypb1 "github.com/planetscale/vtprotobuf/types/known/anypb"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
-	emptypb "github.com/planetscale/vtprotobuf/types/known/emptypb"
+	emptypb1 "github.com/planetscale/vtprotobuf/types/known/emptypb"
 	structpb "github.com/planetscale/vtprotobuf/types/known/structpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 const (
@@ -23,6 +26,801 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+func (this *GrpcService_EnvoyGrpc) EqualVT(that *GrpcService_EnvoyGrpc) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ClusterName != that.ClusterName {
+		return false
+	}
+	if this.Authority != that.Authority {
+		return false
+	}
+	if !this.RetryPolicy.EqualVT(that.RetryPolicy) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxReceiveMessageLength).EqualVT((*wrapperspb.UInt32Value)(that.MaxReceiveMessageLength)) {
+		return false
+	}
+	if this.SkipEnvoyHeaders != that.SkipEnvoyHeaders {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PerStreamBufferLimitBytes).EqualVT((*wrapperspb.UInt32Value)(that.PerStreamBufferLimitBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_EnvoyGrpc) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_EnvoyGrpc)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_SslCredentials) EqualVT(that *GrpcService_GoogleGrpc_SslCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.RootCerts.EqualVT(that.RootCerts) {
+		return false
+	}
+	if !this.PrivateKey.EqualVT(that.PrivateKey) {
+		return false
+	}
+	if !this.CertChain.EqualVT(that.CertChain) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_SslCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_SslCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_GoogleLocalCredentials) EqualVT(that *GrpcService_GoogleGrpc_GoogleLocalCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_GoogleLocalCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_GoogleLocalCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_ChannelCredentials) EqualVT(that *GrpcService_GoogleGrpc_ChannelCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CredentialSpecifier == nil && that.CredentialSpecifier != nil {
+		return false
+	} else if this.CredentialSpecifier != nil {
+		if that.CredentialSpecifier == nil {
+			return false
+		}
+		if !this.CredentialSpecifier.(interface {
+			EqualVT(isGrpcService_GoogleGrpc_ChannelCredentials_CredentialSpecifier) bool
+		}).EqualVT(that.CredentialSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_ChannelCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_ChannelCredentials_SslCredentials) EqualVT(thatIface isGrpcService_GoogleGrpc_ChannelCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_ChannelCredentials_SslCredentials)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.SslCredentials, that.SslCredentials; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_SslCredentials{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_SslCredentials{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelCredentials_GoogleDefault) EqualVT(thatIface isGrpcService_GoogleGrpc_ChannelCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_ChannelCredentials_GoogleDefault)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GoogleDefault, that.GoogleDefault; p != q {
+		if p == nil {
+			p = &emptypb.Empty{}
+		}
+		if q == nil {
+			q = &emptypb.Empty{}
+		}
+		if !(*emptypb1.Empty)(p).EqualVT((*emptypb1.Empty)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelCredentials_LocalCredentials) EqualVT(thatIface isGrpcService_GoogleGrpc_ChannelCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_ChannelCredentials_LocalCredentials)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.LocalCredentials, that.LocalCredentials; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_GoogleLocalCredentials{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_GoogleLocalCredentials{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials) EqualVT(that *GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.JsonKey != that.JsonKey {
+		return false
+	}
+	if this.TokenLifetimeSeconds != that.TokenLifetimeSeconds {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials) EqualVT(that *GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AuthorizationToken != that.AuthorizationToken {
+		return false
+	}
+	if this.AuthoritySelector != that.AuthoritySelector {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin) EqualVT(that *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ConfigType == nil && that.ConfigType != nil {
+		return false
+	} else if this.ConfigType != nil {
+		if that.ConfigType == nil {
+			return false
+		}
+		if !this.ConfigType.(interface {
+			EqualVT(isGrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_ConfigType) bool
+		}).EqualVT(that.ConfigType) {
+			return false
+		}
+	}
+	if this.Name != that.Name {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_TypedConfig) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_ConfigType) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_TypedConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.TypedConfig, that.TypedConfig; p != q {
+		if p == nil {
+			p = &anypb.Any{}
+		}
+		if q == nil {
+			q = &anypb.Any{}
+		}
+		if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_StsService) EqualVT(that *GrpcService_GoogleGrpc_CallCredentials_StsService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TokenExchangeServiceUri != that.TokenExchangeServiceUri {
+		return false
+	}
+	if this.Resource != that.Resource {
+		return false
+	}
+	if this.Audience != that.Audience {
+		return false
+	}
+	if this.Scope != that.Scope {
+		return false
+	}
+	if this.RequestedTokenType != that.RequestedTokenType {
+		return false
+	}
+	if this.SubjectTokenPath != that.SubjectTokenPath {
+		return false
+	}
+	if this.SubjectTokenType != that.SubjectTokenType {
+		return false
+	}
+	if this.ActorTokenPath != that.ActorTokenPath {
+		return false
+	}
+	if this.ActorTokenType != that.ActorTokenType {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_StsService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_CallCredentials_StsService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_CallCredentials) EqualVT(that *GrpcService_GoogleGrpc_CallCredentials) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.CredentialSpecifier == nil && that.CredentialSpecifier != nil {
+		return false
+	} else if this.CredentialSpecifier != nil {
+		if that.CredentialSpecifier == nil {
+			return false
+		}
+		if !this.CredentialSpecifier.(interface {
+			EqualVT(isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool
+		}).EqualVT(that.CredentialSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_CallCredentials)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_CallCredentials_AccessToken) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_AccessToken)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.AccessToken != that.AccessToken {
+		return false
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_GoogleComputeEngine) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_GoogleComputeEngine)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GoogleComputeEngine, that.GoogleComputeEngine; p != q {
+		if p == nil {
+			p = &emptypb.Empty{}
+		}
+		if q == nil {
+			q = &emptypb.Empty{}
+		}
+		if !(*emptypb1.Empty)(p).EqualVT((*emptypb1.Empty)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_GoogleRefreshToken) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_GoogleRefreshToken)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.GoogleRefreshToken != that.GoogleRefreshToken {
+		return false
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJwtAccess) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJwtAccess)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ServiceAccountJwtAccess, that.ServiceAccountJwtAccess; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_CallCredentials_ServiceAccountJWTAccessCredentials{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_GoogleIam) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_GoogleIam)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GoogleIam, that.GoogleIam; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_CallCredentials_GoogleIAMCredentials{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_FromPlugin) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_FromPlugin)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FromPlugin, that.FromPlugin; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_CallCredentials_StsService_) EqualVT(thatIface isGrpcService_GoogleGrpc_CallCredentials_CredentialSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_CallCredentials_StsService_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StsService, that.StsService; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc_CallCredentials_StsService{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc_CallCredentials_StsService{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelArgs_Value) EqualVT(that *GrpcService_GoogleGrpc_ChannelArgs_Value) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.ValueSpecifier == nil && that.ValueSpecifier != nil {
+		return false
+	} else if this.ValueSpecifier != nil {
+		if that.ValueSpecifier == nil {
+			return false
+		}
+		if !this.ValueSpecifier.(interface {
+			EqualVT(isGrpcService_GoogleGrpc_ChannelArgs_Value_ValueSpecifier) bool
+		}).EqualVT(that.ValueSpecifier) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelArgs_Value) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_ChannelArgs_Value)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc_ChannelArgs_Value_StringValue) EqualVT(thatIface isGrpcService_GoogleGrpc_ChannelArgs_Value_ValueSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_ChannelArgs_Value_StringValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.StringValue != that.StringValue {
+		return false
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelArgs_Value_IntValue) EqualVT(thatIface isGrpcService_GoogleGrpc_ChannelArgs_Value_ValueSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_ChannelArgs_Value_IntValue)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.IntValue != that.IntValue {
+		return false
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelArgs) EqualVT(that *GrpcService_GoogleGrpc_ChannelArgs) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.Args) != len(that.Args) {
+		return false
+	}
+	for i, vx := range this.Args {
+		vy, ok := that.Args[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &GrpcService_GoogleGrpc_ChannelArgs_Value{}
+			}
+			if q == nil {
+				q = &GrpcService_GoogleGrpc_ChannelArgs_Value{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc_ChannelArgs) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc_ChannelArgs)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_GoogleGrpc) EqualVT(that *GrpcService_GoogleGrpc) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TargetUri != that.TargetUri {
+		return false
+	}
+	if !this.ChannelCredentials.EqualVT(that.ChannelCredentials) {
+		return false
+	}
+	if len(this.CallCredentials) != len(that.CallCredentials) {
+		return false
+	}
+	for i, vx := range this.CallCredentials {
+		vy := that.CallCredentials[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &GrpcService_GoogleGrpc_CallCredentials{}
+			}
+			if q == nil {
+				q = &GrpcService_GoogleGrpc_CallCredentials{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if this.CredentialsFactoryName != that.CredentialsFactoryName {
+		return false
+	}
+	if !(*structpb.Struct)(this.Config).EqualVT((*structpb.Struct)(that.Config)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.PerStreamBufferLimitBytes).EqualVT((*wrapperspb.UInt32Value)(that.PerStreamBufferLimitBytes)) {
+		return false
+	}
+	if !this.ChannelArgs.EqualVT(that.ChannelArgs) {
+		return false
+	}
+	if len(this.ChannelCredentialsPlugin) != len(that.ChannelCredentialsPlugin) {
+		return false
+	}
+	for i, vx := range this.ChannelCredentialsPlugin {
+		vy := that.ChannelCredentialsPlugin[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	if len(this.CallCredentialsPlugin) != len(that.CallCredentialsPlugin) {
+		return false
+	}
+	for i, vx := range this.CallCredentialsPlugin {
+		vy := that.CallCredentialsPlugin[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &anypb.Any{}
+			}
+			if q == nil {
+				q = &anypb.Any{}
+			}
+			if !(*anypb1.Any)(p).EqualVT((*anypb1.Any)(q)) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService_GoogleGrpc) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService_GoogleGrpc)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService) EqualVT(that *GrpcService) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TargetSpecifier == nil && that.TargetSpecifier != nil {
+		return false
+	} else if this.TargetSpecifier != nil {
+		if that.TargetSpecifier == nil {
+			return false
+		}
+		if !this.TargetSpecifier.(interface {
+			EqualVT(isGrpcService_TargetSpecifier) bool
+		}).EqualVT(that.TargetSpecifier) {
+			return false
+		}
+	}
+	if !(*durationpb.Duration)(this.Timeout).EqualVT((*durationpb.Duration)(that.Timeout)) {
+		return false
+	}
+	if len(this.InitialMetadata) != len(that.InitialMetadata) {
+		return false
+	}
+	for i, vx := range this.InitialMetadata {
+		vy := that.InitialMetadata[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &HeaderValue{}
+			}
+			if q == nil {
+				q = &HeaderValue{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	if !this.RetryPolicy.EqualVT(that.RetryPolicy) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcService) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcService)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcService_EnvoyGrpc_) EqualVT(thatIface isGrpcService_TargetSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_EnvoyGrpc_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EnvoyGrpc, that.EnvoyGrpc; p != q {
+		if p == nil {
+			p = &GrpcService_EnvoyGrpc{}
+		}
+		if q == nil {
+			q = &GrpcService_EnvoyGrpc{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *GrpcService_GoogleGrpc_) EqualVT(thatIface isGrpcService_TargetSpecifier) bool {
+	that, ok := thatIface.(*GrpcService_GoogleGrpc_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.GoogleGrpc, that.GoogleGrpc; p != q {
+		if p == nil {
+			p = &GrpcService_GoogleGrpc{}
+		}
+		if q == nil {
+			q = &GrpcService_GoogleGrpc{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
 
 func (m *GrpcService_EnvoyGrpc) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
@@ -292,7 +1090,7 @@ func (m *GrpcService_GoogleGrpc_ChannelCredentials_GoogleDefault) MarshalToVTStr
 func (m *GrpcService_GoogleGrpc_ChannelCredentials_GoogleDefault) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.GoogleDefault != nil {
-		size, err := (*emptypb.Empty)(m.GoogleDefault).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*emptypb1.Empty)(m.GoogleDefault).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -477,7 +1275,7 @@ func (m *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_Ty
 func (m *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_TypedConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.TypedConfig != nil {
-		size, err := (*anypb.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*anypb1.Any)(m.TypedConfig).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -692,7 +1490,7 @@ func (m *GrpcService_GoogleGrpc_CallCredentials_GoogleComputeEngine) MarshalToVT
 func (m *GrpcService_GoogleGrpc_CallCredentials_GoogleComputeEngine) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	if m.GoogleComputeEngine != nil {
-		size, err := (*emptypb.Empty)(m.GoogleComputeEngine).MarshalToSizedBufferVTStrict(dAtA[:i])
+		size, err := (*emptypb1.Empty)(m.GoogleComputeEngine).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
 			return 0, err
 		}
@@ -973,7 +1771,7 @@ func (m *GrpcService_GoogleGrpc) MarshalToSizedBufferVTStrict(dAtA []byte) (int,
 	}
 	if len(m.CallCredentialsPlugin) > 0 {
 		for iNdEx := len(m.CallCredentialsPlugin) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.CallCredentialsPlugin[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.CallCredentialsPlugin[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -985,7 +1783,7 @@ func (m *GrpcService_GoogleGrpc) MarshalToSizedBufferVTStrict(dAtA []byte) (int,
 	}
 	if len(m.ChannelCredentialsPlugin) > 0 {
 		for iNdEx := len(m.ChannelCredentialsPlugin) - 1; iNdEx >= 0; iNdEx-- {
-			size, err := (*anypb.Any)(m.ChannelCredentialsPlugin[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
+			size, err := (*anypb1.Any)(m.ChannelCredentialsPlugin[iNdEx]).MarshalToSizedBufferVTStrict(dAtA[:i])
 			if err != nil {
 				return 0, err
 			}
@@ -1295,7 +2093,7 @@ func (m *GrpcService_GoogleGrpc_ChannelCredentials_GoogleDefault) SizeVT() (n in
 	var l int
 	_ = l
 	if m.GoogleDefault != nil {
-		l = (*emptypb.Empty)(m.GoogleDefault).SizeVT()
+		l = (*emptypb1.Empty)(m.GoogleDefault).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1375,7 +2173,7 @@ func (m *GrpcService_GoogleGrpc_CallCredentials_MetadataCredentialsFromPlugin_Ty
 	var l int
 	_ = l
 	if m.TypedConfig != nil {
-		l = (*anypb.Any)(m.TypedConfig).SizeVT()
+		l = (*anypb1.Any)(m.TypedConfig).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1458,7 +2256,7 @@ func (m *GrpcService_GoogleGrpc_CallCredentials_GoogleComputeEngine) SizeVT() (n
 	var l int
 	_ = l
 	if m.GoogleComputeEngine != nil {
-		l = (*emptypb.Empty)(m.GoogleComputeEngine).SizeVT()
+		l = (*emptypb1.Empty)(m.GoogleComputeEngine).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2
@@ -1628,13 +2426,13 @@ func (m *GrpcService_GoogleGrpc) SizeVT() (n int) {
 	}
 	if len(m.ChannelCredentialsPlugin) > 0 {
 		for _, e := range m.ChannelCredentialsPlugin {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}
 	if len(m.CallCredentialsPlugin) > 0 {
 		for _, e := range m.CallCredentialsPlugin {
-			l = (*anypb.Any)(e).SizeVT()
+			l = (*anypb1.Any)(e).SizeVT()
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
 	}

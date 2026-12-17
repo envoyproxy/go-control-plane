@@ -10,6 +10,7 @@ package rocketmq_proxyv3
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -20,6 +21,34 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RocketmqProxy) EqualVT(that *RocketmqProxy) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.StatPrefix != that.StatPrefix {
+		return false
+	}
+	if !this.RouteConfig.EqualVT(that.RouteConfig) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.TransientObjectLifeSpan).EqualVT((*durationpb.Duration)(that.TransientObjectLifeSpan)) {
+		return false
+	}
+	if this.DevelopMode != that.DevelopMode {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RocketmqProxy) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RocketmqProxy)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *RocketmqProxy) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

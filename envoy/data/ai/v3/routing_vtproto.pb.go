@@ -9,6 +9,7 @@ package aiv3
 
 import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -19,6 +20,111 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *ModelRouting_Target) EqualVT(that *ModelRouting_Target) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TargetName != that.TargetName {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ModelRouting_Target) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ModelRouting_Target)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *ModelRouting) EqualVT(that *ModelRouting) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.RequestedModel != that.RequestedModel {
+		return false
+	}
+	if len(this.Candidates) != len(that.Candidates) {
+		return false
+	}
+	for i, vx := range this.Candidates {
+		vy := that.Candidates[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &ModelRouting_Target{}
+			}
+			if q == nil {
+				q = &ModelRouting_Target{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ModelRouting) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ModelRouting)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouteQuotaStatus) EqualVT(that *RouteQuotaStatus) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.OverQuotaTargets) != len(that.OverQuotaTargets) {
+		return false
+	}
+	for i, vx := range this.OverQuotaTargets {
+		vy := that.OverQuotaTargets[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouteQuotaStatus) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouteQuotaStatus)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *SelectedRoute) EqualVT(that *SelectedRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.TargetName != that.TargetName {
+		return false
+	}
+	if this.Model != that.Model {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *SelectedRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*SelectedRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ModelRouting_Target) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

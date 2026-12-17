@@ -8,6 +8,7 @@
 package file_system_bufferv3
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/async_files/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
 	proto "google.golang.org/protobuf/proto"
@@ -21,6 +22,301 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *BufferBehavior_StreamWhenPossible) EqualVT(that *BufferBehavior_StreamWhenPossible) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior_StreamWhenPossible) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior_StreamWhenPossible)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior_Bypass) EqualVT(that *BufferBehavior_Bypass) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior_Bypass) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior_Bypass)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior_InjectContentLengthIfNecessary) EqualVT(that *BufferBehavior_InjectContentLengthIfNecessary) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior_InjectContentLengthIfNecessary) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior_InjectContentLengthIfNecessary)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior_FullyBufferAndAlwaysInjectContentLength) EqualVT(that *BufferBehavior_FullyBufferAndAlwaysInjectContentLength) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior_FullyBufferAndAlwaysInjectContentLength) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior_FullyBufferAndAlwaysInjectContentLength)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior_FullyBuffer) EqualVT(that *BufferBehavior_FullyBuffer) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior_FullyBuffer) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior_FullyBuffer)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior) EqualVT(that *BufferBehavior) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Behavior == nil && that.Behavior != nil {
+		return false
+	} else if this.Behavior != nil {
+		if that.Behavior == nil {
+			return false
+		}
+		if !this.Behavior.(interface {
+			EqualVT(isBufferBehavior_Behavior) bool
+		}).EqualVT(that.Behavior) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *BufferBehavior) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*BufferBehavior)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *BufferBehavior_StreamWhenPossible_) EqualVT(thatIface isBufferBehavior_Behavior) bool {
+	that, ok := thatIface.(*BufferBehavior_StreamWhenPossible_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.StreamWhenPossible, that.StreamWhenPossible; p != q {
+		if p == nil {
+			p = &BufferBehavior_StreamWhenPossible{}
+		}
+		if q == nil {
+			q = &BufferBehavior_StreamWhenPossible{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *BufferBehavior_Bypass_) EqualVT(thatIface isBufferBehavior_Behavior) bool {
+	that, ok := thatIface.(*BufferBehavior_Bypass_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Bypass, that.Bypass; p != q {
+		if p == nil {
+			p = &BufferBehavior_Bypass{}
+		}
+		if q == nil {
+			q = &BufferBehavior_Bypass{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *BufferBehavior_InjectContentLengthIfNecessary_) EqualVT(thatIface isBufferBehavior_Behavior) bool {
+	that, ok := thatIface.(*BufferBehavior_InjectContentLengthIfNecessary_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.InjectContentLengthIfNecessary, that.InjectContentLengthIfNecessary; p != q {
+		if p == nil {
+			p = &BufferBehavior_InjectContentLengthIfNecessary{}
+		}
+		if q == nil {
+			q = &BufferBehavior_InjectContentLengthIfNecessary{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *BufferBehavior_FullyBufferAndAlwaysInjectContentLength_) EqualVT(thatIface isBufferBehavior_Behavior) bool {
+	that, ok := thatIface.(*BufferBehavior_FullyBufferAndAlwaysInjectContentLength_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FullyBufferAndAlwaysInjectContentLength, that.FullyBufferAndAlwaysInjectContentLength; p != q {
+		if p == nil {
+			p = &BufferBehavior_FullyBufferAndAlwaysInjectContentLength{}
+		}
+		if q == nil {
+			q = &BufferBehavior_FullyBufferAndAlwaysInjectContentLength{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *BufferBehavior_FullyBuffer_) EqualVT(thatIface isBufferBehavior_Behavior) bool {
+	that, ok := thatIface.(*BufferBehavior_FullyBuffer_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.FullyBuffer, that.FullyBuffer; p != q {
+		if p == nil {
+			p = &BufferBehavior_FullyBuffer{}
+		}
+		if q == nil {
+			q = &BufferBehavior_FullyBuffer{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *StreamConfig) EqualVT(that *StreamConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Behavior.EqualVT(that.Behavior) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.MemoryBufferBytesLimit).EqualVT((*wrapperspb.UInt64Value)(that.MemoryBufferBytesLimit)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.StorageBufferBytesLimit).EqualVT((*wrapperspb.UInt64Value)(that.StorageBufferBytesLimit)) {
+		return false
+	}
+	if !(*wrapperspb.UInt64Value)(this.StorageBufferQueueHighWatermarkBytes).EqualVT((*wrapperspb.UInt64Value)(that.StorageBufferQueueHighWatermarkBytes)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *StreamConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*StreamConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *FileSystemBufferFilterConfig) EqualVT(that *FileSystemBufferFilterConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.ManagerConfig).(interface {
+		EqualVT(*v3.AsyncFileManagerConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ManagerConfig) {
+			return false
+		}
+	} else if !proto.Equal(this.ManagerConfig, that.ManagerConfig) {
+		return false
+	}
+	if !(*wrapperspb.StringValue)(this.StorageBufferPath).EqualVT((*wrapperspb.StringValue)(that.StorageBufferPath)) {
+		return false
+	}
+	if !this.Request.EqualVT(that.Request) {
+		return false
+	}
+	if !this.Response.EqualVT(that.Response) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *FileSystemBufferFilterConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*FileSystemBufferFilterConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *BufferBehavior_StreamWhenPossible) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

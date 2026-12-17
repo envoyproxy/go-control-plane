@@ -11,6 +11,7 @@ import (
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	durationpb "github.com/planetscale/vtprotobuf/types/known/durationpb"
 	wrapperspb "github.com/planetscale/vtprotobuf/types/known/wrapperspb"
+	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
@@ -21,6 +22,285 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *TcpProtocolOptions) EqualVT(that *TcpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *TcpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*TcpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *UpstreamHttpProtocolOptions) EqualVT(that *UpstreamHttpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.AutoSni != that.AutoSni {
+		return false
+	}
+	if this.AutoSanValidation != that.AutoSanValidation {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *UpstreamHttpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*UpstreamHttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *HttpProtocolOptions) EqualVT(that *HttpProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.IdleTimeout).EqualVT((*durationpb.Duration)(that.IdleTimeout)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxHeadersCount).EqualVT((*wrapperspb.UInt32Value)(that.MaxHeadersCount)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxConnectionDuration).EqualVT((*durationpb.Duration)(that.MaxConnectionDuration)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.MaxStreamDuration).EqualVT((*durationpb.Duration)(that.MaxStreamDuration)) {
+		return false
+	}
+	if this.HeadersWithUnderscoresAction != that.HeadersWithUnderscoresAction {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) EqualVT(that *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat) EqualVT(that *Http1ProtocolOptions_HeaderKeyFormat) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.HeaderFormat == nil && that.HeaderFormat != nil {
+		return false
+	} else if this.HeaderFormat != nil {
+		if that.HeaderFormat == nil {
+			return false
+		}
+		if !this.HeaderFormat.(interface {
+			EqualVT(isHttp1ProtocolOptions_HeaderKeyFormat_HeaderFormat) bool
+		}).EqualVT(that.HeaderFormat) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions_HeaderKeyFormat) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions_HeaderKeyFormat)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords_) EqualVT(thatIface isHttp1ProtocolOptions_HeaderKeyFormat_HeaderFormat) bool {
+	that, ok := thatIface.(*Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords_)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.ProperCaseWords, that.ProperCaseWords; p != q {
+		if p == nil {
+			p = &Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords{}
+		}
+		if q == nil {
+			q = &Http1ProtocolOptions_HeaderKeyFormat_ProperCaseWords{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *Http1ProtocolOptions) EqualVT(that *Http1ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.BoolValue)(this.AllowAbsoluteUrl).EqualVT((*wrapperspb.BoolValue)(that.AllowAbsoluteUrl)) {
+		return false
+	}
+	if this.AcceptHttp_10 != that.AcceptHttp_10 {
+		return false
+	}
+	if this.DefaultHostForHttp_10 != that.DefaultHostForHttp_10 {
+		return false
+	}
+	if !this.HeaderKeyFormat.EqualVT(that.HeaderKeyFormat) {
+		return false
+	}
+	if this.EnableTrailers != that.EnableTrailers {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http1ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http1ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http2ProtocolOptions_SettingsParameter) EqualVT(that *Http2ProtocolOptions_SettingsParameter) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Identifier).EqualVT((*wrapperspb.UInt32Value)(that.Identifier)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.Value).EqualVT((*wrapperspb.UInt32Value)(that.Value)) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http2ProtocolOptions_SettingsParameter) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http2ProtocolOptions_SettingsParameter)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *Http2ProtocolOptions) EqualVT(that *Http2ProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.HpackTableSize).EqualVT((*wrapperspb.UInt32Value)(that.HpackTableSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConcurrentStreams).EqualVT((*wrapperspb.UInt32Value)(that.MaxConcurrentStreams)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialStreamWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialStreamWindowSize)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialConnectionWindowSize).EqualVT((*wrapperspb.UInt32Value)(that.InitialConnectionWindowSize)) {
+		return false
+	}
+	if this.AllowConnect != that.AllowConnect {
+		return false
+	}
+	if this.AllowMetadata != that.AllowMetadata {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxOutboundFrames).EqualVT((*wrapperspb.UInt32Value)(that.MaxOutboundFrames)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxOutboundControlFrames).EqualVT((*wrapperspb.UInt32Value)(that.MaxOutboundControlFrames)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConsecutiveInboundFramesWithEmptyPayload).EqualVT((*wrapperspb.UInt32Value)(that.MaxConsecutiveInboundFramesWithEmptyPayload)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInboundPriorityFramesPerStream).EqualVT((*wrapperspb.UInt32Value)(that.MaxInboundPriorityFramesPerStream)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxInboundWindowUpdateFramesPerDataFrameSent).EqualVT((*wrapperspb.UInt32Value)(that.MaxInboundWindowUpdateFramesPerDataFrameSent)) {
+		return false
+	}
+	if this.StreamErrorOnInvalidHttpMessaging != that.StreamErrorOnInvalidHttpMessaging {
+		return false
+	}
+	if len(this.CustomSettingsParameters) != len(that.CustomSettingsParameters) {
+		return false
+	}
+	for i, vx := range this.CustomSettingsParameters {
+		vy := that.CustomSettingsParameters[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &Http2ProtocolOptions_SettingsParameter{}
+			}
+			if q == nil {
+				q = &Http2ProtocolOptions_SettingsParameter{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Http2ProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Http2ProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *GrpcProtocolOptions) EqualVT(that *GrpcProtocolOptions) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !this.Http2ProtocolOptions.EqualVT(that.Http2ProtocolOptions) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *GrpcProtocolOptions) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*GrpcProtocolOptions)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *TcpProtocolOptions) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil

@@ -8,10 +8,12 @@
 package v3alpha
 
 import (
+	v3 "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	anypb "github.com/planetscale/vtprotobuf/types/known/anypb"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	anypb1 "google.golang.org/protobuf/types/known/anypb"
 )
 
 const (
@@ -21,6 +23,166 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *Config) EqualVT(that *Config) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.LibraryId != that.LibraryId {
+		return false
+	}
+	if this.LibraryPath != that.LibraryPath {
+		return false
+	}
+	if this.PluginName != that.PluginName {
+		return false
+	}
+	if !(*anypb.Any)(this.PluginConfig).EqualVT((*anypb.Any)(that.PluginConfig)) {
+		return false
+	}
+	if this.MergePolicy != that.MergePolicy {
+		return false
+	}
+	if len(this.GenericSecrets) != len(that.GenericSecrets) {
+		return false
+	}
+	for i, vx := range this.GenericSecrets {
+		vy := that.GenericSecrets[i]
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &v3.SdsSecretConfig{}
+			}
+			if q == nil {
+				q = &v3.SdsSecretConfig{}
+			}
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v3.SdsSecretConfig) bool
+			}); ok {
+				if !equal.EqualVT(q) {
+					return false
+				}
+			} else if !proto.Equal(p, q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *Config) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*Config)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouterPlugin) EqualVT(that *RouterPlugin) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Override == nil && that.Override != nil {
+		return false
+	} else if this.Override != nil {
+		if that.Override == nil {
+			return false
+		}
+		if !this.Override.(interface {
+			EqualVT(isRouterPlugin_Override) bool
+		}).EqualVT(that.Override) {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RouterPlugin) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RouterPlugin)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
+func (this *RouterPlugin_Disabled) EqualVT(thatIface isRouterPlugin_Override) bool {
+	that, ok := thatIface.(*RouterPlugin_Disabled)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if this.Disabled != that.Disabled {
+		return false
+	}
+	return true
+}
+
+func (this *RouterPlugin_Config) EqualVT(thatIface isRouterPlugin_Override) bool {
+	that, ok := thatIface.(*RouterPlugin_Config)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.Config, that.Config; p != q {
+		if p == nil {
+			p = &anypb1.Any{}
+		}
+		if q == nil {
+			q = &anypb1.Any{}
+		}
+		if !(*anypb.Any)(p).EqualVT((*anypb.Any)(q)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *ConfigsPerRoute) EqualVT(that *ConfigsPerRoute) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.PluginsConfig) != len(that.PluginsConfig) {
+		return false
+	}
+	for i, vx := range this.PluginsConfig {
+		vy, ok := that.PluginsConfig[i]
+		if !ok {
+			return false
+		}
+		if p, q := vx, vy; p != q {
+			if p == nil {
+				p = &RouterPlugin{}
+			}
+			if q == nil {
+				q = &RouterPlugin{}
+			}
+			if !p.EqualVT(q) {
+				return false
+			}
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ConfigsPerRoute) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ConfigsPerRoute)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *Config) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
