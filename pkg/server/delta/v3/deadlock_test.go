@@ -136,13 +136,17 @@ func TestDeltaManyCustomTypesDoNotDeadlock(t *testing.T) {
 	}
 	w.mu.Unlock()
 
-	// Every other type must be delivered to the client (type 0 raced with a re-request).
+	// Every other type must be delivered to the client. Type 0 raced with a re-request, so its
+	// response may or may not be delivered and is not counted: otherwise it could stand in for a
+	// missing one of the other types.
 	seen := map[string]bool{}
 	deadline := time.After(10 * time.Second)
 	for len(seen) < numTypes-1 {
 		select {
 		case r := <-str.sent:
-			seen[r.GetTypeUrl()] = true
+			if r.GetTypeUrl() != typeURL(0) {
+				seen[r.GetTypeUrl()] = true
+			}
 		case <-deadline:
 			t.Fatalf("only %d/%d responses delivered", len(seen), numTypes-1)
 		}
