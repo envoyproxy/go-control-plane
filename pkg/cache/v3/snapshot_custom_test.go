@@ -112,6 +112,34 @@ func TestNewSnapshotRejectsEmptyResourceType(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestNewSnapshotRejectsUnnamedCustomResources(t *testing.T) {
+	x := wrapperspb.String("x")
+	y := wrapperspb.String("y")
+
+	// Without the check, both would be indexed under "" and one silently dropped.
+	snap, err := NewSnapshot("1", map[resource.Type][]types.Resource{
+		unnamedCustomType: {x, y},
+	})
+	require.ErrorContains(t, err, "GetName")
+	assert.Nil(t, snap)
+
+	snap, err = NewSnapshotWithTTLs("1", map[resource.Type][]types.ResourceWithTTL{
+		unnamedCustomType: {{Resource: x}, {Resource: y}},
+	})
+	require.ErrorContains(t, err, "GetName")
+	assert.Nil(t, snap)
+
+	// The same messages are accepted when named explicitly.
+	snap, err = NewSnapshotFromResources(map[resource.Type]Resources{
+		unnamedCustomType: {Version: "1", Items: map[string]types.ResourceWithTTL{
+			"x": {Resource: x},
+			"y": {Resource: y},
+		}},
+	})
+	require.NoError(t, err)
+	assert.Len(t, snap.GetResources(unnamedCustomType), 2)
+}
+
 func customTypeSnapshot(t *testing.T, version string, items map[string]types.ResourceWithTTL) *Snapshot {
 	t.Helper()
 	snap, err := NewSnapshotFromResources(map[resource.Type]Resources{

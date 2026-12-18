@@ -56,12 +56,18 @@ var _ ResourceSnapshot = &Snapshot{}
 // NewSnapshot creates a snapshot from response types and a version.
 // The resources map is keyed off the type URL of a resource, followed by the slice of resource objects.
 // A type URL that go-control-plane does not know is served like the built-in types.
-// Resources are indexed by GetResourceName, so a resource of such a type needs a
-// GetName method; use NewSnapshotFromResources to name resources explicitly.
+// Resources are indexed by GetResourceName, so every resource of such a type must
+// have a GetName method, or NewSnapshot returns an error; use
+// NewSnapshotFromResources to name resources explicitly.
 func NewSnapshot(version string, resources map[resource.Type][]types.Resource) (*Snapshot, error) {
 	out := Snapshot{}
 
 	for typ, resource := range resources {
+		for _, res := range resource {
+			if err := checkNamed(typ, res); err != nil {
+				return nil, err
+			}
+		}
 		if err := out.setResources(typ, NewResources(version, resource)); err != nil {
 			return nil, err
 		}
@@ -77,6 +83,11 @@ func NewSnapshotWithTTLs(version string, resources map[resource.Type][]types.Res
 	out := Snapshot{}
 
 	for typ, resource := range resources {
+		for _, res := range resource {
+			if err := checkNamed(typ, res.Resource); err != nil {
+				return nil, err
+			}
+		}
 		if err := out.setResources(typ, NewResourcesWithTTL(version, resource)); err != nil {
 			return nil, err
 		}
@@ -88,6 +99,7 @@ func NewSnapshotWithTTLs(version string, resources map[resource.Type][]types.Res
 // NewSnapshotFromResources creates a snapshot from resources that are already
 // indexed by name, keyed by type URL. Each type keeps its own version, and the
 // keys of its Items are the resource names, so resources need no GetName method.
+// For a resource that has one, its key must equal the name it returns.
 // Any type URL is accepted, including ones go-control-plane does not know.
 // The snapshot keeps the given Items maps; they must not be modified afterwards.
 func NewSnapshotFromResources(resources map[resource.Type]Resources) (*Snapshot, error) {
@@ -100,6 +112,19 @@ func NewSnapshotFromResources(resources map[resource.Type]Resources) (*Snapshot,
 	}
 
 	return &out, nil
+}
+
+// checkNamed returns an error if res is of a type go-control-plane does not know
+// and has no GetName method. Its name would be empty, so all resources of that
+// type would be indexed under the same name and all but one dropped.
+func checkNamed(typeURL resource.Type, res types.Resource) error {
+	if GetResponseType(typeURL) != types.UnknownType {
+		return nil
+	}
+	if _, ok := res.(types.ResourceWithName); !ok {
+		return fmt.Errorf("resource of type %q has no GetName method; use NewSnapshotFromResources to name it", typeURL)
+	}
+	return nil
 }
 
 // setResources stores r as the resources of typeURL, in the slot of a built-in

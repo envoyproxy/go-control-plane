@@ -12,8 +12,10 @@ import (
 
 // process handles a bi-di stream request.
 func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRequest) error {
-	// Create a buffered multiplexed channel the size of the known resource types.
-	respChan := make(chan cache.Response, types.UnknownType)
+	// Create a buffered multiplexed channel with room for twice the known resource
+	// types, so a stream can also subscribe to custom types from a snapshot. The
+	// cache sends to it while holding its lock, so it must not fill up.
+	respChan := make(chan cache.Response, 2*types.UnknownType)
 
 	// Instead of creating a separate channel for each incoming request and abandoning the old one
 	// This algorithm uses (and reuses) a single channel for all request types and guarantees
