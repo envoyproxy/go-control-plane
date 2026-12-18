@@ -3139,8 +3139,26 @@ type Cluster_QueuingPolicies struct {
 	// Queue policy for cluster pending requests. If unset, Envoy uses the FIFO queue policy.
 	// [#extension-category: envoy.queue_policy]
 	PendingRqPolicy *v34.TypedExtensionConfig `protobuf:"bytes,1,opt,name=pending_rq_policy,json=pendingRqPolicy,proto3" json:"pending_rq_policy,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The maximum time a request may wait in one of this cluster's HTTP or TCP connection pool
+	// queues for an upstream connection or a stream on one, from when it entered that queue. A
+	// request still waiting when the timeout passes is failed, even while a connection is being
+	// established for it. The bound is per connection pool attempt, not per request, so a retry and
+	// each further connection pool an HTTP/3 request tries start a new wait. It must be at least
+	// one millisecond. If unset, a request waits until it gets a connection, its connection attempt
+	// fails or its caller gives up, such as on the route's :ref:`timeout
+	// <envoy_v3_api_field_config.route.v3.RouteAction.timeout>`.
+	//
+	// A long wait does not by itself show that the host failed, so a request that times out may be
+	// retried, and the timeout is not itself reported to outlier detection. With a timeout below
+	// the cluster's :ref:`connect_timeout
+	// <envoy_v3_api_field_config.cluster.v3.Cluster.connect_timeout>`, passive outlier detection
+	// may miss a host that never accepts a connection. Each pending timeout counts in the
+	// ``upstream_rq_pending_timeout`` cluster statistic. See :ref:`pending request queueing
+	// <config_cluster_manager_pending_request_queueing>` for how the connection pool and the
+	// router, TCP proxy and UDP proxy handle it.
+	PendingRqTimeout *durationpb.Duration `protobuf:"bytes,2,opt,name=pending_rq_timeout,json=pendingRqTimeout,proto3" json:"pending_rq_timeout,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Cluster_QueuingPolicies) Reset() {
@@ -3176,6 +3194,13 @@ func (*Cluster_QueuingPolicies) Descriptor() ([]byte, []int) {
 func (x *Cluster_QueuingPolicies) GetPendingRqPolicy() *v34.TypedExtensionConfig {
 	if x != nil {
 		return x.PendingRqPolicy
+	}
+	return nil
+}
+
+func (x *Cluster_QueuingPolicies) GetPendingRqTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.PendingRqTimeout
 	}
 	return nil
 }
@@ -3567,7 +3592,7 @@ const file_envoy_config_cluster_v3_cluster_proto_rawDesc = "" +
 	"\n" +
 	"%envoy/config/cluster/v3/cluster.proto\x12\x17envoy.config.cluster.v3\x1a-envoy/config/cluster/v3/circuit_breaker.proto\x1a$envoy/config/cluster/v3/filter.proto\x1a/envoy/config/cluster/v3/outlier_detection.proto\x1a\"envoy/config/core/v3/address.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/health_check.proto\x1a#envoy/config/core/v3/protocol.proto\x1a#envoy/config/core/v3/resolver.proto\x1a'envoy/config/endpoint/v3/endpoint.proto\x1a#envoy/config/metrics/v3/stats.proto\x1a$envoy/type/matcher/v3/metadata.proto\x1a%envoy/type/metadata/v3/metadata.proto\x1a\x1benvoy/type/v3/percent.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\"xds/core/v3/collection_entry.proto\x1a!xds/type/matcher/v3/matcher.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1fudpa/annotations/security.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"K\n" +
 	"\x11ClusterCollection\x126\n" +
-	"\aentries\x18\x01 \x01(\v2\x1c.xds.core.v3.CollectionEntryR\aentries\"\xebY\n" +
+	"\aentries\x18\x01 \x01(\v2\x1c.xds.core.v3.CollectionEntryR\aentries\"\xc3Z\n" +
 	"\aCluster\x12o\n" +
 	"\x18transport_socket_matches\x18+ \x03(\v25.envoy.config.cluster.v3.Cluster.TransportSocketMatchR\x16transportSocketMatches\x12V\n" +
 	"\x18transport_socket_matcher\x18; \x01(\v2\x1c.xds.type.matcher.v3.MatcherR\x16transportSocketMatcher\x12\x1b\n" +
@@ -3737,9 +3762,10 @@ const file_envoy_config_cluster_v3_cluster_proto_rawDesc = "" +
 	"\x10PreconnectPolicy\x12x\n" +
 	"\x1dper_upstream_preconnect_ratio\x18\x01 \x01(\v2\x1c.google.protobuf.DoubleValueB\x17\xfaB\x14\x12\x12\x19\x00\x00\x00\x00\x00\x00\b@)\x00\x00\x00\x00\x00\x00\xf0?R\x1aperUpstreamPreconnectRatio\x12u\n" +
 	"\x1bpredictive_preconnect_ratio\x18\x02 \x01(\v2\x1c.google.protobuf.DoubleValueB\x17\xfaB\x14\x12\x12\x19\x00\x00\x00\x00\x00\x00\b@)\x00\x00\x00\x00\x00\x00\xf0?R\x19predictivePreconnectRatio\x12f\n" +
-	"\x1bpreconnect_enabled_metadata\x18\x03 \x01(\v2&.envoy.type.matcher.v3.MetadataMatcherR\x19preconnectEnabledMetadata\x1ai\n" +
+	"\x1bpreconnect_enabled_metadata\x18\x03 \x01(\v2&.envoy.type.matcher.v3.MetadataMatcherR\x19preconnectEnabledMetadata\x1a\xc0\x01\n" +
 	"\x0fQueuingPolicies\x12V\n" +
-	"\x11pending_rq_policy\x18\x01 \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fpendingRqPolicy\x1af\n" +
+	"\x11pending_rq_policy\x18\x01 \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x0fpendingRqPolicy\x12U\n" +
+	"\x12pending_rq_timeout\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\f\xfaB\t\xaa\x01\x062\x04\x10\xc0\x84=R\x10pendingRqTimeout\x1af\n" +
 	"\"TypedExtensionProtocolOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12*\n" +
 	"\x05value\x18\x02 \x01(\v2\x14.google.protobuf.AnyR\x05value:\x028\x01\"W\n" +
@@ -3968,19 +3994,20 @@ var file_envoy_config_cluster_v3_cluster_proto_depIdxs = []int32{
 	65, // 82: envoy.config.cluster.v3.Cluster.PreconnectPolicy.predictive_preconnect_ratio:type_name -> google.protobuf.DoubleValue
 	66, // 83: envoy.config.cluster.v3.Cluster.PreconnectPolicy.preconnect_enabled_metadata:type_name -> envoy.type.matcher.v3.MetadataMatcher
 	49, // 84: envoy.config.cluster.v3.Cluster.QueuingPolicies.pending_rq_policy:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	59, // 85: envoy.config.cluster.v3.Cluster.TypedExtensionProtocolOptionsEntry.value:type_name -> google.protobuf.Any
-	6,  // 86: envoy.config.cluster.v3.Cluster.LbSubsetConfig.LbSubsetSelector.fallback_policy:type_name -> envoy.config.cluster.v3.Cluster.LbSubsetConfig.LbSubsetSelector.LbSubsetSelectorFallbackPolicy
-	61, // 87: envoy.config.cluster.v3.Cluster.CommonLbConfig.ZoneAwareLbConfig.routing_enabled:type_name -> envoy.type.v3.Percent
-	62, // 88: envoy.config.cluster.v3.Cluster.CommonLbConfig.ZoneAwareLbConfig.min_cluster_size:type_name -> google.protobuf.UInt64Value
-	39, // 89: envoy.config.cluster.v3.Cluster.CommonLbConfig.ConsistentHashingLbConfig.hash_balance_factor:type_name -> google.protobuf.UInt32Value
-	49, // 90: envoy.config.cluster.v3.LoadBalancingPolicy.Policy.typed_extension_config:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	8,  // 91: envoy.config.cluster.v3.UpstreamConnectionOptions.HappyEyeballsConfig.first_address_family_version:type_name -> envoy.config.cluster.v3.UpstreamConnectionOptions.FirstAddressFamilyVersion
-	39, // 92: envoy.config.cluster.v3.UpstreamConnectionOptions.HappyEyeballsConfig.first_address_family_count:type_name -> google.protobuf.UInt32Value
-	93, // [93:93] is the sub-list for method output_type
-	93, // [93:93] is the sub-list for method input_type
-	93, // [93:93] is the sub-list for extension type_name
-	93, // [93:93] is the sub-list for extension extendee
-	0,  // [0:93] is the sub-list for field type_name
+	38, // 85: envoy.config.cluster.v3.Cluster.QueuingPolicies.pending_rq_timeout:type_name -> google.protobuf.Duration
+	59, // 86: envoy.config.cluster.v3.Cluster.TypedExtensionProtocolOptionsEntry.value:type_name -> google.protobuf.Any
+	6,  // 87: envoy.config.cluster.v3.Cluster.LbSubsetConfig.LbSubsetSelector.fallback_policy:type_name -> envoy.config.cluster.v3.Cluster.LbSubsetConfig.LbSubsetSelector.LbSubsetSelectorFallbackPolicy
+	61, // 88: envoy.config.cluster.v3.Cluster.CommonLbConfig.ZoneAwareLbConfig.routing_enabled:type_name -> envoy.type.v3.Percent
+	62, // 89: envoy.config.cluster.v3.Cluster.CommonLbConfig.ZoneAwareLbConfig.min_cluster_size:type_name -> google.protobuf.UInt64Value
+	39, // 90: envoy.config.cluster.v3.Cluster.CommonLbConfig.ConsistentHashingLbConfig.hash_balance_factor:type_name -> google.protobuf.UInt32Value
+	49, // 91: envoy.config.cluster.v3.LoadBalancingPolicy.Policy.typed_extension_config:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	8,  // 92: envoy.config.cluster.v3.UpstreamConnectionOptions.HappyEyeballsConfig.first_address_family_version:type_name -> envoy.config.cluster.v3.UpstreamConnectionOptions.FirstAddressFamilyVersion
+	39, // 93: envoy.config.cluster.v3.UpstreamConnectionOptions.HappyEyeballsConfig.first_address_family_count:type_name -> google.protobuf.UInt32Value
+	94, // [94:94] is the sub-list for method output_type
+	94, // [94:94] is the sub-list for method input_type
+	94, // [94:94] is the sub-list for extension type_name
+	94, // [94:94] is the sub-list for extension extendee
+	0,  // [0:94] is the sub-list for field type_name
 }
 
 func init() { file_envoy_config_cluster_v3_cluster_proto_init() }

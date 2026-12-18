@@ -4398,6 +4398,36 @@ func (m *Cluster_QueuingPolicies) validate(all bool) error {
 		}
 	}
 
+	if d := m.GetPendingRqTimeout(); d != nil {
+		dur, err := d.AsDuration(), d.CheckValid()
+		if err != nil {
+			err = Cluster_QueuingPoliciesValidationError{
+				field:  "PendingRqTimeout",
+				reason: "value is not a valid duration",
+				cause:  err,
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		} else {
+
+			gte := time.Duration(0*time.Second + 1000000*time.Nanosecond)
+
+			if dur < gte {
+				err := Cluster_QueuingPoliciesValidationError{
+					field:  "PendingRqTimeout",
+					reason: "value must be greater than or equal to 1ms",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+	}
+
 	if len(errors) > 0 {
 		return Cluster_QueuingPoliciesMultiError(errors)
 	}

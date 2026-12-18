@@ -632,6 +632,9 @@ func (this *Cluster_QueuingPolicies) EqualVT(that *Cluster_QueuingPolicies) bool
 	} else if !proto.Equal(this.PendingRqPolicy, that.PendingRqPolicy) {
 		return false
 	}
+	if !(*durationpb.Duration)(this.PendingRqTimeout).EqualVT((*durationpb.Duration)(that.PendingRqTimeout)) {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -2596,6 +2599,16 @@ func (m *Cluster_QueuingPolicies) MarshalToSizedBufferVTStrict(dAtA []byte) (int
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.PendingRqTimeout != nil {
+		size, err := (*durationpb.Duration)(m.PendingRqTimeout).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x12
+	}
 	if m.PendingRqPolicy != nil {
 		if vtmsg, ok := interface{}(m.PendingRqPolicy).(interface {
 			MarshalToSizedBufferVTStrict([]byte) (int, error)
@@ -4423,6 +4436,10 @@ func (m *Cluster_QueuingPolicies) SizeVT() (n int) {
 		} else {
 			l = proto.Size(m.PendingRqPolicy)
 		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.PendingRqTimeout != nil {
+		l = (*durationpb.Duration)(m.PendingRqTimeout).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
