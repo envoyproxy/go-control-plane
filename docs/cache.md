@@ -34,6 +34,23 @@ snap, err := cache.NewSnapshot("v0", map[resource.Type][]types.Resource{
 })
 ```
 
+### Custom resource types
+
+A snapshot can also hold resource types that go-control-plane does not know, such as a control plane's own xDS types. The cache serves them over SotW, Delta and ADS like the built-in types, and ordered ADS sends them after the built-in types. `NewSnapshot` names resources by their `GetName` method, and returns an error for a custom type whose messages have none. For such messages, or to give each type its own version, build the snapshot from resources that are already indexed by name:
+
+```go
+snap, err := cache.NewSnapshotFromResources(map[resource.Type]cache.Resources{
+    resource.ClusterType: {Version: "c1", Items: clusters},
+    "type.googleapis.com/example.Custom": {Version: "x7", Items: map[string]types.ResourceWithTTL{
+        "a": {Resource: customA},
+    }},
+})
+```
+
+`Consistent` does not check references from or to custom types.
+
+Over ADS, a single stream should not subscribe to more than 24 resource types in total, built-in and custom. The ADS response buffer has room for that many types, and a stream with more pending responses can block `SetSnapshot`.
+
 For a more in-depth example of how to genereate a snapshot, explore our example found [here](https://github.com/envoyproxy/go-control-plane/blob/main/internal/example/resource.go#L168).
 
 We recommend verifying that your new `snapshot` is consistent within itself meaning that the dependent resources are exactly listed in the snapshot:

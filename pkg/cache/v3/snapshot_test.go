@@ -209,10 +209,10 @@ func TestSnapshotGetters(t *testing.T) {
 
 func TestNewSnapshotBadType(t *testing.T) {
 	snap, err := cache.NewSnapshot(fixture.version, map[rsrc.Type][]types.Resource{
-		"random.type": nil,
+		"": nil,
 	})
 
-	// Should receive an error from an unknown type
+	// Should receive an error from an empty type URL
 	require.Error(t, err)
 	assert.Nil(t, snap)
 }
