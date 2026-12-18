@@ -5,15 +5,21 @@ import (
 	"google.golang.org/grpc/status"
 
 	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
-	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
-	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
 )
 
 // process handles a bi-di stream request.
 func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRequest) error {
-	// Create a buffered multiplexed channel the size of the known resource types.
-	respChan := make(chan cache.Response, types.UnknownType)
+	// Responses of the known resource types are multiplexed in a buffered channel the size of those types,
+	// custom types are routed separately so that the number of types in a snapshot cannot fill the buffer.
+	responses := newADSResponses()
+	// On exit, cancel the watches while their drainers still run: canceling needs the cache lock,
+	// which a writer can hold while it is writing to a watch channel. Only then release the drainers.
+	// The parent cancels the watches again, which is allowed by the cache contract.
+	defer func() {
+		sw.watches.close()
+		close(responses.done)
+	}()
 
 	// Instead of creating a separate channel for each incoming request and abandoning the old one
 	// This algorithm uses (and reuses) a single channel for all request types and guarantees
@@ -26,7 +32,16 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 		for {
 			select {
 			// We watch the multiplexed ADS channel for incoming responses.
-			case res := <-respChan:
+			case res := <-responses.shared:
+				if res.GetRequest().GetTypeUrl() != typeURL {
+					if err := sw.send(res); err != nil {
+						return err
+					}
+				}
+			case res := <-responses.custom:
+				if res == errWatchClosed {
+					return status.Errorf(codes.Unavailable, "resource watch failed")
+				}
 				if res.GetRequest().GetTypeUrl() != typeURL {
 					if err := sw.send(res); err != nil {
 						return err
@@ -47,7 +62,14 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 		case <-s.ctx.Done():
 			return nil
 		// We only watch the multiplexed channel since we don't use per watch channels.
-		case res := <-respChan:
+		case res := <-responses.shared:
+			if err := sw.send(res); err != nil {
+				return status.Errorf(codes.Unavailable, "%s", err.Error())
+			}
+		case res := <-responses.custom:
+			if res == errWatchClosed {
+				return status.Errorf(codes.Unavailable, "resource watch failed")
+			}
 			if err := sw.send(res); err != nil {
 				return status.Errorf(codes.Unavailable, "%s", err.Error())
 			}
@@ -110,12 +132,19 @@ func (s *server) processADS(sw *streamWrapper, reqCh chan *discovery.DiscoveryRe
 				subscription = stream.NewSotwSubscription(req.GetResourceNames(), s.opts.IsLegacyWildcardActive(typeURL))
 			}
 
+			respChan, release := responses.channel(typeURL)
 			cancel, err := s.cache.CreateWatch(req, subscription, respChan)
 			if err != nil {
+				release()
 				return err
 			}
 			sw.watches.addWatch(typeURL, &watch{
-				cancel:   cancel,
+				cancel: func() {
+					if cancel != nil {
+						cancel()
+					}
+					release()
+				},
 				response: respChan,
 				sub:      subscription,
 			})

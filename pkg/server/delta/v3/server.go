@@ -161,6 +161,10 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				if err := process(resp); err != nil {
 					return err
 				}
+			case resp := <-watches.customResponses:
+				if err := process(resp); err != nil {
+					return err
+				}
 			default:
 				return nil
 			}
@@ -184,6 +188,10 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				break
 			}
 
+			if err := process(resp); err != nil {
+				return err
+			}
+		case resp := <-watches.customResponses:
 			if err := process(resp); err != nil {
 				return err
 			}
@@ -247,10 +255,17 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 				)
 			}
 
-			var err error
-			watch.cancel, err = s.cache.CreateDeltaWatch(req, watch.subscription, watches.deltaMuxedResponses)
+			respCh, release := watches.responseChannel(typeURL)
+			cancelWatch, err := s.cache.CreateDeltaWatch(req, watch.subscription, respCh)
 			if err != nil {
+				release()
 				return err
+			}
+			watch.cancel = func() {
+				if cancelWatch != nil {
+					cancelWatch()
+				}
+				release()
 			}
 			watches.deltaWatches[typeURL] = watch
 		}
