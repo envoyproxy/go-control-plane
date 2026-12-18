@@ -30,6 +30,115 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// This enum controls the quota mode sent to the rate limit service on the request path.
+type RateLimit_RequestQuotaMode int32
+
+const (
+	// The filter leaves ``RateLimitRequest.quota_mode`` unset (``DEFAULT``), so the server checks
+	// limits and consumes quota in one step.
+	RateLimit_REQUEST_QUOTA_MODE_DEFAULT RateLimit_RequestQuotaMode = 0
+	// The filter sends ``CHECK_AND_CONSUME`` in ``RateLimitRequest.quota_mode``. The server must
+	// echo ``CHECK_AND_CONSUME`` in ``RateLimitResponse.quota_mode``, or Envoy treats the
+	// response as an error.
+	RateLimit_CHECK_AND_CONSUME RateLimit_RequestQuotaMode = 1
+	// The filter sends ``CHECK`` in ``RateLimitRequest.quota_mode`` so the server evaluates limits
+	// without consuming quota. The server must echo ``CHECK`` in ``RateLimitResponse.quota_mode``,
+	// or Envoy treats the response as an error.
+	RateLimit_CHECK RateLimit_RequestQuotaMode = 2
+)
+
+// Enum value maps for RateLimit_RequestQuotaMode.
+var (
+	RateLimit_RequestQuotaMode_name = map[int32]string{
+		0: "REQUEST_QUOTA_MODE_DEFAULT",
+		1: "CHECK_AND_CONSUME",
+		2: "CHECK",
+	}
+	RateLimit_RequestQuotaMode_value = map[string]int32{
+		"REQUEST_QUOTA_MODE_DEFAULT": 0,
+		"CHECK_AND_CONSUME":          1,
+		"CHECK":                      2,
+	}
+)
+
+func (x RateLimit_RequestQuotaMode) Enum() *RateLimit_RequestQuotaMode {
+	p := new(RateLimit_RequestQuotaMode)
+	*p = x
+	return p
+}
+
+func (x RateLimit_RequestQuotaMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RateLimit_RequestQuotaMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[0].Descriptor()
+}
+
+func (RateLimit_RequestQuotaMode) Type() protoreflect.EnumType {
+	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[0]
+}
+
+func (x RateLimit_RequestQuotaMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RateLimit_RequestQuotaMode.Descriptor instead.
+func (RateLimit_RequestQuotaMode) EnumDescriptor() ([]byte, []int) {
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// This enum controls the quota mode sent to the rate limit service for “apply_on_stream_done“
+// descriptors.
+type RateLimit_StreamDoneQuotaMode int32
+
+const (
+	// The filter leaves ``RateLimitRequest.quota_mode`` unset (``DEFAULT``) on stream completion.
+	RateLimit_STREAM_DONE_QUOTA_MODE_DEFAULT RateLimit_StreamDoneQuotaMode = 0
+	// The filter sends ``CONSUME`` in ``RateLimitRequest.quota_mode`` so the server
+	// unconditionally deducts quota on stream completion.
+	RateLimit_CONSUME RateLimit_StreamDoneQuotaMode = 1
+)
+
+// Enum value maps for RateLimit_StreamDoneQuotaMode.
+var (
+	RateLimit_StreamDoneQuotaMode_name = map[int32]string{
+		0: "STREAM_DONE_QUOTA_MODE_DEFAULT",
+		1: "CONSUME",
+	}
+	RateLimit_StreamDoneQuotaMode_value = map[string]int32{
+		"STREAM_DONE_QUOTA_MODE_DEFAULT": 0,
+		"CONSUME":                        1,
+	}
+)
+
+func (x RateLimit_StreamDoneQuotaMode) Enum() *RateLimit_StreamDoneQuotaMode {
+	p := new(RateLimit_StreamDoneQuotaMode)
+	*p = x
+	return p
+}
+
+func (x RateLimit_StreamDoneQuotaMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RateLimit_StreamDoneQuotaMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[1].Descriptor()
+}
+
+func (RateLimit_StreamDoneQuotaMode) Type() protoreflect.EnumType {
+	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[1]
+}
+
+func (x RateLimit_StreamDoneQuotaMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RateLimit_StreamDoneQuotaMode.Descriptor instead.
+func (RateLimit_StreamDoneQuotaMode) EnumDescriptor() ([]byte, []int) {
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZIP(), []int{0, 1}
+}
+
 // Defines the version of the standard to use for X-RateLimit headers.
 //
 // [#next-major-version: unify with local ratelimit, should use common.ratelimit.v3.XRateLimitHeadersRFCVersion instead.]
@@ -65,11 +174,11 @@ func (x RateLimit_XRateLimitHeadersRFCVersion) String() string {
 }
 
 func (RateLimit_XRateLimitHeadersRFCVersion) Descriptor() protoreflect.EnumDescriptor {
-	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[0].Descriptor()
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[2].Descriptor()
 }
 
 func (RateLimit_XRateLimitHeadersRFCVersion) Type() protoreflect.EnumType {
-	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[0]
+	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[2]
 }
 
 func (x RateLimit_XRateLimitHeadersRFCVersion) Number() protoreflect.EnumNumber {
@@ -78,7 +187,7 @@ func (x RateLimit_XRateLimitHeadersRFCVersion) Number() protoreflect.EnumNumber 
 
 // Deprecated: Use RateLimit_XRateLimitHeadersRFCVersion.Descriptor instead.
 func (RateLimit_XRateLimitHeadersRFCVersion) EnumDescriptor() ([]byte, []int) {
-	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZIP(), []int{0, 0}
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZIP(), []int{0, 2}
 }
 
 // .. attention::
@@ -123,11 +232,11 @@ func (x RateLimitPerRoute_VhRateLimitsOptions) String() string {
 }
 
 func (RateLimitPerRoute_VhRateLimitsOptions) Descriptor() protoreflect.EnumDescriptor {
-	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[1].Descriptor()
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[3].Descriptor()
 }
 
 func (RateLimitPerRoute_VhRateLimitsOptions) Type() protoreflect.EnumType {
-	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[1]
+	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[3]
 }
 
 func (x RateLimitPerRoute_VhRateLimitsOptions) Number() protoreflect.EnumNumber {
@@ -186,11 +295,11 @@ func (x RateLimitPerRoute_OverrideOptions) String() string {
 }
 
 func (RateLimitPerRoute_OverrideOptions) Descriptor() protoreflect.EnumDescriptor {
-	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[2].Descriptor()
+	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[4].Descriptor()
 }
 
 func (RateLimitPerRoute_OverrideOptions) Type() protoreflect.EnumType {
-	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[2]
+	return &file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes[4]
 }
 
 func (x RateLimitPerRoute_OverrideOptions) Number() protoreflect.EnumNumber {
@@ -202,7 +311,7 @@ func (RateLimitPerRoute_OverrideOptions) EnumDescriptor() ([]byte, []int) {
 	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZIP(), []int{1, 1}
 }
 
-// [#next-free-field: 21]
+// [#next-free-field: 24]
 type RateLimit struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The rate limit domain to use when calling the rate limit service.
@@ -362,8 +471,60 @@ type RateLimit struct {
 	// The filter level config is the least specific one, so the value is only used if all the
 	// per-route configs leave the option ``RATE_LIMITS_OVERRIDE_OPTION_UNSPECIFIED``.
 	RateLimitsOverrideOption v34.RateLimitsOverrideOption `protobuf:"varint,20,opt,name=rate_limits_override_option,json=rateLimitsOverrideOption,proto3,enum=envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption" json:"rate_limits_override_option,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// This field sets the quota mode sent to the rate limit service on the request path. It defaults
+	// to ``REQUEST_QUOTA_MODE_DEFAULT``, which checks limits and consumes quota in one step.
+	//
+	// Set this field to ``CHECK`` for two-step quota workflows. The filter inspects capacity on the
+	// request path and deducts usage at stream completion via :ref:`stream_done_quota_mode
+	// <envoy_v3_api_field_extensions.filters.http.ratelimit.v3.RateLimit.stream_done_quota_mode>`.
+	//
+	// .. warning::
+	//
+	//   ``request_quota_mode`` applies to every route handled by this filter instance. If you set it
+	//   to ``CHECK``, routes without ``apply_on_stream_done`` rules never deduct quota. Use a
+	//   separate filter instance for routes that need single-step consumption.
+	RequestQuotaMode RateLimit_RequestQuotaMode `protobuf:"varint,21,opt,name=request_quota_mode,json=requestQuotaMode,proto3,enum=envoy.extensions.filters.http.ratelimit.v3.RateLimit_RequestQuotaMode" json:"request_quota_mode,omitempty"`
+	// This field sets the quota mode sent to the rate limit service for ``apply_on_stream_done``
+	// descriptors. It defaults to ``STREAM_DONE_QUOTA_MODE_DEFAULT``.
+	//
+	// Set this field to ``CONSUME`` to deduct actual usage unconditionally at stream completion. The
+	// filter skips ``CONSUME`` when this filter rejects the request locally. If a
+	// :ref:`response_consumer
+	// <envoy_v3_api_field_extensions.filters.http.ratelimit.v3.RateLimit.response_consumer>` clears
+	// the route cache, the filter refreshes the route context before populating stream-done
+	// descriptors. Stream-done failures increment the ``stream_done_error`` counter.
+	StreamDoneQuotaMode RateLimit_StreamDoneQuotaMode `protobuf:"varint,22,opt,name=stream_done_quota_mode,json=streamDoneQuotaMode,proto3,enum=envoy.extensions.filters.http.ratelimit.v3.RateLimit_StreamDoneQuotaMode" json:"stream_done_quota_mode,omitempty"`
+	// This optional extension inspects per-descriptor statuses on the request path before
+	// enforcement. It requires a registered ``ResponseConsumerFactory`` extension and requires
+	// :ref:`request_quota_mode
+	// <envoy_v3_api_field_extensions.filters.http.ratelimit.v3.RateLimit.request_quota_mode>` to be
+	// ``CHECK``. In ``DEFAULT`` or ``CHECK_AND_CONSUME`` mode, the server deducts quota for every
+	// eligible descriptor on the request path. That drains unused fallback candidates in fan-out
+	// setups and double-charges the winning target when paired with ``apply_on_stream_done``. Also,
+	// if a consumer turns an ``OK`` response into a rejection, ``CHECK_AND_CONSUME`` deducts quota
+	// without refunding it.
+	//
+	// The filter invokes the consumer only when ``filter_enforced`` is enabled and the filter
+	// generates at least one descriptor. It never invokes the consumer on the
+	// ``apply_on_stream_done`` path. The filter applies backend ``dynamic_metadata`` and
+	// ``request_headers_to_add`` before calling the consumer, even if the filter later rejects the
+	// request.
+	//
+	// On ``OK`` or ``OverLimit``, the consumer can keep the default decision, allow an over-limit
+	// request, or force rejection. Allowing an over-limit request increments ``ok`` and
+	// ``over_limit_overridden``, and suppresses ``over_limit``, ``x-envoy-ratelimited``,
+	// ``X-RateLimit-*``, and backend ``response_headers_to_add``. Forcing rejection on ``OK``
+	// suppresses ``X-RateLimit-*`` and ``Retry-After`` headers. On ``Error``, the filter always increments ``error`` and
+	// follows ``failure_mode_deny`` or ``failure_mode_deny_percent``, ignoring consumer allow or
+	// reject decisions.
+	//
+	// Requesting a route-cache clear applies only when the request continues. The filter does not
+	// re-evaluate the new route on the request path, but it refreshes the route context before
+	// ``apply_on_stream_done`` runs.
+	// [#extension-category: envoy.rate_limit_response_consumers]
+	ResponseConsumer *v32.TypedExtensionConfig `protobuf:"bytes,23,opt,name=response_consumer,json=responseConsumer,proto3" json:"response_consumer,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RateLimit) Reset() {
@@ -537,6 +698,27 @@ func (x *RateLimit) GetRateLimitsOverrideOption() v34.RateLimitsOverrideOption {
 	return v34.RateLimitsOverrideOption(0)
 }
 
+func (x *RateLimit) GetRequestQuotaMode() RateLimit_RequestQuotaMode {
+	if x != nil {
+		return x.RequestQuotaMode
+	}
+	return RateLimit_REQUEST_QUOTA_MODE_DEFAULT
+}
+
+func (x *RateLimit) GetStreamDoneQuotaMode() RateLimit_StreamDoneQuotaMode {
+	if x != nil {
+		return x.StreamDoneQuotaMode
+	}
+	return RateLimit_STREAM_DONE_QUOTA_MODE_DEFAULT
+}
+
+func (x *RateLimit) GetResponseConsumer() *v32.TypedExtensionConfig {
+	if x != nil {
+		return x.ResponseConsumer
+	}
+	return nil
+}
+
 // [#next-free-field: 6]
 type RateLimitPerRoute struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -677,7 +859,7 @@ var File_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto protoreflec
 
 const file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDesc = "" +
 	"\n" +
-	";envoy/extensions/filters/http/ratelimit/v3/rate_limit.proto\x12*envoy.extensions.filters.http.ratelimit.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a#envoy/config/ratelimit/v3/rls.proto\x1a,envoy/config/route/v3/route_components.proto\x1a4envoy/extensions/common/ratelimit/v3/ratelimit.proto\x1a\x1fenvoy/type/v3/http_status.proto\x1a\x1egoogle/protobuf/duration.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xfd\f\n" +
+	";envoy/extensions/filters/http/ratelimit/v3/rate_limit.proto\x12*envoy.extensions.filters.http.ratelimit.v3\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a#envoy/config/ratelimit/v3/rls.proto\x1a,envoy/config/route/v3/route_components.proto\x1a4envoy/extensions/common/ratelimit/v3/ratelimit.proto\x1a\x1fenvoy/type/v3/http_status.proto\x1a\x1egoogle/protobuf/duration.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xff\x10\n" +
 	"\tRateLimit\x12\x1f\n" +
 	"\x06domain\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x06domain\x12(\n" +
 	"\x05stage\x18\x02 \x01(\rB\x12\xfaB\x04*\x02\x18\n" +
@@ -703,7 +885,17 @@ const file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDesc =
 	"rateLimits\x12-\n" +
 	"\x12metadata_namespace\x18\x12 \x01(\tR\x11metadataNamespace\x129\n" +
 	"\x19enable_retry_after_header\x18\x13 \x01(\bR\x16enableRetryAfterHeader\x12\x87\x01\n" +
-	"\x1brate_limits_override_option\x18\x14 \x01(\x0e2>.envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOptionB\b\xfaB\x05\x82\x01\x02\x10\x01R\x18rateLimitsOverrideOption\"<\n" +
+	"\x1brate_limits_override_option\x18\x14 \x01(\x0e2>.envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOptionB\b\xfaB\x05\x82\x01\x02\x10\x01R\x18rateLimitsOverrideOption\x12~\n" +
+	"\x12request_quota_mode\x18\x15 \x01(\x0e2F.envoy.extensions.filters.http.ratelimit.v3.RateLimit.RequestQuotaModeB\b\xfaB\x05\x82\x01\x02\x10\x01R\x10requestQuotaMode\x12\x88\x01\n" +
+	"\x16stream_done_quota_mode\x18\x16 \x01(\x0e2I.envoy.extensions.filters.http.ratelimit.v3.RateLimit.StreamDoneQuotaModeB\b\xfaB\x05\x82\x01\x02\x10\x01R\x13streamDoneQuotaMode\x12W\n" +
+	"\x11response_consumer\x18\x17 \x01(\v2*.envoy.config.core.v3.TypedExtensionConfigR\x10responseConsumer\"T\n" +
+	"\x10RequestQuotaMode\x12\x1e\n" +
+	"\x1aREQUEST_QUOTA_MODE_DEFAULT\x10\x00\x12\x15\n" +
+	"\x11CHECK_AND_CONSUME\x10\x01\x12\t\n" +
+	"\x05CHECK\x10\x02\"F\n" +
+	"\x13StreamDoneQuotaMode\x12\"\n" +
+	"\x1eSTREAM_DONE_QUOTA_MODE_DEFAULT\x10\x00\x12\v\n" +
+	"\aCONSUME\x10\x01\"<\n" +
 	"\x1bXRateLimitHeadersRFCVersion\x12\a\n" +
 	"\x03OFF\x10\x00\x12\x14\n" +
 	"\x10DRAFT_VERSION_03\x10\x01:7\x9aň\x1e2\n" +
@@ -739,43 +931,49 @@ func file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescGZI
 	return file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDescData
 }
 
-var file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 var file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_goTypes = []any{
-	(RateLimit_XRateLimitHeadersRFCVersion)(0), // 0: envoy.extensions.filters.http.ratelimit.v3.RateLimit.XRateLimitHeadersRFCVersion
-	(RateLimitPerRoute_VhRateLimitsOptions)(0), // 1: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.VhRateLimitsOptions
-	(RateLimitPerRoute_OverrideOptions)(0),     // 2: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.OverrideOptions
-	(*RateLimit)(nil),                          // 3: envoy.extensions.filters.http.ratelimit.v3.RateLimit
-	(*RateLimitPerRoute)(nil),                  // 4: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
-	(*durationpb.Duration)(nil),                // 5: google.protobuf.Duration
-	(*v3.RateLimitServiceConfig)(nil),          // 6: envoy.config.ratelimit.v3.RateLimitServiceConfig
-	(*v31.HttpStatus)(nil),                     // 7: envoy.type.v3.HttpStatus
-	(*v32.HeaderValueOption)(nil),              // 8: envoy.config.core.v3.HeaderValueOption
-	(*v32.RuntimeFractionalPercent)(nil),       // 9: envoy.config.core.v3.RuntimeFractionalPercent
-	(*v33.RateLimit)(nil),                      // 10: envoy.config.route.v3.RateLimit
-	(v34.RateLimitsOverrideOption)(0),          // 11: envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
+	(RateLimit_RequestQuotaMode)(0),            // 0: envoy.extensions.filters.http.ratelimit.v3.RateLimit.RequestQuotaMode
+	(RateLimit_StreamDoneQuotaMode)(0),         // 1: envoy.extensions.filters.http.ratelimit.v3.RateLimit.StreamDoneQuotaMode
+	(RateLimit_XRateLimitHeadersRFCVersion)(0), // 2: envoy.extensions.filters.http.ratelimit.v3.RateLimit.XRateLimitHeadersRFCVersion
+	(RateLimitPerRoute_VhRateLimitsOptions)(0), // 3: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.VhRateLimitsOptions
+	(RateLimitPerRoute_OverrideOptions)(0),     // 4: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.OverrideOptions
+	(*RateLimit)(nil),                          // 5: envoy.extensions.filters.http.ratelimit.v3.RateLimit
+	(*RateLimitPerRoute)(nil),                  // 6: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
+	(*durationpb.Duration)(nil),                // 7: google.protobuf.Duration
+	(*v3.RateLimitServiceConfig)(nil),          // 8: envoy.config.ratelimit.v3.RateLimitServiceConfig
+	(*v31.HttpStatus)(nil),                     // 9: envoy.type.v3.HttpStatus
+	(*v32.HeaderValueOption)(nil),              // 10: envoy.config.core.v3.HeaderValueOption
+	(*v32.RuntimeFractionalPercent)(nil),       // 11: envoy.config.core.v3.RuntimeFractionalPercent
+	(*v33.RateLimit)(nil),                      // 12: envoy.config.route.v3.RateLimit
+	(v34.RateLimitsOverrideOption)(0),          // 13: envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
+	(*v32.TypedExtensionConfig)(nil),           // 14: envoy.config.core.v3.TypedExtensionConfig
 }
 var file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_depIdxs = []int32{
-	5,  // 0: envoy.extensions.filters.http.ratelimit.v3.RateLimit.timeout:type_name -> google.protobuf.Duration
-	6,  // 1: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limit_service:type_name -> envoy.config.ratelimit.v3.RateLimitServiceConfig
-	0,  // 2: envoy.extensions.filters.http.ratelimit.v3.RateLimit.enable_x_ratelimit_headers:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimit.XRateLimitHeadersRFCVersion
-	7,  // 3: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limited_status:type_name -> envoy.type.v3.HttpStatus
-	8,  // 4: envoy.extensions.filters.http.ratelimit.v3.RateLimit.response_headers_to_add:type_name -> envoy.config.core.v3.HeaderValueOption
-	7,  // 5: envoy.extensions.filters.http.ratelimit.v3.RateLimit.status_on_error:type_name -> envoy.type.v3.HttpStatus
-	9,  // 6: envoy.extensions.filters.http.ratelimit.v3.RateLimit.filter_enabled:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
-	9,  // 7: envoy.extensions.filters.http.ratelimit.v3.RateLimit.filter_enforced:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
-	9,  // 8: envoy.extensions.filters.http.ratelimit.v3.RateLimit.failure_mode_deny_percent:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
-	10, // 9: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limits:type_name -> envoy.config.route.v3.RateLimit
-	11, // 10: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limits_override_option:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
-	1,  // 11: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.vh_rate_limits:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.VhRateLimitsOptions
-	2,  // 12: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.override_option:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.OverrideOptions
-	10, // 13: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.rate_limits:type_name -> envoy.config.route.v3.RateLimit
-	11, // 14: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.rate_limits_override_option:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	7,  // 0: envoy.extensions.filters.http.ratelimit.v3.RateLimit.timeout:type_name -> google.protobuf.Duration
+	8,  // 1: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limit_service:type_name -> envoy.config.ratelimit.v3.RateLimitServiceConfig
+	2,  // 2: envoy.extensions.filters.http.ratelimit.v3.RateLimit.enable_x_ratelimit_headers:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimit.XRateLimitHeadersRFCVersion
+	9,  // 3: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limited_status:type_name -> envoy.type.v3.HttpStatus
+	10, // 4: envoy.extensions.filters.http.ratelimit.v3.RateLimit.response_headers_to_add:type_name -> envoy.config.core.v3.HeaderValueOption
+	9,  // 5: envoy.extensions.filters.http.ratelimit.v3.RateLimit.status_on_error:type_name -> envoy.type.v3.HttpStatus
+	11, // 6: envoy.extensions.filters.http.ratelimit.v3.RateLimit.filter_enabled:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
+	11, // 7: envoy.extensions.filters.http.ratelimit.v3.RateLimit.filter_enforced:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
+	11, // 8: envoy.extensions.filters.http.ratelimit.v3.RateLimit.failure_mode_deny_percent:type_name -> envoy.config.core.v3.RuntimeFractionalPercent
+	12, // 9: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limits:type_name -> envoy.config.route.v3.RateLimit
+	13, // 10: envoy.extensions.filters.http.ratelimit.v3.RateLimit.rate_limits_override_option:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
+	0,  // 11: envoy.extensions.filters.http.ratelimit.v3.RateLimit.request_quota_mode:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimit.RequestQuotaMode
+	1,  // 12: envoy.extensions.filters.http.ratelimit.v3.RateLimit.stream_done_quota_mode:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimit.StreamDoneQuotaMode
+	14, // 13: envoy.extensions.filters.http.ratelimit.v3.RateLimit.response_consumer:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	3,  // 14: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.vh_rate_limits:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.VhRateLimitsOptions
+	4,  // 15: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.override_option:type_name -> envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.OverrideOptions
+	12, // 16: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.rate_limits:type_name -> envoy.config.route.v3.RateLimit
+	13, // 17: envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute.rate_limits_override_option:type_name -> envoy.extensions.common.ratelimit.v3.RateLimitsOverrideOption
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_init() }
@@ -788,7 +986,7 @@ func file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDesc), len(file_envoy_extensions_filters_http_ratelimit_v3_rate_limit_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      5,
 			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,

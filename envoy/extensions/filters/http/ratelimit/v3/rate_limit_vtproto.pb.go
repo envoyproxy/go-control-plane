@@ -161,6 +161,21 @@ func (this *RateLimit) EqualVT(that *RateLimit) bool {
 	if this.RateLimitsOverrideOption != that.RateLimitsOverrideOption {
 		return false
 	}
+	if this.RequestQuotaMode != that.RequestQuotaMode {
+		return false
+	}
+	if this.StreamDoneQuotaMode != that.StreamDoneQuotaMode {
+		return false
+	}
+	if equal, ok := interface{}(this.ResponseConsumer).(interface {
+		EqualVT(*v32.TypedExtensionConfig) bool
+	}); ok {
+		if !equal.EqualVT(that.ResponseConsumer) {
+			return false
+		}
+	} else if !proto.Equal(this.ResponseConsumer, that.ResponseConsumer) {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -249,6 +264,44 @@ func (m *RateLimit) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.ResponseConsumer != nil {
+		if vtmsg, ok := interface{}(m.ResponseConsumer).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.ResponseConsumer)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0xba
+	}
+	if m.StreamDoneQuotaMode != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.StreamDoneQuotaMode))
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0xb0
+	}
+	if m.RequestQuotaMode != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.RequestQuotaMode))
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0xa8
 	}
 	if m.RateLimitsOverrideOption != 0 {
 		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.RateLimitsOverrideOption))
@@ -745,6 +798,22 @@ func (m *RateLimit) SizeVT() (n int) {
 	}
 	if m.RateLimitsOverrideOption != 0 {
 		n += 2 + protohelpers.SizeOfVarint(uint64(m.RateLimitsOverrideOption))
+	}
+	if m.RequestQuotaMode != 0 {
+		n += 2 + protohelpers.SizeOfVarint(uint64(m.RequestQuotaMode))
+	}
+	if m.StreamDoneQuotaMode != 0 {
+		n += 2 + protohelpers.SizeOfVarint(uint64(m.StreamDoneQuotaMode))
+	}
+	if m.ResponseConsumer != nil {
+		if size, ok := interface{}(m.ResponseConsumer).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.ResponseConsumer)
+		}
+		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n
