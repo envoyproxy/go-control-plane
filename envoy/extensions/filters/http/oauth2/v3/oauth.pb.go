@@ -166,6 +166,12 @@ const (
 	// The JWT assertion is sent as ``client_assertion`` in the token request body along with
 	// ``client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer``.
 	OAuth2Config_PRIVATE_KEY_JWT OAuth2Config_AuthType = 3
+	// The client authenticates using an externally issued JWT assertion (RFC 7523).
+	// The ``token_secret`` in credentials must contain the JWT, not a private key or shared secret.
+	// The JWT is sent as ``client_assertion`` in both authorization code and refresh token requests,
+	// with ``client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer``.
+	// Envoy does not obtain or sign the JWT; it must be supplied and rotated through SDS.
+	OAuth2Config_CLIENT_ASSERTION OAuth2Config_AuthType = 4
 )
 
 // Enum value maps for OAuth2Config_AuthType.
@@ -175,12 +181,14 @@ var (
 		1: "BASIC_AUTH",
 		2: "TLS_CLIENT_AUTH",
 		3: "PRIVATE_KEY_JWT",
+		4: "CLIENT_ASSERTION",
 	}
 	OAuth2Config_AuthType_value = map[string]int32{
 		"URL_ENCODED_BODY": 0,
 		"BASIC_AUTH":       1,
 		"TLS_CLIENT_AUTH":  2,
 		"PRIVATE_KEY_JWT":  3,
+		"CLIENT_ASSERTION": 4,
 	}
 )
 
@@ -415,6 +423,10 @@ type OAuth2Credentials struct {
 	//
 	// The multi-entry form is only read when ``auth_type`` is ``PRIVATE_KEY_JWT``. The other auth
 	// types read the single-value form only.
+	//
+	// When ``auth_type`` is ``CLIENT_ASSERTION``, this field must contain an externally issued JWT,
+	// such as a Kubernetes service account token. The JWT is sent as the client assertion without
+	// being signed by Envoy. Use dynamic SDS secrets to update the JWT before it expires.
 	TokenSecret *v3.SdsSecretConfig `protobuf:"bytes,2,opt,name=token_secret,json=tokenSecret,proto3" json:"token_secret,omitempty"`
 	// Configures how the secret token should be created.
 	//
@@ -1525,7 +1537,7 @@ const file_envoy_extensions_filters_http_oauth2_v3_oauth_proto_rawDesc = "" +
 	"\x13TokenCookieChunking\x12Q\n" +
 	"\x0fmax_cookie_size\x18\x01 \x01(\v2\x1c.google.protobuf.UInt32ValueB\v\xfaB\b*\x06\x18\x80 (\x80\x04R\rmaxCookieSize\x12F\n" +
 	"\n" +
-	"max_chunks\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueB\t\xfaB\x06*\x04\x18\x10(\x02R\tmaxChunks\"\x8b\x15\n" +
+	"max_chunks\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueB\t\xfaB\x06*\x04\x18\x10(\x02R\tmaxChunks\"\xa1\x15\n" +
 	"\fOAuth2Config\x12D\n" +
 	"\x0etoken_endpoint\x18\x01 \x01(\v2\x1d.envoy.config.core.v3.HttpUriR\rtokenEndpoint\x12D\n" +
 	"\fretry_policy\x18\x12 \x01(\v2!.envoy.config.core.v3.RetryPolicyR\vretryPolicy\x12>\n" +
@@ -1563,13 +1575,14 @@ const file_envoy_extensions_filters_http_oauth2_v3_oauth_proto_rawDesc = "" +
 	"\x18allowed_redirect_domains\x18\x1d \x03(\tR\x16allowedRedirectDomains\x12Y\n" +
 	"+use_access_token_expiry_for_id_token_cookie\x18\x1e \x01(\bR$useAccessTokenExpiryForIdTokenCookie\x12q\n" +
 	"\x16private_key_jwt_config\x18  \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.PrivateKeyJwtConfigR\x13privateKeyJwtConfig\x12p\n" +
-	"\x15token_cookie_chunking\x18\" \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.TokenCookieChunkingR\x13tokenCookieChunking\"Z\n" +
+	"\x15token_cookie_chunking\x18\" \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.TokenCookieChunkingR\x13tokenCookieChunking\"p\n" +
 	"\bAuthType\x12\x14\n" +
 	"\x10URL_ENCODED_BODY\x10\x00\x12\x0e\n" +
 	"\n" +
 	"BASIC_AUTH\x10\x01\x12\x13\n" +
 	"\x0fTLS_CLIENT_AUTH\x10\x02\x12\x13\n" +
-	"\x0fPRIVATE_KEY_JWT\x10\x03\"i\n" +
+	"\x0fPRIVATE_KEY_JWT\x10\x03\x12\x14\n" +
+	"\x10CLIENT_ASSERTION\x10\x04\"i\n" +
 	"\x0eOAuth2PerRoute\x12W\n" +
 	"\x06config\x18\x01 \x01(\v25.envoy.extensions.filters.http.oauth2.v3.OAuth2ConfigB\b\xfaB\x05\x8a\x01\x02\x10\x01R\x06config\"W\n" +
 	"\x06OAuth2\x12M\n" +
