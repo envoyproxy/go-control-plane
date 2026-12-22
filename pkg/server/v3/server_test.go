@@ -49,6 +49,8 @@ type mockConfigWatcher struct {
 	deltaResources map[string]map[string]types.Resource
 	watches        int
 	deltaWatches   int
+	// deltaResponseCtx, if set, is the context of the delta responses.
+	deltaResponseCtx context.Context
 
 	mu *sync.RWMutex
 }
