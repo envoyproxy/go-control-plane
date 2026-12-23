@@ -613,3 +613,107 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = HttpRequestQueryParamMatchInputValidationError{}
+
+// Validate checks the field values on HttpRequestPathMatchInput with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *HttpRequestPathMatchInput) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on HttpRequestPathMatchInput with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// HttpRequestPathMatchInputMultiError, or nil if none found.
+func (m *HttpRequestPathMatchInput) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *HttpRequestPathMatchInput) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Lowercase
+
+	if len(errors) > 0 {
+		return HttpRequestPathMatchInputMultiError(errors)
+	}
+
+	return nil
+}
+
+// HttpRequestPathMatchInputMultiError is an error wrapping multiple validation
+// errors returned by HttpRequestPathMatchInput.ValidateAll() if the
+// designated constraints aren't met.
+type HttpRequestPathMatchInputMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m HttpRequestPathMatchInputMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m HttpRequestPathMatchInputMultiError) AllErrors() []error { return m }
+
+// HttpRequestPathMatchInputValidationError is the validation error returned by
+// HttpRequestPathMatchInput.Validate if the designated constraints aren't met.
+type HttpRequestPathMatchInputValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e HttpRequestPathMatchInputValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e HttpRequestPathMatchInputValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e HttpRequestPathMatchInputValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e HttpRequestPathMatchInputValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e HttpRequestPathMatchInputValidationError) ErrorName() string {
+	return "HttpRequestPathMatchInputValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e HttpRequestPathMatchInputValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sHttpRequestPathMatchInput.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = HttpRequestPathMatchInputValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = HttpRequestPathMatchInputValidationError{}

@@ -115,6 +115,25 @@ func (this *HttpRequestQueryParamMatchInput) EqualMessageVT(thatMsg proto.Messag
 	}
 	return this.EqualVT(that)
 }
+func (this *HttpRequestPathMatchInput) EqualVT(that *HttpRequestPathMatchInput) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if this.Lowercase != that.Lowercase {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *HttpRequestPathMatchInput) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*HttpRequestPathMatchInput)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *HttpRequestHeaderMatchInput) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -315,6 +334,49 @@ func (m *HttpRequestQueryParamMatchInput) MarshalToSizedBufferVTStrict(dAtA []by
 	return len(dAtA) - i, nil
 }
 
+func (m *HttpRequestPathMatchInput) MarshalVTStrict() (dAtA []byte, err error) {
+	if m == nil {
+		return nil, nil
+	}
+	size := m.SizeVT()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBufferVTStrict(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *HttpRequestPathMatchInput) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *HttpRequestPathMatchInput) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	if m == nil {
+		return 0, nil
+	}
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.unknownFields != nil {
+		i -= len(m.unknownFields)
+		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.Lowercase {
+		i--
+		if m.Lowercase {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *HttpRequestHeaderMatchInput) SizeVT() (n int) {
 	if m == nil {
 		return 0
@@ -380,6 +442,19 @@ func (m *HttpRequestQueryParamMatchInput) SizeVT() (n int) {
 	l = len(m.QueryParam)
 	if l > 0 {
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	n += len(m.unknownFields)
+	return n
+}
+
+func (m *HttpRequestPathMatchInput) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Lowercase {
+		n += 2
 	}
 	n += len(m.unknownFields)
 	return n

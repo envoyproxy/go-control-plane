@@ -276,6 +276,64 @@ func (x *HttpRequestQueryParamMatchInput) GetQueryParam() string {
 	return ""
 }
 
+// Match input indicates that matching should be done on the HTTP request path
+// with query parameters and URL fragment stripped.
+//
+// Unlike :ref:`RouteMatch <envoy_v3_api_msg_config.route.v3.RouteMatch>`,
+// this input does not strip “;param“ path matrix parameters even when
+// :ref:`ignore_path_parameters_in_path_matching
+// <envoy_v3_api_field_config.route.v3.RouteConfiguration.ignore_path_parameters_in_path_matching>`
+// is enabled.
+// [#extension: envoy.matching.inputs.request_path]
+type HttpRequestPathMatchInput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// If true, the request path is converted to ASCII lowercase before matching.
+	// Matching itself remains case-sensitive, so configured map keys (for example,
+	// in ``exact_match_map`` or ``prefix_match_map``) must be lowercase to match.
+	// Note that this also converts ASCII hex digits inside percent-encoded octets
+	// to lowercase (for example, ``%2F`` becomes ``%2f``).
+	Lowercase     bool `protobuf:"varint,1,opt,name=lowercase,proto3" json:"lowercase,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HttpRequestPathMatchInput) Reset() {
+	*x = HttpRequestPathMatchInput{}
+	mi := &file_envoy_type_matcher_v3_http_inputs_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HttpRequestPathMatchInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HttpRequestPathMatchInput) ProtoMessage() {}
+
+func (x *HttpRequestPathMatchInput) ProtoReflect() protoreflect.Message {
+	mi := &file_envoy_type_matcher_v3_http_inputs_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HttpRequestPathMatchInput.ProtoReflect.Descriptor instead.
+func (*HttpRequestPathMatchInput) Descriptor() ([]byte, []int) {
+	return file_envoy_type_matcher_v3_http_inputs_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *HttpRequestPathMatchInput) GetLowercase() bool {
+	if x != nil {
+		return x.Lowercase
+	}
+	return false
+}
+
 var File_envoy_type_matcher_v3_http_inputs_proto protoreflect.FileDescriptor
 
 const file_envoy_type_matcher_v3_http_inputs_proto_rawDesc = "" +
@@ -295,7 +353,9 @@ const file_envoy_type_matcher_v3_http_inputs_proto_rawDesc = "" +
 	"headerName\"K\n" +
 	"\x1fHttpRequestQueryParamMatchInput\x12(\n" +
 	"\vquery_param\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\n" +
-	"queryParamB\x88\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
+	"queryParam\"9\n" +
+	"\x19HttpRequestPathMatchInput\x12\x1c\n" +
+	"\tlowercase\x18\x01 \x01(\bR\tlowercaseB\x88\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"#io.envoyproxy.envoy.type.matcher.v3B\x0fHttpInputsProtoP\x01ZFgithub.com/envoyproxy/go-control-plane/envoy/type/matcher/v3;matcherv3b\x06proto3"
 
 var (
@@ -310,13 +370,14 @@ func file_envoy_type_matcher_v3_http_inputs_proto_rawDescGZIP() []byte {
 	return file_envoy_type_matcher_v3_http_inputs_proto_rawDescData
 }
 
-var file_envoy_type_matcher_v3_http_inputs_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_envoy_type_matcher_v3_http_inputs_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_envoy_type_matcher_v3_http_inputs_proto_goTypes = []any{
 	(*HttpRequestHeaderMatchInput)(nil),     // 0: envoy.type.matcher.v3.HttpRequestHeaderMatchInput
 	(*HttpRequestTrailerMatchInput)(nil),    // 1: envoy.type.matcher.v3.HttpRequestTrailerMatchInput
 	(*HttpResponseHeaderMatchInput)(nil),    // 2: envoy.type.matcher.v3.HttpResponseHeaderMatchInput
 	(*HttpResponseTrailerMatchInput)(nil),   // 3: envoy.type.matcher.v3.HttpResponseTrailerMatchInput
 	(*HttpRequestQueryParamMatchInput)(nil), // 4: envoy.type.matcher.v3.HttpRequestQueryParamMatchInput
+	(*HttpRequestPathMatchInput)(nil),       // 5: envoy.type.matcher.v3.HttpRequestPathMatchInput
 }
 var file_envoy_type_matcher_v3_http_inputs_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -337,7 +398,7 @@ func file_envoy_type_matcher_v3_http_inputs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_type_matcher_v3_http_inputs_proto_rawDesc), len(file_envoy_type_matcher_v3_http_inputs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
