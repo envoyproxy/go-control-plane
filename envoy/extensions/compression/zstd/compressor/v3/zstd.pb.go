@@ -121,7 +121,7 @@ type Zstd struct {
 	// to train a specific dictionary for compression.
 	Dictionary *v3.DataSource `protobuf:"bytes,4,opt,name=dictionary,proto3" json:"dictionary,omitempty"`
 	// Value for compressor's next output buffer. If not set, defaults to the zstd recommended
-	// output buffer size, ``ZSTD_CStreamOutSize()`` (about 128 KiB).
+	// output buffer size (about 128 KiB). Values range from 4096 to 131591 bytes, inclusive.
 	ChunkSize     *wrapperspb.UInt32Value `protobuf:"bytes,5,opt,name=chunk_size,json=chunkSize,proto3" json:"chunk_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -205,7 +205,7 @@ const file_envoy_extensions_compression_zstd_compressor_v3_zstd_proto_rawDesc = 
 	"dictionary\x18\x04 \x01(\v2 .envoy.config.core.v3.DataSourceR\n" +
 	"dictionary\x12I\n" +
 	"\n" +
-	"chunk_size\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueB\f\xfaB\t*\a\x18\x80\x80\x04(\x80 R\tchunkSize\"\x80\x01\n" +
+	"chunk_size\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueB\f\xfaB\t*\a\x18\x87\x84\b(\x80 R\tchunkSize\"\x80\x01\n" +
 	"\bStrategy\x12\v\n" +
 	"\aDEFAULT\x10\x00\x12\b\n" +
 	"\x04FAST\x10\x01\x12\t\n" +

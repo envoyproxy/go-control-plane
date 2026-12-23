@@ -130,10 +130,10 @@ func (m *Zstd) validate(all bool) error {
 
 	if wrapper := m.GetChunkSize(); wrapper != nil {
 
-		if val := wrapper.GetValue(); val < 4096 || val > 65536 {
+		if val := wrapper.GetValue(); val < 4096 || val > 131591 {
 			err := ZstdValidationError{
 				field:  "ChunkSize",
-				reason: "value must be inside range [4096, 65536]",
+				reason: "value must be inside range [4096, 131591]",
 			}
 			if !all {
 				return err
