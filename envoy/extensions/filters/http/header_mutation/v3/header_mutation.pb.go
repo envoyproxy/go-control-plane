@@ -8,8 +8,9 @@ package header_mutationv3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	v3 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
-	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -24,20 +25,112 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// [#next-free-field: 7]
+// Rules to remove cookies from the request “cookie“ header.
+//
+// A cookie is removed if its name matches “disallowed_cookies“, or if “allowed_cookies“ is set
+// and its name does not match “allowed_cookies“:
+//
+//  1. If neither is set, no cookie is removed.
+//  2. If only “allowed_cookies“ is set, only the cookies that match it are kept.
+//  3. If only “disallowed_cookies“ is set, the cookies that match it are removed.
+//  4. If both are set, only the cookies that match “allowed_cookies“ and do not match
+//     “disallowed_cookies“ are kept.
+//
+// The name of a cookie is the text before its first “=“, without the whitespace around it. Every
+// cookie with a matching name is removed. An entry that has no “=“ has no name, but some
+// parsers read its text as a name, so it is removed if its text, without the whitespace around it,
+// matches “disallowed_cookies“. It never matches “allowed_cookies“, so it is also removed
+// whenever “allowed_cookies“ is set.
+//
+// The other cookies are kept unchanged, apart from the separators between them, which are
+// rewritten as “"; "“, and the whitespace around each cookie, which is removed. If no cookie is
+// removed, the “cookie“ header is not modified. If every cookie is removed, the “cookie“
+// header is removed. To remove every cookie, remove the “cookie“ header with
+// :ref:`request_mutations <envoy_v3_api_field_extensions.filters.http.header_mutation.v3.Mutations.request_mutations>`
+// instead.
+type RequestCookieRules struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// If set, only the cookies whose names match this list are kept. This can be overridden by
+	// ``disallowed_cookies``.
+	AllowedCookies *v3.ListStringMatcher `protobuf:"bytes,1,opt,name=allowed_cookies,json=allowedCookies,proto3" json:"allowed_cookies,omitempty"`
+	// If set, the cookies whose names match this list are removed. This overrides
+	// ``allowed_cookies`` if a cookie matches both.
+	DisallowedCookies *v3.ListStringMatcher `protobuf:"bytes,2,opt,name=disallowed_cookies,json=disallowedCookies,proto3" json:"disallowed_cookies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RequestCookieRules) Reset() {
+	*x = RequestCookieRules{}
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestCookieRules) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestCookieRules) ProtoMessage() {}
+
+func (x *RequestCookieRules) ProtoReflect() protoreflect.Message {
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestCookieRules.ProtoReflect.Descriptor instead.
+func (*RequestCookieRules) Descriptor() ([]byte, []int) {
+	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RequestCookieRules) GetAllowedCookies() *v3.ListStringMatcher {
+	if x != nil {
+		return x.AllowedCookies
+	}
+	return nil
+}
+
+func (x *RequestCookieRules) GetDisallowedCookies() *v3.ListStringMatcher {
+	if x != nil {
+		return x.DisallowedCookies
+	}
+	return nil
+}
+
+// [#next-free-field: 8]
 type Mutations struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The request mutations are applied before the request is forwarded to the upstream cluster.
-	RequestMutations []*v3.HeaderMutation `protobuf:"bytes,1,rep,name=request_mutations,json=requestMutations,proto3" json:"request_mutations,omitempty"`
+	RequestMutations []*v31.HeaderMutation `protobuf:"bytes,1,rep,name=request_mutations,json=requestMutations,proto3" json:"request_mutations,omitempty"`
 	// The ``path`` header query parameter mutations are applied after ``request_mutations`` and before the request
 	// is forwarded to the next filter in the filter chain.
-	QueryParameterMutations []*v31.KeyValueMutation `protobuf:"bytes,3,rep,name=query_parameter_mutations,json=queryParameterMutations,proto3" json:"query_parameter_mutations,omitempty"`
+	QueryParameterMutations []*v32.KeyValueMutation `protobuf:"bytes,3,rep,name=query_parameter_mutations,json=queryParameterMutations,proto3" json:"query_parameter_mutations,omitempty"`
+	// Rules to remove cookies from the request ``cookie`` header. If not set, cookies are not
+	// mutated. Cookies are mutated after ``request_mutations`` and before
+	// ``query_parameter_mutations``, so a cookie added by ``request_mutations`` can be removed too.
+	// Filters after this one, including the router, see only the remaining cookies.
+	//
+	// The mutations of each configuration level are applied in turn: the filter configuration
+	// first, then the per-route configurations in the order set by
+	// :ref:`most_specific_header_mutations_wins <envoy_v3_api_field_extensions.filters.http.header_mutation.v3.HeaderMutation.most_specific_header_mutations_wins>`.
+	// A cookie that is present before the first level is applied is therefore kept only if every
+	// level keeps it. A cookie added by the ``request_mutations`` of a later level is checked only by
+	// the cookie rules of that level and the levels after it, so it is forwarded even if an earlier
+	// level would have removed it.
+	RequestCookieRules *RequestCookieRules `protobuf:"bytes,7,opt,name=request_cookie_rules,json=requestCookieRules,proto3" json:"request_cookie_rules,omitempty"`
 	// The response mutations are applied before the response is sent to the downstream client.
-	ResponseMutations []*v3.HeaderMutation `protobuf:"bytes,2,rep,name=response_mutations,json=responseMutations,proto3" json:"response_mutations,omitempty"`
+	ResponseMutations []*v31.HeaderMutation `protobuf:"bytes,2,rep,name=response_mutations,json=responseMutations,proto3" json:"response_mutations,omitempty"`
 	// The response trailer mutations are applied before the response is sent to the downstream client.
-	ResponseTrailersMutations []*v3.HeaderMutation `protobuf:"bytes,4,rep,name=response_trailers_mutations,json=responseTrailersMutations,proto3" json:"response_trailers_mutations,omitempty"`
+	ResponseTrailersMutations []*v31.HeaderMutation `protobuf:"bytes,4,rep,name=response_trailers_mutations,json=responseTrailersMutations,proto3" json:"response_trailers_mutations,omitempty"`
 	// The request trailer mutations are applied before the request is sent to the upstream cluster.
-	RequestTrailersMutations []*v3.HeaderMutation `protobuf:"bytes,5,rep,name=request_trailers_mutations,json=requestTrailersMutations,proto3" json:"request_trailers_mutations,omitempty"`
+	RequestTrailersMutations []*v31.HeaderMutation `protobuf:"bytes,5,rep,name=request_trailers_mutations,json=requestTrailersMutations,proto3" json:"request_trailers_mutations,omitempty"`
 	// Specifies a collection of Formatter plugins that can be used in substitution formatters
 	// in this message.
 	// If not specified, only the built-in command operators are available.
@@ -45,14 +138,14 @@ type Mutations struct {
 	// The plugins apply only to this message and are not inherited from other configuration levels.
 	// See the formatters extensions documentation for details.
 	// [#extension-category: envoy.formatter]
-	Formatters    []*v31.TypedExtensionConfig `protobuf:"bytes,6,rep,name=formatters,proto3" json:"formatters,omitempty"`
+	Formatters    []*v32.TypedExtensionConfig `protobuf:"bytes,6,rep,name=formatters,proto3" json:"formatters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Mutations) Reset() {
 	*x = Mutations{}
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[0]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64,7 +157,7 @@ func (x *Mutations) String() string {
 func (*Mutations) ProtoMessage() {}
 
 func (x *Mutations) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[0]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77,45 +170,52 @@ func (x *Mutations) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mutations.ProtoReflect.Descriptor instead.
 func (*Mutations) Descriptor() ([]byte, []int) {
-	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{0}
+	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Mutations) GetRequestMutations() []*v3.HeaderMutation {
+func (x *Mutations) GetRequestMutations() []*v31.HeaderMutation {
 	if x != nil {
 		return x.RequestMutations
 	}
 	return nil
 }
 
-func (x *Mutations) GetQueryParameterMutations() []*v31.KeyValueMutation {
+func (x *Mutations) GetQueryParameterMutations() []*v32.KeyValueMutation {
 	if x != nil {
 		return x.QueryParameterMutations
 	}
 	return nil
 }
 
-func (x *Mutations) GetResponseMutations() []*v3.HeaderMutation {
+func (x *Mutations) GetRequestCookieRules() *RequestCookieRules {
+	if x != nil {
+		return x.RequestCookieRules
+	}
+	return nil
+}
+
+func (x *Mutations) GetResponseMutations() []*v31.HeaderMutation {
 	if x != nil {
 		return x.ResponseMutations
 	}
 	return nil
 }
 
-func (x *Mutations) GetResponseTrailersMutations() []*v3.HeaderMutation {
+func (x *Mutations) GetResponseTrailersMutations() []*v31.HeaderMutation {
 	if x != nil {
 		return x.ResponseTrailersMutations
 	}
 	return nil
 }
 
-func (x *Mutations) GetRequestTrailersMutations() []*v3.HeaderMutation {
+func (x *Mutations) GetRequestTrailersMutations() []*v31.HeaderMutation {
 	if x != nil {
 		return x.RequestTrailersMutations
 	}
 	return nil
 }
 
-func (x *Mutations) GetFormatters() []*v31.TypedExtensionConfig {
+func (x *Mutations) GetFormatters() []*v32.TypedExtensionConfig {
 	if x != nil {
 		return x.Formatters
 	}
@@ -132,7 +232,7 @@ type HeaderMutationPerRoute struct {
 
 func (x *HeaderMutationPerRoute) Reset() {
 	*x = HeaderMutationPerRoute{}
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[1]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -144,7 +244,7 @@ func (x *HeaderMutationPerRoute) String() string {
 func (*HeaderMutationPerRoute) ProtoMessage() {}
 
 func (x *HeaderMutationPerRoute) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[1]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -157,7 +257,7 @@ func (x *HeaderMutationPerRoute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeaderMutationPerRoute.ProtoReflect.Descriptor instead.
 func (*HeaderMutationPerRoute) Descriptor() ([]byte, []int) {
-	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{1}
+	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *HeaderMutationPerRoute) GetMutations() *Mutations {
@@ -185,7 +285,7 @@ type HeaderMutation struct {
 
 func (x *HeaderMutation) Reset() {
 	*x = HeaderMutation{}
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[2]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -197,7 +297,7 @@ func (x *HeaderMutation) String() string {
 func (*HeaderMutation) ProtoMessage() {}
 
 func (x *HeaderMutation) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[2]
+	mi := &file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -210,7 +310,7 @@ func (x *HeaderMutation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeaderMutation.ProtoReflect.Descriptor instead.
 func (*HeaderMutation) Descriptor() ([]byte, []int) {
-	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{2}
+	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *HeaderMutation) GetMutations() *Mutations {
@@ -231,10 +331,14 @@ var File_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto 
 
 const file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDesc = "" +
 	"\n" +
-	"Fenvoy/extensions/filters/http/header_mutation/v3/header_mutation.proto\x120envoy.extensions.filters.http.header_mutation.v3\x1a:envoy/config/common/mutation_rules/v3/mutation_rules.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a\x1dudpa/annotations/status.proto\"\xf1\x04\n" +
+	"Fenvoy/extensions/filters/http/header_mutation/v3/header_mutation.proto\x120envoy.extensions.filters.http.header_mutation.v3\x1a:envoy/config/common/mutation_rules/v3/mutation_rules.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a$envoy/config/core/v3/extension.proto\x1a\"envoy/type/matcher/v3/string.proto\x1a\x1dudpa/annotations/status.proto\"\xc0\x01\n" +
+	"\x12RequestCookieRules\x12Q\n" +
+	"\x0fallowed_cookies\x18\x01 \x01(\v2(.envoy.type.matcher.v3.ListStringMatcherR\x0eallowedCookies\x12W\n" +
+	"\x12disallowed_cookies\x18\x02 \x01(\v2(.envoy.type.matcher.v3.ListStringMatcherR\x11disallowedCookies\"\xe9\x05\n" +
 	"\tMutations\x12b\n" +
 	"\x11request_mutations\x18\x01 \x03(\v25.envoy.config.common.mutation_rules.v3.HeaderMutationR\x10requestMutations\x12b\n" +
-	"\x19query_parameter_mutations\x18\x03 \x03(\v2&.envoy.config.core.v3.KeyValueMutationR\x17queryParameterMutations\x12d\n" +
+	"\x19query_parameter_mutations\x18\x03 \x03(\v2&.envoy.config.core.v3.KeyValueMutationR\x17queryParameterMutations\x12v\n" +
+	"\x14request_cookie_rules\x18\a \x01(\v2D.envoy.extensions.filters.http.header_mutation.v3.RequestCookieRulesR\x12requestCookieRules\x12d\n" +
 	"\x12response_mutations\x18\x02 \x03(\v25.envoy.config.common.mutation_rules.v3.HeaderMutationR\x11responseMutations\x12u\n" +
 	"\x1bresponse_trailers_mutations\x18\x04 \x03(\v25.envoy.config.common.mutation_rules.v3.HeaderMutationR\x19responseTrailersMutations\x12s\n" +
 	"\x1arequest_trailers_mutations\x18\x05 \x03(\v25.envoy.config.common.mutation_rules.v3.HeaderMutationR\x18requestTrailersMutations\x12J\n" +
@@ -260,29 +364,34 @@ func file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto
 	return file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDescData
 }
 
-var file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_goTypes = []any{
-	(*Mutations)(nil),                // 0: envoy.extensions.filters.http.header_mutation.v3.Mutations
-	(*HeaderMutationPerRoute)(nil),   // 1: envoy.extensions.filters.http.header_mutation.v3.HeaderMutationPerRoute
-	(*HeaderMutation)(nil),           // 2: envoy.extensions.filters.http.header_mutation.v3.HeaderMutation
-	(*v3.HeaderMutation)(nil),        // 3: envoy.config.common.mutation_rules.v3.HeaderMutation
-	(*v31.KeyValueMutation)(nil),     // 4: envoy.config.core.v3.KeyValueMutation
-	(*v31.TypedExtensionConfig)(nil), // 5: envoy.config.core.v3.TypedExtensionConfig
+	(*RequestCookieRules)(nil),       // 0: envoy.extensions.filters.http.header_mutation.v3.RequestCookieRules
+	(*Mutations)(nil),                // 1: envoy.extensions.filters.http.header_mutation.v3.Mutations
+	(*HeaderMutationPerRoute)(nil),   // 2: envoy.extensions.filters.http.header_mutation.v3.HeaderMutationPerRoute
+	(*HeaderMutation)(nil),           // 3: envoy.extensions.filters.http.header_mutation.v3.HeaderMutation
+	(*v3.ListStringMatcher)(nil),     // 4: envoy.type.matcher.v3.ListStringMatcher
+	(*v31.HeaderMutation)(nil),       // 5: envoy.config.common.mutation_rules.v3.HeaderMutation
+	(*v32.KeyValueMutation)(nil),     // 6: envoy.config.core.v3.KeyValueMutation
+	(*v32.TypedExtensionConfig)(nil), // 7: envoy.config.core.v3.TypedExtensionConfig
 }
 var file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_depIdxs = []int32{
-	3, // 0: envoy.extensions.filters.http.header_mutation.v3.Mutations.request_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
-	4, // 1: envoy.extensions.filters.http.header_mutation.v3.Mutations.query_parameter_mutations:type_name -> envoy.config.core.v3.KeyValueMutation
-	3, // 2: envoy.extensions.filters.http.header_mutation.v3.Mutations.response_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
-	3, // 3: envoy.extensions.filters.http.header_mutation.v3.Mutations.response_trailers_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
-	3, // 4: envoy.extensions.filters.http.header_mutation.v3.Mutations.request_trailers_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
-	5, // 5: envoy.extensions.filters.http.header_mutation.v3.Mutations.formatters:type_name -> envoy.config.core.v3.TypedExtensionConfig
-	0, // 6: envoy.extensions.filters.http.header_mutation.v3.HeaderMutationPerRoute.mutations:type_name -> envoy.extensions.filters.http.header_mutation.v3.Mutations
-	0, // 7: envoy.extensions.filters.http.header_mutation.v3.HeaderMutation.mutations:type_name -> envoy.extensions.filters.http.header_mutation.v3.Mutations
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	4,  // 0: envoy.extensions.filters.http.header_mutation.v3.RequestCookieRules.allowed_cookies:type_name -> envoy.type.matcher.v3.ListStringMatcher
+	4,  // 1: envoy.extensions.filters.http.header_mutation.v3.RequestCookieRules.disallowed_cookies:type_name -> envoy.type.matcher.v3.ListStringMatcher
+	5,  // 2: envoy.extensions.filters.http.header_mutation.v3.Mutations.request_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
+	6,  // 3: envoy.extensions.filters.http.header_mutation.v3.Mutations.query_parameter_mutations:type_name -> envoy.config.core.v3.KeyValueMutation
+	0,  // 4: envoy.extensions.filters.http.header_mutation.v3.Mutations.request_cookie_rules:type_name -> envoy.extensions.filters.http.header_mutation.v3.RequestCookieRules
+	5,  // 5: envoy.extensions.filters.http.header_mutation.v3.Mutations.response_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
+	5,  // 6: envoy.extensions.filters.http.header_mutation.v3.Mutations.response_trailers_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
+	5,  // 7: envoy.extensions.filters.http.header_mutation.v3.Mutations.request_trailers_mutations:type_name -> envoy.config.common.mutation_rules.v3.HeaderMutation
+	7,  // 8: envoy.extensions.filters.http.header_mutation.v3.Mutations.formatters:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	1,  // 9: envoy.extensions.filters.http.header_mutation.v3.HeaderMutationPerRoute.mutations:type_name -> envoy.extensions.filters.http.header_mutation.v3.Mutations
+	1,  // 10: envoy.extensions.filters.http.header_mutation.v3.HeaderMutation.mutations:type_name -> envoy.extensions.filters.http.header_mutation.v3.Mutations
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_init() }
@@ -296,7 +405,7 @@ func file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDesc), len(file_envoy_extensions_filters_http_header_mutation_v3_header_mutation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

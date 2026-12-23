@@ -8,8 +8,9 @@
 package header_mutationv3
 
 import (
-	v3 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
-	v31 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/config/common/mutation_rules/v3"
+	v32 "github.com/envoyproxy/go-control-plane/envoy/config/core/v3"
+	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -22,6 +23,40 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+func (this *RequestCookieRules) EqualVT(that *RequestCookieRules) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if equal, ok := interface{}(this.AllowedCookies).(interface {
+		EqualVT(*v3.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.AllowedCookies) {
+			return false
+		}
+	} else if !proto.Equal(this.AllowedCookies, that.AllowedCookies) {
+		return false
+	}
+	if equal, ok := interface{}(this.DisallowedCookies).(interface {
+		EqualVT(*v3.ListStringMatcher) bool
+	}); ok {
+		if !equal.EqualVT(that.DisallowedCookies) {
+			return false
+		}
+	} else if !proto.Equal(this.DisallowedCookies, that.DisallowedCookies) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *RequestCookieRules) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*RequestCookieRules)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (this *Mutations) EqualVT(that *Mutations) bool {
 	if this == that {
 		return true
@@ -35,12 +70,14 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.RequestMutations[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v3.HeaderMutation{}
+				p = &v31.HeaderMutation{}
 			}
 			if q == nil {
-				q = &v3.HeaderMutation{}
+				q = &v31.HeaderMutation{}
 			}
-			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderMutation) bool
+			}); ok {
 				if !equal.EqualVT(q) {
 					return false
 				}
@@ -56,12 +93,14 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.ResponseMutations[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v3.HeaderMutation{}
+				p = &v31.HeaderMutation{}
 			}
 			if q == nil {
-				q = &v3.HeaderMutation{}
+				q = &v31.HeaderMutation{}
 			}
-			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderMutation) bool
+			}); ok {
 				if !equal.EqualVT(q) {
 					return false
 				}
@@ -77,13 +116,13 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.QueryParameterMutations[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v31.KeyValueMutation{}
+				p = &v32.KeyValueMutation{}
 			}
 			if q == nil {
-				q = &v31.KeyValueMutation{}
+				q = &v32.KeyValueMutation{}
 			}
 			if equal, ok := interface{}(p).(interface {
-				EqualVT(*v31.KeyValueMutation) bool
+				EqualVT(*v32.KeyValueMutation) bool
 			}); ok {
 				if !equal.EqualVT(q) {
 					return false
@@ -100,12 +139,14 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.ResponseTrailersMutations[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v3.HeaderMutation{}
+				p = &v31.HeaderMutation{}
 			}
 			if q == nil {
-				q = &v3.HeaderMutation{}
+				q = &v31.HeaderMutation{}
 			}
-			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderMutation) bool
+			}); ok {
 				if !equal.EqualVT(q) {
 					return false
 				}
@@ -121,12 +162,14 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.RequestTrailersMutations[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v3.HeaderMutation{}
+				p = &v31.HeaderMutation{}
 			}
 			if q == nil {
-				q = &v3.HeaderMutation{}
+				q = &v31.HeaderMutation{}
 			}
-			if equal, ok := interface{}(p).(interface{ EqualVT(*v3.HeaderMutation) bool }); ok {
+			if equal, ok := interface{}(p).(interface {
+				EqualVT(*v31.HeaderMutation) bool
+			}); ok {
 				if !equal.EqualVT(q) {
 					return false
 				}
@@ -142,13 +185,13 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 		vy := that.Formatters[i]
 		if p, q := vx, vy; p != q {
 			if p == nil {
-				p = &v31.TypedExtensionConfig{}
+				p = &v32.TypedExtensionConfig{}
 			}
 			if q == nil {
-				q = &v31.TypedExtensionConfig{}
+				q = &v32.TypedExtensionConfig{}
 			}
 			if equal, ok := interface{}(p).(interface {
-				EqualVT(*v31.TypedExtensionConfig) bool
+				EqualVT(*v32.TypedExtensionConfig) bool
 			}); ok {
 				if !equal.EqualVT(q) {
 					return false
@@ -157,6 +200,9 @@ func (this *Mutations) EqualVT(that *Mutations) bool {
 				return false
 			}
 		}
+	}
+	if !this.RequestCookieRules.EqualVT(that.RequestCookieRules) {
+		return false
 	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
@@ -209,6 +255,83 @@ func (this *HeaderMutation) EqualMessageVT(thatMsg proto.Message) bool {
 	}
 	return this.EqualVT(that)
 }
+func (m *RequestCookieRules) MarshalVTStrict() (dAtA []byte, err error) {
+	if m == nil {
+		return nil, nil
+	}
+	size := m.SizeVT()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBufferVTStrict(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *RequestCookieRules) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *RequestCookieRules) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	if m == nil {
+		return 0, nil
+	}
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.unknownFields != nil {
+		i -= len(m.unknownFields)
+		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.DisallowedCookies != nil {
+		if vtmsg, ok := interface{}(m.DisallowedCookies).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.DisallowedCookies)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if m.AllowedCookies != nil {
+		if vtmsg, ok := interface{}(m.AllowedCookies).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.AllowedCookies)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *Mutations) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -238,6 +361,16 @@ func (m *Mutations) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.RequestCookieRules != nil {
+		size, err := m.RequestCookieRules.MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x3a
 	}
 	if len(m.Formatters) > 0 {
 		for iNdEx := len(m.Formatters) - 1; iNdEx >= 0; iNdEx-- {
@@ -482,6 +615,36 @@ func (m *HeaderMutation) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) 
 	return len(dAtA) - i, nil
 }
 
+func (m *RequestCookieRules) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.AllowedCookies != nil {
+		if size, ok := interface{}(m.AllowedCookies).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.AllowedCookies)
+		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.DisallowedCookies != nil {
+		if size, ok := interface{}(m.DisallowedCookies).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.DisallowedCookies)
+		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	n += len(m.unknownFields)
+	return n
+}
+
 func (m *Mutations) SizeVT() (n int) {
 	if m == nil {
 		return 0
@@ -559,6 +722,10 @@ func (m *Mutations) SizeVT() (n int) {
 			}
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
+	}
+	if m.RequestCookieRules != nil {
+		l = m.RequestCookieRules.SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n
