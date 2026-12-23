@@ -27,6 +27,11 @@ const (
 
 // Configuration for the dynamic module certificate validator.
 //
+// .. note::
+//
+//	Downstream TLS session resumption is disabled when this validator is used, since a resumed
+//	session is not verified by the module again.
+//
 // Example:
 //
 // .. validated-code-block:: yaml
