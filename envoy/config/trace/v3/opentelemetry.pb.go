@@ -97,7 +97,7 @@ func (OpenTelemetryConfig_TraceContextFormat) EnumDescriptor() ([]byte, []int) {
 //
 //	[#extension: envoy.tracers.opentelemetry]
 //
-// [#next-free-field: 13]
+// [#next-free-field: 14]
 type OpenTelemetryConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The upstream gRPC cluster that will receive OTLP traces.
@@ -174,8 +174,47 @@ type OpenTelemetryConfig struct {
 	//
 	// Each format may be listed at most once. If not specified, the default is ``[TRACE_CONTEXT]``.
 	OutgoingTraceContext []OpenTelemetryConfig_TraceContextFormat `protobuf:"varint,12,rep,packed,name=outgoing_trace_context,json=outgoingTraceContext,proto3,enum=envoy.config.trace.v3.OpenTelemetryConfig_TraceContextFormat" json:"outgoing_trace_context,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Whether a sampled parent span context extracted from the downstream request is honored when
+	// Envoy's tracing decision did not select the request.
+	//
+	// If false (the default), Envoy's tracing decision is final: a request that Envoy does not
+	// trace is not sampled, even if its parent span context is sampled.
+	//
+	// If true, a request with a sampled parent span context (W3C ``traceparent`` or B3) is sampled
+	// when, in this Envoy's tracing decision, it was only not selected by
+	// :ref:`random_sampling <envoy_v3_api_field_extensions.filters.network.http_connection_manager.v3.HttpConnectionManager.Tracing.random_sampling>`
+	// and it passes
+	// :ref:`overall_sampling <envoy_v3_api_field_extensions.filters.network.http_connection_manager.v3.HttpConnectionManager.Tracing.overall_sampling>`.
+	// If a :ref:`sampler <envoy_v3_api_field_config.trace.v3.OpenTelemetryConfig.sampler>` is
+	// configured, the sampler must also sample it. This setting never samples a request whose parent
+	// span context is not sampled.
+	// The request is still not sampled when it is rejected by ``overall_sampling``, when it carries
+	// :ref:`x-client-trace-id <config_http_conn_man_headers_x-client-trace-id>` and is rejected by
+	// :ref:`client_sampling <envoy_v3_api_field_extensions.filters.network.http_connection_manager.v3.HttpConnectionManager.Tracing.client_sampling>`,
+	// when it has no usable request ID, and when it is known to be a health check when the span
+	// starts. A ``traceparent`` must pass the strict W3C format check. Requests without a parent span
+	// context are not affected.
+	//
+	// ``random_sampling`` and ``overall_sampling`` use the same value derived from the request ID, so
+	// only requests whose value falls at or above the ``random_sampling`` percentage and below the
+	// ``overall_sampling`` percentage can follow their parent.
+	//
+	// The decision is made once, when the span starts. As for other spans that continue a parent span
+	// context, a later route refresh does not change it. Internally created streams, such as
+	// internal redirects, keep Envoy's tracing decision. Requests that follow their parent are still
+	// counted as ``not_traceable`` in the
+	// :ref:`connection manager tracing statistics <config_http_conn_man_stats>`. Their request ID is
+	// not marked as traced, so each Envoy on the path decides again, and an Envoy that does not set
+	// this field still vetoes the parent.
+	//
+	// .. attention::
+	//
+	//   Any downstream that sends a sampled parent span context can request tracing, up to
+	//   ``overall_sampling``. Consider this before enabling it for untrusted downstreams, such as at
+	//   the edge.
+	HonorParentSamplingDecision bool `protobuf:"varint,13,opt,name=honor_parent_sampling_decision,json=honorParentSamplingDecision,proto3" json:"honor_parent_sampling_decision,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *OpenTelemetryConfig) Reset() {
@@ -292,11 +331,18 @@ func (x *OpenTelemetryConfig) GetOutgoingTraceContext() []OpenTelemetryConfig_Tr
 	return nil
 }
 
+func (x *OpenTelemetryConfig) GetHonorParentSamplingDecision() bool {
+	if x != nil {
+		return x.HonorParentSamplingDecision
+	}
+	return false
+}
+
 var File_envoy_config_trace_v3_opentelemetry_proto protoreflect.FileDescriptor
 
 const file_envoy_config_trace_v3_opentelemetry_proto_rawDesc = "" +
 	"\n" +
-	")envoy/config/trace/v3/opentelemetry.proto\x12\x15envoy.config.trace.v3\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a'envoy/config/core/v3/http_service.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xaf\t\n" +
+	")envoy/config/trace/v3/opentelemetry.proto\x12\x15envoy.config.trace.v3\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/grpc_service.proto\x1a'envoy/config/core/v3/http_service.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xf4\t\n" +
 	"\x13OpenTelemetryConfig\x12[\n" +
 	"\fgrpc_service\x18\x01 \x01(\v2!.envoy.config.core.v3.GrpcServiceB\x15\xf2\x98\xfe\x8f\x05\x0f\x12\rotlp_exporterR\vgrpcService\x12[\n" +
 	"\fhttp_service\x18\x03 \x01(\v2!.envoy.config.core.v3.HttpServiceB\x15\xf2\x98\xfe\x8f\x05\x0f\x12\rotlp_exporterR\vhttpService\x12]\n" +
@@ -312,7 +358,8 @@ const file_envoy_config_trace_v3_opentelemetry_proto_rawDesc = "" +
 	"\x16incoming_trace_context\x18\v \x03(\x0e2=.envoy.config.trace.v3.OpenTelemetryConfig.TraceContextFormatB\r\xfaB\n" +
 	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\x14incomingTraceContext\x12\x82\x01\n" +
 	"\x16outgoing_trace_context\x18\f \x03(\x0e2=.envoy.config.trace.v3.OpenTelemetryConfig.TraceContextFormatB\r\xfaB\n" +
-	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\x14outgoingTraceContext\"=\n" +
+	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\x14outgoingTraceContext\x12C\n" +
+	"\x1ehonor_parent_sampling_decision\x18\r \x01(\bR\x1bhonorParentSamplingDecision\"=\n" +
 	"\x12TraceContextFormat\x12\x11\n" +
 	"\rTRACE_CONTEXT\x10\x00\x12\x06\n" +
 	"\x02B3\x10\x01\x12\f\n" +

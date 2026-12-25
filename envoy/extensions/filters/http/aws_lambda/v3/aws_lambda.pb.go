@@ -8,6 +8,7 @@ package aws_lambdav3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/aws/v3"
 	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -76,7 +77,7 @@ func (Config_InvocationMode) EnumDescriptor() ([]byte, []int) {
 }
 
 // AWS Lambda filter config
-// [#next-free-field: 9]
+// [#next-free-field: 10]
 type Config struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The ARN of the AWS Lambda to invoke when the filter is engaged
@@ -107,12 +108,17 @@ type Config struct {
 	// If credentials configuration is provided, this configuration will be ignored.
 	// If this field is provided, then the default providers chain specified in the documentation will be ignored.
 	// (See :ref:`default credentials providers <config_http_filters_aws_lambda_credentials>`).
+	// If :ref:`credential_provider <envoy_v3_api_field_extensions.filters.http.aws_lambda.v3.Config.credential_provider>`
+	// is set, this field is ignored.
 	CredentialsProfile string `protobuf:"bytes,5,opt,name=credentials_profile,json=credentialsProfile,proto3" json:"credentials_profile,omitempty"`
 	// Specifies the credentials to be used. This parameter is optional and if it is set,
 	// it will override other providers and will take precedence over credentials_profile.
 	// The provider chain is limited to the configuration credentials provider.
 	// If this field is provided, then the default providers chain specified in the documentation will be ignored.
 	// (See :ref:`default credentials providers <config_http_filters_aws_lambda_credentials>`).
+	//
+	// If :ref:`credential_provider <envoy_v3_api_field_extensions.filters.http.aws_lambda.v3.Config.credential_provider>`
+	// is set, this field is ignored.
 	//
 	// .. warning::
 	//   Distributing the AWS credentials via this configuration should not be done in production.
@@ -149,8 +155,22 @@ type Config struct {
 	//
 	// When applied, all headers that start with ``x-amzn`` and headers ``foo`` and ``bar`` will be signed and all other headers will be excluded from signing except required headers.
 	MatchIncludedHeaders []*v3.StringMatcher `protobuf:"bytes,8,rep,name=match_included_headers,json=matchIncludedHeaders,proto3" json:"match_included_headers,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The credential provider for signing the request. This is optional and if not set,
+	// it will be retrieved using the procedure described in
+	// :ref:`default credentials providers <config_http_filters_aws_lambda_credentials>`.
+	// It supports the same providers as the AWS request signing filter, including
+	// :ref:`assume_role_credential_provider <envoy_v3_api_field_extensions.common.aws.v3.AwsCredentialProvider.assume_role_credential_provider>`
+	// to invoke the Lambda function with a role assumed through AWS STS (this requires
+	// :ref:`custom_credential_provider_chain <envoy_v3_api_field_extensions.common.aws.v3.AwsCredentialProvider.custom_credential_provider_chain>`
+	// to be set to ``true``).
+	//
+	// If set, it takes precedence over
+	// :ref:`credentials <envoy_v3_api_field_extensions.filters.http.aws_lambda.v3.Config.credentials>` and
+	// :ref:`credentials_profile <envoy_v3_api_field_extensions.filters.http.aws_lambda.v3.Config.credentials_profile>`,
+	// which are ignored.
+	CredentialProvider *v31.AwsCredentialProvider `protobuf:"bytes,9,opt,name=credential_provider,json=credentialProvider,proto3" json:"credential_provider,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Config) Reset() {
@@ -235,6 +255,13 @@ func (x *Config) GetMatchExcludedHeaders() []*v3.StringMatcher {
 func (x *Config) GetMatchIncludedHeaders() []*v3.StringMatcher {
 	if x != nil {
 		return x.MatchIncludedHeaders
+	}
+	return nil
+}
+
+func (x *Config) GetCredentialProvider() *v31.AwsCredentialProvider {
+	if x != nil {
+		return x.CredentialProvider
 	}
 	return nil
 }
@@ -355,7 +382,7 @@ var File_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto protorefle
 
 const file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_rawDesc = "" +
 	"\n" +
-	"<envoy/extensions/filters/http/aws_lambda/v3/aws_lambda.proto\x12+envoy.extensions.filters.http.aws_lambda.v3\x1a\"envoy/type/matcher/v3/string.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\xa3\x05\n" +
+	"<envoy/extensions/filters/http/aws_lambda/v3/aws_lambda.proto\x12+envoy.extensions.filters.http.aws_lambda.v3\x1a8envoy/extensions/common/aws/v3/credential_provider.proto\x1a\"envoy/type/matcher/v3/string.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"\x8b\x06\n" +
 	"\x06Config\x12\x19\n" +
 	"\x03arn\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x03arn\x12/\n" +
 	"\x13payload_passthrough\x18\x02 \x01(\bR\x12payloadPassthrough\x12u\n" +
@@ -364,7 +391,8 @@ const file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_rawDesc 
 	"\x13credentials_profile\x18\x05 \x01(\tR\x12credentialsProfile\x12Z\n" +
 	"\vcredentials\x18\x06 \x01(\v28.envoy.extensions.filters.http.aws_lambda.v3.CredentialsR\vcredentials\x12Z\n" +
 	"\x16match_excluded_headers\x18\a \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\x14matchExcludedHeaders\x12Z\n" +
-	"\x16match_included_headers\x18\b \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\x14matchIncludedHeaders\"3\n" +
+	"\x16match_included_headers\x18\b \x03(\v2$.envoy.type.matcher.v3.StringMatcherR\x14matchIncludedHeaders\x12f\n" +
+	"\x13credential_provider\x18\t \x01(\v25.envoy.extensions.common.aws.v3.AwsCredentialProviderR\x12credentialProvider\"3\n" +
 	"\x0eInvocationMode\x12\x0f\n" +
 	"\vSYNCHRONOUS\x10\x00\x12\x10\n" +
 	"\fASYNCHRONOUS\x10\x01:9\x9aň\x1e4\n" +
@@ -393,23 +421,25 @@ func file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_rawDescGZ
 var file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_goTypes = []any{
-	(Config_InvocationMode)(0), // 0: envoy.extensions.filters.http.aws_lambda.v3.Config.InvocationMode
-	(*Config)(nil),             // 1: envoy.extensions.filters.http.aws_lambda.v3.Config
-	(*Credentials)(nil),        // 2: envoy.extensions.filters.http.aws_lambda.v3.Credentials
-	(*PerRouteConfig)(nil),     // 3: envoy.extensions.filters.http.aws_lambda.v3.PerRouteConfig
-	(*v3.StringMatcher)(nil),   // 4: envoy.type.matcher.v3.StringMatcher
+	(Config_InvocationMode)(0),        // 0: envoy.extensions.filters.http.aws_lambda.v3.Config.InvocationMode
+	(*Config)(nil),                    // 1: envoy.extensions.filters.http.aws_lambda.v3.Config
+	(*Credentials)(nil),               // 2: envoy.extensions.filters.http.aws_lambda.v3.Credentials
+	(*PerRouteConfig)(nil),            // 3: envoy.extensions.filters.http.aws_lambda.v3.PerRouteConfig
+	(*v3.StringMatcher)(nil),          // 4: envoy.type.matcher.v3.StringMatcher
+	(*v31.AwsCredentialProvider)(nil), // 5: envoy.extensions.common.aws.v3.AwsCredentialProvider
 }
 var file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_depIdxs = []int32{
 	0, // 0: envoy.extensions.filters.http.aws_lambda.v3.Config.invocation_mode:type_name -> envoy.extensions.filters.http.aws_lambda.v3.Config.InvocationMode
 	2, // 1: envoy.extensions.filters.http.aws_lambda.v3.Config.credentials:type_name -> envoy.extensions.filters.http.aws_lambda.v3.Credentials
 	4, // 2: envoy.extensions.filters.http.aws_lambda.v3.Config.match_excluded_headers:type_name -> envoy.type.matcher.v3.StringMatcher
 	4, // 3: envoy.extensions.filters.http.aws_lambda.v3.Config.match_included_headers:type_name -> envoy.type.matcher.v3.StringMatcher
-	1, // 4: envoy.extensions.filters.http.aws_lambda.v3.PerRouteConfig.invoke_config:type_name -> envoy.extensions.filters.http.aws_lambda.v3.Config
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	5, // 4: envoy.extensions.filters.http.aws_lambda.v3.Config.credential_provider:type_name -> envoy.extensions.common.aws.v3.AwsCredentialProvider
+	1, // 5: envoy.extensions.filters.http.aws_lambda.v3.PerRouteConfig.invoke_config:type_name -> envoy.extensions.filters.http.aws_lambda.v3.Config
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_filters_http_aws_lambda_v3_aws_lambda_proto_init() }

@@ -1304,10 +1304,8 @@ type ExtractOnlyWithoutValidation struct {
 	//
 	// Custom value: uses the specified header name.
 	//
-	// The header-setting behavior is guarded by the
-	// ``envoy.reloadable_features.jwt_authn_add_verification_status_header``
-	// runtime flag (default on). If removal is needed downstream, use header
-	// mutation in a subsequent filter.
+	// If removal is needed downstream, use header mutation in a subsequent
+	// filter.
 	//
 	// Example: when a JWT is present in the request but fails signature
 	// verification, the request will carry:

@@ -8,6 +8,7 @@
 package aws_lambdav3
 
 import (
+	v31 "github.com/envoyproxy/go-control-plane/envoy/extensions/common/aws/v3"
 	v3 "github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3"
 	protohelpers "github.com/planetscale/vtprotobuf/protohelpers"
 	proto "google.golang.org/protobuf/proto"
@@ -86,6 +87,15 @@ func (this *Config) EqualVT(that *Config) bool {
 				return false
 			}
 		}
+	}
+	if equal, ok := interface{}(this.CredentialProvider).(interface {
+		EqualVT(*v31.AwsCredentialProvider) bool
+	}); ok {
+		if !equal.EqualVT(that.CredentialProvider) {
+			return false
+		}
+	} else if !proto.Equal(this.CredentialProvider, that.CredentialProvider) {
+		return false
 	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
@@ -170,6 +180,28 @@ func (m *Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.CredentialProvider != nil {
+		if vtmsg, ok := interface{}(m.CredentialProvider).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.CredentialProvider)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x4a
 	}
 	if len(m.MatchIncludedHeaders) > 0 {
 		for iNdEx := len(m.MatchIncludedHeaders) - 1; iNdEx >= 0; iNdEx-- {
@@ -416,6 +448,16 @@ func (m *Config) SizeVT() (n int) {
 			}
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
+	}
+	if m.CredentialProvider != nil {
+		if size, ok := interface{}(m.CredentialProvider).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.CredentialProvider)
+		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)
 	return n

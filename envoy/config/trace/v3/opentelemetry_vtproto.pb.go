@@ -116,6 +116,9 @@ func (this *OpenTelemetryConfig) EqualVT(that *OpenTelemetryConfig) bool {
 			return false
 		}
 	}
+	if this.HonorParentSamplingDecision != that.HonorParentSamplingDecision {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -155,6 +158,16 @@ func (m *OpenTelemetryConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, er
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.HonorParentSamplingDecision {
+		i--
+		if m.HonorParentSamplingDecision {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x68
 	}
 	if len(m.OutgoingTraceContext) > 0 {
 		var pksize2 int
@@ -451,6 +464,9 @@ func (m *OpenTelemetryConfig) SizeVT() (n int) {
 			l += protohelpers.SizeOfVarint(uint64(e))
 		}
 		n += 1 + protohelpers.SizeOfVarint(uint64(l)) + l
+	}
+	if m.HonorParentSamplingDecision {
+		n += 2
 	}
 	n += len(m.unknownFields)
 	return n

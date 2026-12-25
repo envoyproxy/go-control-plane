@@ -358,6 +358,8 @@ func (m *OpenTelemetryConfig) validate(all bool) error {
 
 	}
 
+	// no validation rules for HonorParentSamplingDecision
+
 	if len(errors) > 0 {
 		return OpenTelemetryConfigMultiError(errors)
 	}
