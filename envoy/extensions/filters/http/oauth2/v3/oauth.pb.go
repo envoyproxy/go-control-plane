@@ -817,7 +817,7 @@ func (x *TokenCookieChunking) GetMaxChunks() *wrapperspb.UInt32Value {
 
 // OAuth config
 //
-// [#next-free-field: 35]
+// [#next-free-field: 36]
 type OAuth2Config struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Endpoint on the authorization server to retrieve the access token from.
@@ -1002,6 +1002,19 @@ type OAuth2Config struct {
 	// be removed safely. In a rolling upgrade, set it only after every Envoy that may serve the same
 	// client understands chunked cookies.
 	TokenCookieChunking *TokenCookieChunking `protobuf:"bytes,34,opt,name=token_cookie_chunking,json=tokenCookieChunking,proto3" json:"token_cookie_chunking,omitempty"`
+	// If set to true, the refresh token request includes a ``scope`` parameter with the same value as
+	// the authorization request: the space-separated
+	// :ref:`auth_scopes <envoy_v3_api_field_extensions.filters.http.oauth2.v3.OAuth2Config.auth_scopes>`
+	// (or the default ``user`` scope when none are configured). This is permitted by
+	// `RFC 6749 section 6 <https://datatracker.ietf.org/doc/html/rfc6749#section-6>`_ as long as the
+	// requested scopes do not exceed those originally granted.
+	//
+	// Some identity providers require this. Microsoft Entra ID, for example, rejects a refresh
+	// request without ``scope`` when the OAuth2 client is also the resource the access token is
+	// issued for. Only has effect when
+	// :ref:`use_refresh_token <envoy_v3_api_field_extensions.filters.http.oauth2.v3.OAuth2Config.use_refresh_token>`
+	// is enabled. Defaults to false.
+	SendScopesOnRefresh bool `protobuf:"varint,35,opt,name=send_scopes_on_refresh,json=sendScopesOnRefresh,proto3" json:"send_scopes_on_refresh,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -1274,6 +1287,13 @@ func (x *OAuth2Config) GetTokenCookieChunking() *TokenCookieChunking {
 	return nil
 }
 
+func (x *OAuth2Config) GetSendScopesOnRefresh() bool {
+	if x != nil {
+		return x.SendScopesOnRefresh
+	}
+	return false
+}
+
 // Per-route OAuth2 config.
 //
 // This message supplies an OAuth2Config for the matched route.
@@ -1537,7 +1557,7 @@ const file_envoy_extensions_filters_http_oauth2_v3_oauth_proto_rawDesc = "" +
 	"\x13TokenCookieChunking\x12Q\n" +
 	"\x0fmax_cookie_size\x18\x01 \x01(\v2\x1c.google.protobuf.UInt32ValueB\v\xfaB\b*\x06\x18\x80 (\x80\x04R\rmaxCookieSize\x12F\n" +
 	"\n" +
-	"max_chunks\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueB\t\xfaB\x06*\x04\x18\x10(\x02R\tmaxChunks\"\xa1\x15\n" +
+	"max_chunks\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueB\t\xfaB\x06*\x04\x18\x10(\x02R\tmaxChunks\"\xd6\x15\n" +
 	"\fOAuth2Config\x12D\n" +
 	"\x0etoken_endpoint\x18\x01 \x01(\v2\x1d.envoy.config.core.v3.HttpUriR\rtokenEndpoint\x12D\n" +
 	"\fretry_policy\x18\x12 \x01(\v2!.envoy.config.core.v3.RetryPolicyR\vretryPolicy\x12>\n" +
@@ -1575,7 +1595,8 @@ const file_envoy_extensions_filters_http_oauth2_v3_oauth_proto_rawDesc = "" +
 	"\x18allowed_redirect_domains\x18\x1d \x03(\tR\x16allowedRedirectDomains\x12Y\n" +
 	"+use_access_token_expiry_for_id_token_cookie\x18\x1e \x01(\bR$useAccessTokenExpiryForIdTokenCookie\x12q\n" +
 	"\x16private_key_jwt_config\x18  \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.PrivateKeyJwtConfigR\x13privateKeyJwtConfig\x12p\n" +
-	"\x15token_cookie_chunking\x18\" \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.TokenCookieChunkingR\x13tokenCookieChunking\"p\n" +
+	"\x15token_cookie_chunking\x18\" \x01(\v2<.envoy.extensions.filters.http.oauth2.v3.TokenCookieChunkingR\x13tokenCookieChunking\x123\n" +
+	"\x16send_scopes_on_refresh\x18# \x01(\bR\x13sendScopesOnRefresh\"p\n" +
 	"\bAuthType\x12\x14\n" +
 	"\x10URL_ENCODED_BODY\x10\x00\x12\x0e\n" +
 	"\n" +

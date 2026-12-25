@@ -526,6 +526,9 @@ func (this *OAuth2Config) EqualVT(that *OAuth2Config) bool {
 	if !this.TokenCookieChunking.EqualVT(that.TokenCookieChunking) {
 		return false
 	}
+	if this.SendScopesOnRefresh != that.SendScopesOnRefresh {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -1190,6 +1193,18 @@ func (m *OAuth2Config) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.SendScopesOnRefresh {
+		i--
+		if m.SendScopesOnRefresh {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x2
+		i--
+		dAtA[i] = 0x98
 	}
 	if m.TokenCookieChunking != nil {
 		size, err := m.TokenCookieChunking.MarshalToSizedBufferVTStrict(dAtA[:i])
@@ -2148,6 +2163,9 @@ func (m *OAuth2Config) SizeVT() (n int) {
 	if m.TokenCookieChunking != nil {
 		l = m.TokenCookieChunking.SizeVT()
 		n += 2 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.SendScopesOnRefresh {
+		n += 3
 	}
 	n += len(m.unknownFields)
 	return n
