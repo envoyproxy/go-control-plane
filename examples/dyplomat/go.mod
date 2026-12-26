@@ -20,7 +20,7 @@ require (
 )
 
 require (
-	cel.dev/expr v0.25.3 // indirect
+	cel.dev/expr v0.27.0 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.51.2 // indirect
 	github.com/aws/aws-sdk-go-v2/config v1.34.3 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.3 // indirect
