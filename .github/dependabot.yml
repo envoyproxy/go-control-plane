@@ -56,9 +56,9 @@ updates:
   - package-ecosystem: gomod
     directory: /internal/tools
 
-    # Update direct and indirect dependencies
+    # Update direct dependencies
     allow:
-      - dependency-type: all
+      - dependency-type: direct
 
     schedule:
       interval: weekly
