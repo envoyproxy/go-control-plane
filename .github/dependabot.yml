@@ -1,45 +1,64 @@
 # To get started with Dependabot version updates, you'll need to specify which
 # package ecosystems to update and where the package manifests are located.
+
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
 version: 2
+
 updates:
+  # Docker dependencies
   - package-ecosystem: docker
-    directories: 
+    directories:
       - /
       - /examples/dyplomat
     schedule:
       interval: weekly
+
+  # GitHub Actions dependencies
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
       codeql-action:
-          patterns:
-            - "github/codeql-action/*"
+        patterns:
+          - "github/codeql-action/*"
+
+  # Go dependencies (all modules)
   - package-ecosystem: gomod
-    directories: 
+    directories:
       - /
       - /contrib
       - /envoy
       - /examples/dyplomat
       - /ratelimit
       - /xdsmatcher
+
+    # Update direct and indirect dependencies
+    allow:
+      - dependency-type: all
+
     schedule:
       interval: weekly
+
     groups:
       all:
         patterns:
           - "*"
         group-by: dependency-name
+
       k8s.io:
-          patterns:
-            - "k8s.io/*"
+        patterns:
+          - "k8s.io/*"
+
+  # Internal tools Go dependencies
   - package-ecosystem: gomod
     directory: /internal/tools
+
+    # Update direct and indirect dependencies
     allow:
-      - dependency-type: direct
+      - dependency-type: all
+
     schedule:
       interval: weekly
