@@ -434,12 +434,21 @@ func (cache *snapshotCache) GetSnapshot(node string) (ResourceSnapshot, error) {
 }
 
 // ClearSnapshot clears snapshot and info for a node.
+// If the node still has active watches, its status entry is retained so those
+// watches are not orphaned and continue to receive future snapshot updates.
 func (cache *snapshotCache) ClearSnapshot(node string) {
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 
 	delete(cache.snapshots, node)
-	delete(cache.status, node)
+	if info, ok := cache.status[node]; ok {
+		info.mu.RLock()
+		hasWatches := len(info.watches) > 0 || len(info.deltaWatches) > 0
+		info.mu.RUnlock()
+		if !hasWatches {
+			delete(cache.status, node)
+		}
+	}
 }
 
 // CreateWatch returns a watch for an xDS request.  A nil function may be
