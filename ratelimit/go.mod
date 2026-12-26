@@ -5,8 +5,8 @@ go 1.26.11
 replace github.com/envoyproxy/go-control-plane/envoy => ../envoy
 
 require (
-	github.com/envoyproxy/go-control-plane/envoy v1.40.0
-	google.golang.org/grpc v1.85.0
+	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419
+	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )
 
