@@ -84,6 +84,9 @@ func (this *DnsCluster) EqualVT(that *DnsCluster) bool {
 	if !(*wrapperspb.BoolValue)(this.SkipDrainingOnResolution).EqualVT((*wrapperspb.BoolValue)(that.SkipDrainingOnResolution)) {
 		return false
 	}
+	if !(*durationpb.Duration)(this.EmptyResponseHoldTime).EqualVT((*durationpb.Duration)(that.EmptyResponseHoldTime)) {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -176,6 +179,16 @@ func (m *DnsCluster) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.EmptyResponseHoldTime != nil {
+		size, err := (*durationpb.Duration)(m.EmptyResponseHoldTime).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x62
 	}
 	if m.SkipDrainingOnResolution != nil {
 		size, err := (*wrapperspb.BoolValue)(m.SkipDrainingOnResolution).MarshalToSizedBufferVTStrict(dAtA[:i])
@@ -338,6 +351,10 @@ func (m *DnsCluster) SizeVT() (n int) {
 	}
 	if m.SkipDrainingOnResolution != nil {
 		l = (*wrapperspb.BoolValue)(m.SkipDrainingOnResolution).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.EmptyResponseHoldTime != nil {
+		l = (*durationpb.Duration)(m.EmptyResponseHoldTime).SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

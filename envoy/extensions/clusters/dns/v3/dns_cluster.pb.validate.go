@@ -245,6 +245,36 @@ func (m *DnsCluster) validate(all bool) error {
 		}
 	}
 
+	if d := m.GetEmptyResponseHoldTime(); d != nil {
+		dur, err := d.AsDuration(), d.CheckValid()
+		if err != nil {
+			err = DnsClusterValidationError{
+				field:  "EmptyResponseHoldTime",
+				reason: "value is not a valid duration",
+				cause:  err,
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		} else {
+
+			gte := time.Duration(0*time.Second + 1000000*time.Nanosecond)
+
+			if dur < gte {
+				err := DnsClusterValidationError{
+					field:  "EmptyResponseHoldTime",
+					reason: "value must be greater than or equal to 1ms",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+	}
+
 	if len(errors) > 0 {
 		return DnsClusterMultiError(errors)
 	}
