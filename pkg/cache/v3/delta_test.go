@@ -327,3 +327,28 @@ func TestSnapshotCacheDeltaWatchCancel(t *testing.T) {
 	s := c.GetStatusInfo("missing")
 	assert.Nilf(t, s, "should not return a status for unknown key: got %#v", s)
 }
+
+func TestSnapshotCacheDeltaWatchNilReturnedResources(t *testing.T) {
+	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
+	snapshot := fixture.snapshot()
+	require.NoError(t, c.SetSnapshot(context.Background(), key, snapshot))
+
+	sub := stream.NewDeltaSubscription([]string{clusterName}, nil, nil, true)
+	sub.SetReturnedResources(nil)
+
+	watch := make(chan cache.DeltaResponse, 1)
+	_, err := c.CreateDeltaWatch(&discovery.DeltaDiscoveryRequest{
+		TypeUrl:                rsrc.EndpointType,
+		ResourceNamesSubscribe: []string{clusterName},
+	}, sub, watch)
+	require.NoError(t, err)
+
+	select {
+	case out := <-watch:
+		assert.Len(t, out.(*cache.RawDeltaResponse).GetRawResources(), 1)
+		assert.Equal(t, snapshot.GetVersionMap(rsrc.EndpointType), out.GetReturnedResources())
+		assert.Nil(t, sub.ReturnedResources())
+	case <-time.After(time.Second):
+		t.Fatal("failed to receive snapshot response")
+	}
+}

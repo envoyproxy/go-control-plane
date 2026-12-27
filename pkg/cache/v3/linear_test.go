@@ -1757,3 +1757,34 @@ func TestLinearCancelAfterResponseKeepsWatchCount(t *testing.T) {
 	cancelWildcard()
 	checkTotalWatchCount(t, c, 0)
 }
+
+func TestLinearNilReturnedResources(t *testing.T) {
+	c := NewLinearCache(testType, WithInitialResources(map[string]types.Resource{"a": testResource("a")}))
+
+	t.Run("sotw", func(t *testing.T) {
+		req := &Request{ResourceNames: []string{"a"}, TypeUrl: testType}
+		sub := subFromRequest(req)
+		sub.SetReturnedResources(nil)
+
+		w := make(chan Response, 1)
+		_, err := c.CreateWatch(req, sub, w)
+		require.NoError(t, err)
+		resp := verifyResponse(t, w, "0", 1)
+		assert.Equal(t, map[string]string{"a": "0"}, resp.GetReturnedResources())
+		assert.Nil(t, sub.ReturnedResources())
+	})
+
+	t.Run("delta", func(t *testing.T) {
+		req := &DeltaRequest{ResourceNamesSubscribe: []string{"a"}, TypeUrl: testType}
+		sub := subFromDeltaRequest(req)
+		sub.SetReturnedResources(nil)
+
+		w := make(chan DeltaResponse, 1)
+		_, err := c.CreateDeltaWatch(req, sub, w)
+		require.NoError(t, err)
+		hash := hashResource(t, testResource("a"))
+		resp := verifyDeltaResponse(t, w, []resourceInfo{{"a", hash}}, nil)
+		assert.Equal(t, map[string]string{"a": hash}, resp.GetReturnedResources())
+		assert.Nil(t, sub.ReturnedResources())
+	})
+}

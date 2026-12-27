@@ -624,3 +624,31 @@ func TestAvertPanicForWatchOnNonExistentSnapshot(t *testing.T) {
 
 	<-responder
 }
+
+func TestSnapshotCacheWatchNilReturnedResources(t *testing.T) {
+	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
+	require.NoError(t, c.SetSnapshot(context.Background(), key, fixture.snapshot()))
+
+	// The known resources are only used when the client already has the snapshot version
+	// and the type does not require full-state responses.
+	req := &discovery.DiscoveryRequest{
+		TypeUrl:       rsrc.EndpointType,
+		VersionInfo:   fixture.version,
+		ResourceNames: []string{clusterName},
+	}
+	sub := subFromRequest(req)
+	sub.SetReturnedResources(nil)
+
+	watch := make(chan cache.Response, 1)
+	_, err := c.CreateWatch(req, sub, watch)
+	require.NoError(t, err)
+
+	select {
+	case out := <-watch:
+		assert.Len(t, out.(*cache.RawResponse).GetRawResources(), 1)
+		assert.Equal(t, map[string]string{clusterName: fixture.version}, out.GetReturnedResources())
+		assert.Nil(t, sub.ReturnedResources())
+	case <-time.After(time.Second):
+		t.Fatal("failed to receive snapshot response")
+	}
+}

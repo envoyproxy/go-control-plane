@@ -399,7 +399,7 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 
 	// returnedVersions includes all resources currently known to the subscription and their version.
 	// Clone the current returned versions. The cache should not alter the subscription
-	returnedVersions := maps.Clone(sub.ReturnedResources())
+	returnedVersions := cloneReturnedResources(sub.ReturnedResources())
 
 	resources := make([]*cachedResource, 0, len(resourcesToReturn))
 	for _, resourceName := range resourcesToReturn {
