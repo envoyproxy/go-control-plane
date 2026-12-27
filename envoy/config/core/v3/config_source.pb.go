@@ -861,6 +861,75 @@ func (x *ExtensionConfigSource) GetTypeUrls() []string {
 	return nil
 }
 
+// A collection of xDS resources to subscribe to.
+//
+// This message is paired with a :ref:`ConfigSource <envoy_v3_api_msg_config.core.v3.ConfigSource>`
+// specifying where to fetch the resources from, so all non-“xdstp://“ resources listed here are
+// fetched from that same xDS stream. “xdstp://“ resources (when supported) do not have this
+// restriction and instead come from whatever server is configured for the specified authority.
+//
+// Entries in both lists are sent verbatim on the wire (via “DiscoveryRequest.resource_names“ for
+// SotW or “DeltaDiscoveryRequest.resource_names_subscribe“ for Delta). At least one entry must be
+// set across both lists when this configuration is set explicitly, to avoid falling back to legacy
+// empty-list wildcard semantics.
+type ResourceCollection struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Individual resources to subscribe to. Must not be ``*`` or end in ``/*``. May be old-style
+	// names or ``xdstp://`` names.
+	IndividualResources []string `protobuf:"bytes,1,rep,name=individual_resources,json=individualResources,proto3" json:"individual_resources,omitempty"`
+	// Collection resources to subscribe to. May be old-style names or ``xdstp://`` names. If an
+	// entry ends in ``/*``, it is a glob collection; ``*`` is the wildcard collection, and if
+	// present it must be the only entry across both lists; otherwise, the entry is a list
+	// collection. Note that Envoy does not currently support list collections.
+	CollectionResources []string `protobuf:"bytes,2,rep,name=collection_resources,json=collectionResources,proto3" json:"collection_resources,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ResourceCollection) Reset() {
+	*x = ResourceCollection{}
+	mi := &file_envoy_config_core_v3_config_source_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResourceCollection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResourceCollection) ProtoMessage() {}
+
+func (x *ResourceCollection) ProtoReflect() protoreflect.Message {
+	mi := &file_envoy_config_core_v3_config_source_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResourceCollection.ProtoReflect.Descriptor instead.
+func (*ResourceCollection) Descriptor() ([]byte, []int) {
+	return file_envoy_config_core_v3_config_source_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ResourceCollection) GetIndividualResources() []string {
+	if x != nil {
+		return x.IndividualResources
+	}
+	return nil
+}
+
+func (x *ResourceCollection) GetCollectionResources() []string {
+	if x != nil {
+		return x.CollectionResources
+	}
+	return nil
+}
+
 var File_envoy_config_core_v3_config_source_proto protoreflect.FileDescriptor
 
 const file_envoy_config_core_v3_config_source_proto_rawDesc = "" +
@@ -916,7 +985,10 @@ const file_envoy_config_core_v3_config_source_proto_rawDesc = "" +
 	"\rconfig_source\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\xa2\x01\x02\b\x01R\fconfigSource\x12;\n" +
 	"\x0edefault_config\x18\x02 \x01(\v2\x14.google.protobuf.AnyR\rdefaultConfig\x12N\n" +
 	"$apply_default_config_without_warming\x18\x03 \x01(\bR applyDefaultConfigWithoutWarming\x12%\n" +
-	"\ttype_urls\x18\x04 \x03(\tB\b\xfaB\x05\x92\x01\x02\b\x01R\btypeUrls*3\n" +
+	"\ttype_urls\x18\x04 \x03(\tB\b\xfaB\x05\x92\x01\x02\b\x01R\btypeUrls\"\x96\x01\n" +
+	"\x12ResourceCollection\x12?\n" +
+	"\x14individual_resources\x18\x01 \x03(\tB\f\xfaB\t\x92\x01\x06\"\x04r\x02\x10\x01R\x13individualResources\x12?\n" +
+	"\x14collection_resources\x18\x02 \x03(\tB\f\xfaB\t\x92\x01\x06\"\x04r\x02\x10\x01R\x13collectionResources*3\n" +
 	"\n" +
 	"ApiVersion\x12\b\n" +
 	"\x04AUTO\x10\x00\x12\x13\n" +
@@ -937,7 +1009,7 @@ func file_envoy_config_core_v3_config_source_proto_rawDescGZIP() []byte {
 }
 
 var file_envoy_config_core_v3_config_source_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_envoy_config_core_v3_config_source_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_envoy_config_core_v3_config_source_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_envoy_config_core_v3_config_source_proto_goTypes = []any{
 	(ApiVersion)(0),                // 0: envoy.config.core.v3.ApiVersion
 	(ApiConfigSource_ApiType)(0),   // 1: envoy.config.core.v3.ApiConfigSource.ApiType
@@ -948,37 +1020,38 @@ var file_envoy_config_core_v3_config_source_proto_goTypes = []any{
 	(*PathConfigSource)(nil),       // 6: envoy.config.core.v3.PathConfigSource
 	(*ConfigSource)(nil),           // 7: envoy.config.core.v3.ConfigSource
 	(*ExtensionConfigSource)(nil),  // 8: envoy.config.core.v3.ExtensionConfigSource
-	(*GrpcService)(nil),            // 9: envoy.config.core.v3.GrpcService
-	(*durationpb.Duration)(nil),    // 10: google.protobuf.Duration
-	(*TypedExtensionConfig)(nil),   // 11: envoy.config.core.v3.TypedExtensionConfig
-	(*wrapperspb.UInt32Value)(nil), // 12: google.protobuf.UInt32Value
-	(*wrapperspb.DoubleValue)(nil), // 13: google.protobuf.DoubleValue
-	(*WatchedDirectory)(nil),       // 14: envoy.config.core.v3.WatchedDirectory
-	(*v3.Authority)(nil),           // 15: xds.core.v3.Authority
-	(*anypb.Any)(nil),              // 16: google.protobuf.Any
+	(*ResourceCollection)(nil),     // 9: envoy.config.core.v3.ResourceCollection
+	(*GrpcService)(nil),            // 10: envoy.config.core.v3.GrpcService
+	(*durationpb.Duration)(nil),    // 11: google.protobuf.Duration
+	(*TypedExtensionConfig)(nil),   // 12: envoy.config.core.v3.TypedExtensionConfig
+	(*wrapperspb.UInt32Value)(nil), // 13: google.protobuf.UInt32Value
+	(*wrapperspb.DoubleValue)(nil), // 14: google.protobuf.DoubleValue
+	(*WatchedDirectory)(nil),       // 15: envoy.config.core.v3.WatchedDirectory
+	(*v3.Authority)(nil),           // 16: xds.core.v3.Authority
+	(*anypb.Any)(nil),              // 17: google.protobuf.Any
 }
 var file_envoy_config_core_v3_config_source_proto_depIdxs = []int32{
 	1,  // 0: envoy.config.core.v3.ApiConfigSource.api_type:type_name -> envoy.config.core.v3.ApiConfigSource.ApiType
 	0,  // 1: envoy.config.core.v3.ApiConfigSource.transport_api_version:type_name -> envoy.config.core.v3.ApiVersion
-	9,  // 2: envoy.config.core.v3.ApiConfigSource.grpc_services:type_name -> envoy.config.core.v3.GrpcService
-	10, // 3: envoy.config.core.v3.ApiConfigSource.refresh_delay:type_name -> google.protobuf.Duration
-	10, // 4: envoy.config.core.v3.ApiConfigSource.request_timeout:type_name -> google.protobuf.Duration
+	10, // 2: envoy.config.core.v3.ApiConfigSource.grpc_services:type_name -> envoy.config.core.v3.GrpcService
+	11, // 3: envoy.config.core.v3.ApiConfigSource.refresh_delay:type_name -> google.protobuf.Duration
+	11, // 4: envoy.config.core.v3.ApiConfigSource.request_timeout:type_name -> google.protobuf.Duration
 	5,  // 5: envoy.config.core.v3.ApiConfigSource.rate_limit_settings:type_name -> envoy.config.core.v3.RateLimitSettings
-	11, // 6: envoy.config.core.v3.ApiConfigSource.config_validators:type_name -> envoy.config.core.v3.TypedExtensionConfig
+	12, // 6: envoy.config.core.v3.ApiConfigSource.config_validators:type_name -> envoy.config.core.v3.TypedExtensionConfig
 	0,  // 7: envoy.config.core.v3.SelfConfigSource.transport_api_version:type_name -> envoy.config.core.v3.ApiVersion
-	12, // 8: envoy.config.core.v3.RateLimitSettings.max_tokens:type_name -> google.protobuf.UInt32Value
-	13, // 9: envoy.config.core.v3.RateLimitSettings.fill_rate:type_name -> google.protobuf.DoubleValue
-	14, // 10: envoy.config.core.v3.PathConfigSource.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
-	10, // 11: envoy.config.core.v3.PathConfigSource.poll_interval:type_name -> google.protobuf.Duration
-	15, // 12: envoy.config.core.v3.ConfigSource.authorities:type_name -> xds.core.v3.Authority
+	13, // 8: envoy.config.core.v3.RateLimitSettings.max_tokens:type_name -> google.protobuf.UInt32Value
+	14, // 9: envoy.config.core.v3.RateLimitSettings.fill_rate:type_name -> google.protobuf.DoubleValue
+	15, // 10: envoy.config.core.v3.PathConfigSource.watched_directory:type_name -> envoy.config.core.v3.WatchedDirectory
+	11, // 11: envoy.config.core.v3.PathConfigSource.poll_interval:type_name -> google.protobuf.Duration
+	16, // 12: envoy.config.core.v3.ConfigSource.authorities:type_name -> xds.core.v3.Authority
 	6,  // 13: envoy.config.core.v3.ConfigSource.path_config_source:type_name -> envoy.config.core.v3.PathConfigSource
 	2,  // 14: envoy.config.core.v3.ConfigSource.api_config_source:type_name -> envoy.config.core.v3.ApiConfigSource
 	3,  // 15: envoy.config.core.v3.ConfigSource.ads:type_name -> envoy.config.core.v3.AggregatedConfigSource
 	4,  // 16: envoy.config.core.v3.ConfigSource.self:type_name -> envoy.config.core.v3.SelfConfigSource
-	10, // 17: envoy.config.core.v3.ConfigSource.initial_fetch_timeout:type_name -> google.protobuf.Duration
+	11, // 17: envoy.config.core.v3.ConfigSource.initial_fetch_timeout:type_name -> google.protobuf.Duration
 	0,  // 18: envoy.config.core.v3.ConfigSource.resource_api_version:type_name -> envoy.config.core.v3.ApiVersion
 	7,  // 19: envoy.config.core.v3.ExtensionConfigSource.config_source:type_name -> envoy.config.core.v3.ConfigSource
-	16, // 20: envoy.config.core.v3.ExtensionConfigSource.default_config:type_name -> google.protobuf.Any
+	17, // 20: envoy.config.core.v3.ExtensionConfigSource.default_config:type_name -> google.protobuf.Any
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name
@@ -1007,7 +1080,7 @@ func file_envoy_config_core_v3_config_source_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_config_core_v3_config_source_proto_rawDesc), len(file_envoy_config_core_v3_config_source_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

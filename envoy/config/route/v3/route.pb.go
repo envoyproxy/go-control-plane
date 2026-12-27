@@ -358,8 +358,24 @@ type Vhds struct {
 	// for the initial VHDS update, and on expiry logs a warning and increments the
 	// ``init_fetch_timeout`` stat.
 	WaitForWarmOnInit *wrapperspb.BoolValue `protobuf:"bytes,2,opt,name=wait_for_warm_on_init,json=waitForWarmOnInit,proto3" json:"wait_for_warm_on_init,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Optional collection of virtual host resources to subscribe to by default. Entries in
+	// :ref:`individual_resources
+	// <envoy_v3_api_field_config.core.v3.ResourceCollection.individual_resources>` and
+	// :ref:`collection_resources
+	// <envoy_v3_api_field_config.core.v3.ResourceCollection.collection_resources>` are sent
+	// verbatim in ``DeltaDiscoveryRequest.resource_names_subscribe``. When unset, VHDS starts with
+	// an empty resource list.
+	//
+	// .. note::
+	//
+	//   For historical reasons, Envoy currently handles a change to ``default_resources`` by
+	//   replacing the VHDS subscription with a new one, and the virtual hosts received on the
+	//   previous subscription stay in the routing table without an active subscription, so they
+	//   are neither updated nor removed. This is a known limitation of Envoy's current
+	//   implementation that should be fixed in the future, not the intended semantics of this API.
+	DefaultResources *v3.ResourceCollection `protobuf:"bytes,3,opt,name=default_resources,json=defaultResources,proto3" json:"default_resources,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Vhds) Reset() {
@@ -406,6 +422,13 @@ func (x *Vhds) GetWaitForWarmOnInit() *wrapperspb.BoolValue {
 	return nil
 }
 
+func (x *Vhds) GetDefaultResources() *v3.ResourceCollection {
+	if x != nil {
+		return x.DefaultResources
+	}
+	return nil
+}
+
 var File_envoy_config_route_v3_route_proto protoreflect.FileDescriptor
 
 const file_envoy_config_route_v3_route_proto_rawDesc = "" +
@@ -438,10 +461,11 @@ const file_envoy_config_route_v3_route_proto_rawDesc = "" +
 	"\x19TypedPerFilterConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12*\n" +
 	"\x05value\x18\x02 \x01(\v2\x14.google.protobuf.AnyR\x05value:\x028\x01:&\x9aň\x1e!\n" +
-	"\x1fenvoy.api.v2.RouteConfiguration\"\xcb\x01\n" +
+	"\x1fenvoy.api.v2.RouteConfiguration\"\xac\x02\n" +
 	"\x04Vhds\x12Q\n" +
 	"\rconfig_source\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceB\b\xfaB\x05\x8a\x01\x02\x10\x01R\fconfigSource\x12V\n" +
-	"\x15wait_for_warm_on_init\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x11waitForWarmOnInit:\x18\x9aň\x1e\x13\n" +
+	"\x15wait_for_warm_on_init\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x11waitForWarmOnInit\x12_\n" +
+	"\x11default_resources\x18\x03 \x01(\v2(.envoy.config.core.v3.ResourceCollectionB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x10defaultResources:\x18\x9aň\x1e\x13\n" +
 	"\x11envoy.api.v2.VhdsB\x81\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\n" +
 	"#io.envoyproxy.envoy.config.route.v3B\n" +
 	"RouteProtoP\x01ZDgithub.com/envoyproxy/go-control-plane/envoy/config/route/v3;routev3b\x06proto3"
@@ -472,7 +496,8 @@ var file_envoy_config_route_v3_route_proto_goTypes = []any{
 	(*v3.Metadata)(nil),                     // 9: envoy.config.core.v3.Metadata
 	(*v3.TypedExtensionConfig)(nil),         // 10: envoy.config.core.v3.TypedExtensionConfig
 	(*v3.ConfigSource)(nil),                 // 11: envoy.config.core.v3.ConfigSource
-	(*anypb.Any)(nil),                       // 12: google.protobuf.Any
+	(*v3.ResourceCollection)(nil),           // 12: envoy.config.core.v3.ResourceCollection
+	(*anypb.Any)(nil),                       // 13: google.protobuf.Any
 }
 var file_envoy_config_route_v3_route_proto_depIdxs = []int32{
 	3,  // 0: envoy.config.route.v3.RouteConfiguration.virtual_hosts:type_name -> envoy.config.route.v3.VirtualHost
@@ -488,12 +513,13 @@ var file_envoy_config_route_v3_route_proto_depIdxs = []int32{
 	10, // 10: envoy.config.route.v3.RouteConfiguration.route_specifiers:type_name -> envoy.config.core.v3.TypedExtensionConfig
 	11, // 11: envoy.config.route.v3.Vhds.config_source:type_name -> envoy.config.core.v3.ConfigSource
 	5,  // 12: envoy.config.route.v3.Vhds.wait_for_warm_on_init:type_name -> google.protobuf.BoolValue
-	12, // 13: envoy.config.route.v3.RouteConfiguration.TypedPerFilterConfigEntry.value:type_name -> google.protobuf.Any
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	12, // 13: envoy.config.route.v3.Vhds.default_resources:type_name -> envoy.config.core.v3.ResourceCollection
+	13, // 14: envoy.config.route.v3.RouteConfiguration.TypedPerFilterConfigEntry.value:type_name -> google.protobuf.Any
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_envoy_config_route_v3_route_proto_init() }

@@ -254,6 +254,15 @@ func (this *Vhds) EqualVT(that *Vhds) bool {
 	if !(*wrapperspb.BoolValue)(this.WaitForWarmOnInit).EqualVT((*wrapperspb.BoolValue)(that.WaitForWarmOnInit)) {
 		return false
 	}
+	if equal, ok := interface{}(this.DefaultResources).(interface {
+		EqualVT(*v3.ResourceCollection) bool
+	}); ok {
+		if !equal.EqualVT(that.DefaultResources) {
+			return false
+		}
+	} else if !proto.Equal(this.DefaultResources, that.DefaultResources) {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -588,6 +597,28 @@ func (m *Vhds) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.DefaultResources != nil {
+		if vtmsg, ok := interface{}(m.DefaultResources).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.DefaultResources)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x1a
+	}
 	if m.WaitForWarmOnInit != nil {
 		size, err := (*wrapperspb.BoolValue)(m.WaitForWarmOnInit).MarshalToSizedBufferVTStrict(dAtA[:i])
 		if err != nil {
@@ -775,6 +806,16 @@ func (m *Vhds) SizeVT() (n int) {
 	}
 	if m.WaitForWarmOnInit != nil {
 		l = (*wrapperspb.BoolValue)(m.WaitForWarmOnInit).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.DefaultResources != nil {
+		if size, ok := interface{}(m.DefaultResources).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.DefaultResources)
+		}
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
 	n += len(m.unknownFields)

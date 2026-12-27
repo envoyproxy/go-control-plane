@@ -392,6 +392,40 @@ func (this *ExtensionConfigSource) EqualMessageVT(thatMsg proto.Message) bool {
 	}
 	return this.EqualVT(that)
 }
+func (this *ResourceCollection) EqualVT(that *ResourceCollection) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if len(this.IndividualResources) != len(that.IndividualResources) {
+		return false
+	}
+	for i, vx := range this.IndividualResources {
+		vy := that.IndividualResources[i]
+		if vx != vy {
+			return false
+		}
+	}
+	if len(this.CollectionResources) != len(that.CollectionResources) {
+		return false
+	}
+	for i, vx := range this.CollectionResources {
+		vy := that.CollectionResources[i]
+		if vx != vy {
+			return false
+		}
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *ResourceCollection) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*ResourceCollection)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (m *ApiConfigSource) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -987,6 +1021,57 @@ func (m *ExtensionConfigSource) MarshalToSizedBufferVTStrict(dAtA []byte) (int, 
 	return len(dAtA) - i, nil
 }
 
+func (m *ResourceCollection) MarshalVTStrict() (dAtA []byte, err error) {
+	if m == nil {
+		return nil, nil
+	}
+	size := m.SizeVT()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBufferVTStrict(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *ResourceCollection) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *ResourceCollection) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	if m == nil {
+		return 0, nil
+	}
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.unknownFields != nil {
+		i -= len(m.unknownFields)
+		copy(dAtA[i:], m.unknownFields)
+	}
+	if len(m.CollectionResources) > 0 {
+		for iNdEx := len(m.CollectionResources) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.CollectionResources[iNdEx])
+			copy(dAtA[i:], m.CollectionResources[iNdEx])
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.CollectionResources[iNdEx])))
+			i--
+			dAtA[i] = 0x12
+		}
+	}
+	if len(m.IndividualResources) > 0 {
+		for iNdEx := len(m.IndividualResources) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.IndividualResources[iNdEx])
+			copy(dAtA[i:], m.IndividualResources[iNdEx])
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(m.IndividualResources[iNdEx])))
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *ApiConfigSource) SizeVT() (n int) {
 	if m == nil {
 		return 0
@@ -1219,6 +1304,28 @@ func (m *ExtensionConfigSource) SizeVT() (n int) {
 	}
 	if len(m.TypeUrls) > 0 {
 		for _, s := range m.TypeUrls {
+			l = len(s)
+			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+		}
+	}
+	n += len(m.unknownFields)
+	return n
+}
+
+func (m *ResourceCollection) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.IndividualResources) > 0 {
+		for _, s := range m.IndividualResources {
+			l = len(s)
+			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+		}
+	}
+	if len(m.CollectionResources) > 0 {
+		for _, s := range m.CollectionResources {
 			l = len(s)
 			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 		}
