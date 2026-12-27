@@ -445,7 +445,7 @@ func (x *EnvironmentVariables) GetKeyValues() map[string]string {
 }
 
 // Base Configuration for Wasm Plugins e.g. filters and services.
-// [#next-free-field: 10]
+// [#next-free-field: 11]
 type PluginConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A unique name for a filters/services in a VM for use in identifying the filter/service if
@@ -497,8 +497,27 @@ type PluginConfig struct {
 	// Whether or not to allow plugin onRequestHeaders and onResponseHeaders callbacks to return
 	// FilterHeadersStatus::StopIteration.
 	AllowOnHeadersStopIteration *wrapperspb.BoolValue `protobuf:"bytes,9,opt,name=allow_on_headers_stop_iteration,json=allowOnHeadersStopIteration,proto3" json:"allow_on_headers_stop_iteration,omitempty"`
-	unknownFields               protoimpl.UnknownFields
-	sizeCache                   protoimpl.SizeCache
+	// Whether to emit a tracing span for each HTTP call and gRPC call (``proxy_http_call`` and
+	// ``proxy_grpc_call``) made by an HTTP filter while processing a request. gRPC streams
+	// (``proxy_grpc_stream``) are not traced. The span is a child of the active span of the request, and the
+	// trace context is propagated to the upstream of the call. Calls made outside of a request, for
+	// example from the root context, are never traced.
+	//
+	// Defaults to ``true``. If set to ``false``, the span is not exported, but the trace context is
+	// still propagated to the upstream.
+	//
+	// .. note::
+	//   The span is suppressed by marking it as not sampled. With tracers that store the sampling
+	//   decision for the whole trace rather than per span, such as the Datadog tracer, this also
+	//   changes the sampling decision of the rest of the trace. Do not set this field to ``false``
+	//   with such tracers if the request trace must still be exported.
+	//
+	// For traced gRPC calls, the trace context headers supplied by the plugin in the
+	// initial metadata are dropped when Envoy injects a header of the same name. Any other headers or
+	// initial metadata supplied by the plugin are preserved.
+	EmitClientSpan *wrapperspb.BoolValue `protobuf:"bytes,10,opt,name=emit_client_span,json=emitClientSpan,proto3" json:"emit_client_span,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PluginConfig) Reset() {
@@ -605,6 +624,13 @@ func (x *PluginConfig) GetAllowOnHeadersStopIteration() *wrapperspb.BoolValue {
 	return nil
 }
 
+func (x *PluginConfig) GetEmitClientSpan() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.EmitClientSpan
+	}
+	return nil
+}
+
 type isPluginConfig_Vm interface {
 	isPluginConfig_Vm()
 }
@@ -700,7 +726,7 @@ const file_envoy_extensions_wasm_v3_wasm_proto_rawDesc = "" +
 	"key_values\x18\x02 \x03(\v2=.envoy.extensions.wasm.v3.EnvironmentVariables.KeyValuesEntryR\tkeyValues\x1a<\n" +
 	"\x0eKeyValuesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf2\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb8\x05\n" +
 	"\fPluginConfig\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x17\n" +
 	"\aroot_id\x18\x02 \x01(\tR\x06rootId\x12A\n" +
@@ -710,7 +736,9 @@ const file_envoy_extensions_wasm_v3_wasm_proto_rawDesc = "" +
 	"\x0efailure_policy\x18\a \x01(\x0e2'.envoy.extensions.wasm.v3.FailurePolicyR\rfailurePolicy\x12K\n" +
 	"\rreload_config\x18\b \x01(\v2&.envoy.extensions.wasm.v3.ReloadConfigR\freloadConfig\x12\x86\x01\n" +
 	"\x1dcapability_restriction_config\x18\x06 \x01(\v25.envoy.extensions.wasm.v3.CapabilityRestrictionConfigB\v\x92ǆ\xd8\x04\x033.0\x18\x01R\x1bcapabilityRestrictionConfig\x12`\n" +
-	"\x1fallow_on_headers_stop_iteration\x18\t \x01(\v2\x1a.google.protobuf.BoolValueR\x1ballowOnHeadersStopIterationB\x04\n" +
+	"\x1fallow_on_headers_stop_iteration\x18\t \x01(\v2\x1a.google.protobuf.BoolValueR\x1ballowOnHeadersStopIteration\x12D\n" +
+	"\x10emit_client_span\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.BoolValueR\x0eemitClientSpanB\x04\n" +
 	"\x02vm\"k\n" +
 	"\vWasmService\x12>\n" +
 	"\x06config\x18\x01 \x01(\v2&.envoy.extensions.wasm.v3.PluginConfigR\x06config\x12\x1c\n" +
@@ -766,13 +794,14 @@ var file_envoy_extensions_wasm_v3_wasm_proto_depIdxs = []int32{
 	1,  // 10: envoy.extensions.wasm.v3.PluginConfig.reload_config:type_name -> envoy.extensions.wasm.v3.ReloadConfig
 	2,  // 11: envoy.extensions.wasm.v3.PluginConfig.capability_restriction_config:type_name -> envoy.extensions.wasm.v3.CapabilityRestrictionConfig
 	13, // 12: envoy.extensions.wasm.v3.PluginConfig.allow_on_headers_stop_iteration:type_name -> google.protobuf.BoolValue
-	6,  // 13: envoy.extensions.wasm.v3.WasmService.config:type_name -> envoy.extensions.wasm.v3.PluginConfig
-	3,  // 14: envoy.extensions.wasm.v3.CapabilityRestrictionConfig.AllowedCapabilitiesEntry.value:type_name -> envoy.extensions.wasm.v3.SanitizationConfig
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	13, // 13: envoy.extensions.wasm.v3.PluginConfig.emit_client_span:type_name -> google.protobuf.BoolValue
+	6,  // 14: envoy.extensions.wasm.v3.WasmService.config:type_name -> envoy.extensions.wasm.v3.PluginConfig
+	3,  // 15: envoy.extensions.wasm.v3.CapabilityRestrictionConfig.AllowedCapabilitiesEntry.value:type_name -> envoy.extensions.wasm.v3.SanitizationConfig
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_envoy_extensions_wasm_v3_wasm_proto_init() }

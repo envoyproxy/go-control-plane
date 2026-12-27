@@ -121,6 +121,9 @@ type UpstreamTlsContext struct {
 	// for TLSv1.2 and older) to be stored for session resumption.
 	//
 	// Defaults to 1, setting this to 0 disables session resumption.
+	//
+	// Upstream QUIC (HTTP/3) connections only use this setting to disable session resumption. Other
+	// values do not limit the number of sessions they store.
 	MaxSessionKeys *wrapperspb.UInt32Value `protobuf:"bytes,4,opt,name=max_session_keys,json=maxSessionKeys,proto3" json:"max_session_keys,omitempty"`
 	// Controls enforcement of the ``keyUsage`` extension in peer certificates. If set to ``true``,
 	// the handshake will fail if the ``keyUsage`` is incompatible with TLS usage.
