@@ -9,6 +9,7 @@ package v3alpha
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
 	_ "github.com/cncf/xds/go/xds/annotations/v3"
+	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -62,23 +63,24 @@ type PeakEwma struct {
 	//
 	// If not specified, defaults to 10 seconds (following Finagle's default).
 	DecayTime *durationpb.Duration `protobuf:"bytes,1,opt,name=decay_time,json=decayTime,proto3" json:"decay_time,omitempty"`
-	// The interval at which EWMA data is aggregated from worker threads to the main thread.
-	// This controls the frequency of cross-thread synchronization for the per-thread aggregation model.
+	// The interval at which each worker's load balancer folds the RTT samples recorded for its hosts
+	// into their EWMA, which it does while selecting a host once the interval has elapsed.
 	//
-	// A shorter interval provides more up-to-date cross-worker information but increases
-	// synchronization overhead. A longer interval reduces overhead but may cause workers
-	// to operate with staler information about other workers' latency observations.
+	// A shorter interval keeps the EWMA fresher but costs more CPU. A longer interval costs less
+	// but lets workers select hosts on staler latency.
 	//
 	// If not specified, defaults to 100 milliseconds.
 	AggregationInterval *durationpb.Duration `protobuf:"bytes,2,opt,name=aggregation_interval,json=aggregationInterval,proto3" json:"aggregation_interval,omitempty"`
-	// Maximum RTT samples to buffer per host per worker thread before overwriting oldest samples.
-	// This bounds memory usage while allowing burst traffic handling.
+	// Maximum RTT samples to buffer per host before overwriting the oldest samples. Every thread
+	// records into the same buffer of a host. This bounds memory usage while allowing burst traffic
+	// handling.
 	//
-	// Buffer capacity formula: max_samples_per_host / aggregation_interval = RPS capacity per host per worker
-	// Memory formula: max_samples_per_host × num_hosts × num_workers × 16 bytes
-	// Memory usage per worker = max_samples_per_host × num_hosts × 16 bytes
+	// Buffer capacity formula: max_samples_per_host / aggregation_interval = attempts per second per
+	// host.
 	//
-	// If not specified, defaults to 1,000 samples per host per worker.
+	// Memory formula: max_samples_per_host × num_hosts × 16 bytes.
+	//
+	// If not specified, defaults to 1,000 samples per host. It must be greater than 0.
 	MaxSamplesPerHost *wrapperspb.UInt32Value `protobuf:"bytes,3,opt,name=max_samples_per_host,json=maxSamplesPerHost,proto3" json:"max_samples_per_host,omitempty"`
 	// Default RTT value to use for hosts that don't have measured RTT yet.
 	// This provides a baseline for cost calculations until actual measurements are available.
@@ -174,12 +176,12 @@ var File_contrib_envoy_extensions_load_balancing_policies_peak_ewma_v3alpha_peak
 
 const file_contrib_envoy_extensions_load_balancing_policies_peak_ewma_v3alpha_peak_ewma_proto_rawDesc = "" +
 	"\n" +
-	"Rcontrib/envoy/extensions/load_balancing_policies/peak_ewma/v3alpha/peak_ewma.proto\x12:envoy.extensions.load_balancing_policies.peak_ewma.v3alpha\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\"\xea\x02\n" +
+	"Rcontrib/envoy/extensions/load_balancing_policies/peak_ewma/v3alpha/peak_ewma.proto\x12:envoy.extensions.load_balancing_policies.peak_ewma.v3alpha\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto\x1a\x17validate/validate.proto\"\xf3\x02\n" +
 	"\bPeakEwma\x128\n" +
 	"\n" +
 	"decay_time\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\tdecayTime\x12L\n" +
-	"\x14aggregation_interval\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x13aggregationInterval\x12M\n" +
-	"\x14max_samples_per_host\x18\x03 \x01(\v2\x1c.google.protobuf.UInt32ValueR\x11maxSamplesPerHost\x12:\n" +
+	"\x14aggregation_interval\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x13aggregationInterval\x12V\n" +
+	"\x14max_samples_per_host\x18\x03 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x11maxSamplesPerHost\x12:\n" +
 	"\vdefault_rtt\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\n" +
 	"defaultRtt\x12A\n" +
 	"\rpenalty_value\x18\x05 \x01(\v2\x1c.google.protobuf.DoubleValueR\fpenaltyValue:\b\xd2Ƥ\xe1\x06\x02\b\x01B\xd6\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +

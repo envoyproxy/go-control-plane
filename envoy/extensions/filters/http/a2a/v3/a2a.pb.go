@@ -146,7 +146,9 @@ type A2A struct {
 	// (10485760 bytes).
 	//
 	// Setting it to 0 would disable the limit. It is not recommended to do so in
-	// production.
+	// production. A body that grows past the stream's buffer limit while the filter holds it
+	// is then still rejected with ``413 Payload Too Large``. That reply counts in
+	// ``downstream_rq_too_large``, not in the filter's ``body_too_large``.
 	MaxRequestBodySize *wrapperspb.UInt32Value `protobuf:"bytes,3,opt,name=max_request_body_size,json=maxRequestBodySize,proto3" json:"max_request_body_size,omitempty"`
 	// Customized configuration for A2A parser.
 	ParserConfig *ParserConfig `protobuf:"bytes,4,opt,name=parser_config,json=parserConfig,proto3" json:"parser_config,omitempty"`
