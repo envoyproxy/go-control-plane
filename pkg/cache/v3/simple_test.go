@@ -494,6 +494,51 @@ func TestSnapshotClear(t *testing.T) {
 	assert.Emptyf(t, c.GetStatusKeys(), "keys should be empty")
 }
 
+func TestSnapshotClearWithOpenWatches(t *testing.T) {
+	ctx := context.Background()
+	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
+	snap1 := fixture.snapshot()
+	require.NoError(t, c.SetSnapshot(ctx, key, snap1))
+
+	// Open a watch at the current snapshot version so it blocks waiting for updates.
+	req := &discovery.DiscoveryRequest{
+		TypeUrl:       rsrc.ClusterType,
+		VersionInfo:   fixture.version,
+		ResourceNames: []string{clusterName},
+	}
+	sub := subFromRequest(req)
+	sub.SetReturnedResources(map[string]string{clusterName: fixture.version})
+	watchCh := make(chan cache.Response, 1)
+	cancel, err := c.CreateWatch(req, sub, watchCh)
+	require.NoError(t, err)
+	defer cancel()
+
+	// ClearSnapshot should delete the snapshot while keeping active watch status.
+	c.ClearSnapshot(key)
+	_, err = c.GetSnapshot(key)
+	require.Error(t, err, "snapshot should be cleared")
+	require.NotNil(t, c.GetStatusInfo(key), "status should be retained while watches are open")
+	assert.Equal(t, 1, c.GetStatusInfo(key).GetNumWatches())
+
+	// A subsequent SetSnapshot with a new version must still trigger the open watch.
+	newVersion := fixture.version + "-next"
+	snap2, err := cache.NewSnapshot(newVersion, map[rsrc.Type][]types.Resource{
+		rsrc.ClusterType: {testCluster},
+	})
+	require.NoError(t, err)
+	require.NoError(t, c.SetSnapshot(ctx, key, snap2))
+
+	select {
+	case resp := <-watchCh:
+		require.NotNil(t, resp)
+		gotVersion, err := resp.GetVersion()
+		require.NoError(t, err)
+		assert.Equal(t, newVersion, gotVersion)
+	case <-time.After(time.Second):
+		t.Fatal("open watch was not triggered by SetSnapshot after ClearSnapshot")
+	}
+}
+
 type singleResourceSnapshot struct {
 	version  string
 	typeurl  string
