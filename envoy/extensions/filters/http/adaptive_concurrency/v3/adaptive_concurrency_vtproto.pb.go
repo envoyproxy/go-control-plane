@@ -120,6 +120,54 @@ func (this *GradientControllerConfig) EqualMessageVT(thatMsg proto.Message) bool
 	}
 	return this.EqualVT(that)
 }
+func (this *EwmaControllerConfig) EqualVT(that *EwmaControllerConfig) bool {
+	if this == that {
+		return true
+	} else if this == nil || that == nil {
+		return false
+	}
+	if !(*durationpb.Duration)(this.ConcurrencyUpdateInterval).EqualVT((*durationpb.Duration)(that.ConcurrencyUpdateInterval)) {
+		return false
+	}
+	if !(*durationpb.Duration)(this.HalfLife).EqualVT((*durationpb.Duration)(that.HalfLife)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.WarmupWindows).EqualVT((*wrapperspb.UInt32Value)(that.WarmupWindows)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MinConcurrencyLimit).EqualVT((*wrapperspb.UInt32Value)(that.MinConcurrencyLimit)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.MaxConcurrencyLimit).EqualVT((*wrapperspb.UInt32Value)(that.MaxConcurrencyLimit)) {
+		return false
+	}
+	if !(*wrapperspb.UInt32Value)(this.InitialConcurrency).EqualVT((*wrapperspb.UInt32Value)(that.InitialConcurrency)) {
+		return false
+	}
+	if equal, ok := interface{}(this.SampleAggregatePercentile).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.SampleAggregatePercentile) {
+			return false
+		}
+	} else if !proto.Equal(this.SampleAggregatePercentile, that.SampleAggregatePercentile) {
+		return false
+	}
+	if equal, ok := interface{}(this.Buffer).(interface{ EqualVT(*v3.Percent) bool }); ok {
+		if !equal.EqualVT(that.Buffer) {
+			return false
+		}
+	} else if !proto.Equal(this.Buffer, that.Buffer) {
+		return false
+	}
+	return string(this.unknownFields) == string(that.unknownFields)
+}
+
+func (this *EwmaControllerConfig) EqualMessageVT(thatMsg proto.Message) bool {
+	that, ok := thatMsg.(*EwmaControllerConfig)
+	if !ok {
+		return false
+	}
+	return this.EqualVT(that)
+}
 func (this *AdaptiveConcurrency) EqualVT(that *AdaptiveConcurrency) bool {
 	if this == that {
 		return true
@@ -181,6 +229,31 @@ func (this *AdaptiveConcurrency_GradientControllerConfig) EqualVT(thatIface isAd
 		}
 		if q == nil {
 			q = &GradientControllerConfig{}
+		}
+		if !p.EqualVT(q) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *AdaptiveConcurrency_EwmaControllerConfig) EqualVT(thatIface isAdaptiveConcurrency_ConcurrencyControllerConfig) bool {
+	that, ok := thatIface.(*AdaptiveConcurrency_EwmaControllerConfig)
+	if !ok {
+		return false
+	}
+	if this == that {
+		return true
+	}
+	if this == nil && that != nil || this != nil && that == nil {
+		return false
+	}
+	if p, q := this.EwmaControllerConfig, that.EwmaControllerConfig; p != q {
+		if p == nil {
+			p = &EwmaControllerConfig{}
+		}
+		if q == nil {
+			q = &EwmaControllerConfig{}
 		}
 		if !p.EqualVT(q) {
 			return false
@@ -444,6 +517,143 @@ func (m *GradientControllerConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (in
 	return len(dAtA) - i, nil
 }
 
+func (m *EwmaControllerConfig) MarshalVTStrict() (dAtA []byte, err error) {
+	if m == nil {
+		return nil, nil
+	}
+	size := m.SizeVT()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBufferVTStrict(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *EwmaControllerConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *EwmaControllerConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	if m == nil {
+		return 0, nil
+	}
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.unknownFields != nil {
+		i -= len(m.unknownFields)
+		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.Buffer != nil {
+		if vtmsg, ok := interface{}(m.Buffer).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.Buffer)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x42
+	}
+	if m.SampleAggregatePercentile != nil {
+		if vtmsg, ok := interface{}(m.SampleAggregatePercentile).(interface {
+			MarshalToSizedBufferVTStrict([]byte) (int, error)
+		}); ok {
+			size, err := vtmsg.MarshalToSizedBufferVTStrict(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		} else {
+			encoded, err := proto.Marshal(m.SampleAggregatePercentile)
+			if err != nil {
+				return 0, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = protohelpers.EncodeVarint(dAtA, i, uint64(len(encoded)))
+		}
+		i--
+		dAtA[i] = 0x3a
+	}
+	if m.InitialConcurrency != nil {
+		size, err := (*wrapperspb.UInt32Value)(m.InitialConcurrency).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x32
+	}
+	if m.MaxConcurrencyLimit != nil {
+		size, err := (*wrapperspb.UInt32Value)(m.MaxConcurrencyLimit).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if m.MinConcurrencyLimit != nil {
+		size, err := (*wrapperspb.UInt32Value)(m.MinConcurrencyLimit).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x22
+	}
+	if m.WarmupWindows != nil {
+		size, err := (*wrapperspb.UInt32Value)(m.WarmupWindows).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if m.HalfLife != nil {
+		size, err := (*durationpb.Duration)(m.HalfLife).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x12
+	}
+	if m.ConcurrencyUpdateInterval != nil {
+		size, err := (*durationpb.Duration)(m.ConcurrencyUpdateInterval).MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *AdaptiveConcurrency) MarshalVTStrict() (dAtA []byte, err error) {
 	if m == nil {
 		return nil, nil
@@ -473,6 +683,13 @@ func (m *AdaptiveConcurrency) MarshalToSizedBufferVTStrict(dAtA []byte) (int, er
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if msg, ok := m.ConcurrencyControllerConfig.(*AdaptiveConcurrency_EwmaControllerConfig); ok {
+		size, err := msg.MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
 	}
 	if m.ConcurrencyLimitExceededStatus != nil {
 		if vtmsg, ok := interface{}(m.ConcurrencyLimitExceededStatus).(interface {
@@ -548,6 +765,29 @@ func (m *AdaptiveConcurrency_GradientControllerConfig) MarshalToSizedBufferVTStr
 		i = protohelpers.EncodeVarint(dAtA, i, 0)
 		i--
 		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+func (m *AdaptiveConcurrency_EwmaControllerConfig) MarshalToVTStrict(dAtA []byte) (int, error) {
+	size := m.SizeVT()
+	return m.MarshalToSizedBufferVTStrict(dAtA[:size])
+}
+
+func (m *AdaptiveConcurrency_EwmaControllerConfig) MarshalToSizedBufferVTStrict(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	if m.EwmaControllerConfig != nil {
+		size, err := m.EwmaControllerConfig.MarshalToSizedBufferVTStrict(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(size))
+		i--
+		dAtA[i] = 0x22
+	} else {
+		i = protohelpers.EncodeVarint(dAtA, i, 0)
+		i--
+		dAtA[i] = 0x22
 	}
 	return len(dAtA) - i, nil
 }
@@ -647,6 +887,60 @@ func (m *GradientControllerConfig) SizeVT() (n int) {
 	return n
 }
 
+func (m *EwmaControllerConfig) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.ConcurrencyUpdateInterval != nil {
+		l = (*durationpb.Duration)(m.ConcurrencyUpdateInterval).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.HalfLife != nil {
+		l = (*durationpb.Duration)(m.HalfLife).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.WarmupWindows != nil {
+		l = (*wrapperspb.UInt32Value)(m.WarmupWindows).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.MinConcurrencyLimit != nil {
+		l = (*wrapperspb.UInt32Value)(m.MinConcurrencyLimit).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.MaxConcurrencyLimit != nil {
+		l = (*wrapperspb.UInt32Value)(m.MaxConcurrencyLimit).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.InitialConcurrency != nil {
+		l = (*wrapperspb.UInt32Value)(m.InitialConcurrency).SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.SampleAggregatePercentile != nil {
+		if size, ok := interface{}(m.SampleAggregatePercentile).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.SampleAggregatePercentile)
+		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.Buffer != nil {
+		if size, ok := interface{}(m.Buffer).(interface {
+			SizeVT() int
+		}); ok {
+			l = size.SizeVT()
+		} else {
+			l = proto.Size(m.Buffer)
+		}
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	n += len(m.unknownFields)
+	return n
+}
+
 func (m *AdaptiveConcurrency) SizeVT() (n int) {
 	if m == nil {
 		return 0
@@ -688,6 +982,20 @@ func (m *AdaptiveConcurrency_GradientControllerConfig) SizeVT() (n int) {
 	_ = l
 	if m.GradientControllerConfig != nil {
 		l = m.GradientControllerConfig.SizeVT()
+		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	} else {
+		n += 2
+	}
+	return n
+}
+func (m *AdaptiveConcurrency_EwmaControllerConfig) SizeVT() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.EwmaControllerConfig != nil {
+		l = m.EwmaControllerConfig.SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	} else {
 		n += 2

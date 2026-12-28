@@ -89,11 +89,126 @@ func (x *GradientControllerConfig) GetMinRttCalcParams() *GradientControllerConf
 	return nil
 }
 
+// A probe-free controller inspired by Netflix Gradient2. RTT observations with enough completed
+// requests contribute a percentile to a long-term exponentially weighted moving average (EWMA).
+// [#next-free-field: 9]
+type EwmaControllerConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Sampling interval for limit updates. Defaults to 1s. Each update requires at least ten
+	// completed requests, which may be collected across several windows.
+	ConcurrencyUpdateInterval *durationpb.Duration `protobuf:"bytes,1,opt,name=concurrency_update_interval,json=concurrencyUpdateInterval,proto3" json:"concurrency_update_interval,omitempty"`
+	// Half-life of the baseline over the time covered by accepted RTT observations after
+	// initialization. Defaults to 300s.
+	HalfLife *durationpb.Duration `protobuf:"bytes,2,opt,name=half_life,json=halfLife,proto3" json:"half_life,omitempty"`
+	// Number of RTT percentiles averaged to initialize the baseline. Defaults to 10. Each percentile
+	// needs at least ten completed requests, which may be collected across several windows.
+	WarmupWindows *wrapperspb.UInt32Value `protobuf:"bytes,3,opt,name=warmup_windows,json=warmupWindows,proto3" json:"warmup_windows,omitempty"`
+	// Lower bound on the calculated limit. Defaults to 3.
+	MinConcurrencyLimit *wrapperspb.UInt32Value `protobuf:"bytes,4,opt,name=min_concurrency_limit,json=minConcurrencyLimit,proto3" json:"min_concurrency_limit,omitempty"`
+	// Upper bound on the calculated limit. Defaults to 1000.
+	MaxConcurrencyLimit *wrapperspb.UInt32Value `protobuf:"bytes,5,opt,name=max_concurrency_limit,json=maxConcurrencyLimit,proto3" json:"max_concurrency_limit,omitempty"`
+	// Starting limit, between the minimum and maximum (inclusive). Defaults to the minimum.
+	InitialConcurrency *wrapperspb.UInt32Value `protobuf:"bytes,6,opt,name=initial_concurrency,json=initialConcurrency,proto3" json:"initial_concurrency,omitempty"`
+	// Percentile of completed request latencies used for both the sample and baseline. Defaults to p50.
+	SampleAggregatePercentile *v3.Percent `protobuf:"bytes,7,opt,name=sample_aggregate_percentile,json=sampleAggregatePercentile,proto3" json:"sample_aggregate_percentile,omitempty"`
+	// Relative latency buffer added to the baseline. Defaults to 25%.
+	Buffer        *v3.Percent `protobuf:"bytes,8,opt,name=buffer,proto3" json:"buffer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EwmaControllerConfig) Reset() {
+	*x = EwmaControllerConfig{}
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EwmaControllerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EwmaControllerConfig) ProtoMessage() {}
+
+func (x *EwmaControllerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EwmaControllerConfig.ProtoReflect.Descriptor instead.
+func (*EwmaControllerConfig) Descriptor() ([]byte, []int) {
+	return file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *EwmaControllerConfig) GetConcurrencyUpdateInterval() *durationpb.Duration {
+	if x != nil {
+		return x.ConcurrencyUpdateInterval
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetHalfLife() *durationpb.Duration {
+	if x != nil {
+		return x.HalfLife
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetWarmupWindows() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.WarmupWindows
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetMinConcurrencyLimit() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.MinConcurrencyLimit
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetMaxConcurrencyLimit() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.MaxConcurrencyLimit
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetInitialConcurrency() *wrapperspb.UInt32Value {
+	if x != nil {
+		return x.InitialConcurrency
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetSampleAggregatePercentile() *v3.Percent {
+	if x != nil {
+		return x.SampleAggregatePercentile
+	}
+	return nil
+}
+
+func (x *EwmaControllerConfig) GetBuffer() *v3.Percent {
+	if x != nil {
+		return x.Buffer
+	}
+	return nil
+}
+
 type AdaptiveConcurrency struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to ConcurrencyControllerConfig:
 	//
 	//	*AdaptiveConcurrency_GradientControllerConfig
+	//	*AdaptiveConcurrency_EwmaControllerConfig
 	ConcurrencyControllerConfig isAdaptiveConcurrency_ConcurrencyControllerConfig `protobuf_oneof:"concurrency_controller_config"`
 	// If set to false, the adaptive concurrency filter will operate as a pass-through filter. If the
 	// message is unspecified, the filter will be enabled.
@@ -111,7 +226,7 @@ type AdaptiveConcurrency struct {
 
 func (x *AdaptiveConcurrency) Reset() {
 	*x = AdaptiveConcurrency{}
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[1]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -123,7 +238,7 @@ func (x *AdaptiveConcurrency) String() string {
 func (*AdaptiveConcurrency) ProtoMessage() {}
 
 func (x *AdaptiveConcurrency) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[1]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -136,7 +251,7 @@ func (x *AdaptiveConcurrency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdaptiveConcurrency.ProtoReflect.Descriptor instead.
 func (*AdaptiveConcurrency) Descriptor() ([]byte, []int) {
-	return file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDescGZIP(), []int{1}
+	return file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *AdaptiveConcurrency) GetConcurrencyControllerConfig() isAdaptiveConcurrency_ConcurrencyControllerConfig {
@@ -150,6 +265,15 @@ func (x *AdaptiveConcurrency) GetGradientControllerConfig() *GradientControllerC
 	if x != nil {
 		if x, ok := x.ConcurrencyControllerConfig.(*AdaptiveConcurrency_GradientControllerConfig); ok {
 			return x.GradientControllerConfig
+		}
+	}
+	return nil
+}
+
+func (x *AdaptiveConcurrency) GetEwmaControllerConfig() *EwmaControllerConfig {
+	if x != nil {
+		if x, ok := x.ConcurrencyControllerConfig.(*AdaptiveConcurrency_EwmaControllerConfig); ok {
+			return x.EwmaControllerConfig
 		}
 	}
 	return nil
@@ -178,7 +302,15 @@ type AdaptiveConcurrency_GradientControllerConfig struct {
 	GradientControllerConfig *GradientControllerConfig `protobuf:"bytes,1,opt,name=gradient_controller_config,json=gradientControllerConfig,proto3,oneof"`
 }
 
+type AdaptiveConcurrency_EwmaControllerConfig struct {
+	// Select the probe-free EWMA controller instead of the gradient controller.
+	EwmaControllerConfig *EwmaControllerConfig `protobuf:"bytes,4,opt,name=ewma_controller_config,json=ewmaControllerConfig,proto3,oneof"`
+}
+
 func (*AdaptiveConcurrency_GradientControllerConfig) isAdaptiveConcurrency_ConcurrencyControllerConfig() {
+}
+
+func (*AdaptiveConcurrency_EwmaControllerConfig) isAdaptiveConcurrency_ConcurrencyControllerConfig() {
 }
 
 // Parameters controlling the periodic recalculation of the concurrency limit from sampled request
@@ -201,7 +333,7 @@ type GradientControllerConfig_ConcurrencyLimitCalculationParams struct {
 
 func (x *GradientControllerConfig_ConcurrencyLimitCalculationParams) Reset() {
 	*x = GradientControllerConfig_ConcurrencyLimitCalculationParams{}
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[2]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -213,7 +345,7 @@ func (x *GradientControllerConfig_ConcurrencyLimitCalculationParams) String() st
 func (*GradientControllerConfig_ConcurrencyLimitCalculationParams) ProtoMessage() {}
 
 func (x *GradientControllerConfig_ConcurrencyLimitCalculationParams) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[2]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -283,7 +415,7 @@ type GradientControllerConfig_MinimumRTTCalculationParams struct {
 
 func (x *GradientControllerConfig_MinimumRTTCalculationParams) Reset() {
 	*x = GradientControllerConfig_MinimumRTTCalculationParams{}
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[3]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -295,7 +427,7 @@ func (x *GradientControllerConfig_MinimumRTTCalculationParams) String() string {
 func (*GradientControllerConfig_MinimumRTTCalculationParams) ProtoMessage() {}
 
 func (x *GradientControllerConfig_MinimumRTTCalculationParams) ProtoReflect() protoreflect.Message {
-	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[3]
+	mi := &file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -377,9 +509,19 @@ const file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concur
 	"\x0fmin_concurrency\x18\x04 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x0eminConcurrency\x12.\n" +
 	"\x06buffer\x18\x05 \x01(\v2\x16.envoy.type.v3.PercentR\x06buffer:q\x9aň\x1el\n" +
 	"jenvoy.config.filter.http.adaptive_concurrency.v2alpha.GradientControllerConfig.MinimumRTTCalculationParams:U\x9aň\x1eP\n" +
-	"Nenvoy.config.filter.http.adaptive_concurrency.v2alpha.GradientControllerConfig\"\xd3\x03\n" +
+	"Nenvoy.config.filter.http.adaptive_concurrency.v2alpha.GradientControllerConfig\"\xa9\x05\n" +
+	"\x14EwmaControllerConfig\x12g\n" +
+	"\x1bconcurrency_update_interval\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\f\xfaB\t\xaa\x01\x062\x04\x10\xc0\x84=R\x19concurrencyUpdateInterval\x12D\n" +
+	"\thalf_life\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\f\xfaB\t\xaa\x01\x062\x04\x10\xc0\x84=R\bhalfLife\x12L\n" +
+	"\x0ewarmup_windows\x18\x03 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\rwarmupWindows\x12Y\n" +
+	"\x15min_concurrency_limit\x18\x04 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x13minConcurrencyLimit\x12Y\n" +
+	"\x15max_concurrency_limit\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x13maxConcurrencyLimit\x12V\n" +
+	"\x13initial_concurrency\x18\x06 \x01(\v2\x1c.google.protobuf.UInt32ValueB\a\xfaB\x04*\x02 \x00R\x12initialConcurrency\x12V\n" +
+	"\x1bsample_aggregate_percentile\x18\a \x01(\v2\x16.envoy.type.v3.PercentR\x19sampleAggregatePercentile\x12.\n" +
+	"\x06buffer\x18\b \x01(\v2\x16.envoy.type.v3.PercentR\x06buffer\"\xd9\x04\n" +
 	"\x13AdaptiveConcurrency\x12\x99\x01\n" +
-	"\x1agradient_controller_config\x18\x01 \x01(\v2O.envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfigB\b\xfaB\x05\x8a\x01\x02\x10\x01H\x00R\x18gradientControllerConfig\x12B\n" +
+	"\x1agradient_controller_config\x18\x01 \x01(\v2O.envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfigB\b\xfaB\x05\x8a\x01\x02\x10\x01H\x00R\x18gradientControllerConfig\x12\x83\x01\n" +
+	"\x16ewma_controller_config\x18\x04 \x01(\v2K.envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfigH\x00R\x14ewmaControllerConfig\x12B\n" +
 	"\aenabled\x18\x02 \x01(\v2(.envoy.config.core.v3.RuntimeFeatureFlagR\aenabled\x12d\n" +
 	"!concurrency_limit_exceeded_status\x18\x03 \x01(\v2\x19.envoy.type.v3.HttpStatusR\x1econcurrencyLimitExceededStatus:P\x9aň\x1eK\n" +
 	"Ienvoy.config.filter.http.adaptive_concurrency.v2alpha.AdaptiveConcurrencyB$\n" +
@@ -398,39 +540,49 @@ func file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurr
 	return file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDescData
 }
 
-var file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_goTypes = []any{
 	(*GradientControllerConfig)(nil),                                   // 0: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig
-	(*AdaptiveConcurrency)(nil),                                        // 1: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency
-	(*GradientControllerConfig_ConcurrencyLimitCalculationParams)(nil), // 2: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams
-	(*GradientControllerConfig_MinimumRTTCalculationParams)(nil),       // 3: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams
-	(*v3.Percent)(nil),                                                 // 4: envoy.type.v3.Percent
-	(*v31.RuntimeFeatureFlag)(nil),                                     // 5: envoy.config.core.v3.RuntimeFeatureFlag
-	(*v3.HttpStatus)(nil),                                              // 6: envoy.type.v3.HttpStatus
+	(*EwmaControllerConfig)(nil),                                       // 1: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig
+	(*AdaptiveConcurrency)(nil),                                        // 2: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency
+	(*GradientControllerConfig_ConcurrencyLimitCalculationParams)(nil), // 3: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams
+	(*GradientControllerConfig_MinimumRTTCalculationParams)(nil),       // 4: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams
+	(*v3.Percent)(nil),                                                 // 5: envoy.type.v3.Percent
+	(*durationpb.Duration)(nil),                                        // 6: google.protobuf.Duration
 	(*wrapperspb.UInt32Value)(nil),                                     // 7: google.protobuf.UInt32Value
-	(*durationpb.Duration)(nil),                                        // 8: google.protobuf.Duration
+	(*v31.RuntimeFeatureFlag)(nil),                                     // 8: envoy.config.core.v3.RuntimeFeatureFlag
+	(*v3.HttpStatus)(nil),                                              // 9: envoy.type.v3.HttpStatus
 }
 var file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_depIdxs = []int32{
-	4,  // 0: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.sample_aggregate_percentile:type_name -> envoy.type.v3.Percent
-	2,  // 1: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.concurrency_limit_params:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams
-	3,  // 2: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.min_rtt_calc_params:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams
-	0,  // 3: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.gradient_controller_config:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig
-	5,  // 4: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.enabled:type_name -> envoy.config.core.v3.RuntimeFeatureFlag
-	6,  // 5: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.concurrency_limit_exceeded_status:type_name -> envoy.type.v3.HttpStatus
-	7,  // 6: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.max_concurrency_limit:type_name -> google.protobuf.UInt32Value
-	8,  // 7: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.concurrency_update_interval:type_name -> google.protobuf.Duration
-	7,  // 8: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.min_concurrency_limit:type_name -> google.protobuf.UInt32Value
-	8,  // 9: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.interval:type_name -> google.protobuf.Duration
-	8,  // 10: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.fixed_value:type_name -> google.protobuf.Duration
-	7,  // 11: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.request_count:type_name -> google.protobuf.UInt32Value
-	4,  // 12: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.jitter:type_name -> envoy.type.v3.Percent
-	7,  // 13: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.min_concurrency:type_name -> google.protobuf.UInt32Value
-	4,  // 14: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.buffer:type_name -> envoy.type.v3.Percent
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	5,  // 0: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.sample_aggregate_percentile:type_name -> envoy.type.v3.Percent
+	3,  // 1: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.concurrency_limit_params:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams
+	4,  // 2: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.min_rtt_calc_params:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams
+	6,  // 3: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.concurrency_update_interval:type_name -> google.protobuf.Duration
+	6,  // 4: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.half_life:type_name -> google.protobuf.Duration
+	7,  // 5: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.warmup_windows:type_name -> google.protobuf.UInt32Value
+	7,  // 6: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.min_concurrency_limit:type_name -> google.protobuf.UInt32Value
+	7,  // 7: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.max_concurrency_limit:type_name -> google.protobuf.UInt32Value
+	7,  // 8: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.initial_concurrency:type_name -> google.protobuf.UInt32Value
+	5,  // 9: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.sample_aggregate_percentile:type_name -> envoy.type.v3.Percent
+	5,  // 10: envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig.buffer:type_name -> envoy.type.v3.Percent
+	0,  // 11: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.gradient_controller_config:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig
+	1,  // 12: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.ewma_controller_config:type_name -> envoy.extensions.filters.http.adaptive_concurrency.v3.EwmaControllerConfig
+	8,  // 13: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.enabled:type_name -> envoy.config.core.v3.RuntimeFeatureFlag
+	9,  // 14: envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency.concurrency_limit_exceeded_status:type_name -> envoy.type.v3.HttpStatus
+	7,  // 15: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.max_concurrency_limit:type_name -> google.protobuf.UInt32Value
+	6,  // 16: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.concurrency_update_interval:type_name -> google.protobuf.Duration
+	7,  // 17: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.ConcurrencyLimitCalculationParams.min_concurrency_limit:type_name -> google.protobuf.UInt32Value
+	6,  // 18: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.interval:type_name -> google.protobuf.Duration
+	6,  // 19: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.fixed_value:type_name -> google.protobuf.Duration
+	7,  // 20: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.request_count:type_name -> google.protobuf.UInt32Value
+	5,  // 21: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.jitter:type_name -> envoy.type.v3.Percent
+	7,  // 22: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.min_concurrency:type_name -> google.protobuf.UInt32Value
+	5,  // 23: envoy.extensions.filters.http.adaptive_concurrency.v3.GradientControllerConfig.MinimumRTTCalculationParams.buffer:type_name -> envoy.type.v3.Percent
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() {
@@ -440,8 +592,9 @@ func file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurr
 	if File_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto != nil {
 		return
 	}
-	file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[1].OneofWrappers = []any{
+	file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_msgTypes[2].OneofWrappers = []any{
 		(*AdaptiveConcurrency_GradientControllerConfig)(nil),
+		(*AdaptiveConcurrency_EwmaControllerConfig)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -449,7 +602,7 @@ func file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurr
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDesc), len(file_envoy_extensions_filters_http_adaptive_concurrency_v3_adaptive_concurrency_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
