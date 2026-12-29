@@ -234,6 +234,31 @@ func TestSnapshotCache(t *testing.T) {
 	}
 }
 
+func TestSnapshotCacheFetchWildcard(t *testing.T) {
+	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
+	snapshot := fixture.snapshot()
+	require.NoError(t, c.SetSnapshot(context.Background(), key, snapshot))
+	all := []string{listenerName, scopedListenerName}
+	for _, tc := range []struct {
+		name            string
+		requested, want []string
+	}{
+		{"implicit", nil, all},
+		{"explicit", []string{"*"}, all},
+		{"mixed", []string{listenerName, "*"}, all},
+		{"named", all[:1], all[:1]},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := c.Fetch(context.Background(), &discovery.DiscoveryRequest{
+				TypeUrl: rsrc.ListenerType, ResourceNames: tc.requested,
+			})
+			require.NoError(t, err)
+			got := cache.GetResourceNames(resp.(*cache.RawResponse).GetRawResources())
+			assert.ElementsMatch(t, tc.want, got)
+		})
+	}
+}
+
 func TestSnapshotCacheFetch(t *testing.T) {
 	c := cache.NewSnapshotCache(true, group{}, log.NewTestLogger(t))
 	require.NoError(t, c.SetSnapshot(context.Background(), key, fixture.snapshot()))
