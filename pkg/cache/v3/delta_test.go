@@ -31,6 +31,38 @@ func assertResourceMapEqual(t *testing.T, want, got map[string]types.ResourceWit
 	}
 }
 
+func TestInitialDeltaWildcardBeforeEmptySnapshot(t *testing.T) {
+	c := cache.NewSnapshotCache(true, group{}, log.NewTestLogger(t))
+	responses := make(chan cache.DeltaResponse, 1)
+	sub := stream.NewDeltaSubscription(nil, nil, nil, true)
+	req := &discovery.DeltaDiscoveryRequest{TypeUrl: rsrc.ClusterType}
+	cancel, err := c.CreateDeltaWatch(req, sub, responses)
+	require.NoError(t, err)
+	defer cancel()
+	require.Empty(t, responses)
+
+	empty, err := cache.NewSnapshot(fixture.version2, map[rsrc.Type][]types.Resource{rsrc.ClusterType: {}})
+	require.NoError(t, err)
+	require.NoError(t, c.SetSnapshot(context.Background(), key, empty))
+	require.Len(t, responses, 1)
+	resp, err := (<-responses).GetDeltaDiscoveryResponse()
+	require.NoError(t, err)
+	assert.Empty(t, resp.GetResources())
+	assert.Empty(t, resp.GetRemovedResources())
+	assert.Equal(t, fixture.version2, resp.GetSystemVersionInfo())
+	assert.Zero(t, c.GetStatusInfo(key).GetNumDeltaWatches())
+
+	ack := &discovery.DeltaDiscoveryRequest{TypeUrl: rsrc.ClusterType, ResponseNonce: "1"}
+	cancelAck, err := c.CreateDeltaWatch(ack, sub, responses)
+	require.NoError(t, err)
+	defer cancelAck()
+	require.NoError(t, c.SetSnapshot(context.Background(), key, empty))
+	require.Empty(t, responses)
+	require.NoError(t, c.SetSnapshot(context.Background(), key, fixture.snapshot()))
+	require.Len(t, responses, 1)
+	assert.Len(t, (<-responses).GetNextVersionMap(), 1)
+}
+
 func TestSnapshotCacheDeltaWatch(t *testing.T) {
 	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
 	watches := make(map[string]chan cache.DeltaResponse)

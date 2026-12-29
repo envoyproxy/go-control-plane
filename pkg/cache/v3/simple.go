@@ -383,7 +383,7 @@ func (cache *snapshotCache) respondDeltaWatches(ctx context.Context, info *statu
 	}
 
 	replyWatch := func(watch DeltaResponseWatch, id int64) error {
-		resp := createDeltaResponse(snapshot, watch, false)
+		resp := createDeltaResponse(snapshot, watch)
 		// If we receive a nil response here, that means there has been no state change
 		// so we don't want to respond or remove any existing resource watches
 		if resp == nil {
@@ -702,7 +702,7 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 			return func() {}, fmt.Errorf("computing version map: %w", err)
 		}
 
-		resp := createDeltaResponse(snapshot, watch, sub.IsWildcard() && request.ResponseNonce == "")
+		resp := createDeltaResponse(snapshot, watch)
 		if resp != nil {
 			err := cache.respondDelta(context.Background(), watch, resp)
 			if err != nil {
@@ -729,7 +729,7 @@ func (cache *snapshotCache) CreateDeltaWatch(request *DeltaRequest, sub Subscrip
 	return cache.cancelDeltaWatch(nodeID, watchID), nil
 }
 
-func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, replyIfEmpty bool) *RawDeltaResponse {
+func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch) *RawDeltaResponse {
 	typeURL := watch.Request.TypeUrl
 
 	version := snapshot.GetVersion(typeURL)
@@ -797,6 +797,9 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 		}
 	}
 
+	// A first wildcard request needs a response to complete initialization,
+	// even if the watch was opened before the snapshot was available.
+	replyIfEmpty := watch.subscription.IsWildcard() && watch.Request.GetResponseNonce() == ""
 	if len(resourcesToReturn) == 0 && len(deletedResources) == 0 && !replyIfEmpty {
 		// Nothing's changed
 		return nil
