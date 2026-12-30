@@ -337,7 +337,7 @@ func (x *ServerInfo) GetHotRestartInitializing() bool {
 	return false
 }
 
-// [#next-free-field: 45]
+// [#next-free-field: 46]
 type CommandLineOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// See :option:`--base-id` for details.
@@ -348,6 +348,8 @@ type CommandLineOptions struct {
 	SkipHotRestartOnNoParent bool `protobuf:"varint,39,opt,name=skip_hot_restart_on_no_parent,json=skipHotRestartOnNoParent,proto3" json:"skip_hot_restart_on_no_parent,omitempty"`
 	// See :option:`--skip-hot-restart-parent-stats` for details.
 	SkipHotRestartParentStats bool `protobuf:"varint,40,opt,name=skip_hot_restart_parent_stats,json=skipHotRestartParentStats,proto3" json:"skip_hot_restart_parent_stats,omitempty"`
+	// See :option:`--terminate-drained-parent` for details.
+	TerminateDrainedParent bool `protobuf:"varint,45,opt,name=terminate_drained_parent,json=terminateDrainedParent,proto3" json:"terminate_drained_parent,omitempty"`
 	// See :option:`--base-id-path` for details.
 	BaseIdPath string `protobuf:"bytes,32,opt,name=base_id_path,json=baseIdPath,proto3" json:"base_id_path,omitempty"`
 	// See :option:`--concurrency` for details.
@@ -479,6 +481,13 @@ func (x *CommandLineOptions) GetSkipHotRestartOnNoParent() bool {
 func (x *CommandLineOptions) GetSkipHotRestartParentStats() bool {
 	if x != nil {
 		return x.SkipHotRestartParentStats
+	}
+	return false
+}
+
+func (x *CommandLineOptions) GetTerminateDrainedParent() bool {
+	if x != nil {
+		return x.TerminateDrainedParent
 	}
 	return false
 }
@@ -755,12 +764,13 @@ const file_envoy_admin_v3_server_info_proto_rawDesc = "" +
 	"\bDRAINING\x10\x01\x12\x14\n" +
 	"\x10PRE_INITIALIZING\x10\x02\x12\x10\n" +
 	"\fINITIALIZING\x10\x03:%\x9aň\x1e \n" +
-	"\x1eenvoy.admin.v2alpha.ServerInfo\"\xaf\x11\n" +
+	"\x1eenvoy.admin.v2alpha.ServerInfo\"\xe9\x11\n" +
 	"\x12CommandLineOptions\x12\x17\n" +
 	"\abase_id\x18\x01 \x01(\x04R\x06baseId\x12-\n" +
 	"\x13use_dynamic_base_id\x18\x1f \x01(\bR\x10useDynamicBaseId\x12?\n" +
 	"\x1dskip_hot_restart_on_no_parent\x18' \x01(\bR\x18skipHotRestartOnNoParent\x12@\n" +
-	"\x1dskip_hot_restart_parent_stats\x18( \x01(\bR\x19skipHotRestartParentStats\x12 \n" +
+	"\x1dskip_hot_restart_parent_stats\x18( \x01(\bR\x19skipHotRestartParentStats\x128\n" +
+	"\x18terminate_drained_parent\x18- \x01(\bR\x16terminateDrainedParent\x12 \n" +
 	"\fbase_id_path\x18  \x01(\tR\n" +
 	"baseIdPath\x12 \n" +
 	"\vconcurrency\x18\x02 \x01(\rR\vconcurrency\x12\x1f\n" +

@@ -204,6 +204,9 @@ func (this *CommandLineOptions) EqualVT(that *CommandLineOptions) bool {
 	if this.FileBufferMaxSize != that.FileBufferMaxSize {
 		return false
 	}
+	if this.TerminateDrainedParent != that.TerminateDrainedParent {
+		return false
+	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
 
@@ -357,6 +360,18 @@ func (m *CommandLineOptions) MarshalToSizedBufferVTStrict(dAtA []byte) (int, err
 	if m.unknownFields != nil {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
+	}
+	if m.TerminateDrainedParent {
+		i--
+		if m.TerminateDrainedParent {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x2
+		i--
+		dAtA[i] = 0xe8
 	}
 	if m.FileBufferMaxSize != 0 {
 		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.FileBufferMaxSize))
@@ -922,6 +937,9 @@ func (m *CommandLineOptions) SizeVT() (n int) {
 	}
 	if m.FileBufferMaxSize != 0 {
 		n += 2 + protohelpers.SizeOfVarint(uint64(m.FileBufferMaxSize))
+	}
+	if m.TerminateDrainedParent {
+		n += 3
 	}
 	n += len(m.unknownFields)
 	return n
