@@ -52,6 +52,9 @@ const (
 	// Gemini ``generateContent`` / ``streamGenerateContent`` APIs, e.g.
 	// ``/v1beta/models/{model}:generateContent`` on the Gemini API.
 	LLMProtocol_GEMINI_GENERATE_CONTENT LLMProtocol = 4
+	// Gemini Interactions API, e.g. ``/v1beta/interactions`` on the Gemini API, or
+	// ``/v1/projects/{project}/locations/{location}/interactions`` on Vertex AI.
+	LLMProtocol_GEMINI_INTERACTIONS LLMProtocol = 5
 )
 
 // Enum value maps for LLMProtocol.
@@ -62,6 +65,7 @@ var (
 		2: "OPENAI_RESPONSES",
 		3: "ANTHROPIC_MESSAGES",
 		4: "GEMINI_GENERATE_CONTENT",
+		5: "GEMINI_INTERACTIONS",
 	}
 	LLMProtocol_value = map[string]int32{
 		"LLM_PROTOCOL_UNSPECIFIED": 0,
@@ -69,6 +73,7 @@ var (
 		"OPENAI_RESPONSES":         2,
 		"ANTHROPIC_MESSAGES":       3,
 		"GEMINI_GENERATE_CONTENT":  4,
+		"GEMINI_INTERACTIONS":      5,
 	}
 )
 
@@ -103,13 +108,14 @@ var File_envoy_type_ai_v3_llm_protocol_proto protoreflect.FileDescriptor
 
 const file_envoy_type_ai_v3_llm_protocol_proto_rawDesc = "" +
 	"\n" +
-	"#envoy/type/ai/v3/llm_protocol.proto\x12\x10envoy.type.ai.v3\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto*\x93\x01\n" +
+	"#envoy/type/ai/v3/llm_protocol.proto\x12\x10envoy.type.ai.v3\x1a\x1fxds/annotations/v3/status.proto\x1a\x1dudpa/annotations/status.proto*\xac\x01\n" +
 	"\vLLMProtocol\x12\x1c\n" +
 	"\x18LLM_PROTOCOL_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17OPENAI_CHAT_COMPLETIONS\x10\x01\x12\x14\n" +
 	"\x10OPENAI_RESPONSES\x10\x02\x12\x16\n" +
 	"\x12ANTHROPIC_MESSAGES\x10\x03\x12\x1b\n" +
-	"\x17GEMINI_GENERATE_CONTENT\x10\x04B\x82\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
+	"\x17GEMINI_GENERATE_CONTENT\x10\x04\x12\x17\n" +
+	"\x13GEMINI_INTERACTIONS\x10\x05B\x82\x01\xba\x80\xc8\xd1\x06\x02\x10\x02\xd2Ƥ\xe1\x06\x02\b\x01\n" +
 	"\x1eio.envoyproxy.envoy.type.ai.v3B\x10LlmProtocolProtoP\x01Z<github.com/envoyproxy/go-control-plane/envoy/type/ai/v3;aiv3b\x06proto3"
 
 var (
