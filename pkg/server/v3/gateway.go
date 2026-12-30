@@ -28,11 +28,29 @@ import (
 	"github.com/envoyproxy/go-control-plane/pkg/resource/v3"
 )
 
+// DefaultHTTPGatewayMaxRequestBodyBytes is the default upper bound on the
+// size of a discovery request body accepted by HTTPGateway.
+const DefaultHTTPGatewayMaxRequestBodyBytes int64 = 4 << 20 // 4 MiB
+
 // HTTPGateway is a custom implementation of [gRPC gateway](https://github.com/grpc-ecosystem/grpc-gateway)
 // specialized to Envoy xDS API.
+//
+// WARNING: HTTPGateway performs no authentication or authorization and
+// serves every discovery type, including secrets
+// (resource.FetchSecrets), to any caller that can reach it. The node ID in
+// a request is self-asserted and is not bound to the caller's identity.
+// Embedders must place the gateway behind authentication and TLS (for
+// example mTLS with peer-identity checks in the server callbacks) before
+// exposing it to untrusted clients.
 type HTTPGateway struct {
 	// Server is the underlying gRPC server
 	Server Server
+
+	// MaxRequestBodyBytes bounds how many bytes of a request body are
+	// retained before JSON parsing. Bodies larger than this are rejected
+	// with 413 Request Entity Too Large. If <= 0,
+	// DefaultHTTPGatewayMaxRequestBodyBytes is used.
+	MaxRequestBodyBytes int64
 }
 
 func (h *HTTPGateway) ServeHTTP(req *http.Request) ([]byte, int, error) {
@@ -64,9 +82,18 @@ func (h *HTTPGateway) ServeHTTP(req *http.Request) ([]byte, int, error) {
 		return nil, http.StatusBadRequest, errors.New("empty body")
 	}
 
-	body, err := io.ReadAll(req.Body)
+	maxBody := h.MaxRequestBodyBytes
+	if maxBody <= 0 {
+		maxBody = DefaultHTTPGatewayMaxRequestBodyBytes
+	}
+	// Read at most maxBody+1 bytes so an oversized body is rejected
+	// without retaining it in full.
+	body, err := io.ReadAll(io.LimitReader(req.Body, maxBody+1))
 	if err != nil {
 		return nil, http.StatusBadRequest, errors.New("cannot read body")
+	}
+	if int64(len(body)) > maxBody {
+		return nil, http.StatusRequestEntityTooLarge, errors.New("request body too large")
 	}
 
 	// parse as JSON
