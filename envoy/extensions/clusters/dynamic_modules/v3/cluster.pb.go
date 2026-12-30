@@ -70,7 +70,9 @@ type ClusterConfig struct {
 	// host after an add, while a value stored with
 	// ``envoy_dynamic_module_callback_cluster_lb_set_host_data`` stays with its host. Bulk adds are
 	// slower than with the default storage. An aggregate cluster that lists this cluster rebuilds all
-	// of its host lists on every worker after each update.
+	// of its host lists on every worker after each update. If this is the local cluster, zone aware
+	// routing in other clusters also builds flat copies of its host lists on every worker after each
+	// update.
 	UsePersistentHostPartitions *wrapperspb.BoolValue `protobuf:"bytes,4,opt,name=use_persistent_host_partitions,json=usePersistentHostPartitions,proto3" json:"use_persistent_host_partitions,omitempty"`
 	unknownFields               protoimpl.UnknownFields
 	sizeCache                   protoimpl.SizeCache
