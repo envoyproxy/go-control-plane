@@ -51,6 +51,9 @@ const (
 	Endpoint
 	LbEndpoint
 	Listener
+	// Subscribed to from a listener, and names the extension configs and route
+	// configurations its own filters use, exactly as a chain inlined in a listener does.
+	FilterChain
 	// Subscribed to from the filters of a listener, and referred to by name from the
 	// per-filter configuration of a route.
 	ExtensionConfig
@@ -60,6 +63,5 @@ const (
 	Secret
 	Runtime
 	RateLimitConfig
-	FilterChain
 	UnknownType // token to count the total number of supported types
 )

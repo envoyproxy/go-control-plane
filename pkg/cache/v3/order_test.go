@@ -35,6 +35,10 @@ func TestOrderKeys(t *testing.T) {
 			ID:      6,
 			TypeURL: resource.ExtensionConfigType,
 		},
+		{
+			ID:      7,
+			TypeURL: resource.FilterChainType,
+		},
 	}
 	expected := keys{
 		{
@@ -48,6 +52,13 @@ func TestOrderKeys(t *testing.T) {
 		{
 			ID:      4,
 			TypeURL: resource.ListenerType,
+		},
+		// A filter chain is subscribed to from a listener and names the route
+		// configuration its own connection manager uses, so it follows the listener and
+		// precedes that route.
+		{
+			ID:      7,
+			TypeURL: resource.FilterChainType,
 		},
 		// An extension config is subscribed to by the filters of a listener, and is named
 		// from the per-filter configuration of a route, so it sits between the two.
@@ -77,6 +88,7 @@ func TestOrderKeys(t *testing.T) {
 	// order_test.go:43: {ID:2 TypeURL:type.googleapis.com/envoy.config.cluster.v3.Cluster}
 	// order_test.go:43: {ID:1 TypeURL:type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment}
 	// order_test.go:43: {ID:4 TypeURL:type.googleapis.com/envoy.config.listener.v3.Listener}
+	// order_test.go:43: {ID:7 TypeURL:type.googleapis.com/envoy.config.listener.v3.FilterChain}
 	// order_test.go:43: {ID:6 TypeURL:type.googleapis.com/envoy.config.core.v3.TypedExtensionConfig}
 	// order_test.go:43: {ID:3 TypeURL:type.googleapis.com/envoy.config.route.v3.RouteConfiguration}
 	// order_test.go:43: {ID:5 TypeURL:type.googleapis.com/envoy.config.route.v3.ScopedRouteConfiguration}
