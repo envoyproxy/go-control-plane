@@ -10,6 +10,7 @@
 
 - The snapshot cache serves resource types that go-control-plane does not know. `NewSnapshot` and `NewSnapshotWithTTLs` accept any non-empty type URL instead of returning an error for an unknown one
 - `LinearCache` compares only the modified resources, instead of scanning the whole cache, for wildcard watches that are in sync with the cache
+- sotw streams that watch a single type URL no longer use `reflect.Select`, which reduces allocations for each response
 
 ### Fixed
 
