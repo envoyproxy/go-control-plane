@@ -16,6 +16,7 @@ package cache
 
 import (
 	"context"
+	"maps"
 	"sort"
 	"sync"
 	"time"
@@ -175,6 +176,15 @@ func (w DeltaResponseWatch) buildResponse(updatedResources []*cachedResource, re
 
 func (w DeltaResponseWatch) sendResponse(resp WatchResponse) {
 	w.Response <- resp.(*RawDeltaResponse)
+}
+
+// cloneReturnedResources returns a copy of the returned resources that is safe to write to.
+// Subscriptions may return a nil map, which maps.Clone keeps as nil.
+func cloneReturnedResources(returnedResources map[string]string) map[string]string {
+	if returnedResources == nil {
+		return make(map[string]string)
+	}
+	return maps.Clone(returnedResources)
 }
 
 // newStatusInfo initializes a status info data structure.

@@ -638,7 +638,7 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 		}
 	} else {
 		// Same version and not full state, only return newly subscribed resources.
-		returnedResources = maps.Clone(knownResources)
+		returnedResources = cloneReturnedResources(knownResources)
 		for name := range changedResources {
 			resource, ok := resources[name]
 			if !ok {
@@ -740,7 +740,7 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 
 	var resourcesToReturn []*cachedResource
 	var deletedResources []string
-	returnedResources := maps.Clone(watch.subscription.ReturnedResources())
+	returnedResources := cloneReturnedResources(watch.subscription.ReturnedResources())
 
 	if watch.subscription.IsWildcard() {
 		resourcesToReturn = make([]*cachedResource, 0, len(resources)+len(subscribed))
