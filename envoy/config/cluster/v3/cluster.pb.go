@@ -8,7 +8,6 @@ package clusterv3
 
 import (
 	_ "github.com/cncf/xds/go/udpa/annotations"
-	_ "github.com/cncf/xds/go/xds/annotations/v3"
 	v3 "github.com/cncf/xds/go/xds/core/v3"
 	v31 "github.com/cncf/xds/go/xds/type/matcher/v3"
 	_ "github.com/envoyproxy/go-control-plane/envoy/annotations"
@@ -2084,7 +2083,6 @@ type Cluster_EdsClusterConfig struct {
 	// have the same restrictions as cluster name, i.e. it may be arbitrary
 	// length. This may be a xdstp:// URL.
 	ServiceName string `protobuf:"bytes,2,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
-	// [#not-implemented-hide:]
 	// If set to ``true``, when active health checking is configured, Envoy will retain healthy
 	// hosts removed by service discovery while newly added endpoints await their initial active
 	// health check and fewer than :ref:`healthy_panic_threshold
@@ -2128,10 +2126,15 @@ type Cluster_EdsClusterConfig struct {
 	//
 	// .. note::
 	//
-	//   * Retention and removal are evaluated per priority (rather than per locality or
-	//     :ref:`lb_subset_config <envoy_v3_api_field_config.cluster.v3.Cluster.lb_subset_config>`
-	//     subset): a priority retains removed hosts while it has warming endpoints and has not yet
-	//     reached ``healthy_panic_threshold``.
+	//   * Retention and removal are evaluated strictly per priority (rather than across
+	//     priorities, per locality, or per :ref:`lb_subset_config
+	//     <envoy_v3_api_field_config.cluster.v3.Cluster.lb_subset_config>` subset): a priority
+	//     retains removed hosts only while that same priority has warming endpoints and has not
+	//     yet reached ``healthy_panic_threshold``. Cross-priority transitions—such as emptying or
+	//     removing one priority while replacement endpoints warm up in another priority, or
+	//     reordering priority updates / flushing :ref:`update_merge_window
+	//     <envoy_v3_api_field_config.cluster.v3.Cluster.CommonLbConfig.update_merge_window>`
+	//     timers across priorities—are not supported.
 	//   * Removed hosts are only retained if they are actively health checked and healthy (neither
 	//     unhealthy nor degraded—i.e., not failing or degraded by active health checking or
 	//     outlier detection, not marked unhealthy, degraded, or draining by EDS, and not excluded
@@ -2154,6 +2157,17 @@ type Cluster_EdsClusterConfig struct {
 	//     already strictly healthy), so total healthy capacity never exceeds the priority's
 	//     eligible advertised size. Freshly removed healthy hosts are preferred over previously
 	//     retained hosts when enforcing this cap.
+	//   * When :ref:`locality weighted load balancing
+	//     <arch_overview_load_balancing_locality_weighted_lb>` is used, if an entire locality is
+	//     removed from the assignment while its hosts are retained, its previous locality weight
+	//     is preserved (scaling proportionally if the combined per-priority weight sum exceeds
+	//     ``UINT32_MAX``) until its retained hosts are dropped. However, warming and
+	//     ``healthy_panic_threshold`` evaluation do not account for locality weight changes:
+	//     endpoints in localities with an omitted :ref:`load_balancing_weight
+	//     <envoy_v3_api_field_config.endpoint.v3.LocalityLbEndpoints.load_balancing_weight>`
+	//     (assigned no load) still count toward warming and ``healthy_panic_threshold``, and if a
+	//     locality remains in the assignment after its ``load_balancing_weight`` is omitted, its
+	//     previous weight is not preserved for retained hosts.
 	//   * This option cannot be combined with :ref:`close_connections_on_host_set_change
 	//     <envoy_v3_api_field_config.cluster.v3.Cluster.CommonLbConfig.close_connections_on_host_set_change>`.
 	GracefulHostRemoval bool `protobuf:"varint,3,opt,name=graceful_host_removal,json=gracefulHostRemoval,proto3" json:"graceful_host_removal,omitempty"`
@@ -3590,9 +3604,9 @@ var File_envoy_config_cluster_v3_cluster_proto protoreflect.FileDescriptor
 
 const file_envoy_config_cluster_v3_cluster_proto_rawDesc = "" +
 	"\n" +
-	"%envoy/config/cluster/v3/cluster.proto\x12\x17envoy.config.cluster.v3\x1a-envoy/config/cluster/v3/circuit_breaker.proto\x1a$envoy/config/cluster/v3/filter.proto\x1a/envoy/config/cluster/v3/outlier_detection.proto\x1a\"envoy/config/core/v3/address.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/health_check.proto\x1a#envoy/config/core/v3/protocol.proto\x1a#envoy/config/core/v3/resolver.proto\x1a'envoy/config/endpoint/v3/endpoint.proto\x1a#envoy/config/metrics/v3/stats.proto\x1a$envoy/type/matcher/v3/metadata.proto\x1a%envoy/type/metadata/v3/metadata.proto\x1a\x1benvoy/type/v3/percent.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1fxds/annotations/v3/status.proto\x1a\"xds/core/v3/collection_entry.proto\x1a!xds/type/matcher/v3/matcher.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1fudpa/annotations/security.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"K\n" +
+	"%envoy/config/cluster/v3/cluster.proto\x12\x17envoy.config.cluster.v3\x1a-envoy/config/cluster/v3/circuit_breaker.proto\x1a$envoy/config/cluster/v3/filter.proto\x1a/envoy/config/cluster/v3/outlier_detection.proto\x1a\"envoy/config/core/v3/address.proto\x1a\x1fenvoy/config/core/v3/base.proto\x1a(envoy/config/core/v3/config_source.proto\x1a$envoy/config/core/v3/extension.proto\x1a'envoy/config/core/v3/health_check.proto\x1a#envoy/config/core/v3/protocol.proto\x1a#envoy/config/core/v3/resolver.proto\x1a'envoy/config/endpoint/v3/endpoint.proto\x1a#envoy/config/metrics/v3/stats.proto\x1a$envoy/type/matcher/v3/metadata.proto\x1a%envoy/type/metadata/v3/metadata.proto\x1a\x1benvoy/type/v3/percent.proto\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\"xds/core/v3/collection_entry.proto\x1a!xds/type/matcher/v3/matcher.proto\x1a#envoy/annotations/deprecation.proto\x1a\x1eudpa/annotations/migrate.proto\x1a\x1fudpa/annotations/security.proto\x1a\x1dudpa/annotations/status.proto\x1a!udpa/annotations/versioning.proto\x1a\x17validate/validate.proto\"K\n" +
 	"\x11ClusterCollection\x126\n" +
-	"\aentries\x18\x01 \x01(\v2\x1c.xds.core.v3.CollectionEntryR\aentries\"\xc3Z\n" +
+	"\aentries\x18\x01 \x01(\v2\x1c.xds.core.v3.CollectionEntryR\aentries\"\xb9Z\n" +
 	"\aCluster\x12o\n" +
 	"\x18transport_socket_matches\x18+ \x03(\v25.envoy.config.cluster.v3.Cluster.TransportSocketMatchR\x16transportSocketMatches\x12V\n" +
 	"\x18transport_socket_matcher\x18; \x01(\v2\x1c.xds.type.matcher.v3.MatcherR\x16transportSocketMatcher\x12\x1b\n" +
@@ -3663,12 +3677,12 @@ const file_envoy_config_cluster_v3_cluster_proto_rawDesc = "" +
 	"\x11CustomClusterType\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\x04name\x127\n" +
 	"\ftyped_config\x18\x02 \x01(\v2\x14.google.protobuf.AnyR\vtypedConfig:-\x9aň\x1e(\n" +
-	"&envoy.api.v2.Cluster.CustomClusterType\x1a\xe4\x01\n" +
+	"&envoy.api.v2.Cluster.CustomClusterType\x1a\xda\x01\n" +
 	"\x10EdsClusterConfig\x12A\n" +
 	"\n" +
 	"eds_config\x18\x01 \x01(\v2\".envoy.config.core.v3.ConfigSourceR\tedsConfig\x12!\n" +
-	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12<\n" +
-	"\x15graceful_host_removal\x18\x03 \x01(\bB\b\xd2Ƥ\xe1\x06\x02\b\x01R\x13gracefulHostRemoval:,\x9aň\x1e'\n" +
+	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x122\n" +
+	"\x15graceful_host_removal\x18\x03 \x01(\bR\x13gracefulHostRemoval:,\x9aň\x1e'\n" +
 	"%envoy.api.v2.Cluster.EdsClusterConfig\x1a\xa4\n" +
 	"\n" +
 	"\x0eLbSubsetConfig\x12y\n" +
