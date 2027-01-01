@@ -593,6 +593,46 @@ func TestSnapshotSingleResourceFetch(t *testing.T) {
 	)
 }
 
+// TestSnapshotCacheWildcardWatchWithNamesNoDuplicates covers a sotw request that subscribes
+// to the wildcard and also names a resource explicitly. The response must list each
+// resource once, as Envoy rejects a response with a duplicate cluster or listener name.
+func TestSnapshotCacheWildcardWatchWithNamesNoDuplicates(t *testing.T) {
+	c := cache.NewSnapshotCache(false, group{}, log.NewTestLogger(t))
+	snapshot, err := cache.NewSnapshot("1", map[rsrc.Type][]types.Resource{
+		rsrc.ClusterType: {
+			resource.MakeCluster(resource.Ads, "foo"),
+			resource.MakeCluster(resource.Ads, "bar"),
+		},
+	})
+	require.NoError(t, err)
+	require.NoError(t, c.SetSnapshot(context.Background(), key, snapshot))
+
+	names := []string{"*", "foo"}
+	req := &cache.Request{TypeUrl: rsrc.ClusterType, ResourceNames: names}
+	sub := stream.NewSotwSubscription(names, true)
+	require.True(t, sub.IsWildcard())
+
+	w := make(chan cache.Response, 1)
+	_, err = c.CreateWatch(req, sub, w)
+	require.NoError(t, err)
+
+	select {
+	case out := <-w:
+		discoveryResponse, err := out.GetDiscoveryResponse()
+		require.NoError(t, err)
+		got := make([]string, 0, len(discoveryResponse.GetResources()))
+		for _, r := range discoveryResponse.GetResources() {
+			msg, err := r.UnmarshalNew()
+			require.NoError(t, err)
+			got = append(got, cache.GetResourceName(msg))
+		}
+		assert.ElementsMatch(t, []string{"foo", "bar"}, got)
+		assert.Equal(t, map[string]string{"foo": "1", "bar": "1"}, out.GetReturnedResources())
+	case <-time.After(time.Second):
+		t.Fatal("failed to receive a response")
+	}
+}
+
 func TestAvertPanicForWatchOnNonExistentSnapshot(t *testing.T) {
 	ctx := context.Background()
 	c := cache.NewSnapshotCacheWithHeartbeating(ctx, false, cache.IDHash{}, nil, time.Millisecond)

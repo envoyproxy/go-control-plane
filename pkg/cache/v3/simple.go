@@ -568,18 +568,17 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 			}
 		} else {
 			changedResources = make(map[string]struct{}, len(subscribedResources))
-		}
-
-		for name := range subscribedResources {
-			_, exist := resources[name]
-			if !exist {
-				continue
+			for name := range subscribedResources {
+				_, exist := resources[name]
+				if !exist {
+					continue
+				}
+				_, known := knownResources[name]
+				if known {
+					continue
+				}
+				changedResources[name] = struct{}{}
 			}
-			_, known := knownResources[name]
-			if known {
-				continue
-			}
-			changedResources[name] = struct{}{}
 		}
 
 		if len(changedResources) == 0 && !watch.sendFullStateResponses() {
@@ -627,14 +626,14 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 		} else {
 			resourcesToReturn = make([]*cachedResource, 0, len(subscribedResources))
 			returnedResources = make(map[string]string, len(subscribedResources))
-		}
-		for name := range subscribedResources {
-			resource, ok := resources[name]
-			if !ok {
-				continue
+			for name := range subscribedResources {
+				resource, ok := resources[name]
+				if !ok {
+					continue
+				}
+				resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, resource, version))
+				returnedResources[name] = version
 			}
-			resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, resource, version))
-			returnedResources[name] = version
 		}
 	} else {
 		// Same version and not full state, only return newly subscribed resources.
