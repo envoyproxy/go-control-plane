@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- The context of `OnStreamDeltaResponse` has the values of the response context, as `OnStreamResponse` does for sotw. Before, it had only the values of the stream context, so a callback could not tell which snapshot a delta response came from
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration

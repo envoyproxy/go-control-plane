@@ -81,13 +81,15 @@ func (config *mockConfigWatcher) CreateDeltaWatch(req *discovery.DeltaDiscoveryR
 	}
 
 	if len(filtered)+len(toRemove) > 0 {
-		out <- cache.NewTestRawDeltaResponse(
+		resp := cache.NewTestRawDeltaResponse(
 			req,
 			"",
 			filtered,
 			toRemove,
 			nextVersionMap,
 		)
+		resp.Ctx = config.deltaResponseCtx
+		out <- resp
 	} else {
 		config.deltaWatches++
 		return func() {
@@ -477,6 +479,34 @@ func TestDeltaCallbacksContext(t *testing.T) {
 	assert.Same(t, str.Context(), requestCtx)
 	assert.Same(t, str.Context(), responseCtx)
 	assert.Same(t, str.Context(), closedCtx)
+}
+
+func TestDeltaResponseCallbackContextHasResponseValues(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	type ctxKey string
+	str := makeMockDeltaStream(t)
+	defer str.cancel()
+	str.ctx = context.WithValue(context.WithValue(str.ctx, ctxKey("stream"), "stream"), ctxKey("both"), "stream")
+
+	config := makeMockConfigWatcher()
+	config.deltaResources = makeDeltaResources()
+	config.deltaResponseCtx = context.WithValue(context.WithValue(context.Background(), ctxKey("response"), "response"), ctxKey("both"), "response")
+	str.recv <- &discovery.DeltaDiscoveryRequest{Node: node, TypeUrl: rsrc.EndpointType}
+
+	var responseCtx context.Context
+	s := server.NewServer(t.Context(), config, server.CallbackFuncs{
+		StreamDeltaResponseFunc: func(ctx context.Context, _ int64, _ *discovery.DeltaDiscoveryRequest, _ *discovery.DeltaDiscoveryResponse) {
+			responseCtx = ctx
+			close(str.recv)
+		},
+	})
+
+	require.NoError(t, s.DeltaAggregatedResources(str))
+	require.NotNil(t, responseCtx)
+	assert.Equal(t, "response", responseCtx.Value(ctxKey("response")))
+	assert.Equal(t, "stream", responseCtx.Value(ctxKey("stream")))
+	assert.Equal(t, "response", responseCtx.Value(ctxKey("both")), "the response value comes first")
+	assert.Equal(t, str.Context().Done(), responseCtx.Done(), "the context ends with the stream")
 }
 
 func TestDeltaCallbackError(t *testing.T) {

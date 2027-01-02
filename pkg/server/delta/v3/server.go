@@ -33,6 +33,8 @@ type Callbacks interface {
 	// Returning an error will end processing and close the stream. OnStreamClosed will still be called.
 	OnStreamDeltaRequest(context.Context, int64, *discovery.DeltaDiscoveryRequest) error
 	// OnStreamDeltaResponse is called immediately prior to sending a response on a stream.
+	// Its context has the values of the response context, as OnStreamResponse does for sotw,
+	// and the values of the stream context. It ends when the stream ends.
 	OnStreamDeltaResponse(context.Context, int64, *discovery.DeltaDiscoveryRequest, *discovery.DeltaDiscoveryResponse)
 }
 
@@ -123,7 +125,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 		streamNonce++
 		response.Nonce = strconv.FormatInt(streamNonce, 10)
 		if s.callbacks != nil {
-			s.callbacks.OnStreamDeltaResponse(str.Context(), streamID, resp.GetDeltaRequest(), response)
+			s.callbacks.OnStreamDeltaResponse(responseContext(str.Context(), resp.GetContext()), streamID, resp.GetDeltaRequest(), response)
 		}
 
 		return response.GetNonce(), str.Send(response)
@@ -255,6 +257,29 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			watches.deltaWatches[typeURL] = watch
 		}
 	}
+}
+
+// responseContext adds the values of a response context to the stream context.
+// A cache attaches values to a response, such as the snapshot it was built from,
+// and a callback needs them to tell which response it sees. Values of the response
+// come first. Cancellation and the deadline stay those of the stream.
+func responseContext(streamCtx, respCtx context.Context) context.Context {
+	if respCtx == nil || respCtx == streamCtx {
+		return streamCtx
+	}
+	return responseValues{Context: streamCtx, response: respCtx}
+}
+
+type responseValues struct {
+	context.Context
+	response context.Context
+}
+
+func (c responseValues) Value(key any) any {
+	if v := c.response.Value(key); v != nil {
+		return v
+	}
+	return c.Context.Value(key)
 }
 
 func (s *server) DeltaStreamHandler(str stream.DeltaStream, typeURL string) error {
