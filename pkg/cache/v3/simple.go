@@ -864,7 +864,8 @@ func (cache *snapshotCache) Fetch(ctx context.Context, request *Request) (Respon
 
 	resources := snapshot.GetResourcesAndTTL(request.GetTypeUrl())
 	var resourcesToReturn []*cachedResource
-	if len(request.ResourceNames) == 0 {
+	wildcard := ResourceRequiresFullStateInSotw(request.GetTypeUrl()) && slices.Contains(request.ResourceNames, "*")
+	if len(request.ResourceNames) == 0 || wildcard {
 		resourcesToReturn = make([]*cachedResource, 0, len(resources))
 		for name, res := range resources {
 			resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, res, version))

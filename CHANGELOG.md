@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- `SnapshotCache.Fetch` honors explicit wildcard subscriptions for clusters and listeners over REST
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration

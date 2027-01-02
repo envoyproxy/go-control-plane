@@ -4,6 +4,8 @@
 
 > *NOTE*: SnapshotCache can operate as a REST or bi-di streaming xDS server
 
+In REST requests for listeners or clusters, an explicit `*` in `resource_names` selects the full set, just like an empty list. Listing a name alongside `*` does not duplicate that resource.
+
 ## Create a Snapshot Cache
 
 To create a snapshot cache, we simply call the provided constructor:
