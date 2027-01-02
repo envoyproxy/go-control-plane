@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -526,6 +527,17 @@ func difference[T any](resources map[string]types.ResourceWithTTL, names map[str
 	return diff
 }
 
+// subscribedByPrefix reports whether name is a single-segment member of
+// any subscribed glob collection (TP4; see matchesGlobPrefix in linear.go).
+func subscribedByPrefix(prefixes map[string]struct{}, name string) bool {
+	for prefix := range prefixes {
+		if matchesGlobPrefix(prefix, name) {
+			return true
+		}
+	}
+	return false
+}
+
 // createResponse evaluates the provided watch against the given snapshot to build the response to return.
 // It may return a nil response to indicate the watch is up-to-date for the given snapshot.
 // It is currently inefficient as not evaluating known resources intrisic versions, but only the snapshot one.
@@ -537,7 +549,12 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 	// for ADS, the request names must match the snapshot names
 	// if they do not, then the watch is never responded, and it is expected that envoy makes another request
 	if !watch.subscription.IsWildcard() && ads {
-		if missing := difference(resources, watch.subscription.SubscribedResources()); len(missing) > 0 {
+		missing := difference(resources, watch.subscription.SubscribedResources())
+		prefixes := watch.subscription.SubscribedPrefixes()
+		missing = slices.DeleteFunc(missing, func(name string) bool {
+			return subscribedByPrefix(prefixes, name)
+		})
+		if len(missing) > 0 {
 			return nil, missingRequestResource{missing}
 		}
 	}
@@ -582,6 +599,15 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 			changedResources[name] = struct{}{}
 		}
 
+		for name := range resources {
+			if _, known := knownResources[name]; known {
+				continue
+			}
+			if subscribedByPrefix(watch.subscription.SubscribedPrefixes(), name) {
+				changedResources[name] = struct{}{}
+			}
+		}
+
 		if len(changedResources) == 0 && !watch.sendFullStateResponses() {
 			// If full state responses are needed we need to trigger if only deletions occurred,
 			// otherwise we can just bail out.
@@ -599,7 +625,7 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 				continue
 			}
 			_, watched := subscribedResources[name]
-			if !watched {
+			if !watched && !subscribedByPrefix(watch.subscription.SubscribedPrefixes(), name) {
 				// Resource is no longer watched.
 				deletedResources = append(deletedResources, name)
 				continue
@@ -635,6 +661,17 @@ func createResponse(snapshot ResourceSnapshot, watch ResponseWatch, ads bool) (*
 			}
 			resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, resource, version))
 			returnedResources[name] = version
+		}
+		if !watch.subscription.IsWildcard() {
+			for name, resource := range resources {
+				if _, done := returnedResources[name]; done {
+					continue
+				}
+				if subscribedByPrefix(watch.subscription.SubscribedPrefixes(), name) {
+					resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, resource, version))
+					returnedResources[name] = version
+				}
+			}
 		}
 	} else {
 		// Same version and not full state, only return newly subscribed resources.
@@ -779,6 +816,14 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 		addIfChanged(name, res)
 	}
 
+	if !watch.subscription.IsWildcard() {
+		for name, res := range resources {
+			if subscribedByPrefix(watch.subscription.SubscribedPrefixes(), name) {
+				addIfChanged(name, res)
+			}
+		}
+	}
+
 	for name := range returnedResources {
 		_, exist := resources[name]
 		if !exist {
@@ -790,7 +835,8 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 		if watch.subscription.IsWildcard() {
 			continue
 		}
-		if _, watched := subscribed[name]; !watched {
+		if _, watched := subscribed[name]; !watched &&
+			!subscribedByPrefix(watch.subscription.SubscribedPrefixes(), name) {
 			// Resource is no longer watched.
 			deletedResources = append(deletedResources, name)
 			delete(returnedResources, name)
@@ -870,12 +916,30 @@ func (cache *snapshotCache) Fetch(ctx context.Context, request *Request) (Respon
 			resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, res, version))
 		}
 	} else {
+		returned := make(map[string]struct{}, len(request.ResourceNames))
 		for _, name := range request.ResourceNames {
+			if strings.HasSuffix(name, "/*") && name != "/*" {
+				prefix := strings.TrimSuffix(name, "*")
+				for resName, res := range resources {
+					if _, done := returned[resName]; done {
+						continue
+					}
+					if matchesGlobPrefix(prefix, resName) {
+						resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(resName, res, version))
+						returned[resName] = struct{}{}
+					}
+				}
+				continue
+			}
 			res, ok := resources[name]
 			if !ok {
 				continue
 			}
+			if _, done := returned[name]; done {
+				continue
+			}
 			resourcesToReturn = append(resourcesToReturn, newCachedResourceWithTTL(name, res, version))
+			returned[name] = struct{}{}
 		}
 	}
 

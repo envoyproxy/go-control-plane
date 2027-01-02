@@ -152,6 +152,13 @@ func NewLinearCache(typeURL string, opts ...LinearCacheOption) *LinearCache {
 	return out
 }
 
+// matchesGlobPrefix mirrors stream.MatchesGlobPrefix (TP4 single-segment
+// glob); duplicated to avoid a cache -> server/stream import.
+func matchesGlobPrefix(prefix, name string) bool {
+	return strings.HasPrefix(name, prefix) &&
+		!strings.Contains(name[len(prefix):], "/")
+}
+
 // isSubscribedTo checks whether resourceName is covered by the subscription,
 // either as an exact match in SubscribedResources or via a SubscribedPrefixes entry.
 // When there are no prefix subscriptions this is a single O(1) map lookup.
@@ -160,7 +167,7 @@ func isSubscribedTo(sub Subscription, resourceName string) bool {
 		return true
 	}
 	for prefix := range sub.SubscribedPrefixes() {
-		if strings.HasPrefix(resourceName, prefix) {
+		if matchesGlobPrefix(prefix, resourceName) {
 			return true
 		}
 	}
@@ -235,7 +242,7 @@ func (cache *LinearCache) computeResourceChange(sub Subscription, useResourceVer
 					continue
 				}
 				for prefix := range subscribedPrefixes {
-					if !strings.HasPrefix(cachedName, prefix) {
+					if !matchesGlobPrefix(prefix, cachedName) {
 						continue
 					}
 					knownVersion, known := knownVersions[cachedName]
@@ -388,7 +395,7 @@ func (cache *LinearCache) computeResponseFromChanges(watch watch, replyEvenIfEmp
 					continue
 				}
 				for prefix := range subscribedPrefixes {
-					if strings.HasPrefix(cachedName, prefix) {
+					if matchesGlobPrefix(prefix, cachedName) {
 						resourcesToReturn = append(resourcesToReturn, cachedName)
 						break
 					}
@@ -437,7 +444,7 @@ func (cache *LinearCache) notifyAll(modified []string) (err error) {
 	for _, name := range modified {
 		maps.Copy(triggeredWatches, cache.resourceWatches[name])
 		for prefix, pw := range cache.prefixWatches {
-			if strings.HasPrefix(name, prefix) {
+			if matchesGlobPrefix(prefix, name) {
 				maps.Copy(triggeredWatches, pw)
 			}
 		}
@@ -772,7 +779,7 @@ func (cache *LinearCache) NumWatches(name string) int {
 	defer cache.mu.RUnlock()
 	count := len(cache.resourceWatches[name]) + len(cache.wildcardWatches)
 	for prefix, pw := range cache.prefixWatches {
-		if strings.HasPrefix(name, prefix) {
+		if matchesGlobPrefix(prefix, name) {
 			count += len(pw)
 		}
 	}

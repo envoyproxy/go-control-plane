@@ -7,6 +7,26 @@ const (
 	globSuffix       = "/*"
 )
 
+// parseGlobPrefix extracts the prefix from a glob collection subscription
+// ("collection/*" -> "collection/"). Per TP4, a bare "/*" is invalid and
+// must not become a prefix subscription; ok=false for it and for
+// non-glob names. Callers ignore invalid globs (the subscription API has
+// no error return) rather than widening them to a "/" prefix.
+func parseGlobPrefix(resource string) (prefix string, ok bool) {
+	if !strings.HasSuffix(resource, globSuffix) || resource == globSuffix {
+		return "", false
+	}
+	return strings.TrimSuffix(resource, "*"), true
+}
+
+// MatchesGlobPrefix reports whether name is a single-segment member of
+// the glob collection identified by prefix ("collection/" matches
+// "collection/id" but not "collection/a/b"), per TP4.
+func MatchesGlobPrefix(prefix, name string) bool {
+	return strings.HasPrefix(name, prefix) &&
+		!strings.Contains(name[len(prefix):], "/")
+}
+
 // Subscription stores the server view of a given type subscription in a stream.
 type Subscription struct {
 	// wildcard indicates if the subscription currently has a wildcard watch.
@@ -88,7 +108,9 @@ func (s *Subscription) SetResourceSubscription(subscribed []string) {
 		case resource == explicitWildcard:
 			explicitWildcardSet = true
 		case strings.HasSuffix(resource, globSuffix):
-			subscribedPrefixes[strings.TrimSuffix(resource, "*")] = struct{}{}
+			if prefix, ok := parseGlobPrefix(resource); ok {
+				subscribedPrefixes[prefix] = struct{}{}
+			}
 		default:
 			subscribedResources[resource] = struct{}{}
 		}
@@ -165,13 +187,16 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			continue
 		}
 		if strings.HasSuffix(resource, globSuffix) {
-			prefix := strings.TrimSuffix(resource, "*")
+			prefix, ok := parseGlobPrefix(resource)
+			if !ok {
+				continue
+			}
 			s.subscribedPrefixes[prefix] = struct{}{}
 			if resendSubscribed {
 				// A prefix in resource_names_subscribe covers every resource matching it, so those
 				// returned resources must be returned again.
 				for name := range s.returnedResources {
-					if strings.HasPrefix(name, prefix) {
+					if MatchesGlobPrefix(prefix, name) {
 						s.returnedResources[name] = ""
 					}
 				}
@@ -195,8 +220,9 @@ func (s *Subscription) updateResourceSubscriptions(subscribed, unsubscribed []st
 			continue
 		}
 		if strings.HasSuffix(resource, globSuffix) {
-			prefix := strings.TrimSuffix(resource, "*")
-			delete(s.subscribedPrefixes, prefix)
+			if prefix, ok := parseGlobPrefix(resource); ok {
+				delete(s.subscribedPrefixes, prefix)
+			}
 			continue
 		}
 		if _, ok := s.subscribedResourceNames[resource]; ok && s.wildcard {
@@ -232,7 +258,7 @@ func (s Subscription) SubscribedPrefixes() map[string]struct{} {
 
 func matchesAnyPrefix(prefixes map[string]struct{}, name string) bool {
 	for prefix := range prefixes {
-		if strings.HasPrefix(name, prefix) {
+		if MatchesGlobPrefix(prefix, name) {
 			return true
 		}
 	}
