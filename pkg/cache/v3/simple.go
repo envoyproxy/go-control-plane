@@ -756,6 +756,12 @@ func createDeltaResponse(snapshot ResourceSnapshot, watch DeltaResponseWatch, re
 			return
 		}
 		cached := newCachedResourceWithTTL(name, res, version)
+		if resVersion != "" {
+			// Send the version that is compared and recorded as returned. A client
+			// reports it back when it reconnects, so a different one would make
+			// the cache send the unchanged resource again.
+			cached = newVersionedCachedResourceWithTTL(name, res, version, resVersion)
+		}
 		if s != nil {
 			if marshaled := s.getMarshaledResource(typeURL, name); marshaled != nil {
 				cached = newMarshaledCachedResourceWithTTL(name, res, version, marshaled, resVersion)

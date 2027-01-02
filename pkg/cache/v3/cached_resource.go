@@ -49,6 +49,16 @@ func newCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersi
 	return cachedRes
 }
 
+// newVersionedCachedResourceWithTTL creates a cachedResource with a resource version
+// already known for res, so the resource is not hashed.
+func newVersionedCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion, resourceVersion string) *cachedResource {
+	cachedRes := newCachedResourceWithTTL(name, res, cacheVersion)
+	cachedRes.computeResourceVersionFunc = func() (string, error) {
+		return resourceVersion, nil
+	}
+	return cachedRes
+}
+
 // newMarshaledCachedResourceWithTTL creates a cachedResource from bytes and a resource
 // version already computed for res, so neither is computed again.
 func newMarshaledCachedResourceWithTTL(name string, res types.ResourceWithTTL, cacheVersion string, marshaled []byte, resourceVersion string) *cachedResource {

@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- Delta responses of the snapshot cache send the version of each resource from the snapshot's `GetVersionMap`, which the cache compares with the versions a client holds. Before, they sent a hash of the resource. For a custom `ResourceSnapshot` with its own versions, a client that reconnected reported the hash, and the cache sent it every resource again. For `Snapshot`, the version is the same hash as before
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration
