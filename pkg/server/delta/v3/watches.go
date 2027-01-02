@@ -1,6 +1,7 @@
 package delta
 
 import (
+	discovery "github.com/envoyproxy/go-control-plane/envoy/service/discovery/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/types"
 	"github.com/envoyproxy/go-control-plane/pkg/cache/v3"
 	"github.com/envoyproxy/go-control-plane/pkg/server/stream/v3"
@@ -38,8 +39,9 @@ func (w *watches) Cancel() {
 
 // watch contains the necessary modifiables for receiving resource responses.
 type watch struct {
-	cancel func()
-	nonce  string
+	cancel  func()
+	nonce   string
+	request *discovery.DeltaDiscoveryRequest
 
 	subscription stream.Subscription
 }

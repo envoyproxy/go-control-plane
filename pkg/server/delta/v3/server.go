@@ -136,12 +136,16 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			return status.Errorf(codes.Unavailable, "%s watch failed", typ)
 		}
 
+		watch, ok := watches.deltaWatches[typ]
+		if !ok || (watch.request != nil && resp.GetDeltaRequest() != watch.request) {
+			return nil
+		}
+
 		nonce, err := send(resp)
 		if err != nil {
 			return err
 		}
 
-		watch := watches.deltaWatches[typ]
 		watch.nonce = nonce
 
 		watch.subscription.SetReturnedResources(resp.GetReturnedResources())
@@ -252,6 +256,7 @@ func (s *server) processDelta(str stream.DeltaStream, reqCh <-chan *discovery.De
 			if err != nil {
 				return err
 			}
+			watch.request = req
 			watches.deltaWatches[typeURL] = watch
 		}
 	}
