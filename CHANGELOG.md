@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- The snapshot cache answers an initial wildcard Delta request when the first snapshot arrives with no resources of the requested type
 - Ordered ADS sends `ExtensionConfig` resources after `Listener` resources and before `Route` resources
 - The snapshot cache ignores an empty route name for a scoped route that has an inline route configuration
 - The snapshot cache ignores an empty route name for a scoped route inlined in a listener or filter chain that has an inline route configuration

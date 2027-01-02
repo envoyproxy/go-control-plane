@@ -79,4 +79,6 @@ if err := cache.SetSnapshot("envoy-node-id", snapshot); err != nil {
 
 This will trigger all open watches internal to the caching [config watchers](https://github.com/envoyproxy/go-control-plane/blob/main/pkg/cache/v3/cache.go#L45) and anything listening for changes will received updates and responses from the new snapshot.
 
+For Delta xDS, the first wildcard request receives a response even when the requested type is empty. This also applies when the client subscribes before the first snapshot is set.
+
 *Note*: that a node ID must be provided along with the snapshot object. Internally a mapping of the two is kept so each node can receive the latest version of its configuration.
