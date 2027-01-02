@@ -94,15 +94,21 @@ func RunManagementServer(ctx context.Context, srv server.Server, port uint) {
 }
 
 // RunManagementGateway starts an HTTP gateway to an xDS server.
+//
+// WARNING: this serves plain HTTP with no authentication, including
+// secrets, to any caller that can reach the port. It is test wiring; do
+// not expose it to untrusted clients. See server.HTTPGateway.
 func RunManagementGateway(ctx context.Context, srv server.Server, port uint) {
 	log.Printf("gateway listening HTTP/1.1 on %d\n", port)
-	// Ignore: G114: Use of net/http serve function that has no support for setting timeouts
-	//nolint:gosec
 	server := &http.Server{
 		Addr: fmt.Sprintf(":%d", port),
 		Handler: &HTTPGateway{
 			Gateway: server.HTTPGateway{Server: srv},
 		},
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 	go func() {
 		if err := server.ListenAndServe(); err != nil {

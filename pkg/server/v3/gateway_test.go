@@ -107,3 +107,47 @@ func TestGateway(t *testing.T) {
 		assert.Equalf(t, 200, code, "handler returned wrong status: %d, want %d", code, 200)
 	}
 }
+
+func TestGatewayMaxRequestBodyBytes(t *testing.T) {
+	config := makeMockConfigWatcher()
+	config.responses = map[string][]cache.Response{
+		resource.ClusterType: {
+			cache.NewTestRawResponse(
+				&discovery.DiscoveryRequest{TypeUrl: resource.ClusterType},
+				"2",
+				[]types.ResourceWithTTL{{Resource: cluster}},
+			),
+		},
+	}
+	const limit = 64
+	gtw := server.HTTPGateway{
+		Server:              server.NewServer(context.Background(), config, nil),
+		MaxRequestBodyBytes: limit,
+	}
+
+	valid := "{\"node\": {\"id\": \"test\"}}"
+	// Exactly at the limit (JSON padded with trailing whitespace): accepted.
+	atLimit := valid + strings.Repeat(" ", limit-len(valid))
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, resource.FetchClusters, strings.NewReader(atLimit))
+	require.NoError(t, err)
+	resp, code, err := gtw.ServeHTTP(req)
+	require.NoError(t, err)
+	assert.NotNil(t, resp)
+	assert.Equal(t, http.StatusOK, code)
+
+	// One byte over the limit: 413, before JSON parsing/fetch.
+	req, err = http.NewRequestWithContext(context.Background(), http.MethodPost, resource.FetchClusters, strings.NewReader(atLimit+" "))
+	require.NoError(t, err)
+	resp, code, err = gtw.ServeHTTP(req)
+	require.Error(t, err)
+	assert.Nil(t, resp)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, code)
+
+	// Far over the limit, including on the secrets endpoint: 413.
+	req, err = http.NewRequestWithContext(context.Background(), http.MethodPost, resource.FetchSecrets, strings.NewReader(strings.Repeat("a", 1<<20)))
+	require.NoError(t, err)
+	resp, code, err = gtw.ServeHTTP(req)
+	require.Error(t, err)
+	assert.Nil(t, resp)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, code)
+}
